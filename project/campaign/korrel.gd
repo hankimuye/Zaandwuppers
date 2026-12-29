@@ -6,7 +6,7 @@ const WARNING := 0.94
 const HOP := 0.84
 const RELEASE := 0.34
 const REST := 1.58
-const SOAK_REQUIRED := 1
+const SOAK_REQUIRED := 2
 
 var sleeping := false
 var winding_up := false
@@ -30,8 +30,11 @@ func _ready() -> void:
 
 
 func soak(amount: int) -> void:
+	if sleeping or amount <= 0:
+		return
 	_soak += amount
-	if sleeping or _soak < SOAK_REQUIRED:
+	if _soak < SOAK_REQUIRED:
+		_model.dampen(float(_soak) / SOAK_REQUIRED)
 		return
 	sleeping = true
 	winding_up = false

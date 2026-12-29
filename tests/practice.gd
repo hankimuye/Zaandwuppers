@@ -76,7 +76,7 @@ func _run() -> void:
 	_click(false)
 	await _ticks(2)
 	_check(pistol.water == full - 2 and session.overlay._message == "Miss",
-			"hitting the closed door spends one shot")
+			"missing the target spends one unit")
 	await _ticks(13)
 
 	session.eyes.rotation.x = 1.0
@@ -84,7 +84,7 @@ func _run() -> void:
 		_click()
 		_click(false)
 		await _ticks(14)
-	_check(pistol.water == 0 and not session.view._water.visible and session.overlay._remaining == 0
+	_check(pistol.water == 0 and not session.view._starter._water.visible and session.overlay._remaining == 0
 			and session.overlay._drowsiness == 0, "misses drain water without causing drowsiness")
 	_click()
 	_click(false)
@@ -126,7 +126,7 @@ func _run() -> void:
 	await _ticks(16)
 	_use()
 	await _ticks(2)
-	_check(pistol.water == full and session.view._water.visible and not session.spray.visible
+	_check(pistol.water == full and session.view._starter._water.visible and not session.spray.visible
 			and session.overlay._remaining == full and session.overlay._drowsiness == 38,
 			"a fresh E press refills only water and does not fire")
 	await _ticks(16)

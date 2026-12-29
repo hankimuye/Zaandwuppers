@@ -3,7 +3,13 @@ extends RefCounted
 ## The first visible water surface determines the source for this dip.
 const CAPACITY := 12
 const INTERVAL := 0.20
-const REACH := 20.0
+const STARTER := 1
+const BLASTER := 2
+# Soak per hit is independent of the amount of water spent.
+const WEAPONS := {
+	STARTER: {"strength": 1, "cost": 1, "reach": 10.0},
+	BLASTER: {"strength": 2, "cost": 2, "reach": 20.0},
+}
 const Barrel := preload("res://levels/refill.gd")
 const DIP_REACH := 1.48
 const DIP_SECONDS := 0.22
@@ -12,6 +18,8 @@ const MUZZLE := Vector3(0.19, -0.14, -0.58)
 const SOLIDS := 1 | 2 | 4  # Architecture, practice targets, actors.
 
 var water := CAPACITY
+var slot := STARTER
+var has_blaster := false
 var dip := 0.0
 var tip_local := MUZZLE
 var submerged := false
@@ -52,15 +60,31 @@ func _valid_aim(aim: Basis) -> bool:
 			and aim.is_equal_approx(aim.orthonormalized())
 
 
+func collect_blaster() -> void:
+	has_blaster = true
+	if dip == 0.0:
+		slot = BLASTER
+
+
+func select_weapon(round_id: int, life_id: int, sequence: int, requested: int) -> bool:
+	if not _new_action(round_id, life_id, sequence) or dip > 0.0:
+		return false
+	if requested != STARTER and not (requested == BLASTER and has_blaster):
+		return false
+	slot = requested
+	return true
+
+
 func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 	if not _new_action(round_id, life_id, sequence) or _delay > 0.00001 or dip > 0.0:
 		return {"status": "rejected"}
 	if not _valid_aim(aim):
 		return {"status": "rejected"}
-	if water == 0:
+	var weapon: Dictionary = WEAPONS[slot]
+	if water < weapon.cost:
 		return {"status": "empty"}
 
-	water -= 1
+	water -= weapon.cost
 	_delay = INTERVAL
 	var eye := _actor.global_position + EYE
 	var muzzle := eye + aim * MUZZLE
@@ -68,7 +92,7 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 	var hit := _ray(eye, muzzle)
 	var point: Vector3
 	if hit.is_empty():
-		var limit := eye - aim.z * REACH
+		var limit: Vector3 = eye - aim.z * weapon.reach
 		var sight := _ray(eye, limit)
 		point = sight.get("position", limit)
 		# Cross the chosen surface by 2 mm to include an endpoint hit in Jolt.
@@ -76,7 +100,7 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 			point += muzzle.direction_to(point) * 0.002
 		hit = _ray(muzzle, point)
 	return {
-		"status": "shot", "point": hit.get("position", point),
+		"status": "shot", "strength": weapon.strength, "point": hit.get("position", point),
 		"collider": hit.get("collider"), "normal": hit.get("normal", Vector3.ZERO)
 	}
 

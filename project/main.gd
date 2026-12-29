@@ -32,6 +32,7 @@ var _vats: Array[Barrel] = []
 var korrel: Korrel
 var sand: Sand
 var supplies: Node3D
+var blaster: Node3D
 var shield := 0
 var double_left := 0.0
 var _pending: StringName
@@ -56,11 +57,13 @@ func _ready() -> void:
 		korrel = encounter.get_node("Korrel")
 		sand = encounter.get_node("Sand")
 		supplies = encounter.get_node("Supplies")
+		blaster = encounter.get_node("Blaster")
 		objective = encounter.get_node("Objective")
 		overlay.show_goal(false)
 		_vats.append_array(encounter.get_node("Vats").get_children())
 		player.set_collision_mask_value(3, true)
 	get_window().focus_exited.connect(_pause.bind(true))
+	overlay.show_weapon(pistol.slot, _soak_power(Pistol.WEAPONS[pistol.slot].strength))
 	overlay.set_water(pistol.water)
 	overlay.set_drowsiness(drowsiness)
 	_pause(false)
@@ -114,7 +117,7 @@ func _input(event: InputEvent) -> void:
 		return
 	# Keep the aim at press time. Resolve the request once on the next physics tick.
 	if _pending.is_empty():
-		for action in [&"fire", &"use"]:
+		for action in [&"fire", &"use", &"weapon_1", &"weapon_2"]:
 			if event.is_action_pressed(action):
 				_pending = action
 				_aim = eyes.global_basis
@@ -151,6 +154,7 @@ func _physics_process(delta: float) -> void:
 		_act(_pending)
 		_pending = &""
 	if play_encounter:
+		_collect_blaster(delta)
 		korrel.advance(delta, player, sand)
 		if sand.advance(delta) == player:
 			if shield > 0:
@@ -160,6 +164,7 @@ func _physics_process(delta: float) -> void:
 				drowsiness += SAND_HIT
 				overlay.feedback("Sand hit!   +%d%% drowsiness" % int(SAND_HIT))
 		overlay.encounter(shield, ceili(double_left))
+		overlay.show_weapon(pistol.slot, _soak_power(Pistol.WEAPONS[pistol.slot].strength))
 		if drowsiness < 100:
 			_advance_goal(delta, previous)
 	pistol.update_dip(delta, eyes.global_basis)
@@ -217,8 +222,33 @@ func _collect(delta: float) -> void:
 		item.hide()
 
 
+func _collect_blaster(delta: float) -> void:
+	if pistol.has_blaster:
+		return
+	blaster.advance(delta, player.global_position)
+	var center := player.global_position + Vector3.UP * 0.9
+	if center.distance_to(blaster.global_position) <= 0.84:
+		pistol.collect_blaster()
+		blaster.hide()
+		view.equip(pistol.slot)
+		overlay.feedback("Pressure blaster found!    ·    1 / 2   Switch")
+
+
+func _soak_power(strength: int) -> int:
+	return strength * (2 if double_left > 0.0 else 1)
+
+
 func _act(action: StringName) -> void:
 	overlay.hints = false
+	if action == &"weapon_1" or action == &"weapon_2":
+		if not play_encounter:
+			return
+		var requested := Pistol.STARTER if action == &"weapon_1" else Pistol.BLASTER
+		if pistol.select_weapon(ROUND_ID, LIFE_ID, _sequence, requested):
+			view.equip(pistol.slot)
+		elif requested == Pistol.BLASTER and not pistol.has_blaster:
+			overlay.feedback("Find the pressure blaster")
+		return
 	if action == &"use":
 		var amount := pistol.refill(ROUND_ID, LIFE_ID, _sequence, _aim)
 		if amount > 0:
@@ -236,21 +266,23 @@ func _act(action: StringName) -> void:
 		if shot.status == "rejected":
 			return
 		if shot.status == "empty":
-			overlay.feedback("Tank empty")
+			overlay.feedback("Tank empty" if pistol.water == 0 else "Press 1 to use the last splash")
 			return
 		view.kick()
 		spray.show_shot(eyes.global_position + _aim * (view.scale * Pistol.MUZZLE),
-				shot.point, shot.normal)
+				shot.point, shot.normal, shot.strength)
 		var hit: Node = shot.collider
-		var power := 2 if double_left > 0.0 else 1
+		var power := _soak_power(shot.strength)
 		if hit != null and hit == korrel:
 			korrel.soak(power)
 			if korrel.sleeping:
 				sand.hide()
 				overlay.feedback("Korrel soaked!")
+			else:
+				overlay.feedback("Hit!   One more splash")
 		elif hit != null and hit.is_in_group(&"practice_target"):
 			hit.splash(power)
-			overlay.feedback("Hit!   2×" if power == 2 else "Hit!")
+			overlay.feedback("Hit!   Soak %d" % power if power > 1 else "Hit!")
 		else:
 			overlay.feedback("Miss")
 	view.set_fill(float(pistol.water) / Pistol.CAPACITY)

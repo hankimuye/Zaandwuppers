@@ -79,15 +79,21 @@ func _run() -> void:
 	warned = await _until(warning)
 	session.eyes.look_at(korrel.global_position + Vector3.UP * 0.90)
 	var water: int = session.pistol.water
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	root.push_input(click)
-	click.pressed = false
-	root.push_input(click)
-	await physics_frame
-	_check(warned and korrel.sleeping and session.pistol.water == water - 1,
-			"one splash interrupts the next wind-up")
+	for shot in 2:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		root.push_input(click)
+		click.pressed = false
+		root.push_input(click)
+		await physics_frame
+		if shot == 0:
+			_check(not korrel.sleeping and korrel._soak == 1 and session.pistol.water == water - 1
+					and session.objective.results().kills == 0, "one starter hit wets the Korrel without a kill")
+			for i in 13:
+				await physics_frame
+	_check(warned and korrel.sleeping and session.pistol.water == water - 2
+			and session.objective.results().kills == 1, "a second starter hit interrupts the wind-up")
 	var attacked_again := await _until(func(): return sand.visible or korrel.winding_up)
 	_check(korrel.sleeping and korrel.collision_layer == 0 and not attacked_again
 			and session.drowsiness == 20, "sleeping Korrel stays harmless and clears the path")

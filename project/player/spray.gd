@@ -9,6 +9,7 @@ var _time := LIFETIME
 var _impact := Vector3.ZERO
 var _normal := Vector3.ZERO
 var _start := Vector3.ZERO
+var _width := 1.0
 
 
 func _ready() -> void:
@@ -45,7 +46,8 @@ func _ready() -> void:
 	hide()
 
 
-func show_shot(start: Vector3, point: Vector3, normal: Vector3) -> void:
+func show_shot(start: Vector3, point: Vector3, normal: Vector3, strength: int) -> void:
+	_width = 0.54 if strength == 1 else 1.0
 	_start = start
 	_impact = point
 	_normal = normal
@@ -68,7 +70,7 @@ func advance(delta: float) -> void:
 	if _jet.visible:
 		_jet.position = (tail + _impact) * 0.5
 		_jet.basis = Basis(Quaternion(Vector3.UP, direction.normalized())).scaled_local(
-				Vector3(1.0, direction.length(), 1.0))
+				Vector3(_width, direction.length(), _width))
 	# Foam breaks off the stream as it travels towards the impact.
 	for i in FOAM:
 		var foam := _drops[DROPS + i]
@@ -76,13 +78,13 @@ func advance(delta: float) -> void:
 		var f := (i + 1.0) / (FOAM + 1)
 		var trail := lerpf(f * f, f, t)
 		foam.position = tail.lerp(_impact, trail)
-		foam.position += Vector3(cos(i * 2.4), sin(i * 2.4), 0.0) * (0.008 + 0.16 * trail) * (1.0 - t)
-		foam.scale = Vector3.ONE * (0.06 + 0.85 * trail) * (1.0 - t)
+		foam.position += Vector3(cos(i * 2.4), sin(i * 2.4), 0.0) * (0.008 + 0.16 * trail) * (1.0 - t) * _width
+		foam.scale = Vector3.ONE * (0.06 + 0.85 * trail) * (1.0 - t) * _width
 	for i in DROPS:
 		var drop := _drops[i]
 		drop.visible = not _normal.is_zero_approx()
 		if drop.visible:
 			var offset := Vector3(cos(i * 2.4), sin(i * 2.4), sin(i * 4.1))
 			var velocity := (offset.slide(_normal) + _normal * 0.65) * (3.2 + i % 4)
-			drop.position = _impact + velocity * _time + Vector3.DOWN * (4.9 * _time * _time)
-			drop.scale = Vector3.ONE * (1.0 - t) * (1.0 + i % 3 * 0.55)
+			drop.position = _impact + velocity * _time * _width + Vector3.DOWN * (4.9 * _time * _time)
+			drop.scale = Vector3.ONE * (1.0 - t) * (1.0 + i % 3 * 0.55) * _width

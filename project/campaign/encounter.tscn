@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://levels/refill.gd" id="4_vat"]
 [ext_resource type="Script" path="res://campaign/courtyard_objective.gd" id="5_goal"]
 [ext_resource type="Script" path="res://campaign/relic_view.gd" id="6_relic"]
+[ext_resource type="Script" path="res://campaign/blaster_pickup.gd" id="7_blaster"]
 
 [sub_resource type="BoxShape3D" id="StoreroomVolume"]
 size = Vector3(8.1, 2.58, 4.9)
@@ -18,6 +19,10 @@ script = ExtResource("1_guard")
 
 [node name="Sand" type="Node3D" parent="."]
 script = ExtResource("2_sand")
+
+[node name="Blaster" type="Node3D" parent="."]
+position = Vector3(2.34, 0.9, 3.55)
+script = ExtResource("7_blaster")
 
 [node name="Supplies" type="Node3D" parent="."]
 

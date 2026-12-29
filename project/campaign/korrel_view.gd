@@ -8,6 +8,7 @@ const HONEY := Color("ffcf41")
 var hand := Node3D.new()
 var _body := Node3D.new()
 var _sand := ShaderMaterial.new()
+var _wet := 0.0
 var _sphere := SphereMesh.new()
 var _palette := {}
 var _open := Node3D.new()
@@ -151,6 +152,11 @@ func pose(time: float, crouch: float, leap: float, warning: bool, holding: bool)
 	_sign.position.y = 2.2 - 0.48 * crouch + 0.057 * sin(time * 18.0)
 
 
+func dampen(fraction: float) -> void:
+	_wet = fraction
+	_sand.set_shader_parameter("wet", _wet)
+
+
 func doze() -> void:
 	_open.hide()
 	_pinch.hide()
@@ -164,7 +170,7 @@ func doze() -> void:
 func settle(time: float) -> void:
 	var t := smoothstep(0.0, 0.40, time)
 	var breathe := sin(time * 3.4)
-	_sand.set_shader_parameter("wet", t)
+	_sand.set_shader_parameter("wet", lerpf(_wet, 1.0, t))
 	_body.scale = Vector3.ONE.lerp(Vector3(1.32, 0.48 + breathe * 0.028, 1.16), t)
 	_crest.rotation.z = 0.93 * t
 	for side in 2:

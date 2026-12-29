@@ -1,6 +1,7 @@
 extends Control
 ## Read-only feedback from the local session.
-const CAPACITY := preload("res://player/water_pistol.gd").CAPACITY
+const Pistol := preload("res://player/water_pistol.gd")
+const CAPACITY := Pistol.CAPACITY
 const INK := Color("102b38")
 const PAPER := Color("fff7db")
 const ACCENT := Color("ffcd69")
@@ -19,6 +20,8 @@ var paused := false:
 		paused = value
 		queue_redraw()
 var _remaining := CAPACITY
+var _slot := Pistol.STARTER
+var _strength := 0
 var _drowsiness := 0.0
 var _reserve := -1
 var _near := false
@@ -51,6 +54,13 @@ func finish(result: Dictionary, totals: Dictionary) -> void:
 	_results = result
 	_totals = totals
 	queue_redraw()
+
+
+func show_weapon(slot: int, strength: int) -> void:
+	if slot != _slot or strength != _strength:
+		_slot = slot
+		_strength = strength
+		queue_redraw()
 
 
 func set_water(value: int) -> void:
@@ -119,7 +129,13 @@ func _meter(origin: Vector2, label: String, amount: String, fraction: float, tin
 
 func _gauges() -> void:
 	var p := Vector2(26, size.y - 143)
-	_panel(Rect2(p, Vector2(244, 117)))
+	_panel(Rect2(p - Vector2(0, 37), Vector2(244, 154)))
+	var tag := "1   Water pistol" if _slot == Pistol.STARTER else "2   Blaster"
+	draw_string(ThemeDB.fallback_font, p + Vector2(15, -11), tag,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, PAPER)
+	draw_string(ThemeDB.fallback_font, p + Vector2(149, -11), "SOAK  %d" % _strength,
+			HORIZONTAL_ALIGNMENT_RIGHT, 77, 15, SLEEP if _double > 0 else ACCENT)
+	draw_line(p + Vector2(15, 0), p + Vector2(228, 0), TRACK, 1.0)
 	var drop := p + Vector2(25, 37)
 	draw_circle(drop, 9.0, WATER, true, -1, true)
 	draw_colored_polygon([drop + Vector2(-8, -4), drop + Vector2(0, -18), drop + Vector2(8, -4)], WATER)
@@ -133,12 +149,12 @@ func _gauges() -> void:
 	_meter(p + Vector2(47, 81), "DROWSINESS", "%d%%" % floori(_drowsiness),
 			_drowsiness / 100.0, SLEEP)
 	if _shield > 0 or _double > 0:
-		_panel(Rect2(p - Vector2(0, 44), Vector2(244, 36)))
+		_panel(Rect2(p - Vector2(0, 81), Vector2(244, 36)))
 		if _shield > 0:
-			draw_string(ThemeDB.fallback_font, p + Vector2(15, -20), "SHELL   × %d" % _shield,
+			draw_string(ThemeDB.fallback_font, p + Vector2(15, -57), "SHELL   × %d" % _shield,
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ACCENT)
 		if _double > 0:
-			draw_string(ThemeDB.fallback_font, p + Vector2(143, -20), "2×   %ds" % _double,
+			draw_string(ThemeDB.fallback_font, p + Vector2(143, -57), "2×   %ds" % _double,
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SLEEP)
 
 
@@ -201,7 +217,9 @@ func _draw() -> void:
 		_line("Paused", center.y - 38, 48, PAPER)
 		_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump", center.y + 10, 18, PAPER)
 		_line("Left click   Fire     ·     Aim into the barrel, then press E to refill", center.y + 44, 18, PAPER)
-		_line("Click or press Esc to resume     ·     Q to quit", center.y + 106, 20, ACCENT)
+		if not _goal.is_empty():
+			_line("1   Water pistol      ·      2   Pressure blaster once found", center.y + 78, 18, PAPER)
+		_line("Click or press Esc to resume     ·     Q to quit", center.y + 133, 20, ACCENT)
 		return
 	_gauges()
 	if _drowsiness >= 100:
