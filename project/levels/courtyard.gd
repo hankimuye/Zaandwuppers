@@ -1,8 +1,8 @@
 @tool
 extends StaticBody3D
 ## A small, mode-independent practice yard. All dimensions in metres.
-const LEVEL_ID := &"courtyard"
-const REVISION := 3
+@export var level_id := &"courtyard"
+@export var revision := 3
 const Crate := preload("res://levels/wooden_crate.gd")
 const STONE := preload("res://levels/stone.gdshader")
 const SAND := Color("e2ad76")

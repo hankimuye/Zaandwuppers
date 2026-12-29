@@ -6,7 +6,6 @@ const Pistol := preload("res://player/water_pistol.gd")
 const Projectile := preload("res://player/water_projectile.gd")
 const Crate := preload("res://levels/wooden_crate.gd")
 const Barrel := preload("res://levels/refill.gd")
-const Encounter := preload("res://campaign/encounter.tscn")
 const Objective := preload("res://campaign/courtyard_objective.gd")
 const Guard := preload("res://campaign/sand_guard.gd")
 const Sandball := preload("res://campaign/sandball.gd")
@@ -24,6 +23,7 @@ const DOUBLE_SECONDS := 15.0
 const DROWSY_THRESHOLD := 90.0
 
 @export var play_encounter := true
+@export var encounter_scene: PackedScene = preload("res://campaign/encounter.tscn")
 @export var guard_roster: PackedScene = preload("res://campaign/korrels.tscn")
 
 @onready var player: Motor = $Player
@@ -71,7 +71,7 @@ var _jump := false
 func _ready() -> void:
 	_vats.append(station)
 	if play_encounter:
-		var encounter := Encounter.instantiate()
+		var encounter := encounter_scene.instantiate()
 		var roster := guard_roster.instantiate()
 		encounter.add_child(roster)
 		add_child(encounter)

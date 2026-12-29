@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://mixed_trial.tscn" id="1_mixed"]
+[ext_resource type="Script" path="res://levels/corner_courtyard.gd" id="2_yard"]
+[ext_resource type="PackedScene" path="res://campaign/corner_encounter.tscn" id="3_placements"]
+
+[node name="CornerTrial" instance=ExtResource("1_mixed")]
+encounter_scene = ExtResource("3_placements")
+
+[node name="Courtyard" parent="." index="0"]
+script = ExtResource("2_yard")
+level_id = &"courtyard_corner"
+revision = 1
+
+[node name="Refill" parent="Practice" index="0"]
+position = Vector3(0, 0, 4.95)
+rotation = Vector3(0, 0, 0)
+capacity = 6
+
+[node name="Yard" parent="Practice/Targets" index="0"]
+position = Vector3(8.9, 0, -2.8)
