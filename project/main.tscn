@@ -5,6 +5,11 @@
 [ext_resource type="Script" path="res://player/motor.gd" id="3_motor"]
 [ext_resource type="Script" path="res://player/overlay.gd" id="4_view"]
 
+[ext_resource type="Script" path="res://player/pistol_view.gd" id="5_pistol"]
+[ext_resource type="Script" path="res://levels/target.gd" id="6_disc"]
+[ext_resource type="Script" path="res://levels/refill.gd" id="7_station"]
+[ext_resource type="Script" path="res://player/spray.gd" id="8_spray"]
+
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.34
 height = 1.8
@@ -14,10 +19,30 @@ script = ExtResource("1_local")
 
 [node name="Courtyard" parent="." instance=ExtResource("2_yard")]
 
+[node name="Practice" type="Node3D" parent="."]
+
+[node name="Refill" type="StaticBody3D" parent="Practice"]
+position = Vector3(-3.2, 0, 3.75)
+rotation_degrees = Vector3(0, 30, 0)
+script = ExtResource("7_station")
+
+[node name="Targets" type="Node3D" parent="Practice"]
+
+[node name="Yard" type="StaticBody3D" parent="Practice/Targets"]
+position = Vector3(2.42, 0, -0.5)
+script = ExtResource("6_disc")
+
+[node name="Gallery" type="StaticBody3D" parent="Practice/Targets"]
+position = Vector3(-2.16, 3, -5.44)
+script = ExtResource("6_disc")
+
+[node name="Spray" type="Node3D" parent="."]
+script = ExtResource("8_spray")
+
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 0.01, 7.6)
 collision_layer = 4
-collision_mask = 1
+collision_mask = 3
 script = ExtResource("3_motor")
 
 [node name="Capsule" type="CollisionShape3D" parent="Player"]
@@ -28,8 +53,12 @@ shape = SubResource("Capsule_body")
 position = Vector3(0, 1.61, 0)
 current = true
 fov = 70.0
-near = 0.04
+near = 0.02
 far = 120.0
+
+[node name="PistolView" type="Node3D" parent="Player/Eyes"]
+scale = Vector3(0.3, 0.3, 0.3)
+script = ExtResource("5_pistol")
 
 [node name="Canvas" type="CanvasLayer" parent="."]
 

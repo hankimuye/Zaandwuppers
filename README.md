@@ -2,31 +2,48 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-03A · Playable movement courtyard**
+**Current step · ZA-03B · Water pistol practice**
 
-Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project uses Compatibility rendering and Jolt physics. It runs offline without Urk 1832 or add-ons. This round covers movement only.
+Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
+
+Aim for the red rings in the courtyard or on the gallery. A hit turns the rings aqua. Try shooting the post, a crate and open sky. Each accepted shot uses one unit of water. When the pistol runs dry, walk to the blue tank marked with a drop.
 
 | Action | Control |
 | --- | --- |
 | Move and look | WASD and mouse |
 | Run / jump | Hold Shift / press Space |
+| Fire one shot | Left click |
+| Fill the pistol | Press E within reach of the blue tank |
 | Pause and release the pointer | Escape or switch away from the window |
 | Resume / quit while paused | Click or Escape / Q |
 
-Climb the left stairs, cross the gallery, then drop into the courtyard. Walk under the beam between the blue banners and try jumping beneath it. The doors are scenery. The stair treads cover a continuous collision ramp. The practice yard has no weapons, enemies, scoring or network connections.
+The first settings for playtesting are 12 shots, a 0.20 second firing interval and a 20 m reach. Only the [shot rules](project/player/water_pistol.gd) decide where water lands. They check for cover from eye to muzzle and from muzzle to the aim point. The spray is visual. The refill needs a clear path to the tank. Pausing discards pending input. The resume click cannot fire.
+
+The practice targets and tank are separate from the shared courtyard. The doors are scenery. Enemies, scoring and LAN play are still to come.
 
 ### Verification
 
-- **Automated Linux.** Godot 4.8 stable `6b1d9928d` passed 15 movement and input checks. The focus test emits the window signal and checks that held movement and a queued jump are discarded. Previewed the scene using Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
-- **Mac mini M1 pending.** In one F5 session, check mouse capture and look, walking and running on the stairs, jump clearance under the beam, and switching away while running. On return, resume and confirm that the player stays still until fresh input.
+**Automated Linux · Godot 4.8 stable `6b1d9928d`**
 
-Run the [focused checks](tests/courtyard.gd) from the repository root with Godot 4.8 available as `godot`.
+| Checks | Passed | Scope |
+| --- | ---: | --- |
+| [Practice](tests/practice.gd) | 13 | Press-time aim, hit and miss feedback, rapid clicks, empty water supply, focus, refill distance and cover, stale round and life |
+| [Two local actors](tests/cover.gd) | 8 | Clear shot, duplicate after cooldown, near and downrange cover with a clear camera view, repeated in both directions |
+| [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
+
+The focus test emits the window signal. The two actors use local physics without networking. The courtyard was also rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**Manual Mac mini M1 check pending.** Shoot both targets and try a close corner. Confirm the empty pistol stops firing, then refill with E. Switch away while holding the mouse button and check that resuming takes a fresh press to fire. Check mouse capture, the stairs and low beam in the same visit.
+
+Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/practice.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/cover.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd"
 ```
 
-[ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds). The owner approved the design and plan on 29 December 2026 and authorised ZA-03A. ZA-03B covers water, cover and refilling and awaits separate authorisation.
+[ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds). ZA-03C introduces a single Korrel and awaits authorisation.
 
 ### Source of the movement rules
 
