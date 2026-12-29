@@ -138,7 +138,7 @@ func _run() -> void:
 			and probe.fire(2, 2, 1, Basis.IDENTITY).status == "rejected" and probe.water == full,
 			"wrong round or previous life cannot spend water")
 	var miss := probe.fire(2, 3, 1, session.eyes.global_basis)
-	_check(miss.status == "shot" and miss.collider == null and probe.water == full - 1,
+	_check(miss.status == "shot" and miss.streams[0].collider == null and probe.water == full - 1,
 			"clear sky has no collider")
 	# Put the station and player on opposite sides of the physical storeroom wall.
 	session.station.position = Vector3(3.36, 0, -6.5)

@@ -2,13 +2,18 @@ extends RefCounted
 ## One session-owned water supply per actor life. Queries run on physics ticks.
 ## The first visible water surface determines the source for this dip.
 const CAPACITY := 12
-const INTERVAL := 0.20
 const STARTER := 1
 const BLASTER := 2
+const TWIN := 3
+const HALF_GAP := 0.064
+const DIP_SCALE := 1.15
+const TWIN_DIP := Vector3(-0.46, 0.58, 0.0)
+const FAN_ANGLES := [12.0, 6.0, 0.0]
 # Soak per hit is independent of the amount of water spent.
 const WEAPONS := {
-	STARTER: {"strength": 1, "cost": 1, "reach": 10.0},
-	BLASTER: {"strength": 2, "cost": 2, "reach": 20.0},
+	STARTER: {"strength": 1, "cost": 1, "reach": 10.0, "interval": 0.20},
+	BLASTER: {"strength": 2, "cost": 2, "reach": 20.0, "interval": 0.20},
+	TWIN: {"strength": 2, "cost": 3, "reach": 6.0, "interval": 0.65},
 }
 const Barrel := preload("res://levels/refill.gd")
 const DIP_REACH := 1.48
@@ -19,7 +24,7 @@ const SOLIDS := 1 | 2 | 4  # Architecture, practice targets, actors.
 
 var water := CAPACITY
 var slot := STARTER
-var has_blaster := false
+var _owned := {STARTER: true}
 var dip := 0.0
 var tip_local := MUZZLE
 var submerged := false
@@ -60,16 +65,22 @@ func _valid_aim(aim: Basis) -> bool:
 			and aim.is_equal_approx(aim.orthonormalized())
 
 
-func collect_blaster() -> void:
-	has_blaster = true
+func owns(weapon: int) -> bool:
+	return _owned.has(weapon)
+
+
+func collect_weapon(weapon: int) -> void:
+	if not WEAPONS.has(weapon) or owns(weapon):
+		return
+	_owned[weapon] = true
 	if dip == 0.0:
-		slot = BLASTER
+		slot = weapon
 
 
 func select_weapon(round_id: int, life_id: int, sequence: int, requested: int) -> bool:
 	if not _new_action(round_id, life_id, sequence) or dip > 0.0:
 		return false
-	if requested != STARTER and not (requested == BLASTER and has_blaster):
+	if not owns(requested):
 		return false
 	slot = requested
 	return true
@@ -85,24 +96,51 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 		return {"status": "empty"}
 
 	water -= weapon.cost
-	_delay = INTERVAL
+	_delay = weapon.interval
 	var eye := _actor.global_position + EYE
-	var muzzle := eye + aim * MUZZLE
-	# Stop even when the barrel itself would extend through a wall.
-	var hit := _ray(eye, muzzle)
-	var point: Vector3
-	if hit.is_empty():
-		var limit: Vector3 = eye - aim.z * weapon.reach
+	var streams: Array[Dictionary] = []
+	if slot == TWIN:
+		for side in [-1, 1]:
+			streams.append(_stream(eye, aim, weapon.reach, side))
+	else:
+		streams.append(_stream(eye, aim, weapon.reach, 0))
+	return {"status": "shot", "strength": weapon.strength, "streams": streams}
+
+
+func _impact(hit: Dictionary, fallback: Vector3) -> Dictionary:
+	return {"point": hit.get("position", fallback), "collider": hit.get("collider"),
+			"normal": hit.get("normal", Vector3.ZERO)}
+
+
+func _stream(eye: Vector3, aim: Basis, reach: float, side: int) -> Dictionary:
+	var muzzle := eye + aim * (MUZZLE + Vector3.RIGHT * (HALF_GAP * side))
+	var blocked := _ray(eye, muzzle)
+	if not blocked.is_empty():
+		return _impact(blocked, muzzle)
+
+	# Each barrel can wet one target. Use the outer trace for spray on a miss.
+	var outer := {}
+	for angle in FAN_ANGLES if side != 0 else [0.0]:
+		var direction := -aim.z.rotated(aim.y, -side * deg_to_rad(angle))
+		var limit := eye + direction * reach
 		var sight := _ray(eye, limit)
-		point = sight.get("position", limit)
-		# Cross the chosen surface by 2 mm to include an endpoint hit in Jolt.
+		var point: Vector3 = sight.get("position", limit)
 		if not sight.is_empty():
+			# Cross the sighted surface by 2 mm for Jolt endpoint contacts.
 			point += muzzle.direction_to(point) * 0.002
-		hit = _ray(muzzle, point)
-	return {
-		"status": "shot", "strength": weapon.strength, "point": hit.get("position", point),
-		"collider": hit.get("collider"), "normal": hit.get("normal", Vector3.ZERO)
-	}
+		var hit := _ray(muzzle, point)
+		if outer.is_empty():
+			outer = _impact(hit, point)
+		if not hit.is_empty() and hit.collider.collision_layer & (2 | 4):
+			return _impact(hit, point)
+	return outer
+
+
+func _tips_inside(barrel: Barrel, center: Vector3, aim: Basis) -> bool:
+	if slot != TWIN:
+		return barrel.contains_tip(center)
+	var offset := aim * Basis.from_euler(TWIN_DIP).x * (HALF_GAP * DIP_SCALE)
+	return barrel.contains_tip(center - offset) and barrel.contains_tip(center + offset)
 
 
 func _water_contact(aim: Basis) -> Dictionary:
@@ -116,7 +154,7 @@ func _water_contact(aim: Basis) -> Dictionary:
 	if absf(barrel.to_local(hit.position).y - barrel.water_y) > 0.005:
 		return {}
 	var tip: Vector3 = hit.position + aim.x * 0.07 + Vector3.DOWN * 0.045
-	if not barrel.contains_tip(tip):
+	if not _tips_inside(barrel, tip, aim):
 		return {}
 	return {"source": barrel, "tip": aim.transposed() * (tip - eye)}
 
@@ -140,7 +178,7 @@ func refill(round_id: int, life_id: int, sequence: int, aim: Basis) -> int:
 		return 0
 	# A press cannot use the previous vat's dip to draw from a different one.
 	var tip := _actor.global_position + EYE + aim * tip_local
-	if _water_contact(aim).get("source") != source or not source.contains_tip(tip):
+	if _water_contact(aim).get("source") != source or not _tips_inside(source, tip, aim):
 		return 0
 	var amount := source.take_water(CAPACITY - water)
 	water += amount

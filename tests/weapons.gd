@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise both guns in one live courtyard attempt.
+## Exercise the water pistol and pressure blaster in one live courtyard attempt.
 var failures := 0
 var session
 
@@ -48,7 +48,7 @@ func _run() -> void:
 	var spawn: Vector3 = session.player.position
 	var gallery: Node3D = session.get_node("Practice/Targets/Gallery")
 	await _press(KEY_2)
-	_check(pistol.slot == 1 and not pistol.has_blaster and session.blaster.visible,
+	_check(pistol.slot == 1 and not pistol.owns(2) and session.blaster.visible,
 			"the blaster must be collected before selection")
 	session.eyes.look_at(gallery.global_position + Vector3.UP * 1.61)
 	await _fire()
@@ -56,7 +56,7 @@ func _run() -> void:
 
 	session.player.position = session.blaster.global_position - Vector3.UP * 0.89
 	await _ticks(14)
-	_check(pistol.slot == 2 and pistol.has_blaster and not session.blaster.visible and pistol.water == 11,
+	_check(pistol.slot == 2 and pistol.owns(2) and not session.blaster.visible and pistol.water == 11,
 			"the pickup equips the blaster without adding water")
 	session.player.position = spawn
 	await _ticks(3)
@@ -67,9 +67,9 @@ func _run() -> void:
 	_check(pistol.slot == 1 and pistol.water == 9, "switching guns cannot bypass the firing interval")
 	await _ticks(12)
 	await _press(KEY_2)
-	session.eyes.look_at(session.korrel.global_position + Vector3.UP * 0.85)
+	session.eyes.look_at(session.korrels[0].global_position + Vector3.UP * 0.85)
 	await _fire()
-	_check(session.korrel.sleeping and session.objective.results().kills == 1 and pistol.water == 7,
+	_check(session.korrels[0].sleeping and session.objective.results().kills == 1 and pistol.water == 7,
 			"one unboosted blaster shot puts the Korrel to sleep")
 
 	session.eyes.rotation.x = 1.0
@@ -109,7 +109,7 @@ func _run() -> void:
 	await _press(KEY_R)
 	await _ticks(4)
 	session = current_scene
-	_check(session.pistol.slot == 1 and not session.pistol.has_blaster and session.blaster.visible
+	_check(session.pistol.slot == 1 and not session.pistol.owns(2) and session.blaster.visible
 			and session.pistol.water == 12, "replay restores the pickup and the starter loadout")
 	print("ZA-04C weapon failures: ", failures)
 	quit(0 if failures == 0 else 1)

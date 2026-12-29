@@ -62,7 +62,8 @@ func _run() -> void:
 	change_scene_to_file("res://main.tscn")
 	await scene_changed
 	session = current_scene
-	session.korrel.soak(session.korrel.SOAK_REQUIRED)  # Isolate supplies from incoming sand.
+	for korrel in session.korrels:  # Isolate supplies from incoming sand.
+		korrel.soak(korrel.SOAK_REQUIRED)
 	var vats: Node = session.get_node("Encounter/Vats")
 	var small = vats.get_node("Small")
 	var medium = vats.get_node("Medium")

@@ -7,23 +7,27 @@ const Gate := preload("res://levels/exit_gate.gd")
 
 var has_key := false
 var complete := false
-var _soaked := false
+@onready var _roster := $"../Korrels".get_children()
+var _soaked := 0
 var _discovered := false
 var _collected := {}
 
 
 func results() -> Dictionary:
-	return {"kills": int(_soaked), "secrets": int(_discovered), "treasure": _collected.size()}
+	return {"kills": _soaked, "secrets": int(_discovered), "treasure": _collected.size()}
 
 
 func totals() -> Dictionary:
-	return {"kills": 1, "secrets": 1, "treasure": _treasures.size()}
+	return {"kills": _roster.size(), "secrets": 1, "treasure": _treasures.size()}
 
 
-func advance(delta: float, previous: Vector3, feet: Vector3, soaked: bool, gate: Gate) -> String:
+func advance(delta: float, previous: Vector3, feet: Vector3, gate: Gate) -> String:
 	if complete:
 		return ""
-	_soaked = soaked
+	_soaked = 0
+	for guard in _roster:
+		if guard.sleeping:
+			_soaked += 1
 	var message := ""
 	var center := feet + Vector3.UP * 0.90
 	if not has_key:

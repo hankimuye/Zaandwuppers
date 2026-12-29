@@ -54,6 +54,10 @@ weapon_2={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":50)]
 }
+weapon_3={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":51)]
+}
 use={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":69)]

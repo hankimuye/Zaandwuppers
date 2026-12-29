@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## A single guard at the foot of the stairs. The session advances the whole fight.
+## Each guard owns one pinch in flight. The session advances the whole fight.
 const Model := preload("res://campaign/korrel_view.gd")
 const Sand := preload("res://campaign/sand.gd")
 const WARNING := 0.94
@@ -8,6 +8,8 @@ const RELEASE := 0.34
 const REST := 1.58
 const SOAK_REQUIRED := 2
 
+@export var notice_range := 0.0
+var sand := Sand.new()
 var sleeping := false
 var winding_up := false
 @onready var _floor := position.y
@@ -19,6 +21,8 @@ var _collider := CollisionShape3D.new()
 
 
 func _ready() -> void:
+	add_child(sand)
+	sand.top_level = true
 	collision_layer = 4
 	collision_mask = 1 | 2 | 4
 	_shape.radius = 0.56
@@ -37,6 +41,7 @@ func soak(amount: int) -> void:
 		_model.dampen(float(_soak) / SOAK_REQUIRED)
 		return
 	sleeping = true
+	sand.hide()
 	winding_up = false
 	_time = 0.0
 	collision_layer = 0
@@ -49,7 +54,7 @@ func _clear(from: Vector3, to: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
-func advance(delta: float, player: CharacterBody3D, sand: Sand) -> void:
+func advance(delta: float, player: CharacterBody3D) -> void:
 	if sleeping:
 		_time += delta
 		position.y = move_toward(position.y, _floor, 4.5 * delta)
@@ -62,7 +67,8 @@ func advance(delta: float, player: CharacterBody3D, sand: Sand) -> void:
 	var before := _time
 	_time += delta
 	if before < REST and _time >= REST:
-		if sand.visible or not _clear(global_position + Vector3.UP, aim):
+		var distant := notice_range > 0.0 and offset.length() > notice_range
+		if distant or sand.visible or not _clear(global_position + Vector3.UP, aim):
 			_time = REST - 0.2
 	winding_up = _time >= REST and _time < REST + WARNING
 	var wind := clampf((_time - REST) / WARNING, 0.0, 1.0)

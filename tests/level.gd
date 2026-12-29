@@ -87,28 +87,30 @@ func _run() -> void:
 
 	await _replay()
 	_check(not session.objective.has_key and not session.objective.complete, "replay clears the key and finish")
-	session.eyes.look_at(session.korrel.position + Vector3.UP * 0.85)
-	for shot in 2:
-		var click := InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
-		click.pressed = true
-		root.push_input(click)
-		click.pressed = false
-		root.push_input(click)
-		await _ticks(14 if shot == 0 else 3)
+	for korrel in session.korrels:
+		session.eyes.look_at(korrel.position + Vector3.UP * 0.85)
+		for shot in 2:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = true
+			root.push_input(click)
+			click.pressed = false
+			root.push_input(click)
+			await _ticks(14)
 	await _place(0, 0, -7)
-	_check(not session.objective.has_key and not session.objective.complete and _score(1, 1, 0),
+	_check(not session.objective.has_key and not session.objective.complete and _score(2, 1, 0),
 			"the room below the key counts one secret without unlocking the gate")
 	await _place(-2, 0, -7)
 	await _place(0, 0, -3)
 	await _place(-2, 0, -7)
-	_check(_score(1, 1, 1), "revisiting the room and first treasure awards neither twice")
+	_check(_score(2, 1, 1), "revisiting the room and first treasure awards neither twice")
 	await _place(2, 0, -8.2)
 	await _place(0, 3, -7)
 	await _ticks(70)
 	await _place(0, 0, 8)
 	await _walk_to_exit()
-	_check(session.objective.complete and _score(1, 1, 2) and not session.pistol.has_blaster,
+	_check(session.objective.complete and _score(2, 1, 2)
+			and not session.pistol.owns(2) and not session.pistol.owns(3),
 			"starter-only finish retains all three independent totals")
 	await _replay()
 	await _walk_to_exit()

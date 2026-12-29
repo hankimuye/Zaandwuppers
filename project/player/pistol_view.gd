@@ -1,8 +1,9 @@
 extends Node3D
-## Both camera models share the same contact point in the water.
+## A shared grip moves each weapon to the accepted dip point.
 const Pistol := preload("res://player/water_pistol.gd")
 const Starter := preload("res://player/starter.gd")
 const Blaster := preload("res://player/blaster.gd")
+const Twin := preload("res://player/twin.gd")
 const MUZZLE := Pistol.MUZZLE
 const SEAL := Blaster.SEAL
 const BLUE := Blaster.BLUE
@@ -13,6 +14,7 @@ var _body := Node3D.new()
 var _hand := Node3D.new()
 var _starter := Starter.new()
 var _blaster := Blaster.new()
+var _twin := Twin.new()
 var _paint := {}
 var _recoil := 0.0
 var _angle := Vector3.ZERO
@@ -22,6 +24,7 @@ func _ready() -> void:
 	add_child(_body)
 	_body.add_child(_starter)
 	_body.add_child(_blaster)
+	_body.add_child(_twin)
 	_body.add_child(_hand)
 	_body.position = MUZZLE
 	_body.scale = Vector3.ONE * 0.84
@@ -32,10 +35,13 @@ func _ready() -> void:
 func equip(slot: int) -> void:
 	var small := slot == Pistol.STARTER
 	_starter.visible = small
-	_blaster.visible = not small
+	_blaster.visible = slot == Pistol.BLASTER
+	_twin.visible = slot == Pistol.TWIN
 	_hand.scale = Vector3.ONE * (0.78 if small else 1.0)
 	_hand.position = Vector3(0, -0.014, -0.010) if small else Vector3.ZERO
 	_angle = Vector3(0.07, 0.44, -0.08) if small else Vector3(0.16, 0.19, 0.0)
+	if _twin.visible:
+		_angle = Vector3(0.19, 0.04, -0.12)
 	_body.rotation = _angle
 	_recoil = 0.0
 
@@ -75,6 +81,12 @@ func _pad(at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:
 func set_fill(fraction: float) -> void:
 	_starter.set_fill(fraction)
 	_blaster.set_fill(fraction)
+	_twin.set_fill(fraction)
+
+
+func nozzle(index: int) -> Vector3:
+	var side := 2 * index - 1 if _twin.visible else 0
+	return _body.to_global(Vector3.RIGHT * Pistol.HALF_GAP * side)
 
 
 func kick() -> void:
@@ -88,8 +100,9 @@ func advance(delta: float, dip: float, tip: Vector3) -> void:
 	# The ordinary view uses a shrunken model to clear walls. At full reach the
 	# rendered nozzle and the contact point in the water must occupy the same spot.
 	_body.position = rest.lerp(tip / scale, t) + Vector3.UP * sin(PI * t) * 0.46
-	_body.rotation = _angle.lerp(Vector3(-0.46, 0.72, -0.12), t)
-	_body.scale = Vector3.ONE * lerpf(0.84, 1.15 / scale.x, t)
+	var lowered := Pistol.TWIN_DIP if _twin.visible else Vector3(-0.46, 0.72, -0.12)
+	_body.rotation = _angle.lerp(lowered, t)
+	_body.scale = Vector3.ONE * lerpf(0.84, Pistol.DIP_SCALE / scale.x, t)
 
 
 func _material(tint: Color) -> StandardMaterial3D:

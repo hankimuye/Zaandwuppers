@@ -39,6 +39,9 @@ script = ExtResource("6_disc")
 [node name="Spray" type="Node3D" parent="."]
 script = ExtResource("8_spray")
 
+[node name="SecondSpray" type="Node3D" parent="."]
+script = ExtResource("8_spray")
+
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 0.01, 7.6)
 collision_layer = 4

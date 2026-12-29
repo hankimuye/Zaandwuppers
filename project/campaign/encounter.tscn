@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://campaign/korrel.gd" id="1_guard"]
-[ext_resource type="Script" path="res://campaign/sand.gd" id="2_sand"]
 [ext_resource type="Script" path="res://campaign/pickup.gd" id="3_item"]
 [ext_resource type="Script" path="res://levels/refill.gd" id="4_vat"]
 [ext_resource type="Script" path="res://campaign/courtyard_objective.gd" id="5_goal"]
@@ -13,12 +12,21 @@ size = Vector3(8.1, 2.58, 4.9)
 
 [node name="Encounter" type="Node3D"]
 
-[node name="Korrel" type="CharacterBody3D" parent="."]
+[node name="Korrels" type="Node3D" parent="."]
+
+[node name="Korrel" type="CharacterBody3D" parent="Korrels"]
 position = Vector3(-1.15, 0, 0.55)
 script = ExtResource("1_guard")
 
-[node name="Sand" type="Node3D" parent="."]
-script = ExtResource("2_sand")
+[node name="Lookout" type="CharacterBody3D" parent="Korrels"]
+position = Vector3(0.65, 0, 0.55)
+script = ExtResource("1_guard")
+notice_range = 5.0
+
+[node name="Twin" type="Node3D" parent="."]
+position = Vector3(-0.25, 0.9, 5.40)
+script = ExtResource("7_blaster")
+twin = true
 
 [node name="Blaster" type="Node3D" parent="."]
 position = Vector3(2.34, 0.9, 3.55)
@@ -42,7 +50,7 @@ script = ExtResource("3_item")
 tier = 3
 
 [node name="Double" type="Node3D" parent="Supplies"]
-position = Vector3(0.61, 0.74, 3.55)
+position = Vector3(1.4, 0.74, 2.7)
 script = ExtResource("3_item")
 
 [node name="Drink20" type="Node3D" parent="Supplies"]
