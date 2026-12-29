@@ -2,11 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04O · Four gateways and five levels per world**
+**Current step · ZA-04P · Save and resume the castle campaign**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
 
-**Try the four gateways.** Open [gateway_trial.tscn](project/gateway_trial.tscn) and press **F6**. The trial begins in the entrance hall with the Sand Kingdom open. Press **Enter** for 1-1. In each courtyard, take the golden key upstairs and leave through the gate behind the starting point. Kills, secrets and treasure are optional.
+**Try a checkpoint.** Open [gateway_trial.tscn](project/gateway_trial.tscn) and press **F6**. Press **Enter** to start 1-1 or resume the highlighted level. Take the golden key upstairs and leave through the gate behind the starting point. Kills, secrets and treasure are optional.
+
+When the scorecard says **SAVED**, press **Q** and run the scene again. The hall selects your next level. Press **Enter** to resume with the equipment shown on the scorecard. Returning from an unfinished attempt restores the same entrance. Replays leave the checkpoint alone.
+
+**If a save fails**, press **T** on the scorecard to try saving the same result again. **Q** leaves without retrying. The trial keeps two alternating files. If one is damaged, the hall reports recovery from the intact copy. You may have to repeat a level. If neither file can be used or a save is incompatible, the hall keeps the files and offers **T** to retry loading. A missing pair starts a new campaign.
 
 | Where | Controls |
 | --- | --- |
@@ -17,7 +21,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable. The pro
 
 For a quick comparison, take the rocket launcher in 1-1 and select **6** before leaving. In 1-2 you keep your weapons, remaining shield and waterpack. The tank has at least six units and drowsiness is capped at 50%. Keys, scores and double damage reset. Press **H** after 1-4 to see World 2 still locked. Finish 1-5, press **Enter** and watch the Underground Labyrinth open. Enter 2-1 fully awake with just a full pistol.
 
-Each world uses the same five test encounters in order — two Korrels, a Zaandkieper, the mixed pair, a Zaandskipper and the pair behind cover. They stand in for the 20 campaign levels. Finishing 4-5 leaves all four worlds available for replay. **Closing the trial clears progress.** The island, final boss and disk saves remain future work. **F5** still runs the original courtyard.
+Each world uses the same five test encounters in order — two Korrels, a Zaandkieper, the mixed pair, a Zaandskipper and the pair behind cover. They stand in for the 20 campaign levels. Finishing 4-5 leaves all four worlds available for replay. The island and final boss remain future work. **F5** still runs the original courtyard. Only the four-gateway trial uses the local campaign save.
 
 ### Earlier trials
 
@@ -179,7 +183,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [World gateways](tests/gateways.gd) | 28 | All 20 exits, denied skips, pause, gear, retry, replay, optional scores, door movement, final hall and new run |
+| [Campaign checkpoints](tests/campaign_save.gd) | 23 | Exact equipment, stale writes, truncated files, recovery, incompatible campaigns and invalid data |
+| [World gateways](tests/gateways.gd) | 37 | All 20 exits, pause, retry, replay, failed writes, door movement, relaunch, fallback and restored files |
 | [Level progression](tests/progression.gd) | 14 | Both entry choices, score and key reset, limits, HUD and held gun, pickups, retry, replay and new run |
 | [Courtyard corners](tests/corner.gd) | 15 | Layout, protected start, independent approaches, retreat under fire, splash protection, limited refill, pistol finish and retry |
 | [Rocket and bomb jumps](tests/rocket_jump.gd) | 18 | Height, angular push, cost, pause, landing on wet cover, ceiling and courtyard boundary |
@@ -212,6 +217,10 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
 The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. An earlier ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. For ZA-04F.1 an input-only run at 60 fps used four jets to soak both guards and eight to sweep the wall in both directions. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**ZA-04P · Linux relaunch.** Separate Godot processes used the same temporary user folder. After a five-level input run, the next process opened the hall at 2-1. The player entered with just a full pistol, zero reserve, no shield and 0% drowsiness. The gateway and checkpoint tests use fresh random adventure IDs, isolated from the player's campaign.
+
+**ZA-04P · Manual Mac mini M1 check pending.** Quit on a saved scorecard, reopen the scene and compare the held weapon and HUD with the preview. Repeat at a world boundary. Replay an earlier level and verify that another launch still highlights the next required level.
 
 **ZA-04O · Linux playthrough.** A scripted player ran all five Sand Kingdom encounters using movement, look, jump and keyboard controls. Every exit counted with all optional scores at zero. The second world began with slot 1, 12 water, no shield and 0% drowsiness. A separate automated test earned perfect scores at 1-4 and confirmed the second gateway stayed locked.
 
@@ -286,6 +295,7 @@ The practice and movement checks run with the encounter disabled. The encounter 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/campaign_save.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/gateways.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/progression.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/corner.gd"
@@ -321,7 +331,13 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-04P.** Save the next required level and its entrance equipment locally. Test quitting and resuming across a world boundary, replay isolation and recovery from a failed save.
+**Proposed next · ZA-05A.** Connect one host and one guest on a local network. Verify the shared courtyard revision and equal pistol starts before adding match scoring.
+
+### Campaign save storage
+
+The [gateway controller](project/campaign/gateway_trial.gd) uses one [campaign checkpoint](project/campaign/campaign_save.gd) in the game's own user folder. The two files are `save_a.json` and `save_b.json` under `user://adventures/a9d303d61ca100c149be4207d69c34d0/`. Keep both together when making a backup. The checkpoint stores the last required exit and next entrance gear. It does not record live combat or the player's position.
+
+The [slot store](project/campaign/slot_store.gd) is identical to [Urk 1832 at dbeff4b](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/framework/persistence/slot_store.gd). Its [original 26 checks](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/persistence/run_slots.gd) passed in a temporary Linux user folder with only the preload path adjusted. The campaign revision is specific to these courtyard trials.
 
 ### Source of the movement rules
 

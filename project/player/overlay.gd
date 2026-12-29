@@ -53,6 +53,8 @@ var level_code := ""
 var result_title := "Level complete"
 var gateway_news := ""
 var next_level := ""
+var saved := false
+var save_error := ""
 
 
 func encounter(shield: int, seconds: int) -> void:
@@ -360,7 +362,9 @@ func _scorecard(center: Vector2) -> void:
 		title = "1 / 2     ·     OPEN COURTYARD" if offer else "2 / 2     ·     COURTYARD CORNERS"
 	elif not level_code.is_empty():
 		title = "S A N D C A S T L E      ·      " + level_code
-	_line(title, center.y - 150, 15, ACCENT)
+		if saved:
+			title += "      ·      SAVED"
+	_line(title, center.y - 150, 15, PACK if saved else ACCENT)
 	_line("Trial complete" if trial_stage == 2 else result_title, center.y - 95, 40, PAPER)
 	var names := {"kills": "Kills", "secrets": "Secrets found", "treasure": "Treasure found"}
 	var y := center.y - 38
@@ -379,7 +383,11 @@ func _scorecard(center: Vector2) -> void:
 		if count > 0:
 			draw_line(start, start + Vector2.RIGHT * 424 * fraction, Color("6ce6d0"), 5)
 		y += 60
-	if offer:
+	if not save_error.is_empty():
+		var message := "Save failed" if save_error != "SAVE_STALE" else "Save changed in another session"
+		_line(message, center.y + 131, 20, ACCENT)
+		_line("T   Retry save      ·      Q   Quit without saving", center.y + 169, 18, PAPER)
+	elif offer:
 		_next_level(center)
 	elif not level_code.is_empty():
 		_line(gateway_news, center.y + 131, 19, PACK)

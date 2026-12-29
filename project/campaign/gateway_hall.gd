@@ -11,6 +11,8 @@ const AQUA := Color("5ce7d4")
 var route := Route.new()
 var selected := 1
 var new_gate := 0
+var load_error := ""
+var recovered := false
 var _opening: Gate
 var _notice := ""
 @onready var _panel: Control = $Panel
@@ -137,11 +139,24 @@ func _draw_panel() -> void:
 			if slot == selected:
 				_panel.draw_circle(at, 11, SUN, false, 3, true)
 	_panel.draw_rect(Rect2(0, 640, 1280, 80), Color("071925"))
-	var action := "Replay" if selected <= route.completed else "Enter"
+	if not load_error.is_empty():
+		var reason := "Cannot read the checkpoint"
+		if load_error == "SAVE_UNSUPPORTED":
+			reason = "This checkpoint needs another version"
+		elif load_error in ["SAVE_DAMAGED", "SAVE_GEAR", "SAVE_LEVEL"]:
+			reason = "No usable checkpoint found"
+		_text(640, 669, reason + "    ·    Files kept", 21, SUN)
+		_text(640, 701, "T   Try loading again      ·      Q   Quit", 17, PAPER)
+		return
+	var action := "Resume" if route.completed else "Enter"
+	if selected <= route.completed:
+		action = "Replay"
 	var prompt := "%s level %s" % [action, Route.code(selected)]
 	if route.completed == Route.TOTAL:
 		prompt = "All four worlds complete    ·    " + prompt
 	if not _notice.is_empty():
 		prompt = _notice + "    ·    " + prompt
+	elif recovered:
+		prompt = "Recovered from backup    ·    " + prompt
 	_text(640, 669, prompt, 21, SUN)
 	_text(640, 701, "1 – 4   World      ·      ↑ ↓   Level      ·      Enter   Play      ·      Q   Quit", 17, PAPER)
