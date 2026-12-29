@@ -51,6 +51,8 @@ var trial_stage := 0
 var gear_summary := ""
 var level_code := ""
 @export var trial_name := "COURTYARD"
+@export var key_hint := "Find the key upstairs"
+@export var exit_hint := "Exit by the starting gate"
 var result_title := "Level complete"
 var gateway_news := ""
 var next_level := ""
@@ -68,7 +70,7 @@ func encounter(shield: int, seconds: int) -> void:
 func show_goal(has_key: bool) -> void:
 	if _goal.is_empty() or has_key != _has_key:
 		_has_key = has_key
-		_goal = "Exit by the starting gate" if has_key else "Find the key upstairs"
+		_goal = exit_hint if has_key else key_hint
 		queue_redraw()
 
 

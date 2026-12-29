@@ -1,0 +1,302 @@
+extends SceneTree
+## Continuous live routes. Send only ordinary keyboard and mouse events to the session.
+var game
+var player: CharacterBody3D
+var eyes: Camera3D
+var ticks := 0
+var fired := 0
+var throws := 0
+var distance := 0.0
+var peak := 0
+var last_sand := {}
+var failed := false
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _key(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = down
+	root.push_input(event)
+
+
+func _click() -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		root.push_input(event)
+	fired += 1
+
+
+func _check(ok: bool, label: String) -> void:
+	if not ok:
+		failed = true
+		print("FAIL ", label, " at ", player.position, " water ", game.pistol.available())
+		quit(1)
+
+
+func _wait(count: int) -> void:
+	for i in count:
+		var previous := player.position
+		await physics_frame
+		distance += previous.distance_to(player.position)
+		ticks += 1
+		peak = maxi(peak, int(game.drowsiness))
+		for g in game.guards:
+			if g.sand.visible and not last_sand.get(g, false):
+				throws += 1
+			last_sand[g] = g.sand.visible
+		_check(peak < 100 and not game.paused, "stay awake and active")
+
+
+func _turn(toward: Vector3, pitch: float) -> void:
+	var yaw := atan2(-toward.x, -toward.z)
+	var change := Vector2(angle_difference(player.rotation.y, yaw), pitch - eyes.rotation.x)
+	var steps := maxi(1, ceili(change.length() * 21.0))
+	for i in steps:
+		var mouse := InputEventMouseMotion.new()
+		var weight := smoothstep(0.0, steps, i + 1.0) - smoothstep(0.0, steps, i)
+		mouse.screen_relative = -change * weight / game.SENSITIVITY
+		root.push_input(mouse)
+		await _wait(1)
+
+
+func _aim(at: Vector3) -> void:
+	var delta := at - eyes.global_position
+	await _turn(delta, asin(delta.normalized().y))
+
+
+func _go(x: float, z: float, pitch := -0.045) -> void:
+	var to := Vector3(x, player.position.y, z) - player.position
+	await _turn(to, pitch)
+	_key(KEY_SHIFT, true)
+	_key(KEY_W, true)
+	var heading := to.normalized()
+	var goal := player.position + to
+	for i in range(ceili(to.length() * 13) + 90):
+		if (goal - player.position).dot(heading) < 0.45 or game.objective.complete:
+			break
+		await _wait(1)
+	_key(KEY_W, false)
+	_key(KEY_SHIFT, false)
+	await _wait(8)
+	var gap := Vector2(x - player.position.x, z - player.position.z)
+	_check(gap.length() < 0.65 or game.objective.complete, "reach %.1f,%.1f" % [x, z])
+
+
+func _fight(id: String, delay := 12) -> void:
+	var guard = game.get_node("Encounter/Guards/" + id)
+	await _aim(guard.splash_center())
+	await _wait(delay)
+	for i in 3:
+		if guard.sleeping:
+			break
+		await _aim(guard.splash_center())
+		_click()
+		await _wait(22)
+	_check(guard.sleeping, "soak " + id)
+	print("%.1f s  " % (ticks / 60.0), id, "  water ", game.pistol.available(),
+			"  drowsy ", game.drowsiness, " throws ", throws)
+
+
+func _refill(vat: Node3D) -> void:
+	await _aim(vat.global_position + Vector3.UP * vat.water_y)
+	await _wait(29)
+	var before: int = game.pistol.water
+	_key(KEY_E, true)
+	_key(KEY_E, false)
+	await _wait(22)
+	_check(game.pistol.water > before, "dip and refill " + vat.name)
+	print(vat.name, "  +", game.pistol.water - before, "  left ", vat.remaining)
+
+
+func _open_crate() -> void:
+	var crate = game.get_node("Courtyard/YardTall")
+	await _aim(crate.splash_center())
+	for i in 6:
+		_click()
+		await _wait(16)
+	_check(crate.broken, "break supply crate")
+	await _go(4.35, 36)
+	_check(game.pistol.pack == 6, "pick up reserve")
+	await _go(4.35, 33)
+
+
+func _west_store() -> void:
+	await _go(-28, -36)
+	_check(peak > 0 and game.drowsiness < peak, "recover after a sand hit")
+	await _go(-35.5, -33.5)
+	await _fight("WestTower")
+	await _go(-42, -33.5)
+	await _go(-47, -32)
+	var score: Dictionary = game.objective.results()
+	_check(score.secrets == 1 and score.treasure == 1, "discover the room and west pearl")
+	await _go(-42, -33.5)
+	await _go(0, -33.5)
+	await _fight("Arcade")
+	await _go(1, -18.1)
+	await _refill(game.get_node("Encounter/Vats/Large"))
+
+
+func _rear_loop() -> void:
+	await _go(0, -34)
+	await _go(14, -34)
+	await _fight("RearCourt")
+	await _go(34, -34)
+	await _fight("Quay")
+	await _go(41, -35)
+	await _go(43, -44)
+	_check(game.pistol.pack == 6, "collect the second pack")
+	await _go(41, -34)
+	await _go(34, -27)
+	await _go(34, -18)
+	await _fight("EastStairs")
+
+
+func _east_pearl() -> void:
+	await _go(14.5, 23)
+	await _go(15, 17)
+	await _fight("FiringLane")
+	await _go(16, 25)
+	await _go(25, 25)
+	await _fight("EastStalls")
+	await _go(32, 26)
+	await _go(36, 32)
+	await _fight("Pearl")
+	await _go(46, 37)
+	_check(game.objective.results().treasure == 2, "collect the east pearl")
+	await _go(31, 32.5)
+	await _go(0, 32.5)
+
+
+func _west(full: bool) -> void:
+	await _go(-2, 26, 0.055)
+	await _fight("SunCourt")
+	await _go(-24, 26)
+	await _fight("WestYard")
+	await _go(-25, 10)
+	await _fight("MarketBend", 155 if full else 12)
+	await _go(-27, -6)
+	await _fight("WestStairs")
+	await _go(-32, -11)
+	await _refill(game.get_node("Encounter/Vats/Medium"))
+	await _go(-29, -15)
+	await _go(-29, -32, 0.30)
+	await _aim(Vector3(0, 13.4, -39.7))
+	await _wait(35)
+	if full:
+		await _west_store()
+		await _rear_loop()
+	else:
+		await _go(-12, -33)
+		await _fight("SunDial")
+
+
+func _east() -> void:
+	await _go(0, 35)
+	await _go(2.5, 26)
+	_check(game.pistol.slot == 2, "collect the optional blaster")
+	await _fight("SunCourt")
+	await _go(24, 25)
+	await _fight("EastStalls")
+	await _go(33, 23)
+	await _go(33, 8)
+	await _go(33, -4)
+	await _fight("EastStairs")
+	await _go(27, -12.15)
+	await _refill(game.get_node("Encounter/Vats/Small"))
+
+
+func _east_stairs() -> void:
+	await _go(29, -15)
+	await _go(29, -32, 0.20)
+	await _go(24, -32)
+	await _fight("Bridge")
+	await _go(4, -33)
+	await _fight("SunDial")
+
+
+# A runner can slip past every guard without firing, refilling or jumping.
+func _rush() -> void:
+	await _go(-2, 26)
+	await _go(-24, 26)
+	await _go(-25.3, 10)
+	await _go(-25.3, -5)
+	await _go(-29, -15)
+	await _go(-29, -32, 0.3)
+	await _go(0, -32)
+	await _go(0, -33)
+	_check(game.objective.has_key, "collect key on the run")
+	await _go(-1.4, -22)
+	await _go(-1.4, 11)
+	await _go(-1.4, 22)
+	await _go(0, 40)
+
+
+func _combat(route: String) -> void:
+	var full := route == "full"
+	await _go(3.5, 41, 0.045)
+	_check(game.shield == 1, "take the entrance shell")
+	await _fight("Welcome", 114)
+	_check(game.shield == 0 and peak == 0, "absorb the opening throw")
+	if full:
+		await _open_crate()
+	if route == "east":
+		await _east()
+	else:
+		await _west(full)
+	if route != "west":
+		await _east_stairs()
+	_check(player.position.y > 4.95, "climb gallery")
+	await _go(0, -33, -0.055)
+	_check(game.objective.has_key, "collect key")
+	await _go(-2, -34.95)
+	await _refill(game.get_node("Encounter/Vats/GalleryBarrel"))
+	await _go(0, -28, 0.12)
+	await _wait(35)
+	await _go(0, -16)
+	await _fight("Crossing", 62)
+	await _go(0, 10, 0.09)
+	await _go(0, 22, -0.29)
+	_check(player.position.y < 0.1, "drop to the entrance court")
+	if full:
+		await _east_pearl()
+	await _go(0, 40, 0.32)
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var route: String = "west" if args.is_empty() else args[0]
+	if change_scene_to_file("res://sun_gate_trial.tscn") != OK:
+		quit(1)
+		return
+	await scene_changed
+	game = current_scene
+	player = game.player
+	eyes = game.eyes
+	_check(route in ["west", "east", "full", "rush"], "unknown route")
+	await _wait(38)
+	if route == "rush":
+		await _rush()
+	else:
+		await _combat(route)
+	await _go(0, 55)
+	_check(game.objective.complete and throws > 0, "finish under fire")
+	if route != "east":
+		_check(not game.pistol.owns(2), "finish with only the starter")
+	if route == "full":
+		_check(game.objective.results() == game.objective.totals(), "perfect score")
+	elif route == "rush":
+		_check(fired == 0 and game.objective.results() == {"kills": 0, "secrets": 0, "treasure": 0},
+				"objective only")
+	else:
+		_check(game.objective.results() == {"kills": 7, "secrets": 0, "treasure": 0}, "direct score")
+	print("RESULT ", route, " %.1f s, %.1f m, " % [ticks / 60.0, distance],
+			fired, " shots, ", throws, " throws, peak ", peak, " water ", game.pistol.available(),
+			" score ", game.objective.results(), "/", game.objective.totals())
+	await _wait(140)
+	quit(1 if failed else 0)

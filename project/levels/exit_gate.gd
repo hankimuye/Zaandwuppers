@@ -1,6 +1,8 @@
 @tool
 extends Node3D
 ## Local +Z faces into the yard. The controlling session decides when to open.
+signal unlocked_tick(delta: float)
+
 const TEAL := Color("087889")
 const INK := Color("10374b")
 const AQUA := Color("39e5cc")
@@ -95,6 +97,7 @@ func _box(parent: Node3D, at: Vector3, size: Vector3, tint: Color) -> MeshInstan
 
 
 func open_step(delta: float) -> void:
+	unlocked_tick.emit(delta)
 	if _slide >= 1.0:
 		return
 	if _slide == 0.0:

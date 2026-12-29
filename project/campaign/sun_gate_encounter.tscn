@@ -12,7 +12,7 @@ size = Vector3(8.1, 2.58, 4.9)
 [node name="Encounter" type="Node3D"]
 
 [node name="Blaster" type="Node3D" parent="."]
-position = Vector3(0, 0.9, 26)
+position = Vector3(2.5, 0.9, 26)
 script = ExtResource("7_blaster")
 
 [node name="Supplies" type="Node3D" parent="."]
@@ -65,21 +65,22 @@ tier = 6
 
 [node name="Small" type="StaticBody3D" parent="Vats"]
 position = Vector3(27, 0, -13)
-rotation_degrees = Vector3(0, -90, 0)
 script = ExtResource("4_vat")
 capacity = 3
 
 [node name="Medium" type="StaticBody3D" parent="Vats"]
 position = Vector3(-32, 0, -12)
-rotation_degrees = Vector3(0, -90, 0)
 script = ExtResource("4_vat")
 capacity = 6
 
 [node name="Large" type="StaticBody3D" parent="Vats"]
 position = Vector3(1, 0, -17)
-rotation_degrees = Vector3(0, -90, 0)
 script = ExtResource("4_vat")
 capacity = 12
+
+[node name="GalleryBarrel" type="StaticBody3D" parent="Vats"]
+position = Vector3(-2, 5, -36)
+script = ExtResource("4_vat")
 
 [node name="Objective" type="Node3D" parent="."]
 script = ExtResource("5_goal")

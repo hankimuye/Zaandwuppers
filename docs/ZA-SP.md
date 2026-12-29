@@ -2,7 +2,7 @@
 
 **30 December 2026 · Production proposal**
 
-Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. The proposed island opener brings the total to **21 scored levels**. The four-gateway hall connects them without a scorecard. The existing courtyard trials demonstrate mechanics and progression. They do not count towards the 21.
+Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. The island opener brings the total to **21 scored levels**. The four-gateway hall connects them without a scorecard. The existing courtyard trials demonstrate mechanics and progression. They do not count towards the 21.
 
 ## How large is a level?
 
@@ -18,7 +18,7 @@ Bold names mark first encounters. Teach each warning in isolation before pairing
 | --- | --- | --- |
 | Island · Het Verdronken Land | Spot the sandcastle from the Bult in full daylight. Dodge a **Korrel**, refill behind the dyke and follow the lower causeway into the hall. | Follow tiny footprints under the causeway. |
 | **1 · Sand Kingdom** | | |
-| 1-1 · Sun Gate | Take either approach past Korrels to the golden key above the arcade. Return by the other side to the south gate. | Find the western pearl store. |
+| 1-1 · [Sun Gate](ZA-SP02.md) | Fight past Korrels in the market or east lane. Take the gallery key and follow the high bridge toward the windmill. | Find the western pearl store and eastern pearl alcove. |
 | 1-2 · Bucket Bazaar | Weave between stalls to the bucket tower. Catch paired **Drulepuul** with the double barrel. | Break through a stack of crates. |
 | 1-3 · Kiln Steps | Climb between kilns. Intercept a **Zaandkieper** sandball or duck behind a chimney. | Check the cold kiln for a shell. |
 | 1-4 · Pennant Run | Cross the battlements. Watch a **Zaandwupper** fold its legs and sidestep its long leap. | Follow the lowest pennants to a parapet ledge. |
@@ -44,7 +44,7 @@ Bold names mark first encounters. Teach each warning in isolation before pairing
 
 ## Production order and acceptance
 
-1. **Prove the scale.** Start with the standalone Sun Gate layout. Check both approaches, refill access and the return loop before polishing one district. Use the first Mac mini M1 playtest to review pacing and frame times.
+1. **Prove the scale.** Start with the standalone Sun Gate layout. [Both combat approaches, refills and the return loop](ZA-SP02.md) passed on Linux. Use the first Mac mini M1 playtest to review pacing and frame times.
 2. **Connect the opening.** Build the island, hall and Sun Gate as one playable sequence. Give production progress its own revision and save files. Preserve trial saves. Test retry, resume, replay isolation and recovery after a failed write.
 3. **Finish one world at a time.** Build and test each new opponent separately, then integrate it at the listed debut. Keep warnings readable with sound off. Count sleeping creatures once. A butterfly can dry a damp ally but cannot wake one. Check the fifth exit and next gateway after each world.
 4. **Accept each level.** Start with just the pistol, then try carried gear. Keep a renewable refill reachable when vats run dry. Require no special jump, upgrade or perfect score. Check every optional route, all three score percentages and the objective-only finish. Keep shared geometry independent of solo placements for later arena use.

@@ -80,6 +80,23 @@ func _walking_surface(player: CharacterBody3D) -> Dictionary:
 	return reached
 
 
+func _guard_clearance() -> void:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.collision_mask = STATIC_MASK
+	var space := session.player.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D
+	var blocked := PackedStringArray()
+	for guard: CharacterBody3D in session.guards:
+		# Use the actual movement capsule, just clear of its supporting floor.
+		var owner_id: int = guard.get_shape_owners()[0]
+		query.shape = guard.shape_owner_get_shape(owner_id, 0)
+		query.transform = guard.global_transform * guard.shape_owner_get_transform(owner_id)
+		query.transform.origin.y += 0.02
+		if not space.intersect_shape(query, 1).is_empty():
+			blocked.append(guard.name)
+	_check(blocked.is_empty(), "guards clear of scenery" if blocked.is_empty()
+			else "blocked guards " + ", ".join(blocked))
+
+
 func _run() -> void:
 	if change_scene_to_file("res://sun_gate_trial.tscn") != OK:
 		quit(1)
@@ -87,6 +104,7 @@ func _run() -> void:
 	await scene_changed
 	session = current_scene
 	await _ticks(4)
+	_guard_clearance()
 	var spawn: Vector3 = session.player.position
 	var reached := _walking_surface(session.player)
 	var area := reached.size() * CELL * CELL

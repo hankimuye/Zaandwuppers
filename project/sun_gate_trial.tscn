@@ -12,7 +12,7 @@ guard_roster = ExtResource("4_guards")
 [node name="Courtyard" parent="." index="0"]
 script = ExtResource("2_level")
 level_id = &"sand_kingdom_sun_gate"
-revision = 1
+revision = 2
 
 [node name="Refill" parent="Practice" index="0"]
 position = Vector3(-3.5, 0, 41)
@@ -31,3 +31,5 @@ far = 230.0
 
 [node name="Overlay" parent="Canvas" index="1"]
 trial_name = "SUN GATE"
+key_hint = "Find the key\nat the sun"
+exit_hint = "Exit beneath\nthe mill"

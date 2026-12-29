@@ -20,7 +20,7 @@ script = ExtResource("1_guard")
 notice_range = 10.0
 
 [node name="WestYard" type="CharacterBody3D" parent="."]
-position = Vector3(-27, 0, 17)
+position = Vector3(-26, 0, 17)
 script = ExtResource("1_guard")
 notice_range = 11.0
 
@@ -50,7 +50,7 @@ script = ExtResource("1_guard")
 notice_range = 9.0
 
 [node name="RearCourt" type="CharacterBody3D" parent="."]
-position = Vector3(15, 0, -46)
+position = Vector3(15, 0, -42.5)
 script = ExtResource("1_guard")
 notice_range = 10.0
 
@@ -63,3 +63,23 @@ notice_range = 10.0
 position = Vector3(16, 5, -31)
 script = ExtResource("1_guard")
 notice_range = 9.0
+
+[node name="MarketBend" type="CharacterBody3D" parent="."]
+position = Vector3(-24, 0, 3)
+script = ExtResource("1_guard")
+notice_range = 10.0
+
+[node name="FiringLane" type="CharacterBody3D" parent="."]
+position = Vector3(17, 0, 10)
+script = ExtResource("1_guard")
+notice_range = 11.0
+
+[node name="Crossing" type="CharacterBody3D" parent="."]
+position = Vector3(0, 5, -8)
+script = ExtResource("1_guard")
+notice_range = 12.0
+
+[node name="Quay" type="CharacterBody3D" parent="."]
+position = Vector3(42, 0, -35)
+script = ExtResource("1_guard")
+notice_range = 10.0
