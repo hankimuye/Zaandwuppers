@@ -160,7 +160,8 @@ func _meter(origin: Vector2, label: String, amount: String, fraction: float, tin
 func _gauges() -> void:
 	var p := Vector2(26, size.y - 143)
 	_panel(Rect2(p - Vector2(0, 37), Vector2(244, 154)))
-	var tag: String = ["1   Water pistol", "2   Blaster", "3   Double barrel", "4   Water bombs"][_slot - 1]
+	var tag: String = ["1   Water pistol", "2   Blaster", "3   Double barrel",
+			"4   Water bombs", "5   Rotary gun"][_slot - 1]
 	var soak := "SOAK  %d" % _strength
 	if _slot == Pistol.LAUNCHER:
 		soak = "MAX  %d" % _strength
@@ -253,7 +254,8 @@ func _draw() -> void:
 		_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump", center.y + 10, 18, PAPER)
 		_line("Left click   Fire     ·     Aim into the barrel, then press E to refill", center.y + 44, 18, PAPER)
 		if not _goal.is_empty():
-			_line("1   Pistol       2   Blaster       3   Double barrel       4   Water bombs", center.y + 78, 18, PAPER)
+			_line("1   Pistol     2   Blaster     3   Double barrel     4   Water bombs     5   Rotary (hold fire)",
+					center.y + 78, 18, PAPER)
 		_line("Click or press Esc to resume     ·     Q to quit", center.y + 133, 20, ACCENT)
 		return
 	_gauges()

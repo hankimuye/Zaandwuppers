@@ -11,6 +11,7 @@ const Korrel := preload("res://campaign/korrel.gd")
 const SELECT := {
 	&"weapon_1": Pistol.STARTER, &"weapon_2": Pistol.BLASTER,
 	&"weapon_3": Pistol.TWIN, &"weapon_4": Pistol.LAUNCHER,
+	&"weapon_5": Pistol.ROTARY,
 }
 const ROUND_ID := 1
 const LIFE_ID := 1
@@ -40,8 +41,10 @@ var supplies: Node3D
 var blaster: Node3D
 var twin: Node3D
 var launcher: Node3D
+var rotary: Node3D
 var shield := 0
 var double_left := 0.0
+var _weapon_actions := [&"fire", &"use"] + SELECT.keys()
 var _pending: StringName
 var _aim := Basis.IDENTITY
 var _sequence := 0
@@ -64,6 +67,7 @@ func _ready() -> void:
 		korrels.assign(encounter.get_node("Korrels").get_children())
 		twin = encounter.get_node("Twin")
 		launcher = encounter.get_node("Launcher")
+		rotary = encounter.get_node("Rotary")
 		supplies = encounter.get_node("Supplies")
 		blaster = encounter.get_node("Blaster")
 		objective = encounter.get_node("Objective")
@@ -124,10 +128,16 @@ func _input(event: InputEvent) -> void:
 		eyes.rotation.x = clampf(eyes.rotation.x - event.screen_relative.y * SENSITIVITY,
 				-PITCH_LIMIT, PITCH_LIMIT)
 		return
+	# Release cancels repetition, but a tap between ticks still has its first shot.
+	if event.is_action_released(&"fire"):
+		_held.erase(&"fire")
+		return
 	# Keep the aim at press time. Resolve the request once on the next physics tick.
 	if _pending.is_empty():
-		for action in [&"fire", &"use", &"weapon_1", &"weapon_2", &"weapon_3", &"weapon_4"]:
+		for action in _weapon_actions:
 			if event.is_action_pressed(action):
+				if action == &"fire" and pistol.slot == Pistol.ROTARY and pistol.dip == 0.0:
+					_held[&"fire"] = true
 				_pending = action
 				_aim = eyes.global_basis
 				_sequence += 1
@@ -163,8 +173,13 @@ func _physics_process(delta: float) -> void:
 	if not _pending.is_empty():
 		_act(_pending)
 		_pending = &""
+	elif _held.has(&"fire") and pistol.ready_to_fire():
+		# A fresh numbered request per jet. A switch on this tick takes priority.
+		_aim = eyes.global_basis
+		_sequence += 1
+		_act(&"fire")
 	if play_encounter:
-		for pickup in [blaster, twin, launcher]:
+		for pickup in [blaster, twin, launcher, rotary]:
 			_collect_weapon(delta, pickup)
 		for bomb: Bomb in bombs.get_children():
 			if bomb.advance(delta):
@@ -183,7 +198,11 @@ func _physics_process(delta: float) -> void:
 		overlay.show_weapon(pistol.slot, _soak_power(Pistol.WEAPONS[pistol.slot].strength))
 		if drowsiness < 100:
 			_advance_goal(delta, previous)
+		else:
+			_held.clear()
 	pistol.update_dip(delta, eyes.global_basis)
+	if pistol.dip > 0.0:
+		_held.erase(&"fire")
 	view.advance(delta, pistol.dip, pistol.tip_local)
 	_show_water(delta)
 
@@ -250,8 +269,11 @@ func _collect_weapon(delta: float, pickup: Node3D) -> void:
 	if center.distance_to(pickup.global_position) <= 0.84:
 		pistol.collect_weapon(slot)
 		pickup.hide()
+		_held.erase(&"fire")
 		view.equip(pistol.slot)
-		if slot == Pistol.LAUNCHER:
+		if slot == Pistol.ROTARY:
+			overlay.feedback("Rotary gun!    ·    Hold fire and sweep")
+		elif slot == Pistol.LAUNCHER:
 			overlay.feedback("Water bombs!    ·    Aim between their feet")
 		elif slot == Pistol.TWIN:
 			overlay.feedback("Double barrel!    ·    Aim between two Korrels")
@@ -270,10 +292,11 @@ func _act(action: StringName) -> void:
 			return
 		var requested: int = SELECT[action]
 		if pistol.select_weapon(ROUND_ID, LIFE_ID, _sequence, requested):
+			_held.erase(&"fire")
 			view.equip(pistol.slot)
 		elif not pistol.owns(requested):
 			var weapons := {Pistol.BLASTER: "pressure blaster", Pistol.TWIN: "double barrel",
-					Pistol.LAUNCHER: "water-bomb launcher"}
+					Pistol.LAUNCHER: "water-bomb launcher", Pistol.ROTARY: "rotary water gun"}
 			overlay.feedback("Find the " + weapons[requested])
 		return
 	if action == &"use":
@@ -290,6 +313,8 @@ func _act(action: StringName) -> void:
 			overlay.refill_hint()
 	else:
 		var shot := pistol.fire(ROUND_ID, LIFE_ID, _sequence, _aim)
+		if pistol.water == 0:
+			_held.erase(&"fire")
 		if shot.status == "rejected":
 			return
 		if shot.status == "empty":

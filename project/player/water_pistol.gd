@@ -6,9 +6,12 @@ const STARTER := 1
 const BLASTER := 2
 const TWIN := 3
 const LAUNCHER := 4
+const ROTARY := 5
+const ROTARY_INTERVAL := 8.0 / 60.0
+const ROTOR_RADIUS := 0.057
 const HALF_GAP := 0.064
 const DIP_SCALE := 1.15
-const TWIN_DIP := Vector3(-0.46, 0.58, 0.0)
+const MULTI_DIP := Vector3(-0.46, 0.58, 0.0)
 const FAN_ANGLES := [12.0, 6.0, 0.0]
 # Soak per hit is independent of the amount of water spent.
 const WEAPONS := {
@@ -16,6 +19,7 @@ const WEAPONS := {
 	BLASTER: {"strength": 2, "cost": 2, "reach": 20.0, "interval": 0.20},
 	TWIN: {"strength": 2, "cost": 3, "reach": 6.0, "interval": 0.65},
 	LAUNCHER: {"strength": 4, "cost": 4, "interval": 0.85},
+	ROTARY: {"strength": 1, "cost": 1, "reach": 14.0, "interval": ROTARY_INTERVAL},
 }
 const Barrel := preload("res://levels/refill.gd")
 const DIP_REACH := 1.48
@@ -46,6 +50,10 @@ func _init(actor: CharacterBody3D, round_id: int, life_id: int) -> void:
 
 func advance(delta: float) -> void:
 	_delay = maxf(0.0, _delay - delta)
+
+
+func ready_to_fire() -> bool:
+	return _delay <= 0.00001 and dip == 0.0
 
 
 func _new_action(round_id: int, life_id: int, sequence: int) -> bool:
@@ -90,7 +98,7 @@ func select_weapon(round_id: int, life_id: int, sequence: int, requested: int) -
 
 
 func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
-	if not _new_action(round_id, life_id, sequence) or _delay > 0.00001 or dip > 0.0:
+	if not _new_action(round_id, life_id, sequence) or not ready_to_fire():
 		return {"status": "rejected"}
 	if not _valid_aim(aim):
 		return {"status": "rejected"}
@@ -144,10 +152,21 @@ func _stream(eye: Vector3, aim: Basis, reach: float, side: int) -> Dictionary:
 	return outer
 
 
+## The upper tip sits on the normal muzzle axis each time the rotor locks.
+static func rotary_tip(index: int) -> Vector3:
+	return (Vector3.UP.rotated(Vector3.BACK, index * TAU / 3.0) - Vector3.UP) * ROTOR_RADIUS
+
+
 func _tips_inside(barrel: Barrel, center: Vector3, aim: Basis) -> bool:
+	if slot == ROTARY:
+		var pose := aim * Basis.from_euler(MULTI_DIP)
+		for i in 3:
+			if not barrel.contains_tip(center + pose * rotary_tip(i) * DIP_SCALE):
+				return false
+		return true
 	if slot != TWIN:
 		return barrel.contains_tip(center)
-	var offset := aim * Basis.from_euler(TWIN_DIP).x * (HALF_GAP * DIP_SCALE)
+	var offset := aim * Basis.from_euler(MULTI_DIP).x * (HALF_GAP * DIP_SCALE)
 	return barrel.contains_tip(center - offset) and barrel.contains_tip(center + offset)
 
 

@@ -3,8 +3,9 @@ extends "res://campaign/pickup_view.gd"
 const Blaster := preload("res://player/blaster.gd")
 const Twin := preload("res://player/twin.gd")
 const Launcher := preload("res://player/launcher.gd")
+const Rotary := preload("res://player/rotary.gd")
 const Pistol := preload("res://player/water_pistol.gd")
-@export_enum("Blaster:2", "Double barrel:3", "Launcher:4") var slot := Pistol.BLASTER
+@export_enum("Blaster:2", "Double barrel:3", "Launcher:4", "Rotary:5") var slot := Pistol.BLASTER
 var _face := Node3D.new()
 var _time := 0.0
 
@@ -17,6 +18,8 @@ func _ready() -> void:
 			gun = Twin.new()
 		Pistol.LAUNCHER:
 			gun = Launcher.new()
+		Pistol.ROTARY:
+			gun = Rotary.new()
 		_:
 			gun = Blaster.new()
 	var angled := slot != Pistol.BLASTER

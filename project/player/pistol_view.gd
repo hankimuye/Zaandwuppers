@@ -5,6 +5,7 @@ const Starter := preload("res://player/starter.gd")
 const Blaster := preload("res://player/blaster.gd")
 const Twin := preload("res://player/twin.gd")
 const Launcher := preload("res://player/launcher.gd")
+const Rotary := preload("res://player/rotary.gd")
 const MUZZLE := Pistol.MUZZLE
 const SEAL := Blaster.SEAL
 const BLUE := Blaster.BLUE
@@ -17,6 +18,9 @@ var _starter := Starter.new()
 var _blaster := Blaster.new()
 var _twin := Twin.new()
 var _launcher := Launcher.new()
+var _rotary := Rotary.new()
+var _next_barrel := 0
+var _turn_left := 0.0
 var _paint := {}
 var _recoil := 0.0
 var _angle := Vector3.ZERO
@@ -28,6 +32,7 @@ func _ready() -> void:
 	_body.add_child(_blaster)
 	_body.add_child(_twin)
 	_body.add_child(_launcher)
+	_body.add_child(_rotary)
 	_body.add_child(_hand)
 	_body.position = MUZZLE
 	_body.scale = Vector3.ONE * 0.84
@@ -41,6 +46,7 @@ func equip(slot: int) -> void:
 	_blaster.visible = slot == Pistol.BLASTER
 	_twin.visible = slot == Pistol.TWIN
 	_launcher.visible = slot == Pistol.LAUNCHER
+	_rotary.visible = slot == Pistol.ROTARY
 	_hand.scale = Vector3.ONE * (0.78 if small else 1.0)
 	_hand.position = Vector3(0, -0.014, -0.010) if small else Vector3.ZERO
 	_angle = Vector3(0.07, 0.44, -0.08) if small else Vector3(0.16, 0.19, 0.0)
@@ -48,6 +54,8 @@ func equip(slot: int) -> void:
 		_angle = Vector3(0.19, 0.04, -0.12)
 	elif _launcher.visible:
 		_angle = Vector3(0.20, 0.09, -0.07)
+	elif _rotary.visible:
+		_angle = Vector3(0.23, 0.19, -0.07)
 	_body.rotation = _angle
 	_recoil = 0.0
 
@@ -89,25 +97,37 @@ func set_fill(fraction: float) -> void:
 	_blaster.set_fill(fraction)
 	_twin.set_fill(fraction)
 	_launcher.set_fill(fraction)
+	_rotary.set_fill(fraction)
 
 
 func nozzle(index: int) -> Vector3:
+	if _rotary.visible:
+		return _body.to_global(Pistol.rotary_tip(index))
 	var side := 2 * index - 1 if _twin.visible else 0
 	return _body.to_global(Vector3.RIGHT * Pistol.HALF_GAP * side)
 
 
 func kick() -> void:
 	_recoil = 0.56 if _starter.visible else 1.0
+	if _rotary.visible:
+		_recoil = 0.54
+		_next_barrel = (_next_barrel + 1) % 3
+		_turn_left = Pistol.ROTARY_INTERVAL
 
 
 func advance(delta: float, dip: float, tip: Vector3) -> void:
+	# Finish the third turn even if the player releases the trigger or switches.
+	if _turn_left > 0.0:
+		_turn_left = maxf(0.0, _turn_left - delta)
+		var remaining := smoothstep(0.0, 0.85, _turn_left / Pistol.ROTARY_INTERVAL)
+		_rotary.set_phase((_next_barrel - remaining) * TAU / 3.0)
 	_recoil = move_toward(_recoil, 0.0, delta * 6.0)
 	var rest := MUZZLE + Vector3(0, 0.016, 0.027) * _recoil * _recoil
 	var t := smoothstep(0.0, 1.0, dip)
 	# The ordinary view uses a shrunken model to clear walls. At full reach the
 	# rendered nozzle and the contact point in the water must occupy the same spot.
 	_body.position = rest.lerp(tip / scale, t) + Vector3.UP * sin(PI * t) * 0.46
-	var lowered := Pistol.TWIN_DIP if _twin.visible else Vector3(-0.46, 0.72, -0.12)
+	var lowered := Pistol.MULTI_DIP if _twin.visible or _rotary.visible else Vector3(-0.46, 0.72, -0.12)
 	_body.rotation = _angle.lerp(lowered, t)
 	_body.scale = Vector3.ONE * lerpf(0.84, Pistol.DIP_SCALE / scale.x, t)
 
