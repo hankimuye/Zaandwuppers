@@ -10,6 +10,8 @@ const BRAKING := 55.0
 const AIR_CONTROL := 16.0
 const GRAVITY := 19.0
 const JUMP_SPEED := 5.8
+var _takeoff_y := 0.0
+var _can_boost := false
 
 
 func _ready() -> void:
@@ -36,6 +38,26 @@ func simulate(move_axis: Vector2, running: bool, jump_pressed: bool, delta: floa
 	velocity.z = horizontal.y
 	if grounded:
 		velocity.y = JUMP_SPEED if jump_pressed else 0.0
+		_can_boost = jump_pressed
+		if jump_pressed:
+			_takeoff_y = global_position.y
 	else:
 		velocity.y -= GRAVITY * delta
 	move_and_slide()
+	if is_on_floor() or is_on_ceiling() or velocity.y <= 0.0:
+		_can_boost = false
+
+
+## Trade some lift for lateral push when the splash is off centre.
+func boost_jump(impact: Vector3) -> bool:
+	if not _can_boost:
+		return false
+	_can_boost = false
+	var away := global_position - impact
+	away.y = 0
+	var side := smoothstep(0.20, 1.15, away.length())
+	var height := lerpf(3.98, 3.16, side)
+	var remaining := maxf(0.0, _takeoff_y + height - global_position.y)
+	velocity.y = sqrt(2.0 * GRAVITY * remaining)
+	velocity += away.normalized() * (8.0 * side)
+	return true

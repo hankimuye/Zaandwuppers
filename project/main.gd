@@ -4,6 +4,7 @@ const Motor := preload("res://player/motor.gd")
 const Overlay := preload("res://player/overlay.gd")
 const Pistol := preload("res://player/water_pistol.gd")
 const Projectile := preload("res://player/water_projectile.gd")
+const Crate := preload("res://levels/wooden_crate.gd")
 const Barrel := preload("res://levels/refill.gd")
 const Encounter := preload("res://campaign/encounter.tscn")
 const Objective := preload("res://campaign/courtyard_objective.gd")
@@ -33,12 +34,14 @@ const DROWSY_THRESHOLD := 90.0
 @onready var view: Node3D = $Player/Eyes/PistolView
 @onready var station: Barrel = $Practice/Refill
 @onready var targets: Node3D = $Practice/Targets
+@onready var _crates: Array[Crate] = $Courtyard.crates
 @onready var spray: Node3D = $Spray
 @onready var second_spray: Node3D = $SecondSpray
 @onready var projectiles: Node3D = $Projectiles
 @onready var gate: Objective.Gate = $Courtyard/ExitGate
 var objective: Objective
 var _vats: Array[Barrel] = []
+var _breaking: Array[Crate] = []
 var guards: Array[Guard] = []
 var supplies: Node3D
 var blaster: Node3D
@@ -206,6 +209,9 @@ func _physics_process(delta: float) -> void:
 		_aim = eyes.global_basis
 		_sequence += 1
 		_act(&"fire")
+	for i in range(_breaking.size() - 1, -1, -1):
+		if _breaking[i].advance(delta):
+			_breaking.remove_at(i)
 	if play_encounter:
 		for pickup in [blaster, twin, launcher, rotary, rocket]:
 			_collect_weapon(delta, pickup)
@@ -312,7 +318,7 @@ func _collect_weapon(delta: float, pickup: Node3D) -> void:
 		_held.erase(&"fire")
 		view.equip(pistol.slot)
 		if slot == Pistol.ROCKET:
-			overlay.feedback("Water rockets!    ·    Aim straight at the target")
+			overlay.feedback("Rocket jump    ·    Aim down and press Space + Fire")
 		elif slot == Pistol.ROTARY:
 			overlay.feedback("Rotary gun!    ·    Hold fire and sweep")
 		elif slot == Pistol.LAUNCHER:
@@ -391,7 +397,32 @@ func _splash(projectile: Projectile) -> void:
 		if power > 0:
 			target.splash(power)
 			disc_power = maxi(disc_power, power)
-	overlay.splash_feedback(report, disc_power)
+	var lifted := projectile.can_lift(player.global_position) and player.boost_jump(projectile.point)
+	# Read all sightlines while even the crates about to burst still provide cover.
+	var wet := {}
+	for crate in _crates:
+		if not crate.broken:
+			var power := projectile.power_at(crate, crate.splash_center())
+			if power > 0:
+				wet[crate] = power
+	var crate_note := ""
+	for crate: Crate in wet:
+		var note := _wet_crate(crate, wet[crate])
+		if crate_note.is_empty() or crate.broken:
+			crate_note = note
+	if not report.is_empty() or disc_power > 0:
+		overlay.splash_feedback(report, disc_power)
+	elif lifted:
+		overlay.feedback("Rocket jump!")
+	else:
+		overlay.feedback(crate_note if not crate_note.is_empty() else "Miss")
+
+
+func _wet_crate(crate: Crate, power: int) -> String:
+	if crate.soak(power):
+		_breaking.append(crate)
+		return "Crate broken!"
+	return "Crate    ·    Soak %d / %d" % [crate.soak_points, Crate.SOAK_REQUIRED]
 
 
 func _fire_streams(shot: Dictionary) -> void:
@@ -421,7 +452,7 @@ func _fire_streams(shot: Dictionary) -> void:
 		elif hit is Area3D and hit.get_parent() is Sandball:
 			balls[hit.get_parent()] = true
 			continue
-		elif hit == null or not hit.is_in_group(&"practice_target"):
+		elif hit == null or (not hit is Crate and not hit.is_in_group(&"practice_target")):
 			continue
 		hits[hit] = hits.get(hit, 0) + strength
 	# Resolve both paths before disabling any target's collision.
@@ -438,6 +469,8 @@ func _fire_streams(shot: Dictionary) -> void:
 			if hit.soak(power, bases.has(hit)):
 				interrupted = true
 			report.add(hit.species, hit.sleeping)
+		elif hit is Crate:
+			feedback = _wet_crate(hit, power)
 		else:
 			hit.splash(power)
 			feedback = "Hit!   Soak %d" % power if power > 1 else "Hit!"

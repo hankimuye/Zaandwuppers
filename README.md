@@ -2,9 +2,17 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04K.1 · Fighting sleep**
+**Current step · ZA-04L · Rocket jumps and breakable crates**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
+
+**Jump onto the gallery.** Strafe left to collect the red launcher marked **6**. Cross the yard to the open edge of the gallery on the right, near the coral shell. Stand about two metres back from the edge and face it. Try **Space** first. Now look straight down, press **Space** and **left click** together, then hold **W** and look up. The rocket lifts you high enough to land upstairs. The stairs still work if you want to save water.
+
+An ordinary jump reaches about 0.93 m. A well-timed water rocket takes you about 3.88 m above takeoff and costs six water units. Aim a little to one side for a push away from the splash at the cost of some height. Only one burst can help during a jump, and it has to reach you while you are rising. Firing while standing still on the ground gives no lift. Your shell and drowsiness stay unchanged.
+
+**Soak a crate.** Press **1** and hit the same dry crate six times. Watch the boards darken, the brace slip and a crack open. On the sixth hit, the boards fly apart and you can walk through. The crate protects anything behind it from that last hit. The next shot can pass through the gap.
+
+All six guns contribute to the same six-point trial threshold. Three pressure blasts, two close double-barrel bursts with both jets landing, two direct bombs, six rotary jets or one direct rocket also do the job. You can mix weapons. A bomb and two pistol shots use exactly six water. Splash weakens with distance. Double damage helps against wood without changing jump height. Crates give no points or loot and return on retry.
 
 **Try the last 10% of wakefulness.** Open [mixed_trial.tscn](project/mixed_trial.tscn) and press **F6**. Walk straight to gun 3, stop and let both guards hit you twice without a shield. Two pinches and two direct sandballs take the meter from 0% to 90%. The edges soften and darken, and changing direction takes longer. Back up and run right to the mint-green can marked **20**. The meter drops to 70%, the image clears and normal control returns.
 
@@ -135,6 +143,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Rocket jump](tests/rocket_jump.gd) | 12 | Takeoff, angled bursts, cost, pause, landing, ceiling and courtyard boundary |
+| [Wooden crates](tests/crates.gd) | 16 | All six guns, mixed shots, splash, cover, damage boost, clearing the path and retry |
 | [Drowsiness](tests/drowsiness.gd) | 11 | Threshold, movement response, HUD order, aim, jump, focus loss, drink, shield, hit, sleep and retry |
 | [Mixed courtyard](tests/mixed_encounter.gd) | 17 | Range, overlapping attacks, interception, pause, shield, pistol finish, per-guard feedback, split jets, bomb, rocket, scoring and retry |
 | [Status bar](tests/status_bar.gd) | 11 | Spawn, locked slots, all six pickups and selection, rocket and pack, protected hit, double damage, reserve use and retry |
@@ -163,6 +173,10 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
 The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. An earlier ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. For ZA-04F.1 an input-only run at 60 fps used four jets to soak both guards and eight to sweep the wall in both directions. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**ZA-04L · Linux courtyard run.** Starting from spawn with movement, aim and fire inputs, the player collected the launcher, cleared both guards, picked up the pack and jumped onto the 3 m gallery. After dropping down, the player fired six starter shots into a dry crate and walked through its former position. The capture runs both jump attempts at half speed for comparison.
+
+**ZA-04L · Manual Mac mini M1 check pending.** Try the jump timing with your mouse, check that you can judge the landing and watch the wet boards and flying planks. Try a mixed sequence of one bomb and two pistol shots.
 
 **ZA-04K.1 · Linux visual check.** Compared the same view at 65%, 90%, 99% and 70% using Godot Compatibility at 1280×720. The blur increased towards the edges, leaving the HUD and crosshair sharp. A separate input-only run reached 90% from sand hits and recovered to 70% at the small drink.
 
@@ -217,6 +231,8 @@ The practice and movement checks run with the encounter disabled. The encounter 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/rocket_jump.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/crates.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/drowsiness.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/mixed_encounter.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/status_bar.gd"
@@ -247,7 +263,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-04L.** Test this pairing around a corner with a water vat in cover. Both guards are within pistol range at the start of the open courtyard, so players can clear the pair without moving. Check whether changing the sightlines gives players a reason to move before adjusting weapon strength.
+**Proposed next · ZA-04M.** Test the Korrel and Zaandkieper around a corner with a water vat in cover. Both guards are within pistol range at the start of the open courtyard, so players can clear the pair without moving. Check whether changing the sightlines gives players a reason to move before adjusting weapon strength.
 
 ### Source of the movement rules
 

@@ -52,7 +52,7 @@ script = ExtResource("8_spray")
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 0.01, 7.6)
 collision_layer = 4
-collision_mask = 3
+collision_mask = 35
 script = ExtResource("3_motor")
 
 [node name="Capsule" type="CollisionShape3D" parent="Player"]

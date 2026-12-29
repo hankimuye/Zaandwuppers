@@ -187,7 +187,8 @@ func _stream(eye: Vector3, aim: Basis, reach: float, side: int) -> Dictionary:
 		var hit := _ray(muzzle, point, JET_MASK)
 		if outer.is_empty():
 			outer = _impact(hit, point)
-		if not hit.is_empty() and hit.collider.collision_layer & (2 | 4 | JET_TARGET):
+		if not hit.is_empty() and (hit.collider.collision_layer & (2 | 4 | JET_TARGET)
+				or hit.collider.is_in_group(&"water_target")):
 			return _impact(hit, point)
 	return outer
 

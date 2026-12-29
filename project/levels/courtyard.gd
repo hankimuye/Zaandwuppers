@@ -2,7 +2,8 @@
 extends StaticBody3D
 ## A small, mode-independent practice yard. All dimensions in metres.
 const LEVEL_ID := &"courtyard"
-const REVISION := 2
+const REVISION := 3
+const Crate := preload("res://levels/wooden_crate.gd")
 const STONE := preload("res://levels/stone.gdshader")
 const SAND := Color("e2ad76")
 const FLOOR := Color("dbbe97")
@@ -15,10 +16,12 @@ const CORAL := Color("de5439")
 const TIMBER := Color("884532")
 
 var _materials := {}
+var crates: Array[Crate] = []
 
 
 func _ready() -> void:
 	_walls()
+	_upper_bounds()
 	_gallery()
 	_stairs()
 	_details()
@@ -88,6 +91,22 @@ func _walls() -> void:
 			_block(Vector3(i*2, height + 0.43, z), Vector3(1.1, 0.68, 0.78), SAND)
 			if absi(i) < 5:
 				_block(Vector3(x, 5.78, i*2), Vector3(0.8, 0.68, 1.1), SAND)
+
+
+func _upper_bounds() -> void:
+	# A jump from the gallery can clear the battlements. Leave shots and the gate clear.
+	var bounds := StaticBody3D.new()
+	bounds.collision_layer = 32
+	bounds.collision_mask = 0
+	add_child(bounds)
+	for side in [-1, 1]:
+		for axis: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
+			var box := BoxShape3D.new()
+			box.size = Vector3(0.8, 9, 22) if axis.x else Vector3(24, 9, 0.8)
+			var shape := CollisionShape3D.new()
+			shape.shape = box
+			shape.position = Vector3.UP * 7.5 + side * axis * (11.4 if axis.x else 10.4)
+			bounds.add_child(shape)
 
 
 func _gallery() -> void:
@@ -233,13 +252,8 @@ func _gate(z: float, facing: int) -> void:
 
 
 func _crate(base: Vector3, size: float) -> void:
-	var center := base + Vector3.UP * size * 0.5
-	_block(center, Vector3.ONE * size, TIMBER, true)
-	for i in 4:
-		var angle := i * PI/2
-		var outward := Vector3(sin(angle), 0, cos(angle))
-		var face := center + outward * size * 0.504
-		_block(face, Vector3(0.81, 0.81, 0.02) * size, CLAY).rotation.y = angle
-		var brace := _block(face + outward * size * 0.02, Vector3(1.14, 0.11, 0.026) * size, SAND.darkened(0.16))
-		brace.rotation = Vector3(0, angle, PI/4)
-	_block(center + Vector3.UP * size * 0.5, Vector3(0.82, 0.02, 0.82) * size, CLAY)
+	var crate := Crate.new()
+	crate.position = base
+	crate.setup(size)
+	add_child(crate)
+	crates.append(crate)

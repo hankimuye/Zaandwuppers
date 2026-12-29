@@ -6,6 +6,7 @@ const RocketView := preload("res://player/rocket_view.gd")
 const BOMB_RADII := Vector3(1.15, 2.15, 2.8)
 const ROCKET_RADII := Vector3(1.35, 2.70, 3.60)
 var point: Vector3
+var rocket := false
 var _velocity: Vector3
 var _gravity: Vector3
 var _radii: Vector3
@@ -18,7 +19,7 @@ var _contact: Dictionary
 
 
 func launch(shot: Dictionary, multiplier: int, sender: RID) -> void:
-	var rocket: bool = shot.slot == Pistol.ROCKET
+	rocket = shot.slot == Pistol.ROCKET
 	_view = RocketView.new() if rocket else BombView.new()
 	add_child(_view)
 	_gravity = Vector3.ZERO if rocket else Vector3.DOWN * 22.0
@@ -61,6 +62,18 @@ func advance(delta: float) -> bool:
 	return false
 
 
+func can_lift(feet: Vector3) -> bool:
+	if not rocket or not _burst or _contact.normal.y < 0.7:
+		return false
+	if (_contact.collider.collision_layer & 1) == 0 or point.y > feet.y + 0.05:
+		return false
+	if point.distance_to(feet) > ROCKET_RADII.x:
+		return false
+	var path := PhysicsRayQueryParameters3D.create(point, feet + Vector3.UP * 0.30, 1)
+	path.hit_from_inside = true
+	return get_world_3d().direct_space_state.intersect_ray(path).is_empty()
+
+
 ## A direct contact replaces the radial hit. Only scenery screens the splash.
 func power_at(target: Node3D, center: Vector3) -> int:
 	var collider: Node = _contact.collider
@@ -71,7 +84,8 @@ func power_at(target: Node3D, center: Vector3) -> int:
 		return 0
 	var cover := PhysicsRayQueryParameters3D.create(point, center, 1)
 	cover.hit_from_inside = true
-	if not get_world_3d().direct_space_state.intersect_ray(cover).is_empty():
+	var blocker := get_world_3d().direct_space_state.intersect_ray(cover)
+	if not blocker.is_empty() and blocker.collider != target:
 		return 0
 	if distance <= _radii.x:
 		return _power.x
