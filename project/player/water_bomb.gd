@@ -1,0 +1,74 @@
+extends Node3D
+## A single accepted shot. The session advances flight before enemy actions.
+const Pistol := preload("res://player/water_pistol.gd")
+const View := preload("res://player/bomb_view.gd")
+const GRAVITY := Vector3.DOWN * 22.0
+const OUTER_RADIUS := 2.8
+const MAX_FLIGHT := 2.5
+var point: Vector3
+var _velocity: Vector3
+var _peak: int
+var _time := 0.0
+var _burst := false
+var _query := PhysicsRayQueryParameters3D.new()
+var _view := View.new()
+var _contact: Dictionary
+
+
+func launch(shot: Dictionary, power: int, sender: RID) -> void:
+	add_child(_view)
+	_peak = power
+	point = shot.muzzle
+	# Lift the lob and converge from the right-hand nozzle near seven metres.
+	var aim: Basis = shot.aim
+	_velocity = -aim.z * 10.0 + Vector3.UP * 6.8 - aim.x * 0.30
+	_contact = shot.blocked
+	_query.exclude = [sender]
+	_query.collision_mask = Pistol.SOLIDS
+	_query.collide_with_areas = true
+	_query.hit_from_inside = true
+	if _contact.is_empty():
+		_view.fly(point, _velocity)
+
+
+## True only on the tick of the first contact, including a blocked nozzle.
+func advance(delta: float) -> bool:
+	if _burst:
+		if _view.fade(delta):
+			queue_free()
+		return false
+	if _contact.is_empty():
+		_query.from = point
+		_query.to = point + (_velocity + GRAVITY * delta * 0.5) * delta
+		_contact = get_world_3d().direct_space_state.intersect_ray(_query)
+	if not _contact.is_empty():
+		_burst = true
+		_view.burst(_contact.position, _contact.normal)
+		# Start visibility rays just on the wet side of the struck surface.
+		point = _contact.position + _contact.normal * 0.005
+		return true
+	_time += delta
+	if _time >= MAX_FLIGHT:
+		queue_free()
+		return false
+	point = _query.to
+	_velocity += GRAVITY * delta
+	_view.fly(point, _velocity)
+	return false
+
+
+## A direct contact replaces the radial hit. Only scenery screens the splash.
+func power_at(target: Node3D, center: Vector3) -> int:
+	var collider: Node = _contact.collider
+	if collider == target or (collider is Area3D and collider.get_parent() == target):
+		return _peak
+	var distance := point.distance_to(center)
+	if distance > OUTER_RADIUS:
+		return 0
+	var cover := PhysicsRayQueryParameters3D.create(point, center, 1)
+	cover.hit_from_inside = true
+	if not get_world_3d().direct_space_state.intersect_ray(cover).is_empty():
+		return 0
+	if distance <= 1.15:
+		return _peak
+	return roundi(_peak * 0.5) if distance <= 2.15 else roundi(_peak * 0.25)

@@ -36,6 +36,10 @@ func _ready() -> void:
 	add_child(_model)
 
 
+func splash_center() -> Vector3:
+	return _zones.to_global(Vector3.UP * 0.7)
+
+
 func soak(amount: int) -> void:
 	if sleeping or amount <= 0:
 		return

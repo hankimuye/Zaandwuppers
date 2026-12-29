@@ -4,6 +4,7 @@ const Pistol := preload("res://player/water_pistol.gd")
 const Starter := preload("res://player/starter.gd")
 const Blaster := preload("res://player/blaster.gd")
 const Twin := preload("res://player/twin.gd")
+const Launcher := preload("res://player/launcher.gd")
 const MUZZLE := Pistol.MUZZLE
 const SEAL := Blaster.SEAL
 const BLUE := Blaster.BLUE
@@ -15,6 +16,7 @@ var _hand := Node3D.new()
 var _starter := Starter.new()
 var _blaster := Blaster.new()
 var _twin := Twin.new()
+var _launcher := Launcher.new()
 var _paint := {}
 var _recoil := 0.0
 var _angle := Vector3.ZERO
@@ -25,6 +27,7 @@ func _ready() -> void:
 	_body.add_child(_starter)
 	_body.add_child(_blaster)
 	_body.add_child(_twin)
+	_body.add_child(_launcher)
 	_body.add_child(_hand)
 	_body.position = MUZZLE
 	_body.scale = Vector3.ONE * 0.84
@@ -37,11 +40,14 @@ func equip(slot: int) -> void:
 	_starter.visible = small
 	_blaster.visible = slot == Pistol.BLASTER
 	_twin.visible = slot == Pistol.TWIN
+	_launcher.visible = slot == Pistol.LAUNCHER
 	_hand.scale = Vector3.ONE * (0.78 if small else 1.0)
 	_hand.position = Vector3(0, -0.014, -0.010) if small else Vector3.ZERO
 	_angle = Vector3(0.07, 0.44, -0.08) if small else Vector3(0.16, 0.19, 0.0)
 	if _twin.visible:
 		_angle = Vector3(0.19, 0.04, -0.12)
+	elif _launcher.visible:
+		_angle = Vector3(0.20, 0.09, -0.07)
 	_body.rotation = _angle
 	_recoil = 0.0
 
@@ -82,6 +88,7 @@ func set_fill(fraction: float) -> void:
 	_starter.set_fill(fraction)
 	_blaster.set_fill(fraction)
 	_twin.set_fill(fraction)
+	_launcher.set_fill(fraction)
 
 
 func nozzle(index: int) -> Vector3:

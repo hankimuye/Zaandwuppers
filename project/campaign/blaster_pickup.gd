@@ -1,18 +1,28 @@
 extends "res://campaign/pickup_view.gd"
-## Both pickups reuse their first-person models with a visible grip.
+## Weapon pickups reuse their first-person models with a visible grip.
 const Blaster := preload("res://player/blaster.gd")
 const Twin := preload("res://player/twin.gd")
-@export var twin := false
+const Launcher := preload("res://player/launcher.gd")
+const Pistol := preload("res://player/water_pistol.gd")
+@export_enum("Blaster:2", "Double barrel:3", "Launcher:4") var slot := Pistol.BLASTER
 var _face := Node3D.new()
 var _time := 0.0
 
 
 func _ready() -> void:
 	add_child(_face)
-	var gun: Node3D = Twin.new() if twin else Blaster.new()
+	var gun: Node3D
+	match slot:
+		Pistol.TWIN:
+			gun = Twin.new()
+		Pistol.LAUNCHER:
+			gun = Launcher.new()
+		_:
+			gun = Blaster.new()
+	var angled := slot != Pistol.BLASTER
 	gun.scale = Vector3.ONE * 2.1
-	gun.rotation.y = 2.27 if twin else PI * 0.5 + 0.15
-	gun.position = Vector3(-0.33, 0.08, 0.26) if twin else Vector3(-0.43, 0.08, 0.065)
+	gun.rotation.y = 2.27 if angled else PI * 0.5 + 0.15
+	gun.position = Vector3(-0.33, 0.08, 0.26) if angled else Vector3(-0.43, 0.08, 0.065)
 	_face.add_child(gun)
 	# The handle slopes back under the tank, behind the orange trigger.
 	_piece(gun, Vector3(0, -0.158, 0.328), Vector3(0.068, 0.168, 0.088), Blaster.SEAL, -0.32)
@@ -22,11 +32,11 @@ func _ready() -> void:
 	_piece(gun, Vector3(0, -0.131, 0.186), Vector3(0.022, 0.085, 0.016), Blaster.SEAL, -0.36)
 	_piece(gun, Vector3(0, -0.166, 0.246), Vector3(0.022, 0.016, 0.10), Blaster.SEAL)
 
-	var at := Vector3(-0.24, 0.35, 0.27) if twin else Vector3(-0.30, 0.35, 0.08)
+	var at := Vector3(-0.24, 0.35, 0.27) if angled else Vector3(-0.30, 0.35, 0.08)
 	_disc(_face, at, 0.147, 0.025, TRIM)
 	_disc(_face, at + Vector3.BACK * 0.024, 0.126, 0.015, INK)
 	var number := Label3D.new()
-	number.text = "3" if twin else "2"
+	number.text = str(slot)
 	number.font_size = 96
 	number.pixel_size = 0.0023
 	number.position = at + Vector3.BACK * 0.044
@@ -52,4 +62,4 @@ func advance(delta: float, player_position: Vector3) -> void:
 	_time += delta
 	var offset := player_position - global_position
 	_face.rotation.y = atan2(offset.x, offset.z) + 0.11 * sin(_time * 2.1)
-	_face.position.y = 0.047 * sin(_time * 2.8) - (0.13 if twin else 0.0)
+	_face.position.y = 0.047 * sin(_time * 2.8) - (0.13 if slot != Pistol.BLASTER else 0.0)

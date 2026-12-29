@@ -3,11 +3,15 @@ extends Node3D
 const Motor := preload("res://player/motor.gd")
 const Overlay := preload("res://player/overlay.gd")
 const Pistol := preload("res://player/water_pistol.gd")
+const Bomb := preload("res://player/water_bomb.gd")
 const Barrel := preload("res://levels/refill.gd")
 const Encounter := preload("res://campaign/encounter.tscn")
 const Objective := preload("res://campaign/courtyard_objective.gd")
 const Korrel := preload("res://campaign/korrel.gd")
-const SELECT := {&"weapon_1": Pistol.STARTER, &"weapon_2": Pistol.BLASTER, &"weapon_3": Pistol.TWIN}
+const SELECT := {
+	&"weapon_1": Pistol.STARTER, &"weapon_2": Pistol.BLASTER,
+	&"weapon_3": Pistol.TWIN, &"weapon_4": Pistol.LAUNCHER,
+}
 const ROUND_ID := 1
 const LIFE_ID := 1
 const SENSITIVITY := 0.002
@@ -27,6 +31,7 @@ const SAND_HIT := 20.0
 @onready var targets: Node3D = $Practice/Targets
 @onready var spray: Node3D = $Spray
 @onready var second_spray: Node3D = $SecondSpray
+@onready var bombs: Node3D = $Bombs
 @onready var gate: Objective.Gate = $Courtyard/ExitGate
 var objective: Objective
 var _vats: Array[Barrel] = []
@@ -34,6 +39,7 @@ var korrels: Array[Korrel] = []
 var supplies: Node3D
 var blaster: Node3D
 var twin: Node3D
+var launcher: Node3D
 var shield := 0
 var double_left := 0.0
 var _pending: StringName
@@ -57,6 +63,7 @@ func _ready() -> void:
 		add_child(encounter)
 		korrels.assign(encounter.get_node("Korrels").get_children())
 		twin = encounter.get_node("Twin")
+		launcher = encounter.get_node("Launcher")
 		supplies = encounter.get_node("Supplies")
 		blaster = encounter.get_node("Blaster")
 		objective = encounter.get_node("Objective")
@@ -119,7 +126,7 @@ func _input(event: InputEvent) -> void:
 		return
 	# Keep the aim at press time. Resolve the request once on the next physics tick.
 	if _pending.is_empty():
-		for action in [&"fire", &"use", &"weapon_1", &"weapon_2", &"weapon_3"]:
+		for action in [&"fire", &"use", &"weapon_1", &"weapon_2", &"weapon_3", &"weapon_4"]:
 			if event.is_action_pressed(action):
 				_pending = action
 				_aim = eyes.global_basis
@@ -157,8 +164,11 @@ func _physics_process(delta: float) -> void:
 		_act(_pending)
 		_pending = &""
 	if play_encounter:
-		_collect_weapon(delta, blaster, Pistol.BLASTER)
-		_collect_weapon(delta, twin, Pistol.TWIN)
+		for pickup in [blaster, twin, launcher]:
+			_collect_weapon(delta, pickup)
+		for bomb: Bomb in bombs.get_children():
+			if bomb.advance(delta):
+				_splash(bomb)
 		for korrel in korrels:
 			korrel.advance(delta, player)
 			if korrel.sand.advance(delta) != player:
@@ -189,6 +199,8 @@ func _advance_goal(delta: float, previous: Vector3) -> void:
 		view.hide()
 		spray.hide()
 		second_spray.hide()
+		for bomb in bombs.get_children():
+			bomb.queue_free()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		overlay.finish(objective.results(), objective.totals())
 
@@ -229,7 +241,8 @@ func _collect(delta: float) -> void:
 		item.hide()
 
 
-func _collect_weapon(delta: float, pickup: Node3D, slot: int) -> void:
+func _collect_weapon(delta: float, pickup: Node3D) -> void:
+	var slot: int = pickup.slot
 	if pistol.owns(slot):
 		return
 	pickup.advance(delta, player.global_position)
@@ -238,7 +251,9 @@ func _collect_weapon(delta: float, pickup: Node3D, slot: int) -> void:
 		pistol.collect_weapon(slot)
 		pickup.hide()
 		view.equip(pistol.slot)
-		if slot == Pistol.TWIN:
+		if slot == Pistol.LAUNCHER:
+			overlay.feedback("Water bombs!    ·    Aim between their feet")
+		elif slot == Pistol.TWIN:
 			overlay.feedback("Double barrel!    ·    Aim between two Korrels")
 		else:
 			overlay.feedback("Pressure blaster found!    ·    2   Equip")
@@ -257,7 +272,9 @@ func _act(action: StringName) -> void:
 		if pistol.select_weapon(ROUND_ID, LIFE_ID, _sequence, requested):
 			view.equip(pistol.slot)
 		elif not pistol.owns(requested):
-			overlay.feedback("Find the double barrel" if requested == Pistol.TWIN else "Find the pressure blaster")
+			var weapons := {Pistol.BLASTER: "pressure blaster", Pistol.TWIN: "double barrel",
+					Pistol.LAUNCHER: "water-bomb launcher"}
+			overlay.feedback("Find the " + weapons[requested])
 		return
 	if action == &"use":
 		var amount := pistol.refill(ROUND_ID, LIFE_ID, _sequence, _aim)
@@ -278,13 +295,39 @@ func _act(action: StringName) -> void:
 		if shot.status == "empty":
 			overlay.feedback("Tank empty" if pistol.water == 0 else "Low water    ·    Press 1 for the pistol")
 			return
-		_fire_streams(shot)
+		view.kick()
+		if shot.status == "bomb":
+			var bomb := Bomb.new()
+			bombs.add_child(bomb)
+			bomb.launch(shot, _soak_power(shot.strength), player.get_rid())
+		else:
+			_fire_streams(shot)
 	view.set_fill(float(pistol.water) / Pistol.CAPACITY)
 	overlay.set_water(pistol.water)
 
 
+func _splash(bomb: Bomb) -> void:
+	var wet := 0
+	var asleep := 0
+	var disc_power := 0
+	for korrel in korrels:
+		if korrel.sleeping:
+			continue
+		var power := bomb.power_at(korrel, korrel.splash_center())
+		if power > 0:
+			korrel.soak(power)
+			wet += 1
+			if korrel.sleeping:
+				asleep += 1
+	for target in targets.get_children():
+		var power := bomb.power_at(target, target.to_global(target.CENTRE))
+		if power > 0:
+			target.splash(power)
+			disc_power = maxi(disc_power, power)
+	overlay.bomb_feedback(wet, asleep, disc_power)
+
+
 func _fire_streams(shot: Dictionary) -> void:
-	view.kick()
 	var hits := {}
 	var heads := 0
 	var bodies := 0

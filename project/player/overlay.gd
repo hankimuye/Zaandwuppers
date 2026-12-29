@@ -85,6 +85,23 @@ func soak_feedback(heads: int, bodies: int, asleep: int, multiplier: int) -> voi
 	_hit_tint = ACCENT if heads > 0 else Color("72edff")
 
 
+func bomb_feedback(wet: int, asleep: int, disc_power: int) -> void:
+	if wet > 0:
+		var note := "Korrel dampened"
+		if asleep == 2:
+			note = "Two Korrels soaked!"
+		elif asleep == 1:
+			note = "One soaked, one damp!" if wet == 2 else "Korrel soaked!"
+		elif wet == 2:
+			note = "Two Korrels dampened"
+		feedback("Splash!    ·    " + note)
+		_hit_tint = Color("72edff")
+	elif disc_power > 0:
+		feedback("Hit!   Soak %d" % disc_power)
+	else:
+		feedback("Miss")
+
+
 func feedback(message: String) -> void:
 	_hit_tint = Color.TRANSPARENT
 	_message = message
@@ -143,8 +160,10 @@ func _meter(origin: Vector2, label: String, amount: String, fraction: float, tin
 func _gauges() -> void:
 	var p := Vector2(26, size.y - 143)
 	_panel(Rect2(p - Vector2(0, 37), Vector2(244, 154)))
-	var tag: String = ["1   Water pistol", "2   Blaster", "3   Double barrel"][_slot - 1]
+	var tag: String = ["1   Water pistol", "2   Blaster", "3   Double barrel", "4   Water bombs"][_slot - 1]
 	var soak := "SOAK  %d" % _strength
+	if _slot == Pistol.LAUNCHER:
+		soak = "MAX  %d" % _strength
 	if _slot == Pistol.TWIN:
 		soak = "SOAK  %d+%d" % [_strength, _strength]
 	draw_string(ThemeDB.fallback_font, p + Vector2(15, -11), tag,
@@ -234,7 +253,7 @@ func _draw() -> void:
 		_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump", center.y + 10, 18, PAPER)
 		_line("Left click   Fire     ·     Aim into the barrel, then press E to refill", center.y + 44, 18, PAPER)
 		if not _goal.is_empty():
-			_line("Switch after pickup      ·      1   Pistol      2   Blaster      3   Double barrel", center.y + 78, 18, PAPER)
+			_line("1   Pistol       2   Blaster       3   Double barrel       4   Water bombs", center.y + 78, 18, PAPER)
 		_line("Click or press Esc to resume     ·     Q to quit", center.y + 133, 20, ACCENT)
 		return
 	_gauges()

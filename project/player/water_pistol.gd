@@ -5,6 +5,7 @@ const CAPACITY := 12
 const STARTER := 1
 const BLASTER := 2
 const TWIN := 3
+const LAUNCHER := 4
 const HALF_GAP := 0.064
 const DIP_SCALE := 1.15
 const TWIN_DIP := Vector3(-0.46, 0.58, 0.0)
@@ -14,6 +15,7 @@ const WEAPONS := {
 	STARTER: {"strength": 1, "cost": 1, "reach": 10.0, "interval": 0.20},
 	BLASTER: {"strength": 2, "cost": 2, "reach": 20.0, "interval": 0.20},
 	TWIN: {"strength": 2, "cost": 3, "reach": 6.0, "interval": 0.65},
+	LAUNCHER: {"strength": 4, "cost": 4, "interval": 0.85},
 }
 const Barrel := preload("res://levels/refill.gd")
 const DIP_REACH := 1.48
@@ -99,6 +101,10 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 	water -= weapon.cost
 	_delay = weapon.interval
 	var eye := _actor.global_position + EYE
+	if slot == LAUNCHER:
+		var muzzle := eye + aim * MUZZLE
+		return {"status": "bomb", "strength": weapon.strength, "muzzle": muzzle,
+				"aim": aim, "blocked": _ray(eye, muzzle)}
 	var streams: Array[Dictionary] = []
 	if slot == TWIN:
 		for side in [-1, 1]:
