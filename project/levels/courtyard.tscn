@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/courtyard.gd" id="1_yard"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ClearSky"]
+sky_top_color = Color(0.06, 0.43, 0.74, 1)
+sky_horizon_color = Color(0.79, 0.92, 0.96, 1)
+sky_curve = 0.27
+ground_bottom_color = Color(0.78, 0.59, 0.38, 1)
+ground_horizon_color = Color(0.89, 0.84, 0.72, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("ClearSky")
+
+[sub_resource type="Environment" id="Day"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.67, 0.8, 1, 1)
+ambient_light_energy = 0.71
+reflected_light_source = 1
+
+[node name="Courtyard" type="StaticBody3D"]
+script = ExtResource("1_yard")
+
+[node name="Sky" type="WorldEnvironment" parent="."]
+environment = SubResource("Day")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, -43, 0)
+light_color = Color(1, 0.923, 0.791, 1)
+light_energy = 0.54
+shadow_enabled = true
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+directional_shadow_max_distance = 42.0

@@ -2,15 +2,41 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · [ZA-02 · Architecture and integration design](docs/ZA-02.md)**
+**Current step · ZA-03A · Playable movement courtyard**
 
-The [requirements](docs/ZA-01.md) specify four sequential worlds of five levels each. ZA-02 proposes how to share gameplay across modes and preserve progress on replay. The [implementation plan](docs/ZA-02.md#6-proposed-implementation-rounds) starts with movement in a neutral courtyard. Implementation awaits approval.
+Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project uses Compatibility rendering and Jolt physics. It runs offline without Urk 1832 or add-ons. This round covers movement only.
+
+| Action | Control |
+| --- | --- |
+| Move and look | WASD and mouse |
+| Run / jump | Hold Shift / press Space |
+| Pause and release the pointer | Escape or switch away from the window |
+| Resume / quit while paused | Click or Escape / Q |
+
+Climb the left stairs, cross the gallery, then drop into the courtyard. Walk under the beam between the blue banners and try jumping beneath it. The doors are scenery. The stair treads cover a continuous collision ramp. The practice yard has no weapons, enemies, scoring or network connections.
+
+### Verification
+
+- **Automated Linux.** Godot 4.8 stable `6b1d9928d` passed 15 movement and input checks. The focus test emits the window signal and checks that held movement and a queued jump are discarded. Previewed the scene using Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+- **Mac mini M1 pending.** In one F5 session, check mouse capture and look, walking and running on the stairs, jump clearance under the beam, and switching away while running. On return, resume and confirm that the player stays still until fresh input.
+
+Run the [focused checks](tests/courtyard.gd) from the repository root with Godot 4.8 available as `godot`.
+
+```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd"
+```
+
+[ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds). The owner approved the design and plan on 29 December 2026 and authorised ZA-03A. ZA-03B covers water, cover and refilling and awaits separate authorisation.
+
+### Source of the movement rules
+
+The [motor](project/player/motor.gd) adapts grounded acceleration, braking and slope handling from [Urk 1832 at dbeff4b](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/framework/player/player_provider.gd). The local session owns input and camera control. Walk and run speeds of 4 and 7 m/s are initial tuning values. The courtyard and its materials are original to this project.
 
 ## Framework reuse assessment
 
-**29 December 2026 · Recommendation for review**
+**29 December 2026 · Initial findings**
 
-Source reviewed at [Urk 1832, `framework-only` · dbeff4b](https://github.com/hankimuye/urk-1832/tree/dbeff4b8110d612e35ec2630a3664562392802b7). The [earlier FPS proposal](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/review/Step-5A.md) supplies gameplay ideas. This assessment assumes an independent game with its own releases, settings and saves. No implementation has started.
+Source reviewed at [Urk 1832, `framework-only` · dbeff4b](https://github.com/hankimuye/urk-1832/tree/dbeff4b8110d612e35ec2630a3664562392802b7). The [earlier FPS proposal](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/review/Step-5A.md) supplies gameplay ideas. This assessment assumes an independent game with its own releases, settings and saves.
 
 **Reuse selected components.** Start with a separate Godot 4.8 project using Compatibility and Jolt. Bring across individual components when a playable feature needs them. Record the upstream revision, paths and relevant tests for each import. Review updates individually. Defer a shared library until both games need the same changes.
 
@@ -44,6 +70,6 @@ The [dry demo](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec26
 
 ### Reuse evidence
 
-**Automated Linux checks** used Godot 4.8 stable `6b1d9928d`. The [dry check](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/tools/wp04e/runtime.py) verified the [inventory](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/tools/wp04e/runtime.lock), startup and world opening (237 resources). In separate temporary projects the original [mixer](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/presentation/mixer.gd), [save slots](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/persistence/run_slots.gd) and [preferences](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/persistence/run_preferences.gd) tests passed 26/26, 26/26 and 7/7 respectively. Bindings, catalogue, geometry, lighting and the detour helper passed isolated script checks only. Gameplay, networking and Mac mini M1 performance remain unverified.
+**Automated Linux checks** used Godot 4.8 stable `6b1d9928d`. The [dry check](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/tools/wp04e/runtime.py) verified the [inventory](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/tools/wp04e/runtime.lock), startup and world opening (237 resources). In separate temporary projects the original [mixer](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/presentation/mixer.gd), [save slots](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/persistence/run_slots.gd) and [preferences](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/persistence/run_preferences.gd) tests passed 26/26, 26/26 and 7/7 respectively. Bindings, catalogue, geometry, lighting and the detour helper passed isolated script checks only. These earlier checks cover isolated Urk components.
 
 Urk Step 4CV remains pending. No Phase 4 change is needed for FPS planning. Demo assets still await [publication clearance](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/CURRENT.md#step-4cu--demo-asset-review).
