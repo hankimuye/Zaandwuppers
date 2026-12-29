@@ -165,12 +165,12 @@ func _details() -> void:
 		_block(Vector3(side * 7.78, 2.15, 9.83), Vector3(0.86, 4.3, 0.34), CLAY, true)
 		_block(Vector3(side * 7.78, 4.3, 9.83), Vector3(1.05, 0.24, 0.56), CREAM)
 		_banner(Vector3(side * 4.45, 3.84, 9.92), 1.36, CORAL, -1)
-	_crate(Vector3(4.9, 0, -0.5), 1.45)
-	_crate(Vector3(3.7, 0, 0.04), 0.78)
-	_crate(Vector3(-3.31, 0, 1.46), 0.78)
-	_crate(Vector3(-3.16, 0, -8.97), 1.32)
-	_crate(Vector3(3.28, 0, -8.99), 1.16)
-	_crate(Vector3(9.7, 3, 3.8), 0.9)
+	_crate(&"YardTall", Vector3(4.9, 0, -0.5), 1.45)
+	_crate(&"YardLow", Vector3(3.7, 0, 0.04), 0.78)
+	_crate(&"Stairs", Vector3(-3.31, 0, 1.46), 0.78)
+	_crate(&"StoreroomWest", Vector3(-3.16, 0, -8.97), 1.32)
+	_crate(&"StoreroomEast", Vector3(3.28, 0, -8.99), 1.16)
+	_crate(&"Gallery", Vector3(9.7, 3, 3.8), 0.9)
 
 
 func _tower() -> void:
@@ -251,8 +251,9 @@ func _gate(z: float, facing: int) -> void:
 		_block(p, Vector3(0.282, 0.31, 0.34), CREAM if i == 0 else CLAY).rotation.z = -angle
 
 
-func _crate(base: Vector3, size: float) -> void:
+func _crate(id: StringName, base: Vector3, size: float) -> void:
 	var crate := Crate.new()
+	crate.name = id
 	crate.position = base
 	crate.setup(size)
 	add_child(crate)

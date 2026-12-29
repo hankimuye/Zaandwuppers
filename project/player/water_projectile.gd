@@ -63,11 +63,11 @@ func advance(delta: float) -> bool:
 
 
 func can_lift(feet: Vector3) -> bool:
-	if not rocket or not _burst or _contact.normal.y < 0.7:
+	if not _burst or _contact.normal.y < 0.7:
 		return false
 	if (_contact.collider.collision_layer & 1) == 0 or point.y > feet.y + 0.05:
 		return false
-	if point.distance_to(feet) > ROCKET_RADII.x:
+	if point.distance_to(feet) > _radii.x:
 		return false
 	var path := PhysicsRayQueryParameters3D.create(point, feet + Vector3.UP * 0.30, 1)
 	path.hit_from_inside = true

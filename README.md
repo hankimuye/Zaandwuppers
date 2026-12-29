@@ -2,9 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04L · Rocket jumps and breakable crates**
+**Current step · ZA-04L.1 · Water-bomb jumps and hidden supplies**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
+
+**Jump onto a crate.** Pick up the water-bomb launcher ahead on the left. Face the tall wooden crate by the coral shell and stand about one metre from its front. Select **4**, aim straight down and press **Space** and **left click** together. When the water bursts, hold **W** briefly and look up to land on the crate. This jump costs four water units and reaches about 2.34 m from level ground. A splash beside the crate also wets the boards.
+
+**Find the spare waterpack.** Back off the crate, press **1** and finish soaking it. If the splash added two points, four pistol hits will open it. Walk over the blue pack to collect six reserve units. If you still have water in a pack, the spare stays where it is.
+
+Three of the six courtyard crates contain supplies in this trial. The tall crate holds the pack, the west crate in the storeroom holds a drink that removes 40 percentage points of drowsiness, and the gallery crate holds a gold shell. Their contents are fixed. A supply only disappears when you can use it. Retry restores all six crates and their original contents.
 
 **Jump onto the gallery.** Strafe left to collect the red launcher marked **6**. Cross the yard to the open edge of the gallery on the right, near the coral shell. Stand about two metres back from the edge and face it. Try **Space** first. Now look straight down, press **Space** and **left click** together, then hold **W** and look up. The rocket lifts you high enough to land upstairs. The stairs still work if you want to save water.
 
@@ -12,7 +18,7 @@ An ordinary jump reaches about 0.93 m. A well-timed water rocket takes you about
 
 **Soak a crate.** Press **1** and hit the same dry crate six times. Watch the boards darken, the brace slip and a crack open. On the sixth hit, the boards fly apart and you can walk through. The crate protects anything behind it from that last hit. The next shot can pass through the gap.
 
-All six guns contribute to the same six-point trial threshold. Three pressure blasts, two close double-barrel bursts with both jets landing, two direct bombs, six rotary jets or one direct rocket also do the job. You can mix weapons. A bomb and two pistol shots use exactly six water. Splash weakens with distance. Double damage helps against wood without changing jump height. Crates give no points or loot and return on retry.
+All six guns contribute to the same six-point trial threshold. Three pressure blasts, two close double-barrel bursts with both jets landing, two direct bombs, six rotary jets or one direct rocket also do the job. You can mix weapons. A bomb and two pistol shots use exactly six water. Splash weakens with distance. Double damage helps against wood without changing jump height. Crates and their supplies give no points and do not count as secrets or treasure.
 
 **Try the last 10% of wakefulness.** Open [mixed_trial.tscn](project/mixed_trial.tscn) and press **F6**. Walk straight to gun 3, stop and let both guards hit you twice without a shield. Two pinches and two direct sandballs take the meter from 0% to 90%. The edges soften and darken, and changing direction takes longer. Back up and run right to the mint-green can marked **20**. The meter drops to 70%, the image clears and normal control returns.
 
@@ -143,8 +149,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [Rocket jump](tests/rocket_jump.gd) | 12 | Takeoff, angled bursts, cost, pause, landing, ceiling and courtyard boundary |
-| [Wooden crates](tests/crates.gd) | 16 | All six guns, mixed shots, splash, cover, damage boost, clearing the path and retry |
+| [Rocket and bomb jumps](tests/rocket_jump.gd) | 18 | Height, angular push, cost, pause, landing on wet cover, ceiling and courtyard boundary |
+| [Wooden crates](tests/crates.gd) | 24 | All six guns, mixed shots, cover, hidden supplies, collection, reserve limits, scoring and retry |
 | [Drowsiness](tests/drowsiness.gd) | 11 | Threshold, movement response, HUD order, aim, jump, focus loss, drink, shield, hit, sleep and retry |
 | [Mixed courtyard](tests/mixed_encounter.gd) | 17 | Range, overlapping attacks, interception, pause, shield, pistol finish, per-guard feedback, split jets, bomb, rocket, scoring and retry |
 | [Status bar](tests/status_bar.gd) | 11 | Spawn, locked slots, all six pickups and selection, rocket and pack, protected hit, double damage, reserve use and retry |
@@ -173,6 +179,10 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
 The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. An earlier ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. For ZA-04F.1 an input-only run at 60 fps used four jets to soak both guards and eight to sweep the wall in both directions. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**ZA-04L.1 · Linux courtyard run.** The first water bomb put both guards to sleep. The next lifted the player onto the 1.45 m crate and added two soak points. Four pistol shots used the remaining water and revealed the spare pack. Walking over it added six units to the reserve. The recording slows down the jump to half speed. The heights above come from separate runs at normal speed with 60 physics ticks per second.
+
+**ZA-04L.1 · Manual Mac mini M1 check pending.** Compare the timing of the two launchers. Check that the landing is easy to judge and that the revealed pack is easy to see through the flying boards.
 
 **ZA-04L · Linux courtyard run.** Starting from spawn with movement, aim and fire inputs, the player collected the launcher, cleared both guards, picked up the pack and jumped onto the 3 m gallery. After dropping down, the player fired six starter shots into a dry crate and walked through its former position. The capture runs both jump attempts at half speed for comparison.
 

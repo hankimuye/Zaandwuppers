@@ -322,7 +322,7 @@ func _collect_weapon(delta: float, pickup: Node3D) -> void:
 		elif slot == Pistol.ROTARY:
 			overlay.feedback("Rotary gun!    ·    Hold fire and sweep")
 		elif slot == Pistol.LAUNCHER:
-			overlay.feedback("Water bombs!    ·    Aim between their feet")
+			overlay.feedback("Bomb jump    ·    Aim down and press Space + Fire")
 		elif slot == Pistol.TWIN:
 			var pair := guards.size() == 2 and not guards[0].sleeping and not guards[1].sleeping
 			var tip := "Aim between the guards" if pair else "Land both streams up close"
@@ -397,7 +397,8 @@ func _splash(projectile: Projectile) -> void:
 		if power > 0:
 			target.splash(power)
 			disc_power = maxi(disc_power, power)
-	var lifted := projectile.can_lift(player.global_position) and player.boost_jump(projectile.point)
+	var lifted := projectile.can_lift(player.global_position) and player.boost_jump(
+			projectile.point, projectile.rocket)
 	# Read all sightlines while even the crates about to burst still provide cover.
 	var wet := {}
 	for crate in _crates:
@@ -413,7 +414,7 @@ func _splash(projectile: Projectile) -> void:
 	if not report.is_empty() or disc_power > 0:
 		overlay.splash_feedback(report, disc_power)
 	elif lifted:
-		overlay.feedback("Rocket jump!")
+		overlay.feedback("Rocket jump!" if projectile.rocket else "Bomb jump!")
 	else:
 		overlay.feedback(crate_note if not crate_note.is_empty() else "Miss")
 
@@ -421,6 +422,11 @@ func _splash(projectile: Projectile) -> void:
 func _wet_crate(crate: Crate, power: int) -> String:
 	if crate.soak(power):
 		_breaking.append(crate)
+		if supplies:
+			for item in supplies.get_children():
+				if item.inside_crate == crate.name:
+					item.reveal(crate.global_position)
+					return "Crate broken!    ·    Supply found"
 		return "Crate broken!"
 	return "Crate    ·    Soak %d / %d" % [crate.soak_points, Crate.SOAK_REQUIRED]
 

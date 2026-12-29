@@ -67,6 +67,59 @@ func _peak(pause_midair := false) -> float:
 	return height
 
 
+func _bomb_jumps(ordinary: float) -> void:
+	await _start(4)
+	session.shield = 2
+	session.drowsiness = 25
+	_key(KEY_SPACE)
+	_fire()
+	var bomb := await _peak()
+	_check(bomb > 2.2 and bomb < 2.45 and player.is_on_floor(),
+			"a bomb jump clears high crates but falls short of the gallery")
+	_check(session.pistol.water == 8 and session.overlay._remaining == 8
+			and session.shield == 2 and session.drowsiness == 25,
+			"a bomb jump costs four water and leaves shield and drowsiness alone")
+	_fire()
+	var grounded := await _peak()
+	_check(grounded < 0.01 and session.pistol.water == 4, "a grounded bomb spends water without lifting")
+	session.double_left = 15.0
+	_key(KEY_SPACE)
+	_fire()
+	var doubled := await _peak()
+	_check(absf(doubled - bomb) < 0.02 and session.pistol.water == 0,
+			"double damage leaves bomb lift unchanged")
+	_key(KEY_SPACE)
+	_fire()
+	var empty := await _peak()
+	_check(absf(empty - ordinary) < 0.02, "an empty bomb launcher gives only an ordinary jump")
+
+	await _start(4)
+	session.eyes.rotation.x = deg_to_rad(-42)
+	_key(KEY_SPACE)
+	_fire()
+	var distant := await _peak()
+	_check(absf(distant - ordinary) < 0.02, "a bomb lobbed away from the player gives no lift")
+
+	# Replay a landing on real cover with the bomb bursting beside it.
+	await _start(4)
+	player.position = Vector3(4.9, 0.01, 1.33)
+	await _ticks(5)
+	_key(KEY_SPACE)
+	_fire()
+	await _ticks(14)
+	var forward := InputEventKey.new()
+	forward.physical_keycode = KEY_W
+	forward.pressed = true
+	root.push_input(forward)
+	await _ticks(26)
+	forward.pressed = false
+	root.push_input(forward)
+	await _ticks(28)
+	var crate = session.get_node("Courtyard/YardTall")
+	_check(player.is_on_floor() and absf(player.position.y - 1.45) < 0.02 and crate.soak_points == 2,
+			"the same bomb lifts the player onto the tall crate and soaks it for two points")
+
+
 func _run() -> void:
 	await _start()
 	_key(KEY_SPACE)
@@ -112,11 +165,7 @@ func _run() -> void:
 	_check(absf(distant - ordinary) < 0.02 and session.pistol.water == 6,
 			"a rocket that lands beyond the player's reach gives no lift")
 
-	await _start(4)
-	_key(KEY_SPACE)
-	_fire()
-	var bomb := await _peak()
-	_check(absf(bomb - ordinary) < 0.02 and session.pistol.water == 8, "a water bomb gives no rocket lift")
+	await _bomb_jumps(ordinary)
 
 	await _start()
 	player.position = Vector3(0, 0.01, -4.5)
@@ -142,5 +191,5 @@ func _run() -> void:
 	_check(gallery > 3.6 and player.position.x > 10.5 and player.position.x < 10.7
 			and player.is_on_floor() and absf(player.position.y - 3.0) < 0.02,
 			"a jump higher than the outer wall lands back on the gallery despite holding right")
-	print("Rocket jump failures: ", failures)
+	print("Launcher jump failures: ", failures)
 	quit(0 if failures == 0 else 1)

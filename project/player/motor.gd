@@ -49,15 +49,16 @@ func simulate(move_axis: Vector2, running: bool, jump_pressed: bool, delta: floa
 
 
 ## Trade some lift for lateral push when the splash is off centre.
-func boost_jump(impact: Vector3) -> bool:
+func boost_jump(impact: Vector3, rocket: bool) -> bool:
 	if not _can_boost:
 		return false
 	_can_boost = false
 	var away := global_position - impact
 	away.y = 0
 	var side := smoothstep(0.20, 1.15, away.length())
-	var height := lerpf(3.98, 3.16, side)
+	var height := lerpf(3.98, 3.16, side) if rocket else lerpf(2.4, 1.85, side)
 	var remaining := maxf(0.0, _takeoff_y + height - global_position.y)
 	velocity.y = sqrt(2.0 * GRAVITY * remaining)
-	velocity += away.normalized() * (8.0 * side)
+	var push := 8.0 if rocket else 5.0
+	velocity += away.normalized() * (push * side)
 	return true

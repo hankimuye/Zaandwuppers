@@ -1,5 +1,5 @@
 extends SceneTree
-## Check six-point crate soaking and the moment a broken crate stops screening hits.
+## Check six-point soaking, cover and the supplies inside selected crates.
 const Crate := preload("res://levels/wooden_crate.gd")
 const FACE := Vector3(4.9, 0.72, 0.225)
 var failures := 0
@@ -59,12 +59,14 @@ func _jets() -> void:
 	await _start()
 	var crate := _cover()
 	var neighbour := _cover(3.7)
+	var pack: Node3D = session.supplies.get_node("CratePack")
 	_check(crate is Crate and neighbour is Crate and crate != neighbour, "both crates begin as separate cover")
 	for i in 5:
 		_fire(FACE)
 		await _ticks(14)
 	_check(crate.soak_points == 5 and not crate.broken and _cover() == crate,
 			"five starter shots leave the damp crate solid")
+	_check(not pack.visible and session.pistol.pack == 0, "the waterpack stays hidden until the last hit")
 	root.focus_exited.emit()
 	await _ticks(12)
 	_check(session.paused and crate.soak_points == 5 and session.pistol.water == 7,
@@ -74,6 +76,20 @@ func _jets() -> void:
 	await _ticks(4)
 	_check(crate.broken and _cover() == null and session.pistol.water == 6
 			and neighbour.soak_points == 0, "the sixth jet clears only the struck crate")
+	_check(pack.visible and session.pistol.pack == 0 and not session.supplies.get_node("CrateDrink").visible
+			and not session.supplies.get_node("CrateShell").visible, "only the broken crate reveals its supply")
+	session.pistol.collect_pack()
+	session.player.global_position = crate.global_position + Vector3.UP * 0.01
+	await _ticks(14)
+	_check(pack.visible and session.pistol.pack == 6, "a carried reserve leaves the spare pack in place")
+	session.pistol.collect_weapon(6)
+	_fire(Vector3(4.9, 10, -3))
+	await _ticks(70)
+	_check(not pack.visible and session.pistol.pack == 6 and session.pistol.water == 6
+			and session.objective.results().treasure == 0, "an empty reserve collects six units without treasure")
+	_fire(Vector3(4.9, 10, -3))
+	await _ticks(5)
+	_check(session.pistol.pack == 0 and session.pistol.water == 6, "the same crate cannot refill the pack twice")
 
 	await _start()
 	crate = _cover()
@@ -146,10 +162,29 @@ func _launchers() -> void:
 	var restored := _cover()
 	_check(restored is Crate and restored.soak_points == 0 and not restored.broken and restored.visible
 			and session.pistol.water == 12, "retry restores dry cover and water")
+	_check(not session.supplies.get_node("CratePack").visible and session.pistol.pack == 0,
+			"retry seals the spare pack back inside the crate")
+
+
+func _break_and_visit(base: Vector3, approach: Vector3) -> void:
+	await _start()
+	session.player.global_position = base + approach + Vector3.UP * 0.01
+	session.drowsiness = 60
+	session.pistol.collect_weapon(6)
+	await _ticks(4)
+	_fire(base + Vector3.UP * 0.45)
+	await _ticks(16)
+	session.player.global_position = base + Vector3.UP * 0.01
+	await _ticks(4)
 
 
 func _run() -> void:
 	await _jets()
 	await _launchers()
+	await _break_and_visit(Vector3(-3.16, 0, -8.97), Vector3.BACK * 3)
+	_check(session.drowsiness == 20 and session.objective.results().treasure == 0,
+			"the west storeroom crate gives a 40-point drink without counting as a pearl")
+	await _break_and_visit(Vector3(9.7, 3, 3.8), Vector3.FORWARD * 3)
+	_check(session.shield == 3 and session.drowsiness == 60, "the gallery crate releases a gold shell upstairs")
 	print("Crate failures: ", failures)
 	quit(0 if failures == 0 else 1)

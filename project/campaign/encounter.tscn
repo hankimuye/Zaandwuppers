@@ -37,6 +37,21 @@ script = ExtResource("7_blaster")
 
 [node name="Supplies" type="Node3D" parent="."]
 
+[node name="CratePack" type="Node3D" parent="Supplies"]
+script = ExtResource("3_item")
+tier = 7
+inside_crate = &"YardTall"
+
+[node name="CrateDrink" type="Node3D" parent="Supplies"]
+script = ExtResource("3_item")
+tier = 5
+inside_crate = &"StoreroomWest"
+
+[node name="CrateShell" type="Node3D" parent="Supplies"]
+script = ExtResource("3_item")
+tier = 3
+inside_crate = &"Gallery"
+
 [node name="Waterpack" type="Node3D" parent="Supplies"]
 position = Vector3(-6.15, 0.74, 6.00)
 script = ExtResource("3_item")
