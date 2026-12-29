@@ -2,9 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04J · Sandball interception**
+**Current step · ZA-04J.1 · Bottom status bar**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
+
+**Read the bottom bar.** Water and shell protection sit on the left. The six numbered weapons are in the middle. A grey gun is still out in the courtyard. Collected guns appear in colour and a gold frame marks the one in your hand. On the right, the moon gets sleepier every 25 percentage points. Look beside it for the current objective. Hit messages and refill instructions briefly appear above the bar.
 
 **Shoot a sandball out of the air.** Open [zaandkieper_trial.tscn](project/zaandkieper_trial.tscn) and press **F6**. Stay at the starting position. Follow the sandball with the crosshair as it rises above the pink shell. Fire the pistol near the top of the arc. Look for a blue ring, falling clumps of wet sand and **Sandball stopped!** Check that the shield and drowsiness meters hold steady.
 
@@ -86,9 +88,9 @@ Walk over a floating item. Each one can be collected once per attempt. Initial v
 
 The waterpack works with every weapon. Shots draw from it first, even on a miss. If the total falls short of a full shot, both amounts stay unchanged. One pack lasts until you spend it. While carrying one, you leave any other pack in place. The gun’s water bands and blue HUD line show the ordinary supply. Dipping and pressing **E** refills only that supply.
 
-**Watch the shield.** The number and three pearl positions above the weapon show how many hits the shell can absorb. A stronger shell replaces your remaining protection. An equal or weaker one stays where it is. Try a gold shell after an unprotected hit. When another throw lands, the shield drops from three to two and drowsiness stays at 20%. At zero, the empty pearl positions stay visible. The next unprotected hit raises drowsiness.
+**Watch the shield.** The number and pearls beside the shell show how many hits it can absorb. The icon changes colour with the remaining protection, from gold to coral to turquoise. A stronger shell replaces your remaining protection. An equal or weaker one stays where it is. Try a gold shell after an unprotected Korrel hit. When another throw lands, the shield drops from three to two and drowsiness stays at 20%. At zero, the empty pearl positions stay visible. The next unprotected hit raises drowsiness.
 
-**Try double damage.** The countdown appears to the right of the shield. Try the red practice targets before and after collecting 2×. One point of soak flashes aqua. Stronger hits flash violet. Double damage doubles the values in both columns once. A boosted starter headshot delivers four points. Practice targets have no head bonus. Each shot still costs the usual amount of water.
+**Try double damage.** The countdown appears below the weapon icons. Try the red practice targets before and after collecting 2×. One point of soak flashes aqua. Stronger hits flash violet. Double damage doubles the values in both columns once. A boosted starter headshot delivers four points. Practice targets have no head bonus. Each shot still costs the usual amount of water.
 
 The mint-green cans have a sun and a number on the front. A drink stays available while you are at 0% drowsiness. If you use a 40-point drink at 20%, the HUD reports a reduction of 20 points and the can is spent. Water and shield protection are unaffected.
 
@@ -125,6 +127,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Status bar](tests/status_bar.gd) | 11 | Spawn, locked slots, all six pickups and selection, rocket and pack, protected hit, double damage, reserve use and retry |
 | [Interception](tests/interception.gd) | 9 | Three throws, cost, target behind the ball, pause, fading splash, miss, repeat and intact shield |
 | [Jet targets](tests/jet_targets.gd) | 11 | Reach, blaster, rotary, both barrels, launcher exclusion, cover at two distances, cancelled throw and late shot |
 | [Zaandskipper](tests/zaandskipper.gd) | 18 | Fixed warning, pause, timing, dodge, shield, body and base hits, last-tick interruption, sleep, score and retry |
@@ -150,6 +153,10 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
 The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. An earlier ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. For ZA-04F.1 an input-only run at 60 fps used four jets to soak both guards and eight to sweep the wall in both directions. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**ZA-04J.1 · Linux layout check.** Inspected the bottom strip in the Compatibility renderer at 960×720, 1280×720 and 1680×720. Checked a full inventory with reserve water, three pearls, a running damage boost and the exit objective. The layout check forces these display values separately from the gameplay tests.
+
+**ZA-04J.1 · Manual Mac mini M1 check pending.** Check readability at your usual display scale. Pick up the rocket launcher and waterpack. Confirm the selected gun, reserve and shield are easy to see while aiming, firing and dipping the nozzle.
 
 **ZA-04J · Linux courtyard run.** At 30 fps the first shot missed and the sandball raised drowsiness to 25%. One starter jet stopped the second throw. After collecting the double barrel and turquoise shell, the player stopped the third ball for three water units. Drowsiness stayed at 25% and the shield kept its pearl. Two double-barrel shots put the guard to sleep, leaving one unit.
 

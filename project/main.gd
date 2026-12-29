@@ -85,7 +85,7 @@ func _ready() -> void:
 		player.set_collision_mask_value(3, true)
 		player.set_collision_mask_value(4, true)
 	get_window().focus_exited.connect(_pause.bind(true))
-	overlay.show_weapon(pistol.slot, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
+	overlay.show_weapon(pistol, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
 	overlay.set_water(pistol.water, pistol.pack)
 	overlay.set_drowsiness(drowsiness)
 	_pause(false)
@@ -203,7 +203,7 @@ func _physics_process(delta: float) -> void:
 				drowsiness += damage
 				overlay.feedback("Sand hit!   +%d%% drowsiness" % damage)
 		overlay.encounter(shield, ceili(double_left))
-		overlay.show_weapon(pistol.slot, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
+		overlay.show_weapon(pistol, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
 		if drowsiness < 100:
 			_advance_goal(delta, previous)
 		else:

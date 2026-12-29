@@ -1,6 +1,14 @@
 extends Control
 ## Read-only feedback from the local session.
 const Pistol := preload("res://player/water_pistol.gd")
+const WeaponIcons := preload("res://player/weapon_icons.gd")
+const Moon := preload("res://player/sleep_moon.gd")
+const BAR_WIDTH := 1280.0
+const BAR_HEIGHT := 104.0
+const WELL := Color("071925")
+const STEEL := Color("37586b")
+const NAMES := ["Water pistol", "Blaster", "Double barrel", "Water bombs", "Rotary gun", "Rockets"]
+const SHELL_COLORS := [Color("7598ac"), Color("45dfdc"), Color("ff8f82"), Color("ffbd58")]
 const CAPACITY := Pistol.CAPACITY
 const INK := Color("102b38")
 const PAPER := Color("fff7db")
@@ -23,6 +31,7 @@ var paused := false:
 var _remaining := CAPACITY
 var _pack := 0
 var _slot := Pistol.STARTER
+var _inventory := 1 << Pistol.STARTER
 var _strength := 0
 var _drowsiness := 0.0
 var _reserve := -1
@@ -60,9 +69,18 @@ func finish(result: Dictionary, totals: Dictionary) -> void:
 	queue_redraw()
 
 
-func show_weapon(slot: int, strength: int) -> void:
-	if slot != _slot or strength != _strength:
-		_slot = slot
+func has_weapon(slot: int) -> bool:
+	return (_inventory & (1 << slot)) != 0
+
+
+func show_weapon(gun: Pistol, strength: int) -> void:
+	var inventory := 0
+	for slot: int in Pistol.WEAPONS:
+		if gun.owns(slot):
+			inventory |= 1 << slot
+	if gun.slot != _slot or strength != _strength or inventory != _inventory:
+		_inventory = inventory
+		_slot = gun.slot
 		_strength = strength
 		queue_redraw()
 
@@ -163,84 +181,135 @@ func _badge(words: String, y: float, tint: Color) -> void:
 	_line(words, y + 25, 16, tint)
 
 
-func _meter(origin: Vector2, label: String, amount: String, fraction: float, tint: Color) -> void:
+func _label(x: float, y: float, words: String, px: int, color: Color,
+		width := -1, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	var font := ThemeDB.fallback_font
-	draw_string(font, origin, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, PAPER)
-	draw_string(font, origin + Vector2(114, 0), amount,
-			HORIZONTAL_ALIGNMENT_RIGHT, 65, 17, tint)
-	var start := origin + Vector2(0, 13)
-	draw_line(start, start + Vector2(177, 0), TRACK, 7.0)
-	if fraction > 0.0:
-		draw_line(start, start + Vector2(177 * fraction, 0), tint, 7.0)
+	draw_string(font, Vector2(x, y + 2), words, align, width, px, WELL)
+	draw_string_outline(font, Vector2(x, y), words, align, width, px, 1, Color(color, 0.45))
+	draw_string(font, Vector2(x, y), words, align, width, px, color)
 
 
-func _gauges() -> void:
-	var extra := 40 if _pack > 0 else 0
-	var p := Vector2(26, size.y - 143 - extra)
-	_panel(Rect2(p - Vector2(0, 37), Vector2(244, 154 + extra)))
-	var tag: String = ["1   Water pistol", "2   Blaster", "3   Double barrel",
-			"4   Water bombs", "5   Rotary gun", "6   Rockets"][_slot - 1]
+func _meter(x: float, fraction: float, tint: Color, steps: int) -> void:
+	draw_rect(Rect2(x - 2, 79, 184, 15), STEEL)
+	draw_rect(Rect2(x - 2, 78, 184, 15), WELL)
+	draw_rect(Rect2(x, 80, 180, 11), Color("243e51"))
+	if fraction > 0:
+		draw_rect(Rect2(x, 80, 180 * fraction, 11), tint)
+		draw_rect(Rect2(x, 81, 180 * fraction, 3), tint.lightened(0.4))
+	for i in range(1, steps):
+		draw_rect(Rect2(x + i * 180.0 / steps, 80, 1, 11), Color(WELL, 0.55))
+
+
+func _water(x: float) -> void:
+	var p := Vector2(x + 42, 53)
+	draw_circle(p, 19, Color("127ae0"), true, -1, true)
+	draw_colored_polygon([p + Vector2(-16, -10), p + Vector2(0, -37), p + Vector2(16, -10)], WATER)
+	draw_circle(p - Vector2(1, 3), 17.5, WATER, true, -1, true)
+	draw_arc(p, 14.5, 0.3, 1.6, 14, Color("6deaff"), 3, true)
+	draw_circle(p + Vector2(-7, -4), 4, Color.WHITE, true, -1, true)
+	draw_circle(p + Vector2(-3, -12), 1.8, Color.WHITE, true, -1, true)
+	_label(x + 76, 31, "WATER", 15, PAPER)
+	_label(x + 71, 69, str(_remaining), 38, Color("55caff"), 46, HORIZONTAL_ALIGNMENT_RIGHT)
+	_label(x + 121, 68, "/%d" % CAPACITY, 19, Color("afccdc"))
+	if _pack > 0:
+		_label(x + 163, 31, "PACK", 14, PACK)
+		_label(x + 164, 62, "+%d" % _pack, 24, PACK)
+		for i in Pistol.PACK_CAPACITY:
+			draw_rect(Rect2(x + 163 + 7 * i, 67, 5, 5), PACK if i < _pack else WELL)
+	_meter(x + 20, float(_remaining) / CAPACITY, WATER, CAPACITY)
+
+
+func _shell() -> void:
+	var shell: Color = SHELL_COLORS[_shield]
+	var hinge := Vector2(271, 72)
+	for i in range(-4, 5):
+		var tip := hinge + Vector2.UP.rotated(i * 0.222) * (43.0 - absi(i) * 2)
+		draw_line(hinge, tip, shell.darkened(0.42), 11, true)
+		draw_circle(tip, 5.5, shell, true, -1, true)
+		draw_line(hinge, tip, shell, 6, true)
+		draw_arc(tip, 4, PI, TAU, 8, shell.lightened(0.48), 2, true)
+	draw_circle(hinge, 6, shell.lightened(0.32), true, -1, true)
+	_label(307, 31, "SHIELD", 15, PAPER)
+	_label(307, 69, str(_shield), 38, shell.lightened(0.18), 66, HORIZONTAL_ALIGNMENT_CENTER)
+	for i in 3:
+		var pearl := Vector2(317 + i * 23, 85)
+		draw_circle(pearl, 8, WELL, true, -1, true)
+		draw_circle(pearl, 6, shell if i < _shield else STEEL, true, -1, true)
+		draw_circle(pearl - Vector2(0.7, 1), 4.5, PAPER if i < _shield else WELL, true, -1, true)
+
+
+func _rack() -> void:
+	for i in NAMES.size():
+		var x := 426 + 72 * i
+		var selected := _slot == i + 1
+		var owned := has_weapon(i + 1)
+		draw_rect(Rect2(x, 15, 68, 51), ACCENT if selected else STEEL)
+		draw_rect(Rect2(x + 2, 17, 64, 47), Color("235675") if selected else WELL)
+		WeaponIcons.draw(self, Vector2(x + 9, 31), i + 1, owned)
+		_label(x + 5, 33, str(i + 1), 15, ACCENT if selected else (PAPER if owned else Color("94aabd")))
 	var soak := "SOAK  %d" % _strength
 	if _slot == Pistol.LAUNCHER or _slot == Pistol.ROCKET:
 		soak = "MAX  %d" % _strength
-	if _slot == Pistol.TWIN:
+	elif _slot == Pistol.TWIN:
 		soak = "SOAK  %d+%d" % [_strength, _strength]
-	draw_string(ThemeDB.fallback_font, p + Vector2(15, -11), tag,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, PAPER)
-	draw_string(ThemeDB.fallback_font, p + Vector2(131, -11), soak,
-			HORIZONTAL_ALIGNMENT_RIGHT, 95, 15, SLEEP if _double > 0 else ACCENT)
-	draw_line(p + Vector2(15, 0), p + Vector2(228, 0), TRACK, 1.0)
-	if _pack > 0:
-		draw_string(ThemeDB.fallback_font, p + Vector2(16, 29), "PACK  +%d" % _pack,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 15, PACK)
-		var step := 132.0 / Pistol.PACK_CAPACITY
-		for i in Pistol.PACK_CAPACITY:
-			draw_rect(Rect2(p + Vector2(96 + i * step, 17), Vector2(step - 4, 12)),
-					PACK if i < _pack else TRACK)
-		p.y += extra
-	var drop := p + Vector2(25, 37)
-	draw_circle(drop, 9.0, WATER, true, -1, true)
-	draw_colored_polygon([drop + Vector2(-8, -4), drop + Vector2(0, -18), drop + Vector2(8, -4)], WATER)
-	draw_circle(drop + Vector2(-3, 2), 2.0, PAPER, true, -1, true)
-	_meter(p + Vector2(47, 31), "WATER", "%d / %d" % [_remaining, CAPACITY],
-			float(_remaining) / CAPACITY, WATER)
-	var moon := p + Vector2(25, 83)
-	draw_circle(moon, 10.0, SLEEP, true, -1, true)
-	draw_circle(moon + Vector2(4, -4), 8.5, INK, true, -1, true)
-	draw_circle(moon + Vector2(8, -7), 1.8, PAPER, true, -1, true)
-	_meter(p + Vector2(47, 81), "DROWSINESS", "%d%%" % floori(_drowsiness),
-			_drowsiness / 100.0, SLEEP)
-	if not _goal.is_empty():
-		p.y -= extra
-		_panel(Rect2(p - Vector2(0, 85), Vector2(244, 40)))
-		draw_string(ThemeDB.fallback_font, p + Vector2(15, -59), "SHIELD  %d" % _shield,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ACCENT if _shield else PAPER)
-		# One pearl per protected hit. Leave the empty sockets visible at zero.
-		for i in 3:
-			var pearl := p + Vector2(111 + 20 * i, -65)
-			draw_circle(pearl, 7.5, ACCENT if i < _shield else TRACK, true, -1, true)
-			draw_circle(pearl, 5.5, PAPER if i < _shield else INK, true, -1, true)
-		if _double > 0:
-			draw_string(ThemeDB.fallback_font, p + Vector2(161, -59), "2×  %ds" % _double,
-					HORIZONTAL_ALIGNMENT_RIGHT, 69, 16, SLEEP)
+	_label(426, 90, NAMES[_slot - 1], 19, PAPER)
+	if _double > 0:
+		_label(566, 90, "2×   %ds" % _double, 17, SLEEP, 148, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(724, 90, soak, 17, SLEEP if _double > 0 else ACCENT, 130, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+func _sleep(x: float) -> void:
+	Moon.draw(self, Vector2(x + 44, 46), _drowsiness)
+	_label(x + 81, 31, "DROWSINESS", 15, PAPER)
+	_label(x + 81, 69, "%d%%" % floori(_drowsiness), 38, SLEEP)
+	_meter(x + 23, _drowsiness / 100.0, SLEEP, 4)
 
 
 func _objective() -> void:
-	var p := Vector2(26, 24)
-	_panel(Rect2(p, Vector2(277, 57)))
-	var ink := Color("6ce6d0") if _has_key else ACCENT
-	var icon := p + Vector2(29, 28)
+	var ink := PACK if _has_key else ACCENT
+	var icon := Vector2(1123, 30)
 	if _has_key:
-		draw_line(icon + Vector2.LEFT * 12, icon + Vector2.RIGHT * 11, ink, 4, true)
-		draw_polyline([icon + Vector2(1, -10), icon + Vector2(11, 0), icon + Vector2(1, 10)], ink, 4, true)
+		draw_line(icon + Vector2.LEFT * 10, icon + Vector2.RIGHT * 10, ink, 4, true)
+		draw_polyline([icon + Vector2(1, -9), icon + Vector2(10, 0), icon + Vector2(1, 9)], ink, 4, true)
 	else:
-		draw_arc(icon + Vector2(6, -6), 7, 0, TAU, 24, ink, 4, true)
-		draw_line(icon, icon + Vector2(-12, 12), ink, 4, true)
-		draw_line(icon + Vector2(-11, 10), icon + Vector2(-6, 15), ink, 4, true)
-	var font := ThemeDB.fallback_font
-	draw_string(font, p + Vector2(55, 20), "GATE OPEN" if _has_key else "COURTYARD",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)
-	draw_string(font, p + Vector2(55, 43), _goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, PAPER)
+		draw_arc(icon + Vector2(5, -5), 6, 0, TAU, 24, ink, 3, true)
+		draw_line(icon, icon + Vector2(-11, 11), ink, 3, true)
+		draw_line(icon + Vector2(-9, 8), icon + Vector2(-5, 12), ink, 3, true)
+	_label(1143, 35, "GATE OPEN" if _has_key else "COURTYARD", 15, ink)
+	draw_multiline_string(ThemeDB.fallback_font, Vector2(1104, 62), _goal,
+			HORIZONTAL_ALIGNMENT_CENTER, 161, 19, 2, PAPER)
+
+
+func _bar_top() -> float:
+	return size.y - BAR_HEIGHT * minf(1.0, size.x / BAR_WIDTH)
+
+
+func _gauges() -> void:
+	var scale_factor := minf(1.0, size.x / BAR_WIDTH)
+	var top := _bar_top()
+	var offset := (size.x - BAR_WIDTH * scale_factor) * 0.5
+	draw_rect(Rect2(0, top, size.x, size.y - top), INK)
+	draw_rect(Rect2(0, top, size.x, 9 * scale_factor), WELL)
+	draw_rect(Rect2(0, top + 2 * scale_factor, size.x, 4 * scale_factor), ACCENT)
+	draw_rect(Rect2(0, top + 2 * scale_factor, size.x, scale_factor), PAPER)
+	draw_rect(Rect2(0, size.y - 4 * scale_factor, size.x, 4 * scale_factor), WELL)
+	draw_set_transform(Vector2(offset, top), 0, Vector2.ONE * scale_factor)
+	var practice := _goal.is_empty()
+	var dividers := [410, 870] if practice else [220, 410, 870, 1096]
+	for x: int in dividers:
+		draw_rect(Rect2(x - 2, 9, 4, 91), WELL)
+		draw_rect(Rect2(x + 2, 9, 1, 91), STEEL)
+		for y in [17, 92]:
+			draw_circle(Vector2(x, y), 4.5, WELL, true, -1, true)
+			draw_circle(Vector2(x, y), 2.6, Color("b58b53"), true, -1, true)
+			draw_circle(Vector2(x, y - 1), 1.4, ACCENT, true, -1, true)
+	_water(95 if practice else 0)
+	_rack()
+	_sleep(962 if practice else 870)
+	if not practice:
+		_shell()
+		_objective()
+	draw_set_transform(Vector2.ZERO)
 
 
 func _percentage(count: int, total: int) -> String:
@@ -307,25 +376,20 @@ func _draw() -> void:
 		draw_line(a, b, tint if hit else Color.WHITE, 2.0, true)
 	draw_circle(center, 3.0, INK, true, -1, true)
 	draw_circle(center, 1.8, Color.WHITE, true, -1, true)
-	var notice := not _message.is_empty() and not practice_hit and _message != "Miss"
-	if not _goal.is_empty():
-		_objective()
-	var hint_y := 90.0 if size.x < 1050 and not _goal.is_empty() else 24.0
-	if notice:
-		_badge(_message, hint_y, tint if guard_hit else PAPER)
-	elif hints:
-		_badge("Left click   Fire     ·     Dip + E   Refill     ·     Esc   Controls", hint_y, PAPER)
-	if practice_hit or _message == "Miss":
-		_badge(_message, center.y + 44, ACCENT if hit else PAPER)
-	if _dipped:
+	var prompt_y := _bar_top() - 48.0
+	if not _message.is_empty():
+		_badge(_message, prompt_y, tint if hit else PAPER)
+	elif _dipped:
 		var amount := CAPACITY - _remaining
 		if _reserve >= 0:
 			amount = mini(amount, _reserve)
 		var supply := "Unlimited" if _reserve < 0 else "%d in vat" % _reserve
-		_badge("E   Refill +%d    ·    %s" % [amount, supply], size.y - 105, PAPER)
-	elif _near and _reserve == 0 and _message.is_empty():
-		_badge("Empty vat", size.y - 105, ACCENT)
-	elif _near and _remaining < CAPACITY and _message.is_empty():
-		_badge("Aim down into the barrel", size.y - 105, PAPER)
+		_badge("E   Refill +%d    ·    %s" % [amount, supply], prompt_y, PAPER)
+	elif _near and _reserve == 0:
+		_badge("Empty vat", prompt_y, ACCENT)
+	elif _near and _remaining < CAPACITY:
+		_badge("Aim down into the barrel", prompt_y, PAPER)
 	elif _remaining == 0 and _pack == 0 and not _near:
-		_badge("Find the water barrel", size.y - 105, ACCENT)
+		_badge("Find the water barrel", prompt_y, ACCENT)
+	elif hints:
+		_badge("Left click   Fire     ·     Dip + E   Refill     ·     Esc   Controls", prompt_y, PAPER)
