@@ -89,7 +89,9 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/cover.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd"
 ```
 
-[ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds). Next proposed round, ZA-04C, will try a larger pistol tank that lasts for one level. Keep the basic pistol sufficient to finish.
+[ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
+
+**Proposed ZA-04C.** Start with a simple water gun and pick up the current blaster as weapon 2. Try switching between them while sharing one water supply. The [six-weapon plan](docs/ZA-01.md#campaign-weapons) includes an optional, consumable waterpack for later consideration. The playable ZA-04B build still has one gun.
 
 ### Source of the movement rules
 
