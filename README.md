@@ -2,6 +2,10 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island and leads through the sandcastle into four worlds. The same levels should later support deathmatch.
 
+**Current step · [ZA-01 · Game requirements and scope](docs/ZA-01.md)**
+
+The proposal is ready for review. [Five decisions](docs/ZA-01.md#decisions-for-approval) cover campaign pacing, progress, retries, LAN deathmatch and player-made levels. Architecture and implementation remain pending.
+
 ## Framework reuse assessment
 
 **29 December 2026 · Recommendation for review**
@@ -38,10 +42,8 @@ The [dry demo](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec26
 2. **Campaign.** Build water refills, sleepiness, enemy behaviour, boss encounters and gateway progress. Track unique eligible enemies defeated, secrets found and treasures collected per attempt for the three end-of-level percentages.
 3. **Deathmatch.** Add host-controlled score, respawning, time and victory limits. Defer internet play.
 
-### Evidence and next decision
+### Reuse evidence
 
 **Automated Linux checks** used Godot 4.8 stable `6b1d9928d`. The [dry check](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/tools/wp04e/runtime.py) verified the [inventory](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/tools/wp04e/runtime.lock), startup and world opening (237 resources). In separate temporary projects the original [mixer](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/presentation/mixer.gd), [save slots](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/persistence/run_slots.gd) and [preferences](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/persistence/run_preferences.gd) tests passed 26/26, 26/26 and 7/7 respectively. Bindings, catalogue, geometry, lighting and the detour helper passed isolated script checks only. Gameplay, networking and Mac mini M1 performance remain unverified.
 
 Urk Step 4CV remains pending. No Phase 4 change is needed for FPS planning. Demo assets still await [publication clearance](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/CURRENT.md#step-4cu--demo-asset-review).
-
-**Proposed next step.** Review standalone FPS requirements before design or implementation. Use one neutral two-storey courtyard as the first target, with one Korrel, a refill point, solid cover and a secret below the gallery. Later reuse it for a two-player LAN match.
