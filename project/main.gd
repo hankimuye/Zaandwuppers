@@ -164,8 +164,6 @@ func _physics_process(delta: float) -> void:
 	_jump = false
 
 	pistol.advance(delta)
-	spray.advance(delta)
-	second_spray.advance(delta)
 	for target in targets.get_children():
 		target.advance(delta)
 	if play_encounter:
@@ -204,6 +202,10 @@ func _physics_process(delta: float) -> void:
 	if pistol.dip > 0.0:
 		_held.erase(&"fire")
 	view.advance(delta, pistol.dip, pistol.tip_local)
+	if spray.visible:
+		spray.advance(delta, view.nozzle(0), eyes.global_transform, pistol.slot)
+	if second_spray.visible:
+		second_spray.advance(delta, view.nozzle(1), eyes.global_transform, pistol.slot)
 	_show_water(delta)
 
 
@@ -359,7 +361,8 @@ func _fire_streams(shot: Dictionary) -> void:
 	for i in shot.streams.size():
 		var stream: Dictionary = shot.streams[i]
 		var effect := spray if i == 0 else second_spray
-		effect.show_shot(view.nozzle(i), stream.point, stream.normal, shot.strength)
+		effect.show_shot(view.nozzle(i), stream.point, stream.normal, shot.strength,
+				Transform3D(_aim, eyes.global_position), pistol.slot)
 		var hit: Node = stream.collider
 		var strength: int = shot.strength
 		if hit is Korrel.Zones:

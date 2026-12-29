@@ -2,11 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04F · Three-barrel rotary water gun**
+**Current step · ZA-04F.1 · Water trails during a sweep**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
 
 **Try the rotary gun.** Walk diagonally right to the three coloured barrels marked **5**. Stop as soon as the gun equips. Hold the left mouse button and sweep from one Korrel’s belly to the other. Release to save water. Tap for a single jet. The numbered vats are on your right. Aim down into one, wait for all three nozzles to dip and press **E**.
+
+**Watch the water.** With the rotary gun, turn towards a bare courtyard wall and sweep left, then right. Each short jet curves away from the nozzle and sheds drops. Earlier jets can still be in the air as the next one starts. The pistol, blaster and both barrels of gun 3 use the same effect. The curved spray cannot hit an extra opponent. The original aim and cover still determine each hit.
 
 **Try the water-bomb launcher.** Walk diagonally left to the purple gun marked **4** in front of the barrel. Stop when you pick it up. Aim at the floor between the Korrels’ feet and click once. Watch the blue bomb arc into the courtyard. A well-placed splash puts both guards to sleep. Turn to the red target on the right and try a second shot. Dip the muzzle in the barrel and press **E** to refill.
 
@@ -81,7 +83,7 @@ Walk up, aim down at the water and wait for the nozzle to dip. A ripple and an *
 | Resume while paused | Click or Escape |
 | Quit while paused or at the results screen | Q |
 
-Switching preserves the delay after a shot. It lasts 0.20 seconds for the pistol or blaster, 0.65 seconds for the double barrel, 0.85 seconds for the launcher and about 0.133 seconds for the rotary gun. Finish dipping before switching. The [shot rules](project/player/water_pistol.gd) check for cover from eye to muzzle. Jets trace straight paths. A [water bomb](project/player/water_bomb.gd) checks its flight path each physics tick. The spray is visual. The wooden rim and solid cover block a dip. No gun can shoot during the reach or return. Pausing discards pending input. The resume click cannot fire.
+Switching preserves the delay after a shot. It lasts 0.20 seconds for the pistol or blaster, 0.65 seconds for the double barrel, 0.85 seconds for the launcher and about 0.133 seconds for the rotary gun. Finish dipping before switching. The [shot rules](project/player/water_pistol.gd) check for cover from eye to muzzle. The hit test traces each jet in a straight line. A [water bomb](project/player/water_bomb.gd) checks its flight path each physics tick. The spray is visual. The wooden rim and solid cover block a dip. No gun can shoot during the reach or return. Pausing discards pending input. The resume click cannot fire.
 
 [Encounter placements](project/campaign/encounter.tscn) are separate from the shared courtyard. Clear **Play Encounter** on the main scene root in the editor to practise without the opponents, pickups or objective. The gate stays closed in practice. LAN play is planned for ZA-05.
 
@@ -93,6 +95,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Water trails](tests/spray.gd) | 12 | Both sweep directions, release, gravity, droplets, overlap, pause, switching, cleanup, single-hit scoring and separate nozzles |
 | [Rotary gun](tests/rotary.gd) | 24 | Pickup, taps, eight-tick cadence, aim changes, cover, boost, rotation, interruption, dry fire, three tips, refill and retry |
 | [Launcher](tests/bombs.gd) | 13 | Pickup, barrel access, cost, shot timing, pause, weapon changes, two guards, refill and retry in flight |
 | [Splash](tests/splash.gd) | 12 | Low cover, thin walls, blocked nozzle, divider, splash strength, partial soak, direct hit, boost timing, target and cleanup |
@@ -107,7 +110,9 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Two local actors](tests/cover.gd) | 11 | Two-way shots, duplicates, near and downrange cover, a blocked right barrel and a wall across both streams |
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
-The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. A ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. An earlier ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. For ZA-04F.1 an input-only run at 60 fps used four jets to soak both guards and eight to sweep the wall in both directions. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**ZA-04F.1 · Manual Mac mini M1 check pending.** Sweep the gun at different speeds, then reverse direction. Check the bend, nozzle alignment, spray separation and frame pacing. Compare with a single shot while standing still.
 
 **ZA-04F · Manual Mac mini M1 check pending.** Try a tap and a sweep. Watch whether you can follow the coloured barrels and stop firing in time to save water. Check the dip on the small vat, the feel of switching during fire, frame pacing and switching away from the window while holding the trigger.
 
@@ -126,6 +131,7 @@ The practice and movement checks run with the encounter disabled. The encounter 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/spray.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/rotary.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/bombs.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/splash.gd"
