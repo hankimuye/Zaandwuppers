@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/courtyard.tscn" id="1_yard"]
+[ext_resource type="Script" path="res://campaign/gateway_hall.gd" id="2_hall"]
+
+[node name="GatewayHall" instance=ExtResource("1_yard")]
+script = ExtResource("2_hall")
+level_id = &"gateway_hall"
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 2.38, 13)
+current = true
+fov = 47.0
+
+[node name="Panel" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

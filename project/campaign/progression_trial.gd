@@ -36,8 +36,7 @@ func _start(level: PackedScene, gear: Gear) -> void:
 func _finish() -> void:
 	if _level == OPEN:
 		_offer = Gear.new(session.pistol, session.shield, session.drowsiness)
-		session.overlay.gear_summary = "Water  %d/12     Pack  +%d     Shield  %d     Drowsiness  %d%%" % [
-				_offer.water, _offer.pack, _offer.shield, floori(_offer.drowsiness)]
+		session.overlay.gear_summary = _offer.summary()
 
 
 func _retry() -> void:

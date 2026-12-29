@@ -9,6 +9,7 @@ const BRASS := Color("ffb027")
 const CREAM := Color("ffdb9e")
 const WIDTH := 2.8
 const SECONDS := 0.85
+@export var open_label := "E X I T"
 var _slide := 0.0
 var _leaves: Array[Node3D] = []
 var _barrier := StaticBody3D.new()
@@ -98,7 +99,7 @@ func open_step(delta: float) -> void:
 		return
 	if _slide == 0.0:
 		_lock.hide()
-		_sign.text = "E X I T"
+		_sign.text = open_label
 		_sign.modulate = AQUA
 	_slide = move_toward(_slide, 1.0, delta / SECONDS)
 	for i in 2:
@@ -107,7 +108,11 @@ func open_step(delta: float) -> void:
 		_barrier.collision_layer = 0
 
 
+func is_open() -> bool:
+	return _slide >= 1.0
+
+
 func crossed(previous: Vector3, current: Vector3) -> bool:
 	var point := to_local(current)
-	return _slide >= 1.0 and to_local(previous).z > -0.35 and point.z <= -0.35 \
+	return is_open() and to_local(previous).z > -0.35 and point.z <= -0.35 \
 			and absf(point.x) < WIDTH * 0.5 and point.y > -0.1 and point.y < 1.3

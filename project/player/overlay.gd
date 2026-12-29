@@ -49,6 +49,10 @@ var _results := {}
 var _totals := {}
 var trial_stage := 0
 var gear_summary := ""
+var level_code := ""
+var result_title := "Level complete"
+var gateway_news := ""
+var next_level := ""
 
 
 func encounter(shield: int, seconds: int) -> void:
@@ -301,6 +305,8 @@ func _objective() -> void:
 		draw_line(icon, icon + Vector2(-11, 11), ink, 3, true)
 		draw_line(icon + Vector2(-9, 8), icon + Vector2(-5, 12), ink, 3, true)
 	var stage := "LEVEL %d / 2" % trial_stage if trial_stage else "COURTYARD"
+	if not level_code.is_empty():
+		stage = "LEVEL " + level_code
 	_label(1143, 35, "GATE OPEN" if _has_key else stage, 15, ink)
 	draw_multiline_string(ThemeDB.fallback_font, Vector2(1104, 62), _goal,
 			HORIZONTAL_ALIGNMENT_CENTER, 161, 19, 2, PAPER)
@@ -352,8 +358,10 @@ func _scorecard(center: Vector2) -> void:
 	var title := "T H E   C O U R T Y A R D"
 	if trial_stage:
 		title = "1 / 2     ·     OPEN COURTYARD" if offer else "2 / 2     ·     COURTYARD CORNERS"
+	elif not level_code.is_empty():
+		title = "S A N D C A S T L E      ·      " + level_code
 	_line(title, center.y - 150, 15, ACCENT)
-	_line("Trial complete" if trial_stage == 2 else "Level complete", center.y - 95, 40, PAPER)
+	_line("Trial complete" if trial_stage == 2 else result_title, center.y - 95, 40, PAPER)
 	var names := {"kills": "Kills", "secrets": "Secrets found", "treasure": "Treasure found"}
 	var y := center.y - 38
 	for category in names:
@@ -373,6 +381,9 @@ func _scorecard(center: Vector2) -> void:
 		y += 60
 	if offer:
 		_next_level(center)
+	elif not level_code.is_empty():
+		_line(gateway_news, center.y + 131, 19, PACK)
+		_line("Enter   Hall      ·      R   Replay      ·      Q   Quit", center.y + 169, 18, PAPER)
 	elif trial_stage == 2:
 		_line("Enter   New run      ·      R   Replay      ·      Q   Quit", center.y + 162, 17, PAPER)
 	else:
@@ -380,7 +391,8 @@ func _scorecard(center: Vector2) -> void:
 
 
 func _next_level(center: Vector2) -> void:
-	_line("NEXT    ·    COURTYARD CORNERS", center.y + 152, 16, PACK)
+	var destination := "COURTYARD CORNERS" if next_level.is_empty() else "LEVEL " + next_level
+	_line("NEXT    ·    " + destination, center.y + 152, 16, PACK)
 	for i in 6:
 		var origin := center + Vector2(-212 + 72 * i, 166)
 		draw_rect(Rect2(origin, Vector2(64, 40)), WELL)
@@ -388,7 +400,9 @@ func _next_level(center: Vector2) -> void:
 			draw_rect(Rect2(origin, Vector2(64, 40)), ACCENT, false, 2)
 		WeaponIcons.draw(self, origin + Vector2(5, 5), i + 1, has_weapon(i + 1))
 	_line(gear_summary, center.y + 233, 16, PAPER)
-	_line("Enter   Take gear      ·      P   Fresh pistol", center.y + 287, 21, ACCENT)
+	var advance := "Enter   Take gear      ·      P   Fresh pistol" if next_level.is_empty() else \
+			"Enter   Continue      ·      H   Hall"
+	_line(advance, center.y + 287, 21, ACCENT)
 	_line("R   Replay      ·      Q   Quit", center.y + 328, 16, PAPER)
 
 
@@ -406,13 +420,15 @@ func _draw() -> void:
 		if not _goal.is_empty():
 			_line("1   Pistol        2   Blaster        3   Double barrel", center.y + 73, 18, PAPER)
 			_line("4   Water bombs        5   Rotary (hold fire)        6   Water rockets", center.y + 100, 18, PAPER)
-		_line("Click or press Esc to resume     ·     Q to quit", center.y + 149, 20, ACCENT)
+		var hall := "     ·     H for hall" if not level_code.is_empty() else ""
+		_line("Click or press Esc to resume" + hall + "     ·     Q to quit", center.y + 149, 20, ACCENT)
 		return
 	_gauges()
 	if _drowsiness >= 100:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.68))
 		_line("You fell asleep", center.y - 15, 48, PAPER)
-		_line("Press R to try again", center.y + 40, 22, SLEEP)
+		var hall := "     ·     H for hall" if not level_code.is_empty() else ""
+		_line("Press R to try again" + hall, center.y + 40, 22, SLEEP)
 		return
 	var practice_hit := _message.begins_with("Hit!")
 	var guard_hit := _hit_tint.a > 0.0 and not _message.is_empty()

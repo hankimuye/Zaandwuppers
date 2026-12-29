@@ -2,9 +2,24 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04N · Equipment between levels**
+**Current step · ZA-04O · Four gateways and five levels per world**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
+
+**Try the four gateways.** Open [gateway_trial.tscn](project/gateway_trial.tscn) and press **F6**. The trial begins in the entrance hall with the Sand Kingdom open. Press **Enter** for 1-1. In each courtyard, take the golden key upstairs and leave through the gate behind the starting point. Kills, secrets and treasure are optional.
+
+| Where | Controls |
+| --- | --- |
+| Hall | **1–4** selects an open world. **↑ / ↓** changes level within it. **Enter** plays the highlighted level. Turquoise pearls mark completed levels. |
+| Scorecard | **Enter** continues to the next level or returns to the hall after level five or a replay. **R** replays the completed level with a fresh pistol. |
+| During play | **Esc** pauses. After falling asleep or soaking a guard, **R** retries with the original entrance equipment. |
+| Paused, asleep or on a scorecard | **H** returns to the hall. Equipment found during an unfinished attempt or replay stays behind. |
+
+For a quick comparison, take the rocket launcher in 1-1 and select **6** before leaving. In 1-2 you keep your weapons, remaining shield and waterpack. The tank has at least six units and drowsiness is capped at 50%. Keys, scores and double damage reset. Press **H** after 1-4 to see World 2 still locked. Finish 1-5, press **Enter** and watch the Underground Labyrinth open. Enter 2-1 fully awake with just a full pistol.
+
+Each world uses the same five test encounters in order — two Korrels, a Zaandkieper, the mixed pair, a Zaandskipper and the pair behind cover. They stand in for the 20 campaign levels. Finishing 4-5 leaves all four worlds available for replay. **Closing the trial clears progress.** The island, final boss and disk saves remain future work. **F5** still runs the original courtyard.
+
+### Earlier trials
 
 **Try two levels in a row.** Open [progression_trial.tscn](project/progression_trial.tscn) and press **F6**. In the open courtyard, pick up the rocket launcher on the left and the gold shell near the stairs. Take the key upstairs, select **6** and walk through the gate behind the starting point. The scorecard previews your gear for the second courtyard. You can advance with any score.
 
@@ -164,6 +179,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [World gateways](tests/gateways.gd) | 28 | All 20 exits, denied skips, pause, gear, retry, replay, optional scores, door movement, final hall and new run |
 | [Level progression](tests/progression.gd) | 14 | Both entry choices, score and key reset, limits, HUD and held gun, pickups, retry, replay and new run |
 | [Courtyard corners](tests/corner.gd) | 15 | Layout, protected start, independent approaches, retreat under fire, splash protection, limited refill, pistol finish and retry |
 | [Rocket and bomb jumps](tests/rocket_jump.gd) | 18 | Height, angular push, cost, pause, landing on wet cover, ceiling and courtyard boundary |
@@ -196,6 +212,10 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
 The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. An earlier ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. For ZA-04F.1 an input-only run at 60 fps used four jets to soak both guards and eight to sweep the wall in both directions. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**ZA-04O · Linux playthrough.** A scripted player ran all five Sand Kingdom encounters using movement, look, jump and keyboard controls. Every exit counted with all optional scores at zero. The second world began with slot 1, 12 water, no shield and 0% drowsiness. A separate automated test earned perfect scores at 1-4 and confirmed the second gateway stayed locked.
+
+**ZA-04O · Manual Mac mini M1 check pending.** Check readability at your usual window size, changing levels with the arrows, door motion after 1-5, the fresh pistol in 2-1 and mouse capture when returning from the hall. Replay 1-2 and check that the hall still selects 2-1 afterwards.
 
 **ZA-04N · Linux playthrough.** A scripted player left the first yard with an empty tank, five reserve units and three shield pearls. The next yard opened with the rocket launcher selected, six water and the same reserve and shield. A rocket from the right soaked both guards and left five water in the tank. Test wider guard spacing before changing rocket strength.
 
@@ -266,6 +286,7 @@ The practice and movement checks run with the encounter disabled. The encounter 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/gateways.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/progression.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/corner.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/rocket_jump.gd"
@@ -300,7 +321,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-04O.** Agree on the equipment rule within a world and at its boundary. Then test the five-level order and the next gateway in memory before adding disk saves.
+**Proposed next · ZA-04P.** Save the next required level and its entrance equipment locally. Test quitting and resuming across a world boundary, replay isolation and recovery from a failed save.
 
 ### Source of the movement rules
 

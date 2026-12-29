@@ -21,3 +21,8 @@ func _init(gun: Pistol, pearls: int, sleepiness: float) -> void:
 	pack = gun.pack
 	shield = pearls
 	drowsiness = minf(sleepiness, MAX_DROWSINESS)
+
+
+func summary() -> String:
+	return "Water  %d/%d     Pack  +%d     Shield  %d     Drowsiness  %d%%" % [
+			water, Pistol.CAPACITY, pack, shield, floori(drowsiness)]
