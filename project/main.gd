@@ -71,8 +71,6 @@ func _ready() -> void:
 		guards.assign(roster.get_children())
 		for guard in guards:
 			guard.warning.connect(overlay.feedback)
-		if guards.size() == 1:
-			overlay.guard_name = guards[0].name
 		twin = encounter.get_node("Twin")
 		launcher = encounter.get_node("Launcher")
 		rotary = encounter.get_node("Rotary")
@@ -295,7 +293,8 @@ func _collect_weapon(delta: float, pickup: Node3D) -> void:
 		elif slot == Pistol.LAUNCHER:
 			overlay.feedback("Water bombs!    ·    Aim between their feet")
 		elif slot == Pistol.TWIN:
-			var tip := "Aim between two Korrels" if guards.size() == 2 else "Land both streams up close"
+			var pair := guards.size() == 2 and not guards[0].sleeping and not guards[1].sleeping
+			var tip := "Aim between the guards" if pair else "Land both streams up close"
 			overlay.feedback("Double barrel!    ·    " + tip)
 		else:
 			overlay.feedback("Pressure blaster found!    ·    2   Equip")
@@ -353,8 +352,7 @@ func _act(action: StringName) -> void:
 
 
 func _splash(projectile: Projectile) -> void:
-	var wet := 0
-	var asleep := 0
+	var report := Overlay.GuardHits.new()
 	var disc_power := 0
 	for guard in guards:
 		if guard.sleeping:
@@ -362,15 +360,13 @@ func _splash(projectile: Projectile) -> void:
 		var power := projectile.power_at(guard, guard.splash_center())
 		if power > 0:
 			guard.soak(power)
-			wet += 1
-			if guard.sleeping:
-				asleep += 1
+			report.add(guard.species, guard.sleeping)
 	for target in targets.get_children():
 		var power := projectile.power_at(target, target.to_global(target.CENTRE))
 		if power > 0:
 			target.splash(power)
 			disc_power = maxi(disc_power, power)
-	overlay.splash_feedback(wet, asleep, disc_power)
+	overlay.splash_feedback(report, disc_power)
 
 
 func _fire_streams(shot: Dictionary) -> void:
@@ -408,7 +404,7 @@ func _fire_streams(shot: Dictionary) -> void:
 	for ball: Sandball in balls:
 		if ball.intercept(eyes.global_position):
 			stopped = true
-	var asleep := 0
+	var report := Overlay.GuardHits.new()
 	var interrupted := false
 	var feedback := "Miss"
 	for hit in hits:
@@ -416,15 +412,14 @@ func _fire_streams(shot: Dictionary) -> void:
 		if hit is Guard:
 			if hit.soak(power, bases.has(hit)):
 				interrupted = true
-			if hit.sleeping:
-				asleep += 1
+			report.add(hit.species, hit.sleeping)
 		else:
 			hit.splash(power)
 			feedback = "Hit!   Soak %d" % power if power > 1 else "Hit!"
 	if stopped:
-		overlay.interception(asleep, heads + bodies > 0 or not bases.is_empty())
-	elif heads + bodies > 0 or not bases.is_empty():
-		overlay.soak_feedback(heads, bodies, asleep, Guard.Zones.WEAK_MULTIPLIER,
+		overlay.interception(report)
+	elif not report.is_empty():
+		overlay.soak_feedback(heads, bodies, report, Guard.Zones.WEAK_MULTIPLIER,
 				not bases.is_empty(), interrupted)
 	else:
 		overlay.feedback(feedback)

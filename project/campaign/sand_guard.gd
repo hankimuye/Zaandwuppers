@@ -8,6 +8,7 @@ const Attack := preload("res://campaign/sand_attack.gd")
 const Zones := preload("res://campaign/korrel_zones.gd")
 const Sand := preload("res://campaign/sand.gd")
 @export var notice_range := 0.0
+var species: String
 var sand: Attack
 var sleeping := false
 var winding_up := false
@@ -21,7 +22,8 @@ var _shape := CapsuleShape3D.new()
 var _collider := CollisionShape3D.new()
 
 
-func _init(model: Model, attack: Attack, points: int, zones: Zones = Zones.new()) -> void:
+func _init(kind: String, model: Model, attack: Attack, points: int, zones: Zones = Zones.new()) -> void:
+	species = kind
 	_model = model
 	sand = attack
 	_soak_required = points

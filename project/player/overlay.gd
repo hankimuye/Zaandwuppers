@@ -42,7 +42,6 @@ var _hit_tint := Color.TRANSPARENT
 var _timer := 0.0
 var _shield := 0
 var _double := 0
-var guard_name := "Korrel"
 var _goal := ""
 var _has_key := false
 var _results := {}
@@ -96,40 +95,62 @@ func set_drowsiness(value: float) -> void:
 	queue_redraw()
 
 
-func soak_feedback(heads: int, bodies: int, asleep: int, multiplier: int,
+## One entry per affected guard, after combining streams on the same target.
+class GuardHits:
+	var soaked: Array[String] = []
+	var damp: Array[String] = []
+
+	func add(species: String, sleeping: bool) -> void:
+		if sleeping:
+			soaked.append(species)
+		else:
+			damp.append(species)
+
+	func is_empty() -> bool:
+		return soaked.is_empty() and damp.is_empty()
+
+	func summary() -> String:
+		if soaked == ["Korrel", "Korrel"]:
+			return "Two Korrels soaked!"
+		if damp == ["Korrel", "Korrel"]:
+			return "Two Korrels dampened"
+		if soaked == ["Korrel"] and damp == ["Korrel"]:
+			return "One soaked, one damp!"
+		var notes: Array[String] = []
+		if not soaked.is_empty():
+			notes.append(" & ".join(soaked) + " soaked!")
+		if not damp.is_empty():
+			notes.append(" & ".join(damp) + " dampened")
+		return "    ·    ".join(notes)
+
+
+func soak_feedback(heads: int, bodies: int, report: GuardHits, multiplier: int,
 		base_hit := false, interrupted := false) -> void:
 	var zone := "Body hit"
 	if base_hit:
 		zone = "Base hit!   ×%d" % multiplier if bodies == 0 else "Base + body"
 	elif heads > 0:
 		zone = "Headshot!   ×%d" % multiplier if bodies == 0 else "Head + body"
-	var result := "One more splash" if guard_name == "Korrel" else guard_name + " dampened"
-	if asleep > 0:
-		result = "Two Korrels soaked!" if asleep == 2 else guard_name + " soaked!"
-	elif interrupted:
+	var result := report.summary()
+	if interrupted:
 		result = "Storm stopped!"
+	elif report.soaked.is_empty() and report.damp == ["Korrel"]:
+		result = "Korrel    ·    One more splash"
 	feedback(zone + "    ·    " + result)
 	_hit_tint = ACCENT if heads > 0 or base_hit else Color("72edff")
 
 
-func interception(asleep: int, hit_guard: bool) -> void:
+func interception(report: GuardHits) -> void:
 	var note := "Sandball stopped!"
-	if hit_guard:
-		note += "    ·    " + guard_name + (" soaked!" if asleep > 0 else " dampened")
+	if not report.is_empty():
+		note += "    ·    " + report.summary()
 	feedback(note)
 	_hit_tint = Color("72edff")
 
 
-func splash_feedback(wet: int, asleep: int, disc_power: int) -> void:
-	if wet > 0:
-		var note := guard_name + " dampened"
-		if asleep == 2:
-			note = "Two Korrels soaked!"
-		elif asleep == 1:
-			note = "One soaked, one damp!" if wet == 2 else guard_name + " soaked!"
-		elif wet == 2:
-			note = "Two Korrels dampened"
-		feedback("Splash!    ·    " + note)
+func splash_feedback(report: GuardHits, disc_power: int) -> void:
+	if not report.is_empty():
+		feedback("Splash!    ·    " + report.summary())
 		_hit_tint = Color("72edff")
 	elif disc_power > 0:
 		feedback("Hit!   Soak %d" % disc_power)

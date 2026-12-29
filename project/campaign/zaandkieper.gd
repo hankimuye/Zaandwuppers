@@ -7,7 +7,7 @@ const CYCLE := 4.0
 
 
 func _init() -> void:
-	super(preload("res://campaign/zaandkieper_view.gd").new(),
+	super("Zaandkieper", preload("res://campaign/zaandkieper_view.gd").new(),
 			preload("res://campaign/sandball.gd").new(), SOAK_REQUIRED)
 
 

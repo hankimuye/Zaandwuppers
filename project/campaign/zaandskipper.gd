@@ -6,7 +6,7 @@ const CYCLE := 5.0
 
 
 func _init() -> void:
-	super(preload("res://campaign/zaandskipper_view.gd").new(), Storm.new(),
+	super("Zaandskipper", preload("res://campaign/zaandskipper_view.gd").new(), Storm.new(),
 			SOAK_REQUIRED, preload("res://campaign/zaandskipper_zones.gd").new())
 
 

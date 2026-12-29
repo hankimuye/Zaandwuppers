@@ -7,7 +7,7 @@ const SOAK_REQUIRED := 2
 
 
 func _init() -> void:
-	super(Model.new(), Sand.new(), SOAK_REQUIRED)
+	super("Korrel", Model.new(), Sand.new(), SOAK_REQUIRED)
 
 
 func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:

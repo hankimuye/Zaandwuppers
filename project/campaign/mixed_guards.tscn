@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/korrel.gd" id="1_korrel"]
+[ext_resource type="Script" path="res://campaign/zaandkieper.gd" id="2_kieper"]
+
+[node name="Guards" type="Node3D"]
+
+[node name="Korrel" type="CharacterBody3D" parent="."]
+position = Vector3(-1.35, 0, 1.75)
+script = ExtResource("1_korrel")
+notice_range = 5.0
+
+[node name="Zaandkieper" type="CharacterBody3D" parent="."]
+position = Vector3(0.85, 0, 0.4)
+script = ExtResource("2_kieper")
