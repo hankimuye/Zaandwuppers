@@ -1,10 +1,10 @@
 # Attack of the Zaandwuppers
 
-A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island and leads through the sandcastle into four worlds. The same levels should later support deathmatch.
+A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
 **Current step · [ZA-01 · Game requirements and scope](docs/ZA-01.md)**
 
-The proposal is ready for review. [Five decisions](docs/ZA-01.md#decisions-for-approval) cover campaign pacing, progress, retries, LAN deathmatch and player-made levels. Architecture and implementation remain pending.
+The [campaign progression](docs/ZA-01.md#campaign-progression) records the confirmed unlock rule. [Five proposals](docs/ZA-01.md#decisions-for-approval) cover pacing, level layout and saves, retries, LAN deathmatch and player-made levels. Architecture and implementation remain pending.
 
 ## Framework reuse assessment
 
