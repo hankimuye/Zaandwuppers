@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://main.tscn" id="1_session"]
+[ext_resource type="Script" path="res://levels/sun_gate.gd" id="2_level"]
+[ext_resource type="PackedScene" path="res://campaign/sun_gate_encounter.tscn" id="3_solo"]
+[ext_resource type="PackedScene" path="res://campaign/sun_gate_guards.tscn" id="4_guards"]
+
+[node name="SunGateTrial" instance=ExtResource("1_session")]
+encounter_scene = ExtResource("3_solo")
+guard_roster = ExtResource("4_guards")
+
+[node name="Courtyard" parent="." index="0"]
+script = ExtResource("2_level")
+level_id = &"sand_kingdom_sun_gate"
+revision = 1
+
+[node name="Refill" parent="Practice" index="0"]
+position = Vector3(-3.5, 0, 41)
+
+[node name="Yard" parent="Practice/Targets" index="0"]
+position = Vector3(45, 0, 28)
+
+[node name="Gallery" parent="Practice/Targets" index="1"]
+position = Vector3(45, 0, 21)
+
+[node name="Player" parent="." index="5"]
+position = Vector3(0, 0.01, 49)
+
+[node name="Eyes" parent="Player" index="1"]
+far = 230.0
+
+[node name="Overlay" parent="Canvas" index="1"]
+trial_name = "SUN GATE"

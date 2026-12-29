@@ -1,0 +1,51 @@
+# ZA-SP · The single-player campaign
+
+**30 December 2026 · Production proposal**
+
+Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. The proposed island opener brings the total to **21 scored levels**. The four-gateway hall connects them without a scorecard. The existing courtyard trials demonstrate mechanics and progression. They do not count towards the 21.
+
+## How large is a level?
+
+Apply the [scale study](ZA-SP01.md) to **each** scored level, including the island and finale. Aim for at least twice the average dry standing area of the original Quake episode levels. Count accessible floors at different heights separately. Exclude scenery, sealed space and inaccessible roofs.
+
+Spend the space on route choices. Show a landmark early, let the player approach it from two directions and open a shorter way back. Give each district a fight, discovery or navigation decision. Record first-clear and treasure-hunt times separately. Cut empty stretches even when that means redesigning a district to meet the target.
+
+## Proposed route
+
+Bold names mark first encounters. Teach each warning in isolation before pairing threats. Every detour is optional. Names, encounters and pickup placements are working designs.
+
+| Level | Main route and encounter | Detour |
+| --- | --- | --- |
+| Island · Het Verdronken Land | Spot the sandcastle from the Bult in full daylight. Dodge a **Korrel**, refill behind the dyke and follow the lower causeway into the hall. | Follow tiny footprints under the causeway. |
+| **1 · Sand Kingdom** | | |
+| 1-1 · Sun Gate | Take either approach past Korrels to the golden key above the arcade. Return by the other side to the south gate. | Find the western pearl store. |
+| 1-2 · Bucket Bazaar | Weave between stalls to the bucket tower. Catch paired **Drulepuul** with the double barrel. | Break through a stack of crates. |
+| 1-3 · Kiln Steps | Climb between kilns. Intercept a **Zaandkieper** sandball or duck behind a chimney. | Check the cold kiln for a shell. |
+| 1-4 · Pennant Run | Cross the battlements. Watch a **Zaandwupper** fold its legs and sidestep its long leap. | Follow the lowest pennants to a parapet ledge. |
+| 1-5 · Sandglass | Spiral down the glass to its narrow waist. Choose the exposed bridge or the Drulepuul tunnels. | Climb the inner spiral for a pearl. |
+| **2 · Underground Labyrinth** | | |
+| 2-1 · Chalk Shaft | Descend the scaffold. Knock a wall-climbing **Druul apien** off its perch before it throws. | Cross the top brace to a cache. |
+| 2-2 · Rattleworks | Climb the sorting ramps. Let a curled **Beddezeiker** roll past, then soak its belly. | Look inside a split sorting drum. |
+| 2-3 · Whispering Forks | Follow shell signs through branching tunnels. Step across the approaching furrow of an **Oorwurm**. | Take the unmarked third fork. |
+| 2-4 · Lantern Vault | Cross lamp galleries. Aim while a **Kraolesketer** hovers before its dive. | Search behind the unlit lamp. |
+| 2-5 · Ommelebommele Stien | Follow the underground passage to the stone. Circle its base under fire from climbing apien and diving moths. | Find the cradle niche below the stone. |
+| **3 · Sunken World** | | |
+| 3-1 · Reed Locks | Cross dry lock gates. Dodge the quick nip of a **Mogge** at the reed bends. | Trace a narrow maintenance walk. |
+| 3-2 · Shell Breakwater | Double back around a buttress to flank the shield of an **Inkeldekinkeldekoria**. | Search a hollow shell. |
+| 3-3 · Bell Foundry | Circle the casting pits. Step out of an **Ouwe logger** slam and fire during recovery. | Climb inside the great bell. |
+| 3-4 · Funnel Court | Cross the drained basin. Interrupt a **Zaandskipper** by soaking its base before the storm forms. | Slip through a drain to a waterpack. |
+| 3-5 · Crown Reef | Ascend the reef terraces. Trade a storm-prone upper path for a tight shell-guarded passage. | Look back beneath the crown arch. |
+| **4 · Kingdom of Dreams** | | |
+| 4-1 · Quilt Gardens | Follow stitched paths. Interrupt a **Pinnevoegel** fanning a damp ally dry before resuming fire. | Find the loose seam. |
+| 4-2 · Midnight Nursery | Climb giant bunk beds under a clear night sky. Dodge leapers and overhead sand throws. | Walk a bed rail to a toy chest. |
+| 4-3 · Lost Slippers | Match pairs of slipper arches across two storeys. Lure rollers past shell bearers. | Enter the unmatched slipper. |
+| 4-4 · Last Chime | Climb the clock tower inside or outside. Break butterfly support before closing on storm makers. | Step behind the clock face. |
+| 4-5 · The Sandman's Throne | Cross the sack lofts to **Klaas Vaak**. Dodge sand fans behind pillars, clear a sweeping wave and soak his sack as he yawns. He falls asleep on his throne. | Search the royal dressing room before the fight. |
+
+## Production order and acceptance
+
+1. **Prove the scale.** Start with the standalone Sun Gate layout. Check both approaches, refill access and the return loop before polishing one district. Use the first Mac mini M1 playtest to review pacing and frame times.
+2. **Connect the opening.** Build the island, hall and Sun Gate as one playable sequence. Give production progress its own revision and save files. Preserve trial saves. Test retry, resume, replay isolation and recovery after a failed write.
+3. **Finish one world at a time.** Build and test each new opponent separately, then integrate it at the listed debut. Keep warnings readable with sound off. Count sleeping creatures once. A butterfly can dry a damp ally but cannot wake one. Check the fifth exit and next gateway after each world.
+4. **Accept each level.** Start with just the pistol, then try carried gear. Keep a renewable refill reachable when vats run dry. Require no special jump, upgrade or perfect score. Check every optional route, all three score percentages and the objective-only finish. Keep shared geometry independent of solo placements for later arena use.
+5. **Finish the game.** Complete all 13 enemy types and Klaas Vaak, all six weapons, supplies, animation, effects, sound, menus, controls and ending. Play from a new game through final results and reload the completed campaign. Record focused Linux automation separately from manual Mac mini M1 checks of clarity, input, audio, performance and playability.

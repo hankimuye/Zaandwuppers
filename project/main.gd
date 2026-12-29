@@ -53,6 +53,7 @@ var twin: Node3D
 var launcher: Node3D
 var rotary: Node3D
 var rocket: Node3D
+var _weapon_pickups: Array[Node3D] = []
 var shield := 0
 var entry_gear: Gear
 var double_left := 0.0
@@ -83,12 +84,15 @@ func _ready() -> void:
 		guards.assign(roster.get_children())
 		for guard in guards:
 			guard.warning.connect(overlay.feedback)
-		twin = encounter.get_node("Twin")
-		launcher = encounter.get_node("Launcher")
-		rotary = encounter.get_node("Rotary")
-		rocket = encounter.get_node("Rocket")
+		twin = encounter.get_node_or_null("Twin")
+		launcher = encounter.get_node_or_null("Launcher")
+		rotary = encounter.get_node_or_null("Rotary")
+		rocket = encounter.get_node_or_null("Rocket")
 		supplies = encounter.get_node("Supplies")
-		blaster = encounter.get_node("Blaster")
+		blaster = encounter.get_node_or_null("Blaster")
+		for pickup in [blaster, twin, launcher, rotary, rocket]:
+			if pickup:
+				_weapon_pickups.append(pickup)
 		objective = encounter.get_node("Objective")
 		overlay.show_goal(false)
 		_vats.append_array(encounter.get_node("Vats").get_children())
@@ -111,7 +115,7 @@ func _restore_gear() -> void:
 	pistol.pack = entry_gear.pack
 	shield = entry_gear.shield
 	drowsiness = entry_gear.drowsiness
-	for pickup in [blaster, twin, launcher, rotary, rocket]:
+	for pickup in _weapon_pickups:
 		if pistol.owns(pickup.slot):
 			pickup.hide()
 	view.equip(pistol.slot)
@@ -243,7 +247,7 @@ func _physics_process(delta: float) -> void:
 		if _breaking[i].advance(delta):
 			_breaking.remove_at(i)
 	if play_encounter:
-		for pickup in [blaster, twin, launcher, rotary, rocket]:
+		for pickup in _weapon_pickups:
 			_collect_weapon(delta, pickup)
 		for projectile: Projectile in projectiles.get_children():
 			if projectile.advance(delta):

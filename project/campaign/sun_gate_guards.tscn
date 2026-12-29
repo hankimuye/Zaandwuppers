@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/korrel.gd" id="1_guard"]
+
+[node name="Guards" type="Node3D"]
+
+[node name="Welcome" type="CharacterBody3D" parent="."]
+position = Vector3(1, 0, 37)
+script = ExtResource("1_guard")
+notice_range = 8.0
+
+[node name="SunCourt" type="CharacterBody3D" parent="."]
+position = Vector3(-4, 0, 20)
+script = ExtResource("1_guard")
+notice_range = 10.0
+
+[node name="EastStalls" type="CharacterBody3D" parent="."]
+position = Vector3(31, 0, 21)
+script = ExtResource("1_guard")
+notice_range = 10.0
+
+[node name="WestYard" type="CharacterBody3D" parent="."]
+position = Vector3(-27, 0, 17)
+script = ExtResource("1_guard")
+notice_range = 11.0
+
+[node name="WestStairs" type="CharacterBody3D" parent="."]
+position = Vector3(-27, 0, -14)
+script = ExtResource("1_guard")
+notice_range = 11.0
+
+[node name="EastStairs" type="CharacterBody3D" parent="."]
+position = Vector3(31, 0, -12)
+script = ExtResource("1_guard")
+notice_range = 10.0
+
+[node name="Arcade" type="CharacterBody3D" parent="."]
+position = Vector3(4, 0, -26)
+script = ExtResource("1_guard")
+notice_range = 10.0
+
+[node name="WestTower" type="CharacterBody3D" parent="."]
+position = Vector3(-39, 0, -32)
+script = ExtResource("1_guard")
+notice_range = 9.0
+
+[node name="Pearl" type="CharacterBody3D" parent="."]
+position = Vector3(43, 0, 34)
+script = ExtResource("1_guard")
+notice_range = 9.0
+
+[node name="RearCourt" type="CharacterBody3D" parent="."]
+position = Vector3(15, 0, -46)
+script = ExtResource("1_guard")
+notice_range = 10.0
+
+[node name="SunDial" type="CharacterBody3D" parent="."]
+position = Vector3(-4, 5, -34)
+script = ExtResource("1_guard")
+notice_range = 10.0
+
+[node name="Bridge" type="CharacterBody3D" parent="."]
+position = Vector3(16, 5, -31)
+script = ExtResource("1_guard")
+notice_range = 9.0

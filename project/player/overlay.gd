@@ -50,6 +50,7 @@ var _totals := {}
 var trial_stage := 0
 var gear_summary := ""
 var level_code := ""
+@export var trial_name := "COURTYARD"
 var result_title := "Level complete"
 var gateway_news := ""
 var next_level := ""
@@ -306,7 +307,7 @@ func _objective() -> void:
 		draw_arc(icon + Vector2(5, -5), 6, 0, TAU, 24, ink, 3, true)
 		draw_line(icon, icon + Vector2(-11, 11), ink, 3, true)
 		draw_line(icon + Vector2(-9, 8), icon + Vector2(-5, 12), ink, 3, true)
-	var stage := "LEVEL %d / 2" % trial_stage if trial_stage else "COURTYARD"
+	var stage := "LEVEL %d / 2" % trial_stage if trial_stage else trial_name
 	if not level_code.is_empty():
 		stage = "LEVEL " + level_code
 	_label(1143, 35, "GATE OPEN" if _has_key else stage, 15, ink)
@@ -357,7 +358,7 @@ func _scorecard(center: Vector2) -> void:
 	center.y -= extra * 0.5
 	_panel(Rect2(center - Vector2(265, 201), Vector2(530, 402 + extra)))
 	var font := ThemeDB.fallback_font
-	var title := "T H E   C O U R T Y A R D"
+	var title := "T H E   C O U R T Y A R D" if trial_name == "COURTYARD" else trial_name
 	if trial_stage:
 		title = "1 / 2     ·     OPEN COURTYARD" if offer else "2 / 2     ·     COURTYARD CORNERS"
 	elif not level_code.is_empty():

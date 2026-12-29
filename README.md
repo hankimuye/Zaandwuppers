@@ -2,9 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04P · Save and resume the castle campaign**
+**Current step · ZA-SP01 · Sun Gate, Sand Kingdom 1-1**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
+
+**Try Sun Gate.** Open [sun_gate_trial.tscn](project/sun_gate_trial.tscn) and press **F6**. Approach the tower with the gold sun from either side, climb to the key and return to the gate behind the starting point. Find two pearls and the western storeroom. This standalone [scale study](docs/ZA-SP01.md) has about 9,499 m² of connected floor. It leaves saves alone. The [single-player campaign](docs/ZA-SP.md) takes priority over LAN development.
+
+### Earlier checkpoint trial · ZA-04P
 
 **Try a checkpoint.** Open [gateway_trial.tscn](project/gateway_trial.tscn) and press **F6**. Press **Enter** to start 1-1 or resume the highlighted level. Take the golden key upstairs and leave through the gate behind the starting point. Kills, secrets and treasure are optional.
 
@@ -331,7 +335,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-05A.** Connect one host and one guest on a local network. Verify the shared courtyard revision and equal pistol starts before adding match scoring.
+**Proposed next · ZA-SP02.** Play through Sun Gate under fire, tune both approaches and make the return route readable. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 
