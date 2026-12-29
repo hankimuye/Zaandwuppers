@@ -5,6 +5,7 @@ const Overlay := preload("res://player/overlay.gd")
 const Pistol := preload("res://player/water_pistol.gd")
 const Barrel := preload("res://levels/refill.gd")
 const Encounter := preload("res://campaign/encounter.tscn")
+const Objective := preload("res://campaign/courtyard_objective.gd")
 const Korrel := preload("res://campaign/korrel.gd")
 const Sand := preload("res://campaign/sand.gd")
 const ROUND_ID := 1
@@ -25,6 +26,8 @@ const SAND_HIT := 20.0
 @onready var station: Barrel = $Practice/Refill
 @onready var targets: Node3D = $Practice/Targets
 @onready var spray: Node3D = $Spray
+@onready var gate: Objective.Gate = $Courtyard/ExitGate
+var objective: Objective
 var _vats: Array[Barrel] = []
 var korrel: Korrel
 var sand: Sand
@@ -53,6 +56,8 @@ func _ready() -> void:
 		korrel = encounter.get_node("Korrel")
 		sand = encounter.get_node("Sand")
 		supplies = encounter.get_node("Supplies")
+		objective = encounter.get_node("Objective")
+		overlay.show_goal(false)
 		_vats.append_array(encounter.get_node("Vats").get_children())
 		player.set_collision_mask_value(3, true)
 	get_window().focus_exited.connect(_pause.bind(true))
@@ -66,6 +71,8 @@ func _exit_tree() -> void:
 
 
 func _pause(value: bool) -> void:
+	if objective and objective.complete:
+		return
 	paused = value
 	_held.clear()
 	_pending = &""
@@ -79,6 +86,12 @@ func _pause(value: bool) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event.is_echo():
+		return
+	if objective and objective.complete:
+		if event.is_action_pressed(&"retry"):
+			get_tree().reload_current_scene()
+		elif event is InputEventKey and event.pressed and event.keycode == KEY_Q:
+			get_tree().quit()
 		return
 	if event.is_action_pressed(&"pause"):
 		_pause(not paused)
@@ -117,8 +130,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if paused or drowsiness >= 100:
+	if paused or drowsiness >= 100 or (objective and objective.complete):
 		return
+	var previous := player.global_position
 	var axis := Vector2(
 			int(_held.has(&"move_right")) - int(_held.has(&"move_left")),
 			int(_held.has(&"move_back")) - int(_held.has(&"move_forward")))
@@ -145,10 +159,26 @@ func _physics_process(delta: float) -> void:
 			else:
 				drowsiness += SAND_HIT
 				overlay.feedback("Sand hit!   +%d%% drowsiness" % int(SAND_HIT))
-		overlay.encounter(shield, ceili(double_left), korrel.sleeping)
+		overlay.encounter(shield, ceili(double_left))
+		if drowsiness < 100:
+			_advance_goal(delta, previous)
 	pistol.update_dip(delta, eyes.global_basis)
 	view.advance(delta, pistol.dip, pistol.tip_local)
 	_show_water(delta)
+
+
+func _advance_goal(delta: float, previous: Vector3) -> void:
+	var message := objective.advance(delta, previous, player.global_position, korrel.sleeping, gate)
+	if not message.is_empty():
+		overlay.feedback(message)
+	overlay.show_goal(objective.has_key)
+	if objective.complete:
+		_held.clear()
+		player.velocity = Vector3.ZERO
+		view.hide()
+		spray.hide()
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		overlay.finish(objective.results(), objective.totals())
 
 
 func _show_water(delta: float) -> void:

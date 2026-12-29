@@ -1,0 +1,113 @@
+@tool
+extends Node3D
+## Local +Z faces into the yard. The controlling session decides when to open.
+const TEAL := Color("087889")
+const INK := Color("10374b")
+const AQUA := Color("39e5cc")
+const CLAY := Color("bc5533")
+const BRASS := Color("ffb027")
+const CREAM := Color("ffdb9e")
+const WIDTH := 2.8
+const SECONDS := 0.85
+var _slide := 0.0
+var _leaves: Array[Node3D] = []
+var _barrier := StaticBody3D.new()
+var _paints := {}
+var _lock := Node3D.new()
+var _sign := Label3D.new()
+
+
+func _ready() -> void:
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(WIDTH, 3.0, 0.14)
+	var solid := CollisionShape3D.new()
+	solid.shape = shape
+	_barrier.position.z = -0.09
+	_barrier.add_child(solid)
+	add_child(_barrier)
+	for side in [-1, 1]:
+		var leaf := Node3D.new()
+		add_child(leaf)
+		_leaves.append(leaf)
+		_box(leaf, Vector3(side * 0.70, 1.5, -0.18), Vector3(1.4, 3, 0.08), INK)
+		for i in 5:
+			_box(leaf, Vector3(side * (i + 0.5) * 0.28, 1.5, -0.09),
+					Vector3(0.26, 3, 0.1), TEAL if i % 2 else Color("06596b"))
+		for y in [0.36, 2.16]:
+			_box(leaf, Vector3(side * 0.7, y, -0.035), Vector3(1.4, 0.14, 0.06), BRASS)
+		_box(self, Vector3(side * 1.52, 1.05, 0.03), Vector3(0.30, 2.10, 0.38), CLAY)
+		for y in [0.18, 1.97]:
+			_box(self, Vector3(side * 1.52, y, 0.06), Vector3(0.45, 0.27, 0.48), CREAM)
+	for i in range(-6, 7):
+		var angle := i * 0.153
+		var at := Vector3(sin(angle) * 1.87, 0.98 + cos(angle) * 1.87, 0.06)
+		_box(self, at, Vector3(0.306, 0.39, 0.40), CREAM if i % 2 == 0 else CLAY).rotation.z = -angle
+
+	add_child(_lock)
+	_lock.position = Vector3(0, 1.24, 0.03)
+	_box(_lock, Vector3.ZERO, Vector3(0.83, 0.83, 0.09), INK).rotation.z = PI/4
+	_box(_lock, Vector3.BACK * 0.05, Vector3(0.69, 0.69, 0.08), BRASS).rotation.z = PI/4
+	_box(_lock, Vector3(0, 0.06, 0.10), Vector3(0.19, 0.19, 0.04), INK).rotation.z = PI/4
+	_box(_lock, Vector3(0, -0.10, 0.10), Vector3(0.11, 0.22, 0.04), INK)
+	_box(self, Vector3(0, 3.29, 0.10), Vector3(2.36, 0.64, 0.17), BRASS)
+	_box(self, Vector3(0, 3.29, 0.20), Vector3(2.26, 0.54, 0.08), INK)
+	_sign.position = Vector3(0, 3.30, 0.249)
+	_sign.modulate = CREAM
+	_sign.font_size = 96
+	_sign.pixel_size = 0.0048
+	_sign.outline_size = 0
+	_sign.text = "LOCKED"
+	add_child(_sign)
+	_passage()
+
+
+func _passage() -> void:
+	# Nested light strips give the passage depth from across the gallery.
+	_box(self, Vector3(0, 3.02, -1.36), Vector3(2.80, 0.08, 1.2), TEAL)
+	var daylight := _box(self, Vector3(0, 1.5, -1.79), Vector3(2.80, 3.0, 0.06), Color("b6ffef"))
+	daylight.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for z in [-0.32, -1.03, -1.64]:
+		for side in [-1, 1]:
+			_box(self, Vector3(side * 1.34, 1.5, z), Vector3(0.10, 3.0, 0.10), AQUA)
+		_box(self, Vector3(0, 2.94, z), Vector3(2.72, 0.10, 0.10), AQUA)
+	for z in [2.1, 1.47, 0.84]:
+		for side in [-1, 1]:
+			var mark := _box(self, Vector3(side * 0.26, 0.012, z), Vector3(0.66, 0.02, 0.15), BRASS)
+			mark.rotation.y = -side * 0.59
+
+
+func _box(parent: Node3D, at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:
+	if not _paints.has(tint):
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = tint
+		if tint == AQUA:
+			paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_paints[tint] = paint
+	var part := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	part.mesh = mesh
+	part.material_override = _paints[tint]
+	part.position = at
+	parent.add_child(part)
+	return part
+
+
+func open_step(delta: float) -> void:
+	if _slide >= 1.0:
+		return
+	if _slide == 0.0:
+		_lock.hide()
+		_sign.text = "E X I T"
+		_sign.modulate = AQUA
+	_slide = move_toward(_slide, 1.0, delta / SECONDS)
+	for i in 2:
+		_leaves[i].position.x = (i * 2 - 1) * smoothstep(0.0, 1.0, _slide) * WIDTH * 0.5
+	if _slide >= 1.0:
+		_barrier.collision_layer = 0
+
+
+func crossed(previous: Vector3, current: Vector3) -> bool:
+	var point := to_local(current)
+	return _slide >= 1.0 and to_local(previous).z > -0.35 and point.z <= -0.35 \
+			and absf(point.x) < WIDTH * 0.5 and point.y > -0.1 and point.y < 1.3

@@ -2,7 +2,7 @@
 extends StaticBody3D
 ## A small, mode-independent practice yard. All dimensions in metres.
 const LEVEL_ID := &"courtyard"
-const REVISION := 1
+const REVISION := 2
 const STONE := preload("res://levels/stone.gdshader")
 const SAND := Color("e2ad76")
 const FLOOR := Color("dbbe97")
@@ -71,7 +71,17 @@ func _walls() -> void:
 		_block(Vector3(x, 5.36, 0), Vector3(1, 0.22, 20), CREAM)
 		_block(Vector3(x, 5.05, 0), Vector3(0.85, 0.22, 20), TEAL)
 		var height := 6.4 if z < 0 else 4.2
-		_block(Vector3(0, height/2, z), Vector3(23.6, height, 0.8), SAND, true)
+		if z < 0:
+			_block(Vector3(0, height/2, z), Vector3(23.6, height, 0.8), SAND, true)
+		else:
+			# The gate fills the opening between these two wall sections.
+			for edge in [-1, 1]:
+				_block(Vector3(edge * 6.6, height/2, z), Vector3(10.4, height, 0.8), SAND, true)
+			_block(Vector3(0, 3.6, z), Vector3(2.8, 1.2, 0.8), SAND, true)
+			_block(Vector3(0, -0.25, 11.25), Vector3(3.6, 0.5, 1.5), FLOOR, true)
+			_block(Vector3(0, 1.5, 11.95), Vector3(3.6, 3.0, 0.2), SAND, true)
+			for edge in [-1, 1]:
+				_block(Vector3(edge * 1.6, 1.5, 11.4), Vector3(0.4, 3.0, 1.2), SAND, true)
 		_block(Vector3(0, height, z), Vector3(23.8, 0.22, 1.04), CREAM)
 		_block(Vector3(0, height - 0.32, z), Vector3(23.6, 0.18, 0.86), TEAL)
 		for i in range(-5, 6):
@@ -125,7 +135,6 @@ func _details() -> void:
 	# Accents are visual only. Large props share the same box for art and collision.
 	_tower()
 	_gate(-9.96, 1)
-	_gate(9.96, -1)
 	for side in [-1, 1]:
 		_banner(Vector3(side * 2.92, 2.26, -3.88), 0.84, TEAL)
 		_banner(Vector3(side * 5.85, 6.04, -9.93), 1.2, CORAL)

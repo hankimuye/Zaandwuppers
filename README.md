@@ -2,11 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04A · Water vats and recovery drinks**
+**Current step · ZA-04B · The courtyard escape**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
 
-**Watch the tuft of grass.** When the Korrel crouches and an exclamation mark appears, get ready to move. Wait for it to throw, then sidestep or take cover. One well-aimed splash puts it to sleep in a heap of wet sand. You can keep practising in the yard or press **R** to play again.
+**Find the golden key upstairs.** Take the stairs on the left, walk up to the key on the gallery and return to the gate behind your starting position. Walk through the open gate to finish. You can come back down the stairs or try a running jump over the parapet.
+
+The results screen shows **kills, secrets found and treasure found** as counts and percentages. Soaking the Korrel counts as one kill. Explore below the gallery for one secret and two treasure pearls. The key and equipment never count as treasure. All three scores are optional. Press **R** for a fresh attempt or **Q** to quit. This standalone trial has no campaign save or world unlocks yet.
+
+**Watch the tuft of grass.** When the Korrel crouches and an exclamation mark appears, get ready to move. Wait for it to throw, then sidestep or take cover. One well-aimed splash puts it to sleep in a heap of wet sand.
 
 The **blue line** shows water remaining. The **purple moon** shows drowsiness. An unprotected hit adds 20 percentage points. At 100% you fall asleep. Time alone never makes you sleepy.
 
@@ -42,13 +46,14 @@ Walk up, aim down at the water and wait for the nozzle to dip. A ripple and an *
 | Run / jump | Hold Shift / press Space |
 | Fire one shot | Left click |
 | Fill the pistol | Aim into the barrel, then press E with the nozzle underwater |
-| Retry after either you or the Korrel falls asleep | R |
+| Replay from the results screen / retry after either you or the Korrel falls asleep | R |
 | Pause and release the pointer | Escape or switch away from the window |
-| Resume / quit while paused | Click or Escape / Q |
+| Resume while paused | Click or Escape |
+| Quit while paused or at the results screen | Q |
 
 The first settings for playtesting are 12 shots, a 0.20 second firing interval and a 20 m reach. Only the [shot rules](project/player/water_pistol.gd) decide where water lands. They check for cover from eye to muzzle and from muzzle to the aim point. The spray is visual. The wooden rim and solid cover block a dip. The pistol cannot shoot during the reach or return. Pausing discards pending input. The resume click cannot fire.
 
-[Encounter placements](project/campaign/encounter.tscn) are separate from the shared courtyard. Clear **Play Encounter** on the main scene root in the editor to practise without the opponent or pickups. The doors are scenery. Scoring and LAN play are still to come.
+[Encounter placements](project/campaign/encounter.tscn) are separate from the shared courtyard. Clear **Play Encounter** on the main scene root in the editor to practise without the opponent, pickups or objective. The gate stays closed in practice. LAN play is planned for ZA-05.
 
 The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of the illustrated development plan. The Urk spatial mixer can supply a listener, pause and one-shot sounds when the first effects are ready. This trial is silent. The crouch, warning mark and flying sand give the player visual cues.
 
@@ -58,6 +63,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Level](tests/level.gd) | 12 | Locked and open gate, pause, optional combat, separate floors, repeat visits, partial and perfect results, rounding and replay |
 | [Supplies](tests/supplies.gd) | 16 | All vat and drink sizes, partial transfers, dry vats, switching sources, renewable refills, recovery limits and reset |
 | [Encounter](tests/encounter.gd) | 7 | Warning, flight, pause, drowsiness, cover, sidestep and interrupted attack |
 | [Equipment](tests/equipment.gd) | 12 | All three shells, protection, double damage, countdown, loss and fresh attempts |
@@ -65,13 +71,16 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Two local actors](tests/cover.gd) | 8 | Clear shot, duplicate after cooldown, near and downrange cover with a clear camera view, repeated in both directions |
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
-The practice and movement checks run with the encounter disabled. The encounter and equipment checks use the active opponent. The supplies checks put the Korrel to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The courtyard was also rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+The practice and movement checks run with the encounter disabled. The encounter and equipment checks use the active opponent. The supplies checks put the Korrel to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. A separate run used only movement, mouse and fire inputs from the start to soak the Korrel, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**ZA-04B · Manual Mac mini M1 check pending.** Try the gate before collecting the key. Follow the HUD upstairs, skip the lower room and finish. Confirm that the secret and treasure scores are zero. Replay with R, visit the room twice and take just one pearl. Check that the results show one secret and 50% treasure. Check Q and pointer release.
 
 **Manual Mac mini M1 check pending.** Check the three vat numbers from the start, then try topping up and emptying a vat. Try the nearby drink before and after a sand hit. Check the gallery and storeroom cans. Try dodging the first throw and letting one hit. Check whether the warning is readable and the time to react feels fair. Pick up a shell, watch it block a hit, then try 2× on a target. Soak the Korrel and check the sleeping pose. Restart with R, then let five hits land and retry. Check mouse capture, switching away during a throw, the dip and refill, and smooth movement on the stairs.
 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/level.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/supplies.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/encounter.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/equipment.gd"
@@ -80,7 +89,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/cover.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd"
 ```
 
-[ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds). ZA-04B will add a level objective and a working exit.
+[ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds). Next proposed round, ZA-04C, will try a larger pistol tank that lasts for one level. Keep the basic pistol sufficient to finish.
 
 ### Source of the movement rules
 

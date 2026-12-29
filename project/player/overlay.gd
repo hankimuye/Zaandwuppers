@@ -27,15 +27,30 @@ var _message := ""
 var _timer := 0.0
 var _shield := 0
 var _double := 0
-var _cleared := false
+var _goal := ""
+var _has_key := false
+var _results := {}
+var _totals := {}
 
 
-func encounter(shield: int, seconds: int, cleared: bool) -> void:
-	if _shield != shield or _double != seconds or _cleared != cleared:
+func encounter(shield: int, seconds: int) -> void:
+	if _shield != shield or _double != seconds:
 		_shield = shield
 		_double = seconds
-		_cleared = cleared
 		queue_redraw()
+
+
+func show_goal(has_key: bool) -> void:
+	if _goal.is_empty() or has_key != _has_key:
+		_has_key = has_key
+		_goal = "Exit by the starting gate" if has_key else "Find the key upstairs"
+		queue_redraw()
+
+
+func finish(result: Dictionary, totals: Dictionary) -> void:
+	_results = result
+	_totals = totals
+	queue_redraw()
 
 
 func set_water(value: int) -> void:
@@ -127,8 +142,59 @@ func _gauges() -> void:
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SLEEP)
 
 
+func _objective() -> void:
+	var p := Vector2(26, 24)
+	_panel(Rect2(p, Vector2(277, 57)))
+	var ink := Color("6ce6d0") if _has_key else ACCENT
+	var icon := p + Vector2(29, 28)
+	if _has_key:
+		draw_line(icon + Vector2.LEFT * 12, icon + Vector2.RIGHT * 11, ink, 4, true)
+		draw_polyline([icon + Vector2(1, -10), icon + Vector2(11, 0), icon + Vector2(1, 10)], ink, 4, true)
+	else:
+		draw_arc(icon + Vector2(6, -6), 7, 0, TAU, 24, ink, 4, true)
+		draw_line(icon, icon + Vector2(-12, 12), ink, 4, true)
+		draw_line(icon + Vector2(-11, 10), icon + Vector2(-6, 15), ink, 4, true)
+	var font := ThemeDB.fallback_font
+	draw_string(font, p + Vector2(55, 20), "GATE OPEN" if _has_key else "COURTYARD",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)
+	draw_string(font, p + Vector2(55, 43), _goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, PAPER)
+
+
+func _percentage(count: int, total: int) -> String:
+	return "%d%%" % floori(100.0 * count / total) if total else "—"
+
+
+func _scorecard(center: Vector2) -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.48))
+	_panel(Rect2(center - Vector2(265, 201), Vector2(530, 402)))
+	var font := ThemeDB.fallback_font
+	_line("T H E   C O U R T Y A R D", center.y - 150, 15, ACCENT)
+	_line("Level complete", center.y - 95, 40, PAPER)
+	var names := {"kills": "Kills", "secrets": "Secrets found", "treasure": "Treasure found"}
+	var y := center.y - 38
+	for category in names:
+		var count: int = _results[category]
+		var total: int = _totals[category]
+		var fraction := float(count) / total if total else 0.0
+		var amount := _percentage(count, total)
+		draw_string(font, Vector2(center.x - 212, y), names[category],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 19, PAPER)
+		draw_string(font, Vector2(center.x + 12, y), "%d / %d" % [count, total],
+				HORIZONTAL_ALIGNMENT_RIGHT, 73, 19, PAPER)
+		draw_string(font, Vector2(center.x + 117, y), amount, HORIZONTAL_ALIGNMENT_RIGHT, 95, 22, ACCENT)
+		var start := Vector2(center.x - 212, y + 13)
+		draw_line(start, start + Vector2.RIGHT * 424, TRACK, 5)
+		if count > 0:
+			draw_line(start, start + Vector2.RIGHT * 424 * fraction, Color("6ce6d0"), 5)
+		y += 60
+	_line("R   Play again      ·      Q   Quit", center.y + 162, 18, PAPER)
+
+
 func _draw() -> void:
 	var center := size * 0.5
+	if not _results.is_empty():
+		_scorecard(center)
+		return
 	if paused:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.82))
 		_line("C O U R T Y A R D", center.y - 100, 16, ACCENT)
@@ -153,12 +219,13 @@ func _draw() -> void:
 	draw_circle(center, 3.0, INK, true, -1, true)
 	draw_circle(center, 1.8, Color.WHITE, true, -1, true)
 	var notice := not _message.is_empty() and not hit and _message != "Miss"
+	if not _goal.is_empty():
+		_objective()
+	var hint_y := 90.0 if size.x < 1050 and not _goal.is_empty() else 24.0
 	if notice:
-		_badge(_message, 24, PAPER)
-	elif _cleared:
-		_badge("Korrel is asleep    ·    R   Play again", 24, PAPER)
+		_badge(_message, hint_y, PAPER)
 	elif hints:
-		_badge("Left click   Fire     ·     Dip + E   Refill     ·     Esc   Controls", 24, PAPER)
+		_badge("Left click   Fire     ·     Dip + E   Refill     ·     Esc   Controls", hint_y, PAPER)
 	if (hit and _message != "Korrel soaked!") or _message == "Miss":
 		_badge(_message, center.y + 44, ACCENT if hit else PAPER)
 	if _dipped:
