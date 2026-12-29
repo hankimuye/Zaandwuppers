@@ -19,6 +19,8 @@ var _body: CollisionShape3D
 var _water: MeshInstance3D
 var _ripple: MeshInstance3D
 var _counter: Label3D
+var _drops: Array[MeshInstance3D] = []
+var _splash_time := 0.0
 
 
 func _ready() -> void:
@@ -96,6 +98,38 @@ func take_water(requested: int) -> int:
 func contains_tip(world_point: Vector3) -> bool:
 	var p := to_local(world_point)
 	return remaining != 0 and p.y < water_y and p.y > 0.0 and Vector2(p.x, p.z).length() < _opening - 0.1
+
+
+# Small splashes above usable water catch the eye on approach. They have no hitboxes.
+func show_splashes(delta: float, active: bool) -> void:
+	if not active or remaining == 0:
+		for drop in _drops:
+			drop.hide()
+		return
+	if _drops.is_empty():
+		var foam := StandardMaterial3D.new()
+		foam.albedo_color = Color("2ccafa")
+		foam.emission_enabled = true
+		foam.emission = Color("158fe8")
+		foam.emission_energy_multiplier = 0.4
+		var ball := SphereMesh.new()
+		ball.material = foam
+		ball.radial_segments = 8
+		ball.rings = 4
+		for i in 4:
+			var drop := _visual(ball, Vector3.ZERO)
+			drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_drops.append(drop)
+	_splash_time = fmod(_splash_time + delta, 1.6)
+	for i in _drops.size():
+		var t := fmod(_splash_time + i * 0.4, 1.6) / 0.94
+		var drop := _drops[i]
+		drop.visible = t < 1.0
+		if drop.visible:
+			var arc := 4.0 * t * (1.0 - t)
+			drop.position = Vector3((t - 0.5) * _opening * (1 if i % 2 else -1),
+					water_y + arc * (0.86 if i % 2 else 0.52), 0.1 * sin(2.4 * i))
+			drop.scale = Vector3(0.16, 0.23, 0.16) * (0.1 + 0.9 * arc)
 
 
 func show_contact(submerged: bool, tip: Vector3) -> void:

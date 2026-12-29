@@ -4,6 +4,7 @@ const COCOA := Color("401b12")
 const TURF := Color("869c30")
 const GRAIN := Color("efaa2e")
 const HONEY := Color("ffcf41")
+const STRIDE := 1.20  # Metres per pair of steps.
 
 var hand := Node3D.new()
 var _body := Node3D.new()
@@ -19,6 +20,8 @@ var _crest := Node3D.new()
 var _pinch: MeshInstance3D
 var _sign := Label3D.new()
 var _pool := Node3D.new()
+var _marching := false
+var _idle_sway := 0.0
 
 
 func _ready() -> void:
@@ -138,7 +141,8 @@ func _tuft() -> void:
 
 
 func pose(time: float, pose_scale: Vector3, crouch: float, leap: float, warning: bool, holding: bool) -> void:
-	var breathe := sin(time * 5.5)
+	_end_march()
+	_idle_sway = sin(time * 5.5) * 0.08
 	_body.scale = pose_scale
 	_arms[0].rotation.z = -0.45 - leap * 1.42 - crouch * 0.4
 	_arms[1].rotation.z = 0.46 + leap * 1.94 + crouch * 1.65
@@ -146,10 +150,45 @@ func pose(time: float, pose_scale: Vector3, crouch: float, leap: float, warning:
 	_feet[0].position.y = 0.19 + leap * 0.16
 	_feet[0].rotation.x = -leap * 0.68
 	_feet[1].rotation.x = leap * 0.94
-	_crest.rotation.z = breathe * 0.08 + crouch * 0.72 - leap * 0.21
+	_crest.rotation.z = _idle_sway + crouch * 0.72 - leap * 0.21
 	_pinch.visible = holding
 	_sign.visible = warning
 	_sign.position.y = 2.2 - 0.48 * crouch + 0.057 * sin(time * 18.0)
+
+
+# Apply after the resting pose. The phase follows distance travelled, including turns.
+func march(phase: float, weight: float) -> void:
+	var strength := clampf(weight, 0.0, 1.0)
+	_marching = true
+	var bounce := 0.045 * strength * sin(phase) * sin(phase)
+	_body.position.y = bounce
+	var ground := lerpf(0.19, (0.19 - bounce) / _body.scale.y, strength)
+	_crest.rotation.z = lerpf(_idle_sway, 0.27 * sin(phase - 0.4), strength)
+	for i in 2:
+		# The planted foot retreats at ground speed. The other lifts and swings through.
+		var step := fposmod(phase / PI + i, 2.0)
+		var reach := 0.5 - step
+		var lift := 0.0
+		if step > 1.0:
+			var swing := step - 1.0
+			reach = 2.0 * smoothstep(0.0, 1.0, swing) - swing - 0.5
+			lift = sin(PI * swing) * strength
+		_feet[i].position.z = 0.15 + reach * STRIDE * 0.5 * strength
+		_feet[i].position.y = ground + 0.19 * lift
+		_feet[i].rotation.x = -0.47 * lift
+		_arms[i].rotation.x = 0.88 * cos(PI * step) * strength
+
+
+func _end_march() -> void:
+	if not _marching:
+		return
+	_marching = false
+	_body.position.y = 0.0
+	_crest.rotation.z = _idle_sway
+	for i in 2:
+		_feet[i].position = Vector3((i * 2 - 1) * 0.35, 0.19, 0.15)
+		_feet[i].rotation.x = 0.0
+		_arms[i].rotation.x = 0.0
 
 
 func release_point() -> Vector3:
@@ -162,6 +201,7 @@ func dampen(fraction: float) -> void:
 
 
 func doze() -> void:
+	_end_march()
 	_open.hide()
 	_pinch.hide()
 	_closed.show()
@@ -172,6 +212,7 @@ func doze() -> void:
 
 
 func settle(time: float) -> void:
+	_end_march()
 	var t := smoothstep(0.0, 0.40, time)
 	var breathe := sin(time * 3.4)
 	_sand.set_shader_parameter("wet", lerpf(_wet, 1.0, t))

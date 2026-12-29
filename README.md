@@ -2,11 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP02 · Sun Gate, Sand Kingdom 1-1**
+**Current step · ZA-SP02.1 · Sun Gate patrols, Sand Kingdom 1-1**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
 
-**Try Sun Gate.** Open [sun_gate_trial.tscn](project/sun_gate_trial.tscn) and press **F6**. Follow the coral signs through the market or the teal signs along the east lane. Climb to the golden key under the sun and follow the bridge to the turning windmill. Drop into the starting court and walk through the gate beneath the mill. The blaster on the right is optional. Dip the muzzle into the gallery barrel and press **E** before heading back.
+**Try Sun Gate.** Open [sun_gate_trial.tscn](project/sun_gate_trial.tscn) and press **F6**. Watch the two Korrels at the entrance. Fire at the nearer one and look at its partner. With room in the tank, approach the splashing barrel on the left and follow the animated pistol.
+
+Press **Esc** to choose **Easy**, **Medium** or **Hard** by clicking a name or using **← / →**. Press **Esc** again to play. The trial starts on Medium and remembers your choice through retries until you close it. See [patrols, visual refills and difficulty](docs/ZA-SP02.1.md) for details.
+
+Follow the coral signs through the market or the teal signs along the east lane. Climb to the golden key under the sun and follow the bridge to the turning windmill. Drop into the starting court and walk through the gate beneath the mill. The blaster on the right is optional.
 
 The [revised map](docs/ZA-SP02.md) has about 9,606 m² of connected floor, sixteen Korrels, one secret and two pearls. A full starter-pistol run reached 100% in all three categories. This standalone trial leaves saves alone. The [single-player campaign](docs/ZA-SP.md) takes priority over LAN development.
 
@@ -189,7 +193,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [Sun Gate routes](tests/sun_gate_run.gd) | 4 | Continuous west, east, full pistol circuit and zero-shot finish under fire. [Measurements and commands](docs/ZA-SP02.md) |
+| [Sun Gate patrols](tests/sun_gate_watch.gd) | 10 | Patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
+| [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Measurements and commands](docs/ZA-SP02.1.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
 | [Campaign checkpoints](tests/campaign_save.gd) | 23 | Exact equipment, stale writes, truncated files, recovery, incompatible campaigns and invalid data |
 | [World gateways](tests/gateways.gd) | 37 | All 20 exits, pause, retry, replay, failed writes, door movement, relaunch, fallback and restored files |

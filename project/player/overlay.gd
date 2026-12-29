@@ -2,6 +2,7 @@ extends Control
 ## Read-only feedback from the local session.
 const Pistol := preload("res://player/water_pistol.gd")
 const WeaponIcons := preload("res://player/weapon_icons.gd")
+const RefillCue := preload("res://player/refill_cue.gd")
 const Moon := preload("res://player/sleep_moon.gd")
 const BAR_WIDTH := 1280.0
 const BAR_HEIGHT := 104.0
@@ -47,9 +48,12 @@ var _goal := ""
 var _has_key := false
 var _results := {}
 var _totals := {}
+var difficulty := -1
 var trial_stage := 0
 var gear_summary := ""
 var level_code := ""
+@export var visual_refill := false
+var _refill := RefillCue.new()
 @export var trial_name := "COURTYARD"
 @export var key_hint := "Find the key upstairs"
 @export var exit_hint := "Exit by the starting gate"
@@ -97,6 +101,9 @@ func show_weapon(gun: Pistol, strength: int) -> void:
 
 
 func set_water(value: int, pack: int) -> void:
+	if visual_refill and value > _remaining:
+		_message = ""
+		_refill.filled(value - _remaining)
 	_remaining = value
 	_pack = pack
 	queue_redraw()
@@ -178,11 +185,21 @@ func feedback(message: String) -> void:
 	queue_redraw()
 
 
+func refill_feedback(message: String) -> void:
+	if visual_refill:
+		_refill.feedback(_remaining == CAPACITY)
+	else:
+		feedback(message)
+
+
 func refill_hint() -> void:
-	feedback("Empty vat" if _near and _reserve == 0 else DIP_HINT)
+	refill_feedback("Empty vat" if _near and _reserve == 0 else DIP_HINT)
 
 
 func advance(delta: float, near_station: bool, dipped: bool, reserve: int) -> void:
+	if visual_refill and _refill.advance(delta, near_station, dipped, reserve,
+			_remaining < CAPACITY, _remaining + _pack == 0):
+		queue_redraw()
 	if _near != near_station or _dipped != dipped or _reserve != reserve:
 		_reserve = reserve
 		_dipped = dipped
@@ -417,6 +434,36 @@ func _next_level(center: Vector2) -> void:
 	_line("R   Replay      ·      Q   Quit", center.y + 328, 16, PAPER)
 
 
+func difficulty_at(point: Vector2) -> int:
+	var offset := point - (size * 0.5 - Vector2(0, 34))
+	if difficulty < 0 or absf(offset.y) > 29 or absf(offset.x) > 272:
+		return -1
+	if absf(offset.x) > 224:
+		return wrapi(difficulty + signi(int(offset.x)), 0, 3)
+	return clampi(floori((offset.x + 219) / 146.0), 0, 2)
+
+
+func _difficulty_row(at: Vector2) -> void:
+	var modes := ["Easy", "Medium", "Hard"]
+	var font := ThemeDB.fallback_font
+	var start := at - Vector2(219, 24)
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = WELL
+	panel.set_corner_radius_all(14)
+	draw_style_box(panel, Rect2(start - Vector2(5, 5), Vector2(448, 58)))
+	for i in 3:
+		var pos := start + Vector2(146 * i, 0)
+		if i == difficulty:
+			panel.bg_color = PACK
+			draw_style_box(panel, Rect2(pos, Vector2(146, 48)))
+		draw_string(font, pos + Vector2(0, 31), modes[i], HORIZONTAL_ALIGNMENT_CENTER,
+				146, 21, INK if i == difficulty else PAPER)
+	for side in [-1, 1]:
+		var tip := at + Vector2(side * 255, 0)
+		draw_polyline([tip + Vector2(-side * 11, -11), tip, tip + Vector2(-side * 11, 11)],
+				ACCENT, 4, true)
+
+
 func _draw() -> void:
 	var center := size * 0.5
 	if not _results.is_empty():
@@ -424,6 +471,15 @@ func _draw() -> void:
 		return
 	if paused:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.82))
+		if difficulty >= 0:
+			_line(trial_name, center.y - 159, 16, ACCENT)
+			_line("Paused", center.y - 100, 46, PAPER)
+			_difficulty_row(center - Vector2(0, 34))
+			_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump",
+					center.y + 42, 18, PAPER)
+			_line("Left click   Fire     ·     1   Pistol     ·     2   Blaster", center.y + 76, 18, PAPER)
+			_line("Esc   Resume     ·     Q   Quit", center.y + 137, 20, ACCENT)
+			return
 		_line("C O U R T Y A R D", center.y - 100, 16, ACCENT)
 		_line("Paused", center.y - 38, 48, PAPER)
 		_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump", center.y + 10, 18, PAPER)
@@ -453,22 +509,30 @@ func _draw() -> void:
 		draw_line(a, b, tint if hit else Color.WHITE, 2.0, true)
 	draw_circle(center, 3.0, INK, true, -1, true)
 	draw_circle(center, 1.8, Color.WHITE, true, -1, true)
+	if visual_refill and (_message.is_empty() or _dipped):
+		var origin := Vector2(center.x, _bar_top() - 68)
+		var scale_factor := minf(1.0, size.x / BAR_WIDTH)
+		var meter := Vector2(center.x - 530 * scale_factor, _bar_top() + 49 * scale_factor)
+		if _refill.draw(self, origin, meter, _slot, _reserve):
+			return
 	var prompt_y := _bar_top() - 48.0
 	if not _message.is_empty():
 		_badge(_message, prompt_y, tint if hit else PAPER)
-	elif _dipped:
+	elif not visual_refill and _dipped:
 		var amount := CAPACITY - _remaining
 		if _reserve >= 0:
 			amount = mini(amount, _reserve)
 		var supply := "Unlimited" if _reserve < 0 else "%d in vat" % _reserve
 		_badge("E   Refill +%d    ·    %s" % [amount, supply], prompt_y, PAPER)
-	elif _near and _reserve == 0:
+	elif not visual_refill and _near and _reserve == 0:
 		_badge("Empty vat", prompt_y, ACCENT)
-	elif _near and _remaining < CAPACITY:
+	elif not visual_refill and _near and _remaining < CAPACITY:
 		_badge("Aim down into the barrel", prompt_y, PAPER)
 	elif _sleep_warning:
 		_badge("Falling asleep!    ·    Find an energy drink", prompt_y, SLEEP)
-	elif _remaining == 0 and _pack == 0 and not _near:
+	elif not visual_refill and _remaining == 0 and _pack == 0 and not _near:
 		_badge("Find the water barrel", prompt_y, ACCENT)
+	elif hints and visual_refill:
+		_badge("Left click   Fire     ·     Esc   Controls", prompt_y, PAPER)
 	elif hints:
 		_badge("Left click   Fire     ·     Dip + E   Refill     ·     Esc   Controls", prompt_y, PAPER)

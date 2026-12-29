@@ -12,6 +12,7 @@ const Crate := preload("res://levels/wooden_crate.gd")
 const Barrel := preload("res://levels/refill.gd")
 const Objective := preload("res://campaign/courtyard_objective.gd")
 const Guard := preload("res://campaign/sand_guard.gd")
+const Watch := preload("res://campaign/korrel_watch.gd")
 const Sandball := preload("res://campaign/sandball.gd")
 const SELECT := {
 	&"weapon_1": Pistol.STARTER, &"weapon_2": Pistol.BLASTER,
@@ -47,6 +48,7 @@ var objective: Objective
 var _vats: Array[Barrel] = []
 var _breaking: Array[Crate] = []
 var guards: Array[Guard] = []
+var watch: Watch
 var supplies: Node3D
 var blaster: Node3D
 var twin: Node3D
@@ -82,6 +84,9 @@ func _ready() -> void:
 		encounter.add_child(roster)
 		add_child(encounter)
 		guards.assign(roster.get_children())
+		watch = roster as Watch
+		if watch:
+			overlay.difficulty = watch.difficulty
 		for guard in guards:
 			guard.warning.connect(overlay.feedback)
 		twin = encounter.get_node_or_null("Twin")
@@ -167,6 +172,12 @@ func _retry() -> void:
 		get_tree().reload_current_scene()
 
 
+func _set_difficulty(index: int) -> void:
+	watch.select(wrapi(index, 0, Watch.SETTINGS.size()) as Watch.Difficulty)
+	overlay.difficulty = watch.difficulty
+	overlay.queue_redraw()
+
+
 func _input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
@@ -180,8 +191,15 @@ func _input(event: InputEvent) -> void:
 		_pause(not paused)
 		return
 	if paused:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			_pause(false)
+		if watch and event is InputEventKey and event.pressed and event.keycode in [KEY_LEFT, KEY_RIGHT]:
+			var step := 1 if event.keycode == KEY_RIGHT else -1
+			_set_difficulty(watch.difficulty + step)
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var level := overlay.difficulty_at(event.position)
+			if watch and level >= 0:
+				_set_difficulty(level)
+			else:
+				_pause(false)
 		elif event is InputEventKey and event.pressed and event.keycode == KEY_Q:
 			get_tree().quit()
 		return
@@ -308,6 +326,8 @@ func _show_water(delta: float) -> void:
 	for vat in _vats:
 		vat.show_contact(pistol.submerged and vat == pistol.source, tip)
 		var gap := player.global_position.distance_to(vat.global_position)
+		if overlay.visual_refill:
+			vat.show_splashes(delta, pistol.water < Pistol.CAPACITY and gap > 1.65 and gap < 14)
 		if pistol.source == null and gap < distance:
 			nearby = vat
 			distance = gap
@@ -392,9 +412,9 @@ func _act(action: StringName) -> void:
 			var note := "Water   +%d" % amount
 			if left >= 0:
 				note += "    ·    Vat empty" if left == 0 else "    ·    %d left" % left
-			overlay.feedback(note)
+			overlay.refill_feedback(note)
 		elif pistol.water == Pistol.CAPACITY:
-			overlay.feedback("Tank full")
+			overlay.refill_feedback("Tank full")
 		else:
 			overlay.refill_hint()
 	else:
@@ -404,7 +424,7 @@ func _act(action: StringName) -> void:
 		if shot.status == "rejected":
 			return
 		if shot.status == "empty":
-			overlay.feedback("Tank empty" if pistol.available() == 0 else "Low water    ·    Press 1 for the pistol")
+			overlay.refill_feedback("Tank empty" if pistol.available() == 0 else "Low water    ·    Press 1 for the pistol")
 			return
 		view.kick()
 		if shot.status == "projectile":
@@ -474,6 +494,8 @@ func _fire_streams(shot: Dictionary) -> void:
 	var bodies := 0
 	for i in shot.streams.size():
 		var stream: Dictionary = shot.streams[i]
+		if watch:
+			watch.jet(eyes.global_position, stream.point)
 		var effect := spray if i == 0 else second_spray
 		effect.show_shot(view.nozzle(i), stream.point, stream.normal, shot.strength,
 				Transform3D(_aim, eyes.global_position), pistol.slot)

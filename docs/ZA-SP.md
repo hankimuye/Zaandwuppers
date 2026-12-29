@@ -14,6 +14,8 @@ Spend the space on route choices. Show a landmark early, let the player approach
 
 Bold names mark first encounters. Teach each warning in isolation before pairing threats. Every detour is optional. Names, encounters and pickup placements are working designs.
 
+Introduce recharging behind the dyke. Let the player spend water first, spot a splashing barrel in shelter, then follow the [animated refill cue](ZA-SP02.1.md). Give the player a chance to watch a lone guard before encountering the pair at Sun Gate. Keep Easy, Medium and Hard viable with the basic pistol.
+
 | Level | Main route and encounter | Detour |
 | --- | --- | --- |
 | Island · Het Verdronken Land | Spot the sandcastle from the Bult in full daylight. Dodge a **Korrel**, refill behind the dyke and follow the lower causeway into the hall. | Follow tiny footprints under the causeway. |

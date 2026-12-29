@@ -1,0 +1,85 @@
+extends "res://campaign/korrel.gd"
+## A flat, authored beat between two safe posts. No pursuit across gaps or stairs.
+@export var beat := Vector2.ZERO
+@export var squad: StringName
+@onready var _home := position
+@onready var _far := position + Vector3(beat.x, 0, beat.y)
+@onready var _normal_range := notice_range
+
+var alarm_left := 0.0
+var _shot_origin := Vector3.ZERO
+var _patrol_speed := 1.4
+var _sight := 0.0
+var _alarm_sight := 0.0
+var _memory := 0.0
+var _outbound := true
+var _stride := 0.0
+var _turn_left := 0.0
+
+
+func configure(speed: float, vision: float, reach: float, memory: float, rest: float) -> void:
+	_patrol_speed = speed
+	_sight = _normal_range * vision
+	_alarm_sight = reach
+	_memory = memory
+	alarm_left = minf(alarm_left, _memory)
+	recovery_seconds = rest
+
+
+func sees(point: Vector3) -> bool:
+	return _clear(global_position + Vector3.UP, point)
+
+
+func alert(origin: Vector3) -> void:
+	if not sleeping:
+		_shot_origin = origin
+		alarm_left = _memory
+
+
+func advance(delta: float, player: CharacterBody3D) -> void:
+	if sleeping:
+		super(delta, player)
+		return
+	alarm_left = maxf(0.0, alarm_left - delta)
+	notice_range = _alarm_sight if alarm_left > 0 else _sight
+	var target := player.global_position
+	# Finish an existing throw normally. Korrel checks cover again at release.
+	if _time >= REST or (global_position.distance_to(target) <= notice_range
+			and sees(target + Vector3.UP * 1.16)):
+		super(delta, player)
+		return
+	# Keep the rest clock running, but don't start a warning while looking away.
+	_time = minf(_time + delta, REST - 0.2)
+	_zones.scale = Vector3.ONE
+	_model.pose(_time, Vector3.ONE, 0.0, 0.0, false, false)
+	# A distant partner still turns toward the shot. It cannot track through cover.
+	if alarm_left > _memory - 0.85:
+		var heading := _shot_origin - global_position
+		rotation.y = rotate_toward(rotation.y, atan2(heading.x, heading.z), 6.5 * delta)
+		return
+	_patrol(delta)
+
+
+func _patrol(delta: float) -> void:
+	var end := _far if _outbound else _home
+	var toward := end - position
+	toward.y = 0
+	if toward.length() < 0.025:
+		_outbound = not _outbound
+		_turn_left = 0.45
+		return
+	var heading := atan2(toward.x, toward.z)
+	rotation.y = rotate_toward(rotation.y, heading, 6.5 * delta)
+	_turn_left = maxf(0.0, _turn_left - delta)
+	if _turn_left > 0.0 or absf(angle_difference(rotation.y, heading)) > 0.15:
+		return
+	var previous := position
+	# Sweep the actual capsule. A player standing in the lane can turn the guard back.
+	var hit := move_and_collide(toward.limit_length(_patrol_speed * delta))
+	var walked := previous.distance_to(position)
+	if hit:
+		_outbound = not _outbound
+		_turn_left = 0.45
+	if walked > 0.0001:
+		_stride = fposmod(_stride + TAU * walked / Model.STRIDE, TAU)
+		_model.march(_stride, 1.0)

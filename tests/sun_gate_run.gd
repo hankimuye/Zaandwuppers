@@ -98,7 +98,7 @@ func _fight(id: String, delay := 12) -> void:
 		await _aim(guard.splash_center())
 		_click()
 		await _wait(22)
-	_check(guard.sleeping, "soak " + id)
+	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
 	print("%.1f s  " % (ticks / 60.0), id, "  water ", game.pistol.available(),
 			"  drowsy ", game.drowsiness, " throws ", throws)
 
@@ -144,8 +144,11 @@ func _west_store() -> void:
 
 func _rear_loop() -> void:
 	await _go(0, -34)
-	await _go(14, -34)
+	# Step into the gap between arcade pillars to see both ends of this patrol.
+	await _go(20, -34)
+	await _go(20, -38)
 	await _fight("RearCourt")
+	await _go(20, -34)
 	await _go(34, -34)
 	await _fight("Quay")
 	await _go(41, -35)
@@ -177,9 +180,16 @@ func _west(full: bool) -> void:
 	await _go(-2, 26, 0.055)
 	await _fight("SunCourt")
 	await _go(-24, 26)
+	await _go(-25, 22)
 	await _fight("WestYard")
 	await _go(-25, 10)
-	await _fight("MarketBend", 155 if full else 12)
+	if full:
+		# Let a throw land before testing the gallery drink.
+		for i in 310:
+			if game.drowsiness > 0:
+				break
+			await _wait(1)
+	await _fight("MarketBend")
 	await _go(-27, -6)
 	await _fight("WestStairs")
 	await _go(-32, -11)
@@ -214,9 +224,9 @@ func _east() -> void:
 func _east_stairs() -> void:
 	await _go(29, -15)
 	await _go(29, -32, 0.20)
-	await _go(24, -32)
+	await _go(19, -32)
 	await _fight("Bridge")
-	await _go(4, -33)
+	await _go(2, -33)
 	await _fight("SunDial")
 
 
@@ -258,7 +268,7 @@ func _combat(route: String) -> void:
 	await _refill(game.get_node("Encounter/Vats/GalleryBarrel"))
 	await _go(0, -28, 0.12)
 	await _wait(35)
-	await _go(0, -16)
+	await _go(0, -14 if full else -16)
 	await _fight("Crossing", 62)
 	await _go(0, 10, 0.09)
 	await _go(0, 22, -0.29)
@@ -266,6 +276,70 @@ func _combat(route: String) -> void:
 	if full:
 		await _east_pearl()
 	await _go(0, 40, 0.32)
+
+
+func _press(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	for down in [true, false]:
+		event.pressed = down
+		root.push_input(event)
+
+
+# Stop outside both normal notice ranges. Only the paid shot alerts this pair.
+func _watch_demo() -> void:
+	var first = game.get_node("Encounter/Guards/Welcome")
+	var partner = game.get_node("Encounter/Guards/SunCourt")
+	var start: Vector3 = first.position
+	await _wait(90)
+	_check(start.distance_to(first.position) > 1.0, "walk the beat")
+	await _go(-0.6, 45.7)
+	await _aim(first.splash_center())
+	_check(not first.winding_up and not partner.winding_up and throws == 0,
+			"patrol before the shot")
+	_click()
+	await _wait(20)
+	_check(first.alarm_left > 0 and partner.alarm_left > 0 and partner.winding_up,
+			"partner reacts outside its usual reach")
+	_check(game.get_node("Encounter/Guards/WestYard").alarm_left == 0, "local alarm only")
+	await _aim(first.splash_center())
+	_click()
+	await _wait(26)
+	_check(first.sleeping and game.pistol.water == 10, "two starter hits")
+	await _aim(partner.splash_center())
+	await _wait(84)
+	_check(partner.sand.visible, "partner actually throws")
+	await _go(-3.5, 42.1, -0.18)
+	await _turn(Vector3.FORWARD, -0.25)
+	await _wait(90)
+	var cue = game.overlay._refill
+	_check(cue._mode == cue.DIP and not game.pistol.submerged, "show the dipping motion")
+	await _aim(game.station.position + Vector3.UP * game.station.water_y)
+	await _wait(76)
+	_check(cue._mode == cue.PRESS and game.pistol.submerged, "show E only in the water")
+	_press(KEY_E)
+	await _wait(22)
+	_check(cue._mode == cue.FILLED and game.pistol.water == 12, "refill both units")
+	await _wait(58)
+	await _turn(Vector3.FORWARD, -0.02)
+	await _wait(38)
+	_check(partner.alarm_left <= 0, "alarm expires")
+	_press(KEY_ESCAPE)
+	var post: Vector3 = partner.position
+	for key in [KEY_LEFT, KEY_RIGHT, KEY_RIGHT, KEY_LEFT]:
+		for frame in 45:
+			await physics_frame
+		_press(key)
+		_check(game.paused and partner.position == post, "pause freezes patrol")
+		_check(game.overlay.difficulty == game.watch.difficulty, "show selected mode")
+	_check(game.watch.difficulty == 1, "restore Medium")
+	for frame in 35:
+		await physics_frame
+	_press(KEY_ESCAPE)
+	await _wait(30)
+	print("PASS patrol, shared alarm, live throw, visual refill and pause controls")
+	quit(1 if failed else 0)
 
 
 func _run() -> void:
@@ -278,6 +352,18 @@ func _run() -> void:
 	game = current_scene
 	player = game.player
 	eyes = game.eyes
+	if args.size() > 1:
+		var mode := ["easy", "medium", "hard"].find(args[1])
+		_check(mode >= 0, "unknown difficulty")
+		_press(KEY_ESCAPE)
+		if mode != 1:
+			_press(KEY_LEFT if mode == 0 else KEY_RIGHT)
+		_check(game.paused and game.watch.difficulty == mode, "select " + args[1])
+		_press(KEY_ESCAPE)
+		print("Difficulty ", args[1])
+	if route == "watch":
+		await _watch_demo()
+		return
 	_check(route in ["west", "east", "full", "rush"], "unknown route")
 	await _wait(38)
 	if route == "rush":
