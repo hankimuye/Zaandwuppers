@@ -1,11 +1,14 @@
 @abstract
 extends CharacterBody3D
 ## Shared water hit zones, soaking and sleep. Each guard owns its attack.
+signal warning(message: String)
+
 const Model := preload("res://campaign/korrel_view.gd")
+const Attack := preload("res://campaign/sand_attack.gd")
 const Zones := preload("res://campaign/korrel_zones.gd")
 const Sand := preload("res://campaign/sand.gd")
 @export var notice_range := 0.0
-var sand: Sand
+var sand: Attack
 var sleeping := false
 var winding_up := false
 @onready var _floor := position.y
@@ -13,15 +16,16 @@ var _time := 0.0
 var _soak := 0
 var _model: Model
 var _soak_required: int
-var _zones := Zones.new()
+var _zones: Zones
 var _shape := CapsuleShape3D.new()
 var _collider := CollisionShape3D.new()
 
 
-func _init(model: Model, attack: Sand, points: int) -> void:
+func _init(model: Model, attack: Attack, points: int, zones: Zones = Zones.new()) -> void:
 	_model = model
 	sand = attack
 	_soak_required = points
+	_zones = zones
 
 
 func _ready() -> void:
@@ -42,13 +46,18 @@ func splash_center() -> Vector3:
 	return _zones.to_global(Vector3.UP * 0.7)
 
 
-func soak(amount: int) -> void:
+## Returns true when a base hit interrupted a pending attack.
+func soak(amount: int, base_hit := false) -> bool:
 	if sleeping or amount <= 0:
-		return
+		return false
 	_soak += amount
 	if _soak < _soak_required:
 		_model.dampen(float(_soak) / _soak_required)
-		return
+		if base_hit and winding_up:
+			winding_up = false
+			sand.hide()
+			return true
+		return false
 	sleeping = true
 	sand.hide()
 	winding_up = false
@@ -56,6 +65,7 @@ func soak(amount: int) -> void:
 	collision_layer = 0
 	_zones.collision_layer = 0
 	_model.doze()
+	return false
 
 
 func _clear(from: Vector3, to: Vector3) -> bool:

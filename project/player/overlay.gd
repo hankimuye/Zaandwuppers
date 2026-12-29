@@ -78,15 +78,20 @@ func set_drowsiness(value: float) -> void:
 	queue_redraw()
 
 
-func soak_feedback(heads: int, bodies: int, asleep: int, multiplier: int) -> void:
+func soak_feedback(heads: int, bodies: int, asleep: int, multiplier: int,
+		base_hit := false, interrupted := false) -> void:
 	var zone := "Body hit"
-	if heads > 0:
+	if base_hit:
+		zone = "Base hit!   ×%d" % multiplier if bodies == 0 else "Base + body"
+	elif heads > 0:
 		zone = "Headshot!   ×%d" % multiplier if bodies == 0 else "Head + body"
 	var result := "One more splash" if guard_name == "Korrel" else guard_name + " dampened"
 	if asleep > 0:
 		result = "Two Korrels soaked!" if asleep == 2 else guard_name + " soaked!"
+	elif interrupted:
+		result = "Storm stopped!"
 	feedback(zone + "    ·    " + result)
-	_hit_tint = ACCENT if heads > 0 else Color("72edff")
+	_hit_tint = ACCENT if heads > 0 or base_hit else Color("72edff")
 
 
 func splash_feedback(wet: int, asleep: int, disc_power: int) -> void:

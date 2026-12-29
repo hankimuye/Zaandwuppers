@@ -2,9 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04I.1 · The Zaandkieper’s sandball**
+**Current step · ZA-04I.2 · The Zaandskipper’s sandstorm**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
+
+**Try the Zaandskipper.** Open [zaandskipper_trial.tscn](project/zaandskipper_trial.tscn) and press **F6**. Watch for raised arms and an orange circle at your feet. Run sideways with **Shift + D** and turn to watch the storm rise where you stood. On the next warning, aim at the bright spiral below the arms and fire once. The HUD confirms the interruption. Eight direct pistol hits to the base put the guard to sleep, leaving four water units.
+
+This trial gives you 1.8 seconds to leave a 2.25 m circle. A storm adds 35 percentage points of drowsiness once, or costs one shield pearl. Jumping in place will still get you hit. You can step back in once the sand rises. The guard attacks every five seconds while it has sight of you. The warning time and radius are provisional. The weak spot doubles the strength of a jet. A face hit gives normal soak. Bombs and rockets retain their ordinary splash rules.
 
 **Try the Zaandkieper.** Open [zaandkieper_trial.tscn](project/zaandkieper_trial.tscn) and press **F6**. Watch the pink shell. The guard raises a sandball for 1.2 seconds, then throws it at your feet. Wait for the release and run sideways with **Shift + D**. A short step can still leave you in the splash. The next throw comes four seconds later. Tall cover blocks the splash. A lob can clear a low wall.
 
@@ -117,6 +121,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Zaandskipper](tests/zaandskipper.gd) | 18 | Fixed warning, pause, timing, dodge, shield, body and base hits, last-tick interruption, sleep, score and retry |
+| [Sandstorm](tests/sandstorm.gd) | 7 | Boundary, safe return, jump, upper gallery, covered and exposed sides of a wall |
 | [Zaandkieper](tests/zaandkieper.gd) | 16 | Single guard, warning and release cadence, pause, dodge, shield, hit zones, soaking, score, retry and line of sight |
 | [Sandball](tests/sandball.gd) | 6 | Full, partial and zero splash, low wall clearance, protection and exposure on opposite sides of a tall wall |
 | [Weapon balance](tests/balance.gd) | 12 | Shot counts, body strength, firing intervals and water left for each gun with and without a pack |
@@ -138,6 +144,10 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
 The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. An earlier ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. For ZA-04F.1 an input-only run at 60 fps used four jets to soak both guards and eight to sweep the wall in both directions. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**ZA-04I.2 · Linux courtyard run.** A 30 fps input-only run cleared the first ring. The second storm raised drowsiness to 35%. The turquoise shell absorbed the third, leaving drowsiness at 35%. A pistol jet to the base stopped the fourth storm. Seven more jets put the guard to sleep and the kill counted once.
+
+**ZA-04I.2 · Manual Mac mini M1 check pending.** Check the warning from inside the ring, the timing of a sideways dodge, aiming at the funnel from different distances and frame pacing during an eruption.
 
 **ZA-04I.1 · Linux courtyard run.** In an input-only run at 30 fps a direct hit raised drowsiness to 25%. A short step caught the outer splash and raised it to 35%. A running dodge cleared the third burst. The turquoise shell absorbed the fourth throw and left drowsiness at 35%. A starter body shot and two headshots put the guard to sleep, leaving nine water units.
 
@@ -172,6 +182,8 @@ The practice and movement checks run with the encounter disabled. The encounter 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/zaandskipper.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/sandstorm.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/zaandkieper.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/sandball.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/balance.gd"
@@ -195,7 +207,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-04I.2.** Trial the Zaandskipper’s local sandstorm on its own. Follow with water intercepting selected sand attacks in ZA-04J and mixed encounters in ZA-04K. Revisit weapon balance as tougher opponents become playable.
+**Proposed next · ZA-04J.** Try intercepting an airborne sandball with water before combining opponents in ZA-04K. Revisit weapon balance as tougher opponents become playable.
 
 ### Source of the movement rules
 

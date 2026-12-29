@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://campaign/sand_attack.gd"
 ## One pinch in flight. After release it follows a ballistic arc and cannot home.
 const SPEED := 6.0
 const GRAVITY := Vector3.DOWN * 2.4

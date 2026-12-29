@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/zaandskipper.gd" id="1_guard"]
+
+[node name="Guards" type="Node3D"]
+
+[node name="Zaandskipper" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, 0.55)
+script = ExtResource("1_guard")

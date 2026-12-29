@@ -68,6 +68,8 @@ func _ready() -> void:
 		encounter.add_child(roster)
 		add_child(encounter)
 		guards.assign(roster.get_children())
+		for guard in guards:
+			guard.warning.connect(overlay.feedback)
 		if guards.size() == 1:
 			overlay.guard_name = guards[0].name
 		twin = encounter.get_node("Twin")
@@ -372,6 +374,7 @@ func _splash(projectile: Projectile) -> void:
 
 func _fire_streams(shot: Dictionary) -> void:
 	var hits := {}
+	var bases := {}
 	var heads := 0
 	var bodies := 0
 	for i in shot.streams.size():
@@ -382,8 +385,12 @@ func _fire_streams(shot: Dictionary) -> void:
 		var hit: Node = stream.collider
 		var strength: int = shot.strength
 		if hit is Guard.Zones:
-			if hit.is_head(stream.shape):
-				strength *= Guard.Zones.HEAD_MULTIPLIER
+			var zone: Guard.Zones.Zone = hit.zone(stream.shape)
+			if zone != Guard.Zones.Zone.BODY:
+				strength *= Guard.Zones.WEAK_MULTIPLIER
+			if zone == Guard.Zones.Zone.BASE:
+				bases[hit.get_parent()] = true
+			elif zone == Guard.Zones.Zone.HEAD:
 				heads += 1
 			else:
 				bodies += 1
@@ -393,17 +400,20 @@ func _fire_streams(shot: Dictionary) -> void:
 		hits[hit] = hits.get(hit, 0) + strength
 	# Resolve both paths before disabling any target's collision.
 	var asleep := 0
+	var interrupted := false
 	var feedback := "Miss"
 	for hit in hits:
 		var power: int = hits[hit] * _soak_multiplier()
 		if hit is Guard:
-			hit.soak(power)
+			if hit.soak(power, bases.has(hit)):
+				interrupted = true
 			if hit.sleeping:
 				asleep += 1
 		else:
 			hit.splash(power)
 			feedback = "Hit!   Soak %d" % power if power > 1 else "Hit!"
-	if heads + bodies > 0:
-		overlay.soak_feedback(heads, bodies, asleep, Guard.Zones.HEAD_MULTIPLIER)
+	if heads + bodies > 0 or not bases.is_empty():
+		overlay.soak_feedback(heads, bodies, asleep, Guard.Zones.WEAK_MULTIPLIER,
+				not bases.is_empty(), interrupted)
 	else:
 		overlay.feedback(feedback)
