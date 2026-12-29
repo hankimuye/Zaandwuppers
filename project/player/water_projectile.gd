@@ -1,27 +1,31 @@
 extends Node3D
 ## A single accepted shot. The session advances flight before enemy actions.
 const Pistol := preload("res://player/water_pistol.gd")
-const View := preload("res://player/bomb_view.gd")
-const GRAVITY := Vector3.DOWN * 22.0
-const OUTER_RADIUS := 2.8
-const MAX_FLIGHT := 2.5
+const BombView := preload("res://player/bomb_view.gd")
+const RocketView := preload("res://player/rocket_view.gd")
+const BOMB_RADII := Vector3(1.15, 2.15, 2.8)
+const ROCKET_RADII := Vector3(1.35, 2.70, 3.60)
 var point: Vector3
 var _velocity: Vector3
-var _peak: int
+var _gravity: Vector3
+var _radii: Vector3
+var _power: Vector3i
 var _time := 0.0
 var _burst := false
 var _query := PhysicsRayQueryParameters3D.new()
-var _view := View.new()
+var _view: BombView
 var _contact: Dictionary
 
 
-func launch(shot: Dictionary, power: int, sender: RID) -> void:
+func launch(shot: Dictionary, multiplier: int, sender: RID) -> void:
+	var rocket: bool = shot.slot == Pistol.ROCKET
+	_view = RocketView.new() if rocket else BombView.new()
 	add_child(_view)
-	_peak = power
+	_gravity = Vector3.ZERO if rocket else Vector3.DOWN * 22.0
+	_radii = ROCKET_RADII if rocket else BOMB_RADII
+	_power = Vector3i(shot.strength, roundi(shot.strength * 0.5), 1) * multiplier
 	point = shot.muzzle
-	# Lift the lob and converge from the right-hand nozzle near seven metres.
-	var aim: Basis = shot.aim
-	_velocity = -aim.z * 10.0 + Vector3.UP * 6.8 - aim.x * 0.30
+	_velocity = shot.velocity
 	_contact = shot.blocked
 	_query.exclude = [sender]
 	_query.collision_mask = Pistol.SOLIDS
@@ -39,7 +43,7 @@ func advance(delta: float) -> bool:
 		return false
 	if _contact.is_empty():
 		_query.from = point
-		_query.to = point + (_velocity + GRAVITY * delta * 0.5) * delta
+		_query.to = point + (_velocity + _gravity * delta * 0.5) * delta
 		_contact = get_world_3d().direct_space_state.intersect_ray(_query)
 	if not _contact.is_empty():
 		_burst = true
@@ -48,11 +52,11 @@ func advance(delta: float) -> bool:
 		point = _contact.position + _contact.normal * 0.005
 		return true
 	_time += delta
-	if _time >= MAX_FLIGHT:
+	if _time >= Pistol.PROJECTILE_LIFE - 0.00001:
 		queue_free()
 		return false
 	point = _query.to
-	_velocity += GRAVITY * delta
+	_velocity += _gravity * delta
 	_view.fly(point, _velocity)
 	return false
 
@@ -61,14 +65,14 @@ func advance(delta: float) -> bool:
 func power_at(target: Node3D, center: Vector3) -> int:
 	var collider: Node = _contact.collider
 	if collider == target or (collider is Area3D and collider.get_parent() == target):
-		return _peak
+		return _power.x
 	var distance := point.distance_to(center)
-	if distance > OUTER_RADIUS:
+	if distance > _radii.z:
 		return 0
 	var cover := PhysicsRayQueryParameters3D.create(point, center, 1)
 	cover.hit_from_inside = true
 	if not get_world_3d().direct_space_state.intersect_ray(cover).is_empty():
 		return 0
-	if distance <= 1.15:
-		return _peak
-	return roundi(_peak * 0.5) if distance <= 2.15 else roundi(_peak * 0.25)
+	if distance <= _radii.x:
+		return _power.x
+	return _power.y if distance <= _radii.y else _power.z

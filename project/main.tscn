@@ -36,7 +36,7 @@ script = ExtResource("6_disc")
 position = Vector3(-2.16, 3, -5.44)
 script = ExtResource("6_disc")
 
-[node name="Bombs" type="Node3D" parent="."]
+[node name="Projectiles" type="Node3D" parent="."]
 
 [node name="Spray" type="Node3D" parent="."]
 script = ExtResource("8_spray")

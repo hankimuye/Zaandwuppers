@@ -6,6 +6,7 @@ const Blaster := preload("res://player/blaster.gd")
 const Twin := preload("res://player/twin.gd")
 const Launcher := preload("res://player/launcher.gd")
 const Rotary := preload("res://player/rotary.gd")
+const Rocket := preload("res://player/rocket_launcher.gd")
 const MUZZLE := Pistol.MUZZLE
 const SEAL := Blaster.SEAL
 const BLUE := Blaster.BLUE
@@ -19,6 +20,7 @@ var _blaster := Blaster.new()
 var _twin := Twin.new()
 var _launcher := Launcher.new()
 var _rotary := Rotary.new()
+var _rocket := Rocket.new()
 var _next_barrel := 0
 var _turn_left := 0.0
 var _paint := {}
@@ -33,6 +35,7 @@ func _ready() -> void:
 	_body.add_child(_twin)
 	_body.add_child(_launcher)
 	_body.add_child(_rotary)
+	_body.add_child(_rocket)
 	_body.add_child(_hand)
 	_body.position = MUZZLE
 	_body.scale = Vector3.ONE * 0.84
@@ -47,6 +50,7 @@ func equip(slot: int) -> void:
 	_twin.visible = slot == Pistol.TWIN
 	_launcher.visible = slot == Pistol.LAUNCHER
 	_rotary.visible = slot == Pistol.ROTARY
+	_rocket.visible = slot == Pistol.ROCKET
 	_hand.scale = Vector3.ONE * (0.78 if small else 1.0)
 	_hand.position = Vector3(0, -0.014, -0.010) if small else Vector3.ZERO
 	_angle = Vector3(0.07, 0.44, -0.08) if small else Vector3(0.16, 0.19, 0.0)
@@ -56,6 +60,8 @@ func equip(slot: int) -> void:
 		_angle = Vector3(0.20, 0.09, -0.07)
 	elif _rotary.visible:
 		_angle = Vector3(0.23, 0.19, -0.07)
+	elif _rocket.visible:
+		_angle = Vector3(0.20, 0.13, -0.07)
 	_body.rotation = _angle
 	_recoil = 0.0
 
@@ -98,6 +104,7 @@ func set_fill(fraction: float) -> void:
 	_twin.set_fill(fraction)
 	_launcher.set_fill(fraction)
 	_rotary.set_fill(fraction)
+	_rocket.set_fill(fraction)
 
 
 func nozzle(index: int) -> Vector3:
@@ -113,6 +120,8 @@ func kick() -> void:
 		_recoil = 0.54
 		_next_barrel = (_next_barrel + 1) % 3
 		_turn_left = Pistol.ROTARY_INTERVAL
+	elif _rocket.visible:
+		_recoil = 1.18
 
 
 func advance(delta: float, dip: float, tip: Vector3) -> void:

@@ -7,6 +7,9 @@ const BLASTER := 2
 const TWIN := 3
 const LAUNCHER := 4
 const ROTARY := 5
+const ROCKET := 6
+const ROCKET_SPEED := 18.0
+const PROJECTILE_LIFE := 2.5
 const ROTARY_INTERVAL := 8.0 / 60.0
 const ROTOR_RADIUS := 0.057
 const HALF_GAP := 0.064
@@ -20,6 +23,7 @@ const WEAPONS := {
 	TWIN: {"strength": 2, "cost": 3, "reach": 6.0, "interval": 0.65},
 	LAUNCHER: {"strength": 4, "cost": 4, "interval": 0.85},
 	ROTARY: {"strength": 1, "cost": 1, "reach": 14.0, "interval": ROTARY_INTERVAL},
+	ROCKET: {"strength": 6, "cost": 6, "interval": 1.10},
 }
 const Barrel := preload("res://levels/refill.gd")
 const DIP_REACH := 1.48
@@ -109,10 +113,8 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 	water -= weapon.cost
 	_delay = weapon.interval
 	var eye := _actor.global_position + EYE
-	if slot == LAUNCHER:
-		var muzzle := eye + aim * MUZZLE
-		return {"status": "bomb", "strength": weapon.strength, "muzzle": muzzle,
-				"aim": aim, "blocked": _ray(eye, muzzle)}
+	if slot == LAUNCHER or slot == ROCKET:
+		return _launch(eye, aim, weapon.strength)
 	var streams: Array[Dictionary] = []
 	if slot == TWIN:
 		for side in [-1, 1]:
@@ -120,6 +122,26 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 	else:
 		streams.append(_stream(eye, aim, weapon.reach, 0))
 	return {"status": "shot", "strength": weapon.strength, "streams": streams}
+
+
+func _launch(eye: Vector3, aim: Basis, strength: int) -> Dictionary:
+	var muzzle := eye + aim * MUZZLE
+	var blocked := _ray(eye, muzzle)
+	var velocity: Vector3
+	if slot == LAUNCHER:
+		# Lift the lob and converge from the right-hand nozzle near seven metres.
+		velocity = -aim.z * 10.0 + Vector3.UP * 6.8 - aim.x * 0.30
+	else:
+		# Sight once to converge at the crosshair. Only flight can score a hit.
+		var limit := eye - aim.z * ROCKET_SPEED * PROJECTILE_LIFE
+		var sight := _ray(eye, limit)
+		var point: Vector3 = sight.get("position", limit)
+		if blocked.is_empty() and (point - muzzle).dot(-aim.z) <= 0.0:
+			# A surface closer than the muzzle must not turn a rocket backwards.
+			blocked = sight
+		velocity = muzzle.direction_to(point) * ROCKET_SPEED
+	return {"status": "projectile", "slot": slot, "strength": strength, "muzzle": muzzle,
+			"velocity": velocity, "blocked": blocked}
 
 
 func _impact(hit: Dictionary, fallback: Vector3) -> Dictionary:

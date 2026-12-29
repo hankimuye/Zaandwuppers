@@ -3,7 +3,7 @@ extends Node3D
 const Motor := preload("res://player/motor.gd")
 const Overlay := preload("res://player/overlay.gd")
 const Pistol := preload("res://player/water_pistol.gd")
-const Bomb := preload("res://player/water_bomb.gd")
+const Projectile := preload("res://player/water_projectile.gd")
 const Barrel := preload("res://levels/refill.gd")
 const Encounter := preload("res://campaign/encounter.tscn")
 const Objective := preload("res://campaign/courtyard_objective.gd")
@@ -11,7 +11,7 @@ const Korrel := preload("res://campaign/korrel.gd")
 const SELECT := {
 	&"weapon_1": Pistol.STARTER, &"weapon_2": Pistol.BLASTER,
 	&"weapon_3": Pistol.TWIN, &"weapon_4": Pistol.LAUNCHER,
-	&"weapon_5": Pistol.ROTARY,
+	&"weapon_5": Pistol.ROTARY, &"weapon_6": Pistol.ROCKET,
 }
 const ROUND_ID := 1
 const LIFE_ID := 1
@@ -32,7 +32,7 @@ const SAND_HIT := 20.0
 @onready var targets: Node3D = $Practice/Targets
 @onready var spray: Node3D = $Spray
 @onready var second_spray: Node3D = $SecondSpray
-@onready var bombs: Node3D = $Bombs
+@onready var projectiles: Node3D = $Projectiles
 @onready var gate: Objective.Gate = $Courtyard/ExitGate
 var objective: Objective
 var _vats: Array[Barrel] = []
@@ -42,6 +42,7 @@ var blaster: Node3D
 var twin: Node3D
 var launcher: Node3D
 var rotary: Node3D
+var rocket: Node3D
 var shield := 0
 var double_left := 0.0
 var _weapon_actions := [&"fire", &"use"] + SELECT.keys()
@@ -68,6 +69,7 @@ func _ready() -> void:
 		twin = encounter.get_node("Twin")
 		launcher = encounter.get_node("Launcher")
 		rotary = encounter.get_node("Rotary")
+		rocket = encounter.get_node("Rocket")
 		supplies = encounter.get_node("Supplies")
 		blaster = encounter.get_node("Blaster")
 		objective = encounter.get_node("Objective")
@@ -76,7 +78,7 @@ func _ready() -> void:
 		player.set_collision_mask_value(3, true)
 		player.set_collision_mask_value(4, true)
 	get_window().focus_exited.connect(_pause.bind(true))
-	overlay.show_weapon(pistol.slot, _soak_power(Pistol.WEAPONS[pistol.slot].strength))
+	overlay.show_weapon(pistol.slot, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
 	overlay.set_water(pistol.water)
 	overlay.set_drowsiness(drowsiness)
 	_pause(false)
@@ -177,11 +179,11 @@ func _physics_process(delta: float) -> void:
 		_sequence += 1
 		_act(&"fire")
 	if play_encounter:
-		for pickup in [blaster, twin, launcher, rotary]:
+		for pickup in [blaster, twin, launcher, rotary, rocket]:
 			_collect_weapon(delta, pickup)
-		for bomb: Bomb in bombs.get_children():
-			if bomb.advance(delta):
-				_splash(bomb)
+		for projectile: Projectile in projectiles.get_children():
+			if projectile.advance(delta):
+				_splash(projectile)
 		for korrel in korrels:
 			korrel.advance(delta, player)
 			if korrel.sand.advance(delta) != player:
@@ -193,7 +195,7 @@ func _physics_process(delta: float) -> void:
 				drowsiness += SAND_HIT
 				overlay.feedback("Sand hit!   +%d%% drowsiness" % int(SAND_HIT))
 		overlay.encounter(shield, ceili(double_left))
-		overlay.show_weapon(pistol.slot, _soak_power(Pistol.WEAPONS[pistol.slot].strength))
+		overlay.show_weapon(pistol.slot, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
 		if drowsiness < 100:
 			_advance_goal(delta, previous)
 		else:
@@ -220,8 +222,8 @@ func _advance_goal(delta: float, previous: Vector3) -> void:
 		view.hide()
 		spray.hide()
 		second_spray.hide()
-		for bomb in bombs.get_children():
-			bomb.queue_free()
+		for projectile in projectiles.get_children():
+			projectile.queue_free()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		overlay.finish(objective.results(), objective.totals())
 
@@ -273,7 +275,9 @@ func _collect_weapon(delta: float, pickup: Node3D) -> void:
 		pickup.hide()
 		_held.erase(&"fire")
 		view.equip(pistol.slot)
-		if slot == Pistol.ROTARY:
+		if slot == Pistol.ROCKET:
+			overlay.feedback("Water rockets!    ·    Aim straight at the target")
+		elif slot == Pistol.ROTARY:
 			overlay.feedback("Rotary gun!    ·    Hold fire and sweep")
 		elif slot == Pistol.LAUNCHER:
 			overlay.feedback("Water bombs!    ·    Aim between their feet")
@@ -283,8 +287,8 @@ func _collect_weapon(delta: float, pickup: Node3D) -> void:
 			overlay.feedback("Pressure blaster found!    ·    2   Equip")
 
 
-func _soak_power(strength: int) -> int:
-	return strength * (2 if double_left > 0.0 else 1)
+func _soak_multiplier() -> int:
+	return 2 if double_left > 0.0 else 1
 
 
 func _act(action: StringName) -> void:
@@ -298,7 +302,8 @@ func _act(action: StringName) -> void:
 			view.equip(pistol.slot)
 		elif not pistol.owns(requested):
 			var weapons := {Pistol.BLASTER: "pressure blaster", Pistol.TWIN: "double barrel",
-					Pistol.LAUNCHER: "water-bomb launcher", Pistol.ROTARY: "rotary water gun"}
+					Pistol.LAUNCHER: "water-bomb launcher", Pistol.ROTARY: "rotary water gun",
+					Pistol.ROCKET: "water-rocket launcher"}
 			overlay.feedback("Find the " + weapons[requested])
 		return
 	if action == &"use":
@@ -323,35 +328,35 @@ func _act(action: StringName) -> void:
 			overlay.feedback("Tank empty" if pistol.water == 0 else "Low water    ·    Press 1 for the pistol")
 			return
 		view.kick()
-		if shot.status == "bomb":
-			var bomb := Bomb.new()
-			bombs.add_child(bomb)
-			bomb.launch(shot, _soak_power(shot.strength), player.get_rid())
+		if shot.status == "projectile":
+			var projectile := Projectile.new()
+			projectiles.add_child(projectile)
+			projectile.launch(shot, _soak_multiplier(), player.get_rid())
 		else:
 			_fire_streams(shot)
 	view.set_fill(float(pistol.water) / Pistol.CAPACITY)
 	overlay.set_water(pistol.water)
 
 
-func _splash(bomb: Bomb) -> void:
+func _splash(projectile: Projectile) -> void:
 	var wet := 0
 	var asleep := 0
 	var disc_power := 0
 	for korrel in korrels:
 		if korrel.sleeping:
 			continue
-		var power := bomb.power_at(korrel, korrel.splash_center())
+		var power := projectile.power_at(korrel, korrel.splash_center())
 		if power > 0:
 			korrel.soak(power)
 			wet += 1
 			if korrel.sleeping:
 				asleep += 1
 	for target in targets.get_children():
-		var power := bomb.power_at(target, target.to_global(target.CENTRE))
+		var power := projectile.power_at(target, target.to_global(target.CENTRE))
 		if power > 0:
 			target.splash(power)
 			disc_power = maxi(disc_power, power)
-	overlay.bomb_feedback(wet, asleep, disc_power)
+	overlay.splash_feedback(wet, asleep, disc_power)
 
 
 func _fire_streams(shot: Dictionary) -> void:
@@ -379,7 +384,7 @@ func _fire_streams(shot: Dictionary) -> void:
 	var asleep := 0
 	var feedback := "Miss"
 	for hit in hits:
-		var power := _soak_power(hits[hit])
+		var power: int = hits[hit] * _soak_multiplier()
 		if hit is Korrel:
 			hit.soak(power)
 			if hit.sleeping:

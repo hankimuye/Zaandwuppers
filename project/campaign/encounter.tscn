@@ -38,6 +38,11 @@ position = Vector3(1.66, 0.9, 5.76)
 script = ExtResource("7_blaster")
 slot = 5
 
+[node name="Rocket" type="Node3D" parent="."]
+position = Vector3(-3.65, 0.9, 7.60)
+script = ExtResource("7_blaster")
+slot = 6
+
 [node name="Blaster" type="Node3D" parent="."]
 position = Vector3(2.34, 0.9, 3.55)
 script = ExtResource("7_blaster")
