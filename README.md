@@ -74,7 +74,9 @@ Walk over a floating item. Each one can be collected once per attempt. Initial v
 
 The waterpack works with every weapon. Shots draw from it first, even on a miss. If the total falls short of a full shot, both amounts stay unchanged. One pack lasts until you spend it. While carrying one, you leave any other pack in place. The gun’s water bands and blue HUD line show the ordinary supply. Dipping and pressing **E** refills only that supply.
 
-A stronger shell replaces your remaining protection. An equal or weaker one stays where it is. The HUD shows hits remaining and the bonus countdown. Try the red practice targets before and after collecting 2×. One point of soak flashes aqua. Stronger hits flash violet. Double damage doubles the values in both columns once. A boosted starter headshot delivers four points. Practice targets have no head bonus. Each shot still costs the usual amount of water.
+**Watch the shield.** The number and three pearl positions above the weapon show how many hits the shell can absorb. A stronger shell replaces your remaining protection. An equal or weaker one stays where it is. Try a gold shell after an unprotected hit. When another throw lands, the shield drops from three to two and drowsiness stays at 20%. At zero, the empty pearl positions stay visible. The next unprotected hit raises drowsiness.
+
+**Try double damage.** The countdown appears to the right of the shield. Try the red practice targets before and after collecting 2×. One point of soak flashes aqua. Stronger hits flash violet. Double damage doubles the values in both columns once. A boosted starter headshot delivers four points. Practice targets have no head bonus. Each shot still costs the usual amount of water.
 
 The mint-green cans have a sun and a number on the front. A drink stays available while you are at 0% drowsiness. If you use a 40-point drink at 20%, the HUD reports a reduction of 20 points and the can is spent. Water and shield protection are unaffected.
 
@@ -112,7 +114,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | Checks | Passed | Scope |
 | --- | ---: | --- |
 | [Weapon balance](tests/balance.gd) | 12 | Shot counts, body strength, firing intervals and water left for each gun with and without a pack |
-| [Waterpack](tests/waterpack.gd) | 16 | Full and empty tank, reserve first, mixed payment, failed shots, second pickup, HUD, pause, switching, rotary fire, vat refill and retry |
+| [Waterpack](tests/waterpack.gd) | 17 | Launcher stays equipped, full and empty tank, reserve first, mixed payment, failed shots, second pickup, HUD, pause, switching, rotary fire, vat refill and retry |
 | [Water rockets](tests/rockets.gd) | 12 | Pickup, water cost, turn, pause, weapon changes, delay, partial supply, dipping, sustained click and retry |
 | [Water trails](tests/spray.gd) | 12 | Both sweep directions, release, gravity, droplets, overlap, pause, switching, cleanup, single-hit scoring and separate nozzles |
 | [Rotary gun](tests/rotary.gd) | 24 | Pickup, taps, eight-tick cadence, aim changes, cover, boost, rotation, interruption, dry fire, three tips, refill and retry |
@@ -124,16 +126,18 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Level](tests/level.gd) | 12 | Locked and open gate, pause, optional combat, separate floors, repeat visits, partial and perfect results, rounding and replay |
 | [Supplies](tests/supplies.gd) | 16 | All vat and drink sizes, partial transfers, dry vats, switching sources, renewable refills, recovery limits and reset |
 | [Encounter](tests/encounter.gd) | 8 | Warning, flight, pause, drowsiness, cover, sidestep, partial soak and interrupted attack |
-| [Equipment](tests/equipment.gd) | 12 | All three shells, protection, double damage, countdown, loss and fresh attempts |
+| [Equipment](tests/equipment.gd) | 15 | All three shells, HUD, protected and unprotected hits, double damage, countdown, loss and fresh attempts |
 | [Practice](tests/practice.gd) | 18 | Aim, hits, misses, empty supply, focus, nozzle contact, key timing, cover, independent HUD meters and stale actions |
 | [Two local actors](tests/cover.gd) | 11 | Two-way shots, duplicates, near and downrange cover, a blocked right barrel and a wall across both streams |
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
 The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. An earlier ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. For ZA-04F.1 an input-only run at 60 fps used four jets to soak both guards and eight to sweep the wall in both directions. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
 
-**ZA-04H · Linux courtyard run.** At 30 fps, two starter hits put the first guard to sleep. After collecting the launcher and pack, one starter headshot put the other guard to sleep and left five pack units. Dipping and pressing E restored the ordinary supply from ten to twelve. A rocket hit the gallery target for six and left eleven ordinary units and an empty pack.
+**ZA-04H · Linux courtyard run.** At 30 fps, two starter hits put the first guard to sleep. After collecting the launcher, the player pressed 1 to switch to the pistol and walked over the pack. One starter headshot put the other guard to sleep and left five pack units. Dipping and pressing E restored the ordinary supply from ten to twelve. A rocket hit the gallery target for six and left eleven ordinary units and an empty pack.
 
-**ZA-04H · Manual Mac mini M1 check pending.** Try the opening waterpack sequence. Check that the reserve is clear while carrying a shell and that the ordinary meter stays readable as the pack runs out. Compare quick blaster taps at the upstairs disc with a rotary burst and check the feel of the new delay.
+**Courtyard tour · Linux.** In a separate run, slot 6 stayed equipped through the pack pickup, three rocket launches and a dip-and-E refill. In the shield run, a Korrel raised drowsiness to 20%. The turquoise, coral and gold shells each absorbed sand without changing that value. A drink restored 0% drowsiness and a further protected hit left it at 0%. The final run reached the exit with two Korrels asleep, one secret and two treasure pearls. The recording uses software OpenGL with multisampling disabled and a smaller shadow map for capture. The game’s rendering settings are unchanged.
+
+**ZA-04H · Manual Mac mini M1 check pending.** Check the pearl count before and after the last protected hit. Try the opening waterpack sequence. Check that the reserve is clear while carrying a shell and that the ordinary meter stays readable as the pack runs out. Compare quick blaster taps at the upstairs disc with a rotary burst and check the feel of the new delay.
 
 **ZA-04G · Linux courtyard run.** At 30 fps, using movement, mouse and refill inputs from the start, the first rocket soaked the right Korrel for six points and the left for three. The second hit the gallery target. A dip and E restored all 12 units. A third rocket hit the yard target and left six units.
 

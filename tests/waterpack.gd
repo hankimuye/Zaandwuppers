@@ -63,6 +63,7 @@ func _run() -> void:
 	for korrel in session.korrels:
 		korrel.soak(korrel.SOAK_REQUIRED)
 	await _ticks(4)
+	var spawn: Vector3 = session.player.global_position
 	var pistol = session.pistol
 	var first: Node3D = session.supplies.get_node("Waterpack")
 	var second := first.duplicate() as Node3D
@@ -73,10 +74,14 @@ func _run() -> void:
 	session.shield = 2
 	session.drowsiness = 35
 	session.eyes.rotation.x = 1.0
+	await _visit(session.rocket)
 	await _visit(first)
 	_check(not first.visible and pistol.pack == 6 and pistol.water == 12
 			and session.overlay._pack == 6 and session.overlay._remaining == 12,
 			"a full gun can collect six separate units")
+	_check(pistol.slot == 6 and session.overlay._slot == 6 and session.view._rocket.visible,
+			"collecting a pack leaves the rocket launcher equipped")
+	await _press(KEY_1)
 	_check(session.shield == 2 and session.drowsiness == 35 and session.double_left == 0
 			and session.objective.results().treasure == 0, "the pack affects only water")
 	await _press(KEY_ESCAPE)
@@ -90,8 +95,9 @@ func _run() -> void:
 			"a miss spends pack water first and a cooldown click costs nothing")
 	await _visit(second)
 	_check(second.visible and pistol.pack == 5, "a partial pack leaves the second pickup available")
-	await _visit(session.rocket)
-	await _press(KEY_1)
+	# Step away from the spare pickup and let the starter shot recover.
+	session.player.global_position = spawn
+	await _ticks(4)
 	await _press(KEY_6)
 	_check(pistol.slot == 6 and pistol.pack == 5 and pistol.water == 12,
 			"equipping and switching keep both amounts")

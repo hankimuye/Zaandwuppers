@@ -263,7 +263,7 @@ func _collect(delta: float) -> void:
 			overlay.feedback("Double damage!")
 		elif item.tier > shield:
 			shield = item.tier
-			overlay.feedback("Seashell shield")
+			overlay.feedback(["Turquoise shell", "Coral shell", "Gold shell"][shield - 1])
 		else:
 			continue
 		item.hide()

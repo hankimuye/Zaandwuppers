@@ -92,7 +92,8 @@ func _run() -> void:
 		if session.shield == 0:
 			break
 		await physics_frame
-	_check(session.shield == 0 and session.drowsiness == 0, "shield wears off before drowsiness rises")
+	_check(session.shield == 0 and session.drowsiness == 0 and session.overlay._shield == 0
+			and session.overlay._drowsiness == 0, "the last pearl disappears without raising drowsiness")
 	await _collect("Double")
 	session.player.position = Vector3(0, 0.01, 7.6)
 	await _ticks(905)
@@ -109,5 +110,23 @@ func _run() -> void:
 	_check(session.drowsiness == 0 and session.overlay._drowsiness == 0 and session.pistol.water == 12
 			and not session.korrels[0].sand.visible and not session.korrels[1].sand.visible,
 			"retry after sleep starts awake with no stale sand")
+	# Let the same Korrel land a hit before and after the player equips gold.
+	for i in 320:
+		if session.drowsiness > 0:
+			break
+		await physics_frame
+	_check(session.drowsiness == 20 and session.overlay._drowsiness == 20,
+			"an unprotected hit raises both the meter and drowsiness to 20%")
+	await _collect("Gold")
+	_check(session.overlay._shield == 3 and session.overlay._message == "Gold shell",
+			"the HUD identifies the gold shell and shows all three pearls")
+	session.player.position = Vector3(0, 0.01, 7.6)
+	for i in 320:
+		if session.shield < 3:
+			break
+		await physics_frame
+	_check(session.shield == 2 and session.overlay._shield == 2
+			and session.drowsiness == 20 and session.overlay._drowsiness == 20,
+			"the next hit drops gold from three pearls to two while drowsiness stays at 20%")
 	print("ZA-03C equipment failures: ", failures)
 	quit(0 if failures == 0 else 1)

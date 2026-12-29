@@ -196,15 +196,19 @@ func _gauges() -> void:
 	draw_circle(moon + Vector2(8, -7), 1.8, PAPER, true, -1, true)
 	_meter(p + Vector2(47, 81), "DROWSINESS", "%d%%" % floori(_drowsiness),
 			_drowsiness / 100.0, SLEEP)
-	if _shield > 0 or _double > 0:
+	if not _goal.is_empty():
 		p.y -= extra
-		_panel(Rect2(p - Vector2(0, 81), Vector2(244, 36)))
-		if _shield > 0:
-			draw_string(ThemeDB.fallback_font, p + Vector2(15, -57), "SHELL   × %d" % _shield,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ACCENT)
+		_panel(Rect2(p - Vector2(0, 85), Vector2(244, 40)))
+		draw_string(ThemeDB.fallback_font, p + Vector2(15, -59), "SHIELD  %d" % _shield,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ACCENT if _shield else PAPER)
+		# One pearl per protected hit. Leave the empty sockets visible at zero.
+		for i in 3:
+			var pearl := p + Vector2(111 + 20 * i, -65)
+			draw_circle(pearl, 7.5, ACCENT if i < _shield else TRACK, true, -1, true)
+			draw_circle(pearl, 5.5, PAPER if i < _shield else INK, true, -1, true)
 		if _double > 0:
-			draw_string(ThemeDB.fallback_font, p + Vector2(143, -57), "2×   %ds" % _double,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SLEEP)
+			draw_string(ThemeDB.fallback_font, p + Vector2(161, -59), "2×  %ds" % _double,
+					HORIZONTAL_ALIGNMENT_RIGHT, 69, 16, SLEEP)
 
 
 func _objective() -> void:
