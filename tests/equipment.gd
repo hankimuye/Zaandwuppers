@@ -77,11 +77,11 @@ func _run() -> void:
 	await _ticks(15)
 	session.player.position = Vector3(0, 0.01, 7.6)
 	await _ticks(4)
-	await _shoot_at(session.korrels[0], 0.55)
-	_check(session.korrels[0].sleeping and session.korrels[0]._soak == 2 and session.pistol.water == 10,
+	await _shoot_at(session.guards[0], 0.55)
+	_check(session.guards[0].sleeping and session.guards[0]._soak == 2 and session.pistol.water == 10,
 			"one boosted splash applies two units to one Korrel")
 	await _retry()
-	_check(not session.korrels[0].sleeping and session.shield == 0 and session.double_left == 0.0
+	_check(not session.guards[0].sleeping and session.shield == 0 and session.double_left == 0.0
 			and session.drowsiness == 0 and session.pistol.water == 12
 			and session.supplies.get_node("Double").visible, "restart clears effects and restores supplies")
 
@@ -108,7 +108,7 @@ func _run() -> void:
 			"five unblocked hits end the attempt and stop firing")
 	await _retry()
 	_check(session.drowsiness == 0 and session.overlay._drowsiness == 0 and session.pistol.water == 12
-			and not session.korrels[0].sand.visible and not session.korrels[1].sand.visible,
+			and not session.guards[0].sand.visible and not session.guards[1].sand.visible,
 			"retry after sleep starts awake with no stale sand")
 	# Let the same Korrel land a hit before and after the player equips gold.
 	for i in 320:

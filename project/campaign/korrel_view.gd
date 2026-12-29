@@ -152,6 +152,10 @@ func pose(time: float, pose_scale: Vector3, crouch: float, leap: float, warning:
 	_sign.position.y = 2.2 - 0.48 * crouch + 0.057 * sin(time * 18.0)
 
 
+func release_point() -> Vector3:
+	return hand.global_position
+
+
 func dampen(fraction: float) -> void:
 	_wet = fraction
 	_sand.set_shader_parameter("wet", _wet)

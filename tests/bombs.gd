@@ -46,8 +46,8 @@ func _run() -> void:
 	await _ticks(4)
 	var pistol = session.pistol
 	var spawn: Vector3 = session.player.position
-	var left: Node3D = session.korrels[0]
-	var right: Node3D = session.korrels[1]
+	var left: Node3D = session.guards[0]
+	var right: Node3D = session.guards[1]
 	var between := left.global_position.lerp(right.global_position, 0.5)
 	await _press(KEY_4)
 	_check(pistol.slot == 1 and not pistol.owns(4) and session.launcher.visible,
@@ -123,7 +123,7 @@ func _run() -> void:
 	session = current_scene
 	_check(session.pistol.slot == 1 and session.pistol.water == 12 and not session.pistol.owns(4)
 			and session.launcher.visible and session.objective.results().kills == 0
-			and session.korrels[0]._soak == 0 and session.korrels[1]._soak == 0,
+			and session.guards[0]._soak == 0 and session.guards[1]._soak == 0,
 			"retry restores the pickup and clears a bomb still in flight")
 	print("ZA-04E launcher failures: ", failures)
 	quit(0 if failures == 0 else 1)

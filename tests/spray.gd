@@ -84,16 +84,16 @@ func _run() -> void:
 	_check(not spray.visible and spray._pulses.is_empty() and spray._drops.visible_instance_count == 0
 			and spray._water.get_surface_count() == 0 and session.pistol.water == 10,
 			"both trails fade without spending extra water")
-	session.eyes.look_at(session.korrels[0].position + Vector3.UP * 0.55)
+	session.eyes.look_at(session.guards[0].position + Vector3.UP * 0.55)
 	click.pressed = true
 	root.push_input(click)
 	click.pressed = false
 	root.push_input(click)
 	await physics_frame
-	session.eyes.look_at(session.korrels[1].position + Vector3.UP * 0.55)
+	session.eyes.look_at(session.guards[1].position + Vector3.UP * 0.55)
 	for i in 14:
 		await physics_frame
-	_check(session.korrels[0]._soak == 1 and session.korrels[1]._soak == 0 and session.pistol.water == 9,
+	_check(session.guards[0]._soak == 1 and session.guards[1]._soak == 0 and session.pistol.water == 9,
 			"turning across a second Korrel does not transfer or duplicate a pistol hit")
 	session.player.position = session.twin.position - Vector3.UP * 0.89
 	for i in 3:

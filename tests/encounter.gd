@@ -31,8 +31,8 @@ func _key(code: Key, down: bool) -> void:
 func _run() -> void:
 	var session := preload("res://main.tscn").instantiate()
 	root.add_child(session)
-	var sand: Node3D = session.korrels[0].sand
-	var korrel: CharacterBody3D = session.korrels[0]
+	var sand: Node3D = session.guards[0].sand
+	var korrel: CharacterBody3D = session.guards[0]
 	var warning := func(): return korrel.winding_up and not sand.visible
 	var flying := func(): return sand.visible
 	var landed := func(): return not sand.visible

@@ -7,7 +7,7 @@ const Projectile := preload("res://player/water_projectile.gd")
 const Barrel := preload("res://levels/refill.gd")
 const Encounter := preload("res://campaign/encounter.tscn")
 const Objective := preload("res://campaign/courtyard_objective.gd")
-const Korrel := preload("res://campaign/korrel.gd")
+const Guard := preload("res://campaign/sand_guard.gd")
 const SELECT := {
 	&"weapon_1": Pistol.STARTER, &"weapon_2": Pistol.BLASTER,
 	&"weapon_3": Pistol.TWIN, &"weapon_4": Pistol.LAUNCHER,
@@ -19,9 +19,9 @@ const SENSITIVITY := 0.002
 const PITCH_LIMIT := deg_to_rad(85.0)
 const HELD_ACTIONS := [&"move_forward", &"move_back", &"move_left", &"move_right", &"run"]
 const DOUBLE_SECONDS := 15.0
-const SAND_HIT := 20.0
 
 @export var play_encounter := true
+@export var guard_roster: PackedScene = preload("res://campaign/korrels.tscn")
 
 @onready var player: Motor = $Player
 @onready var eyes: Camera3D = $Player/Eyes
@@ -36,7 +36,7 @@ const SAND_HIT := 20.0
 @onready var gate: Objective.Gate = $Courtyard/ExitGate
 var objective: Objective
 var _vats: Array[Barrel] = []
-var korrels: Array[Korrel] = []
+var guards: Array[Guard] = []
 var supplies: Node3D
 var blaster: Node3D
 var twin: Node3D
@@ -64,8 +64,12 @@ func _ready() -> void:
 	_vats.append(station)
 	if play_encounter:
 		var encounter := Encounter.instantiate()
+		var roster := guard_roster.instantiate()
+		encounter.add_child(roster)
 		add_child(encounter)
-		korrels.assign(encounter.get_node("Korrels").get_children())
+		guards.assign(roster.get_children())
+		if guards.size() == 1:
+			overlay.guard_name = guards[0].name
 		twin = encounter.get_node("Twin")
 		launcher = encounter.get_node("Launcher")
 		rotary = encounter.get_node("Rotary")
@@ -184,16 +188,17 @@ func _physics_process(delta: float) -> void:
 		for projectile: Projectile in projectiles.get_children():
 			if projectile.advance(delta):
 				_splash(projectile)
-		for korrel in korrels:
-			korrel.advance(delta, player)
-			if korrel.sand.advance(delta) != player:
+		for guard in guards:
+			guard.advance(delta, player)
+			var damage := guard.sand.advance(delta, player)
+			if damage == 0:
 				continue
 			if shield > 0:
 				shield -= 1
 				overlay.feedback("Shell blocked the sand!")
 			else:
-				drowsiness += SAND_HIT
-				overlay.feedback("Sand hit!   +%d%% drowsiness" % int(SAND_HIT))
+				drowsiness += damage
+				overlay.feedback("Sand hit!   +%d%% drowsiness" % damage)
 		overlay.encounter(shield, ceili(double_left))
 		overlay.show_weapon(pistol.slot, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
 		if drowsiness < 100:
@@ -287,7 +292,8 @@ func _collect_weapon(delta: float, pickup: Node3D) -> void:
 		elif slot == Pistol.LAUNCHER:
 			overlay.feedback("Water bombs!    ·    Aim between their feet")
 		elif slot == Pistol.TWIN:
-			overlay.feedback("Double barrel!    ·    Aim between two Korrels")
+			var tip := "Aim between two Korrels" if guards.size() == 2 else "Land both streams up close"
+			overlay.feedback("Double barrel!    ·    " + tip)
 		else:
 			overlay.feedback("Pressure blaster found!    ·    2   Equip")
 
@@ -347,14 +353,14 @@ func _splash(projectile: Projectile) -> void:
 	var wet := 0
 	var asleep := 0
 	var disc_power := 0
-	for korrel in korrels:
-		if korrel.sleeping:
+	for guard in guards:
+		if guard.sleeping:
 			continue
-		var power := projectile.power_at(korrel, korrel.splash_center())
+		var power := projectile.power_at(guard, guard.splash_center())
 		if power > 0:
-			korrel.soak(power)
+			guard.soak(power)
 			wet += 1
-			if korrel.sleeping:
+			if guard.sleeping:
 				asleep += 1
 	for target in targets.get_children():
 		var power := projectile.power_at(target, target.to_global(target.CENTRE))
@@ -375,9 +381,9 @@ func _fire_streams(shot: Dictionary) -> void:
 				Transform3D(_aim, eyes.global_position), pistol.slot)
 		var hit: Node = stream.collider
 		var strength: int = shot.strength
-		if hit is Korrel.Zones:
+		if hit is Guard.Zones:
 			if hit.is_head(stream.shape):
-				strength *= Korrel.Zones.HEAD_MULTIPLIER
+				strength *= Guard.Zones.HEAD_MULTIPLIER
 				heads += 1
 			else:
 				bodies += 1
@@ -390,7 +396,7 @@ func _fire_streams(shot: Dictionary) -> void:
 	var feedback := "Miss"
 	for hit in hits:
 		var power: int = hits[hit] * _soak_multiplier()
-		if hit is Korrel:
+		if hit is Guard:
 			hit.soak(power)
 			if hit.sleeping:
 				asleep += 1
@@ -398,6 +404,6 @@ func _fire_streams(shot: Dictionary) -> void:
 			hit.splash(power)
 			feedback = "Hit!   Soak %d" % power if power > 1 else "Hit!"
 	if heads + bodies > 0:
-		overlay.soak_feedback(heads, bodies, asleep, Korrel.Zones.HEAD_MULTIPLIER)
+		overlay.soak_feedback(heads, bodies, asleep, Guard.Zones.HEAD_MULTIPLIER)
 	else:
 		overlay.feedback(feedback)

@@ -47,7 +47,7 @@ func _run() -> void:
 	await _ticks(4)
 	var pistol = session.pistol
 	var spawn: Vector3 = session.player.position
-	var left = session.korrels[0]
+	var left = session.guards[0]
 	await _press(KEY_6)
 	_check(pistol.slot == 1 and not pistol.owns(6) and session.rocket.visible,
 			"slot six stays locked until collection")

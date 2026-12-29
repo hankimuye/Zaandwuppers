@@ -7,7 +7,7 @@ const Gate := preload("res://levels/exit_gate.gd")
 
 var has_key := false
 var complete := false
-@onready var _roster := $"../Korrels".get_children()
+@onready var _roster := $"../Guards".get_children()
 var _soaked := 0
 var _discovered := false
 var _collected := {}

@@ -43,8 +43,8 @@ func _run() -> void:
 	var pistol = session.pistol
 	var spawn: Vector3 = session.player.position
 	var gallery = session.targets.get_node("Gallery")
-	var left = session.korrels[0]
-	var right = session.korrels[1]
+	var left = session.guards[0]
+	var right = session.guards[1]
 	await _press(KEY_5)
 	_check(pistol.slot == 1 and not pistol.owns(5) and session.rotary.visible,
 			"slot five stays locked until collection")
@@ -168,12 +168,12 @@ func _barrels(session) -> void:
 	wall.position = spawn + Vector3(0, 1.45, -0.40)
 	session.add_child(wall)
 	await _ticks(2)
-	session.eyes.look_at(session.korrels[0].position + Vector3.UP * 0.52)
+	session.eyes.look_at(session.guards[0].position + Vector3.UP * 0.52)
 	_trigger(true)
 	await _ticks(18)
 	_trigger(false)
 	await _ticks(10)
-	_check(pistol.water == 7 and session.korrels[0]._soak == 0
+	_check(pistol.water == 7 and session.guards[0]._soak == 0
 			and barrels[2].global_position.is_equal_approx(session.view.nozzle(0)),
 			"near cover blocks all three jets during a complete revolution")
 

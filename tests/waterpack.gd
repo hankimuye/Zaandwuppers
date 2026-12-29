@@ -60,7 +60,7 @@ func _run() -> void:
 	change_scene_to_file("res://main.tscn")
 	await scene_changed
 	session = current_scene
-	for korrel in session.korrels:
+	for korrel in session.guards:
 		korrel.soak(korrel.SOAK_REQUIRED)
 	await _ticks(4)
 	var spawn: Vector3 = session.player.global_position

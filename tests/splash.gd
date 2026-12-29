@@ -26,8 +26,8 @@ func _start() -> void:
 	change_scene_to_file("res://main.tscn")
 	await scene_changed
 	session = current_scene
-	left = session.korrels[0]
-	right = session.korrels[1]
+	left = session.guards[0]
+	right = session.guards[1]
 	between = left.global_position.lerp(right.global_position, 0.5)
 	await _ticks(4)
 

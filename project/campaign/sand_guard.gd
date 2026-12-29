@@ -1,0 +1,79 @@
+@abstract
+extends CharacterBody3D
+## Shared water hit zones, soaking and sleep. Each guard owns its attack.
+const Model := preload("res://campaign/korrel_view.gd")
+const Zones := preload("res://campaign/korrel_zones.gd")
+const Sand := preload("res://campaign/sand.gd")
+@export var notice_range := 0.0
+var sand: Sand
+var sleeping := false
+var winding_up := false
+@onready var _floor := position.y
+var _time := 0.0
+var _soak := 0
+var _model: Model
+var _soak_required: int
+var _zones := Zones.new()
+var _shape := CapsuleShape3D.new()
+var _collider := CollisionShape3D.new()
+
+
+func _init(model: Model, attack: Sand, points: int) -> void:
+	_model = model
+	sand = attack
+	_soak_required = points
+
+
+func _ready() -> void:
+	add_child(sand)
+	sand.top_level = true
+	collision_layer = 8
+	collision_mask = 1 | 2 | 4 | 8
+	_shape.radius = 0.56
+	_shape.height = 1.52
+	_collider.shape = _shape
+	_collider.position.y = 0.76
+	add_child(_collider)
+	add_child(_zones)
+	add_child(_model)
+
+
+func splash_center() -> Vector3:
+	return _zones.to_global(Vector3.UP * 0.7)
+
+
+func soak(amount: int) -> void:
+	if sleeping or amount <= 0:
+		return
+	_soak += amount
+	if _soak < _soak_required:
+		_model.dampen(float(_soak) / _soak_required)
+		return
+	sleeping = true
+	sand.hide()
+	winding_up = false
+	_time = 0.0
+	collision_layer = 0
+	_zones.collision_layer = 0
+	_model.doze()
+
+
+func _clear(from: Vector3, to: Vector3) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(from, to, 1 | 2, [get_rid()])
+	ray.hit_from_inside = true
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func advance(delta: float, player: CharacterBody3D) -> void:
+	if sleeping:
+		_time += delta
+		position.y = move_toward(position.y, _floor, 4.5 * delta)
+		_model.settle(_time)
+		return
+
+	var offset := player.global_position - global_position
+	rotation.y = atan2(offset.x, offset.z)
+	_attack(delta, player, offset)
+
+
+@abstract func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void

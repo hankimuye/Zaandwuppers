@@ -87,7 +87,7 @@ func _run() -> void:
 
 	await _replay()
 	_check(not session.objective.has_key and not session.objective.complete, "replay clears the key and finish")
-	for korrel in session.korrels:
+	for korrel in session.guards:
 		session.eyes.look_at(korrel.position + Vector3.UP * 0.55)
 		for shot in 2:
 			var click := InputEventMouseButton.new()

@@ -46,8 +46,8 @@ func _run() -> void:
 	await scene_changed
 	session = current_scene
 	await _ticks(4)
-	var left: Node3D = session.korrels[0]
-	var right: Node3D = session.korrels[1]
+	var left: Node3D = session.guards[0]
+	var right: Node3D = session.guards[1]
 	var head := left.global_position + Vector3.UP * 1.10
 	var wall := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
@@ -77,8 +77,8 @@ func _run() -> void:
 	await _restart()
 	# At full crouch the head is below the usual standing head height.
 	await _ticks(136)
-	left = session.korrels[0]
-	right = session.korrels[1]
+	left = session.guards[0]
+	right = session.guards[1]
 	var crouched: bool = left.winding_up
 	await _shoot(left.global_position + Vector3.UP * 0.73)
 	_check(crouched and left.sleeping and left._soak == 2 and session.pistol.water == 11,
@@ -95,7 +95,7 @@ func _run() -> void:
 
 	await _restart()
 	await _ticks(177)
-	left = session.korrels[0]
+	left = session.guards[0]
 	var airborne := left.global_position.y > 0.80
 	await _shoot(left.global_position + Vector3.UP * 1.09)
 	_check(airborne and left.sleeping and left._soak == 2 and session.objective.results().kills == 1,
@@ -107,8 +107,8 @@ func _run() -> void:
 
 	await _restart()
 	await _ticks(130)
-	left = session.korrels[0]
-	right = session.korrels[1]
+	left = session.guards[0]
+	right = session.guards[1]
 	session.player.position = session.twin.global_position - Vector3.UP * 0.89
 	await _ticks(3)
 	await _shoot(left.global_position.lerp(right.global_position, 0.5) + Vector3.UP * 0.69)

@@ -33,6 +33,7 @@ var _hit_tint := Color.TRANSPARENT
 var _timer := 0.0
 var _shield := 0
 var _double := 0
+var guard_name := "Korrel"
 var _goal := ""
 var _has_key := false
 var _results := {}
@@ -81,20 +82,20 @@ func soak_feedback(heads: int, bodies: int, asleep: int, multiplier: int) -> voi
 	var zone := "Body hit"
 	if heads > 0:
 		zone = "Headshot!   ×%d" % multiplier if bodies == 0 else "Head + body"
-	var result := "One more splash"
+	var result := "One more splash" if guard_name == "Korrel" else guard_name + " dampened"
 	if asleep > 0:
-		result = "Two Korrels soaked!" if asleep == 2 else "Korrel soaked!"
+		result = "Two Korrels soaked!" if asleep == 2 else guard_name + " soaked!"
 	feedback(zone + "    ·    " + result)
 	_hit_tint = ACCENT if heads > 0 else Color("72edff")
 
 
 func splash_feedback(wet: int, asleep: int, disc_power: int) -> void:
 	if wet > 0:
-		var note := "Korrel dampened"
+		var note := guard_name + " dampened"
 		if asleep == 2:
 			note = "Two Korrels soaked!"
 		elif asleep == 1:
-			note = "One soaked, one damp!" if wet == 2 else "Korrel soaked!"
+			note = "One soaked, one damp!" if wet == 2 else guard_name + " soaked!"
 		elif wet == 2:
 			note = "Two Korrels dampened"
 		feedback("Splash!    ·    " + note)
@@ -282,9 +283,9 @@ func _draw() -> void:
 		_line("Press R to try again", center.y + 40, 22, SLEEP)
 		return
 	var practice_hit := _message.begins_with("Hit!")
-	var korrel_hit := _hit_tint.a > 0.0 and not _message.is_empty()
-	var hit := practice_hit or korrel_hit
-	var tint := _hit_tint if korrel_hit else ACCENT
+	var guard_hit := _hit_tint.a > 0.0 and not _message.is_empty()
+	var hit := practice_hit or guard_hit
+	var tint := _hit_tint if guard_hit else ACCENT
 	for i in 4:
 		var axis := Vector2.RIGHT.rotated(PI * (i * 0.5 + (0.25 if hit else 0.0)))
 		var a := center + axis * 7
@@ -298,7 +299,7 @@ func _draw() -> void:
 		_objective()
 	var hint_y := 90.0 if size.x < 1050 and not _goal.is_empty() else 24.0
 	if notice:
-		_badge(_message, hint_y, tint if korrel_hit else PAPER)
+		_badge(_message, hint_y, tint if guard_hit else PAPER)
 	elif hints:
 		_badge("Left click   Fire     ·     Dip + E   Refill     ·     Esc   Controls", hint_y, PAPER)
 	if practice_hit or _message == "Miss":

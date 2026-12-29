@@ -2,6 +2,7 @@ extends Node3D
 ## One pinch in flight. After release it follows a ballistic arc and cannot home.
 const SPEED := 6.0
 const GRAVITY := Vector3.DOWN * 2.4
+var _gravity: Vector3
 var _velocity: Vector3
 var _remaining: float
 var _query := PhysicsRayQueryParameters3D.new()
@@ -29,29 +30,41 @@ func _ready() -> void:
 
 
 func launch(origin: Vector3, target: Vector3, sender: RID) -> void:
-	global_position = origin
 	var transit := maxf(0.1, origin.distance_to(target) / SPEED)
-	_velocity = (target - origin) / transit - 0.5 * GRAVITY * transit
+	_start(origin, target, sender, transit, GRAVITY)
+
+
+func _start(origin: Vector3, target: Vector3, sender: RID, transit: float, gravity: Vector3) -> void:
+	global_position = origin
+	_gravity = gravity
+	_velocity = (target - origin) / transit - 0.5 * gravity * transit
 	_remaining = transit + 0.9
 	_query.exclude = [sender]
 	_query.collision_mask = 1 | 2 | 4 | 8
 	_query.hit_from_inside = true
-	look_at(origin + _velocity, Vector3.UP)
+	global_basis = Basis(Quaternion(Vector3.FORWARD, _velocity.normalized()))
 	reset_physics_interpolation()
 	show()
 
 
-func advance(delta: float) -> Object:
-	if not visible:
-		return null
+func _travel(delta: float) -> Dictionary:
 	_remaining -= delta
 	_query.from = global_position
-	_query.to = global_position + (_velocity + 0.5 * GRAVITY * delta) * delta
-	_velocity += GRAVITY * delta
+	_query.to = global_position + (_velocity + 0.5 * _gravity * delta) * delta
+	_velocity += _gravity * delta
 	var hit := get_world_3d().direct_space_state.intersect_ray(_query)
-	if not hit.is_empty() or _remaining <= 0:
+	global_position = hit.get("position", _query.to)
+	if hit.is_empty() and _remaining <= 0.0:
 		hide()
-		return hit.get("collider")
-	global_position = _query.to
+	return hit
+
+
+func advance(delta: float, player: CharacterBody3D) -> int:
+	if not visible:
+		return 0
+	var hit := _travel(delta)
+	if not hit.is_empty():
+		hide()
+		return 20 if hit.collider == player else 0
 	rotate_object_local(Vector3.BACK, delta * 10.0)
-	return null
+	return 0

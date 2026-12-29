@@ -47,8 +47,8 @@ func _run() -> void:
 	var pistol = session.pistol
 	var spawn: Vector3 = session.player.position
 	var twin: Vector3 = session.twin.global_position - Vector3.UP * 0.89
-	var left: Node3D = session.korrels[0]
-	var right: Node3D = session.korrels[1]
+	var left: Node3D = session.guards[0]
+	var right: Node3D = session.guards[1]
 	await _press(KEY_3)
 	_check(pistol.slot == 1 and not pistol.owns(3) and session.twin.visible,
 			"slot three is locked before the pickup")
@@ -109,12 +109,12 @@ func _run() -> void:
 	session = current_scene
 	_check(session.pistol.slot == 1 and not session.pistol.owns(3) and session.twin.visible
 			and session.pistol.water == 12 and session.objective.results().kills == 0
-			and not session.korrels[0].sleeping and not session.korrels[1].sleeping,
+			and not session.guards[0].sleeping and not session.guards[1].sleeping,
 			"retry restores both opponents, the pickup and a full starter")
 	session.player.position = twin
 	await _ticks(180)
-	left = session.korrels[0]
-	right = session.korrels[1]
+	left = session.guards[0]
+	right = session.guards[1]
 	_check(left.sand.visible and right.sand.visible and left.sand != right.sand,
 			"both nearby guards can have independent throws in flight")
 	left.soak(2)
