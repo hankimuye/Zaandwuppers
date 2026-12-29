@@ -55,6 +55,24 @@ func _ready() -> void:
 	_tube(0.376, 0.38, 0.043, ORANGE, TANK_Y)
 	_tube(0.38, 0.384, 0.028, SHELL, TANK_Y)
 	_tube(0.384, 0.386, 0.02, BLUE, TANK_Y)
+	_grip()
+
+
+func _grip() -> void:
+	# Keep the mitt and sleeve attached as the pistol reaches over the rim.
+	var palm := Vector3(0, -0.127, 0.325)
+	var glove := _tube(0.0, 0.15, 0.071, SEAL)
+	glove.rotation.x = -0.25
+	glove.position = palm
+	var thumb := _tube(0.0, 0.086, 0.025, BLUE)
+	thumb.position = palm + Vector3(-0.057, 0.008, 0.013)
+	thumb.rotation.x = -0.78
+	var down := Vector3(-0.06, -0.886, 0.46).normalized()
+	for part in [_tube(0.0, 0.087, 0.069, SEAL), _tube(0.087, 0.11, 0.080, GOLD),
+			_tube(0.11, 0.15, 0.082, ORANGE), _tube(0.15, 0.17, 0.081, SHELL),
+			_tube(0.17, 1.0, 0.080, BLUE, 0.145)]:
+		part.position = palm + down * part.position.z
+		part.basis = Basis(Quaternion(Vector3.UP, down))
 
 
 func set_fill(fraction: float) -> void:
@@ -68,10 +86,15 @@ func kick() -> void:
 	_recoil = 1.0
 
 
-func advance(delta: float) -> void:
-	if _recoil > 0.0:
-		_recoil = move_toward(_recoil, 0.0, delta * 6.0)
-		_body.position = MUZZLE + Vector3(0, 0.016, 0.027) * _recoil * _recoil
+func advance(delta: float, dip: float, tip: Vector3) -> void:
+	_recoil = move_toward(_recoil, 0.0, delta * 6.0)
+	var rest := MUZZLE + Vector3(0, 0.016, 0.027) * _recoil * _recoil
+	var t := smoothstep(0.0, 1.0, dip)
+	# The ordinary view uses a shrunken model to clear walls. At full reach the
+	# rendered nozzle and the contact point in the water must occupy the same spot.
+	_body.position = rest.lerp(tip / scale, t) + Vector3.UP * sin(PI * t) * 0.46
+	_body.rotation = Vector3(0.16, 0.19, 0.0).lerp(Vector3(-0.46, 0.72, -0.12), t)
+	_body.scale = Vector3.ONE * lerpf(0.84, 1.15 / scale.x, t)
 
 
 func _tube(start: float, end: float, radius: float, tint: Color, y := 0.0,

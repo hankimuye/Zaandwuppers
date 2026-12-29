@@ -4,7 +4,9 @@ const CAPACITY := preload("res://player/water_pistol.gd").CAPACITY
 const INK := Color("102b38")
 const PAPER := Color("fff7db")
 const ACCENT := Color("ffcd69")
-const WATER := Color("4be2f6")
+const WATER := Color("38abff")
+const SLEEP := Color("c6afff")
+const TRACK := Color("456072")
 
 var hints := true:
 	set(value):
@@ -16,7 +18,9 @@ var paused := false:
 		paused = value
 		queue_redraw()
 var _remaining := CAPACITY
+var _drowsiness := 0.0
 var _near := false
+var _dipped := false
 var _message := ""
 var _timer := 0.0
 
@@ -26,14 +30,22 @@ func set_water(value: int) -> void:
 	queue_redraw()
 
 
+func set_drowsiness(value: float) -> void:
+	_drowsiness = value
+	queue_redraw()
+
+
 func feedback(message: String) -> void:
 	_message = message
 	_timer = 0.38 if message in ["Hit!", "Miss"] else 0.85
 	queue_redraw()
 
 
-func advance(delta: float, near_station: bool) -> void:
-	if _near != near_station:
+func advance(delta: float, near_station: bool, dipped: bool) -> void:
+	if _near != near_station or _dipped != dipped:
+		_dipped = dipped
+		if dipped and _message != "Refilled":
+			_message = ""
 		_near = near_station
 		queue_redraw()
 	if _timer > 0.0:
@@ -61,22 +73,32 @@ func _badge(words: String, y: float, tint: Color) -> void:
 	_line(words, y + 25, 16, tint)
 
 
-func _tank() -> void:
-	var p := Vector2(26, size.y - 100)
-	_panel(Rect2(p, Vector2(202, 74)))
-	var color := WATER if _remaining > 2 else ACCENT
-	var c := p + Vector2(25, 30)
-	draw_circle(c, 9.0, color, true, -1, true)
-	draw_colored_polygon([c + Vector2(-8, -4), c + Vector2(0, -18), c + Vector2(8, -4)], color)
-	draw_circle(c + Vector2(-3, 2), 2.0, PAPER, true, -1, true)
-	draw_string(ThemeDB.fallback_font, p + Vector2(46, 34), "WATER", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, PAPER)
-	draw_string(ThemeDB.fallback_font, p + Vector2(104, 37), str(_remaining),
-			HORIZONTAL_ALIGNMENT_RIGHT, 44, 27, color)
-	draw_string(ThemeDB.fallback_font, p + Vector2(153, 36), "/ %d" % CAPACITY,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, PAPER)
-	for i in CAPACITY:
-		draw_rect(Rect2(p + Vector2(18 + i * 14, 50), Vector2(11, 9)),
-				color if i < _remaining else Color("476678"))
+func _meter(origin: Vector2, label: String, amount: String, fraction: float, tint: Color) -> void:
+	var font := ThemeDB.fallback_font
+	draw_string(font, origin, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, PAPER)
+	draw_string(font, origin + Vector2(114, 0), amount,
+			HORIZONTAL_ALIGNMENT_RIGHT, 65, 17, tint)
+	var start := origin + Vector2(0, 13)
+	draw_line(start, start + Vector2(177, 0), TRACK, 7.0)
+	if fraction > 0.0:
+		draw_line(start, start + Vector2(177 * fraction, 0), tint, 7.0)
+
+
+func _gauges() -> void:
+	var p := Vector2(26, size.y - 143)
+	_panel(Rect2(p, Vector2(244, 117)))
+	var drop := p + Vector2(25, 37)
+	draw_circle(drop, 9.0, WATER, true, -1, true)
+	draw_colored_polygon([drop + Vector2(-8, -4), drop + Vector2(0, -18), drop + Vector2(8, -4)], WATER)
+	draw_circle(drop + Vector2(-3, 2), 2.0, PAPER, true, -1, true)
+	_meter(p + Vector2(47, 31), "WATER", "%d / %d" % [_remaining, CAPACITY],
+			float(_remaining) / CAPACITY, WATER)
+	var moon := p + Vector2(25, 83)
+	draw_circle(moon, 10.0, SLEEP, true, -1, true)
+	draw_circle(moon + Vector2(4, -4), 8.5, INK, true, -1, true)
+	draw_circle(moon + Vector2(8, -7), 1.8, PAPER, true, -1, true)
+	_meter(p + Vector2(47, 81), "DROWSINESS", "%d%%" % floori(_drowsiness),
+			_drowsiness / 100.0, SLEEP)
 
 
 func _draw() -> void:
@@ -86,10 +108,10 @@ func _draw() -> void:
 		_line("C O U R T Y A R D", center.y - 100, 16, ACCENT)
 		_line("Paused", center.y - 38, 48, PAPER)
 		_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump", center.y + 10, 18, PAPER)
-		_line("Left click   Fire     ·     E   Refill near the tank", center.y + 44, 18, PAPER)
+		_line("Left click   Fire     ·     Aim into the barrel, then press E to refill", center.y + 44, 18, PAPER)
 		_line("Click or press Esc to resume     ·     Q to quit", center.y + 106, 20, ACCENT)
 		return
-	_tank()
+	_gauges()
 	var hit := _message == "Hit!"
 	for i in 4:
 		var axis := Vector2.RIGHT.rotated(PI * (i * 0.5 + (0.25 if hit else 0.0)))
@@ -100,10 +122,12 @@ func _draw() -> void:
 	draw_circle(center, 3.0, INK, true, -1, true)
 	draw_circle(center, 1.8, Color.WHITE, true, -1, true)
 	if hints:
-		_badge("Left click   Fire     ·     E   Refill     ·     Esc   Controls", 24, PAPER)
+		_badge("Left click   Fire     ·     Dip + E   Refill     ·     Esc   Controls", 24, PAPER)
 	if not _message.is_empty():
 		_badge(_message, center.y + 44, ACCENT if hit else PAPER)
-	if _near and _remaining < CAPACITY:
-		_badge("E   Refill water", size.y - 112, WATER)
-	elif _remaining == 0:
-		_badge("Find the blue water tank", size.y - 112, ACCENT)
+	if _dipped:
+		_badge("E   Refill water", size.y - 105, PAPER)
+	elif _near and _remaining < CAPACITY and _message.is_empty():
+		_badge("Aim down into the barrel", size.y - 105, PAPER)
+	elif _remaining == 0 and not _near:
+		_badge("Find the water barrel", size.y - 105, ACCENT)

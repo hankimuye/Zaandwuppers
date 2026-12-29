@@ -3,6 +3,7 @@ extends Node3D
 const Motor := preload("res://player/motor.gd")
 const Overlay := preload("res://player/overlay.gd")
 const Pistol := preload("res://player/water_pistol.gd")
+const Barrel := preload("res://levels/refill.gd")
 const ROUND_ID := 1
 const LIFE_ID := 1
 const SENSITIVITY := 0.002
@@ -14,12 +15,18 @@ const HELD_ACTIONS := [&"move_forward", &"move_back", &"move_left", &"move_right
 @onready var overlay: Overlay = $Canvas/Overlay
 @onready var pistol := Pistol.new(player, ROUND_ID, LIFE_ID)
 @onready var view: Node3D = $Player/Eyes/PistolView
-@onready var station: StaticBody3D = $Practice/Refill
+@onready var station: Barrel = $Practice/Refill
 @onready var targets: Node3D = $Practice/Targets
 @onready var spray: Node3D = $Spray
 var _pending: StringName
 var _aim := Basis.IDENTITY
 var _sequence := 0
+# Practice starts awake. Only the game session can change drowsiness.
+var drowsiness := 0.0:
+	set(value):
+		drowsiness = clampf(value, 0.0, 100.0)
+		if is_node_ready():
+			overlay.set_drowsiness(drowsiness)
 var paused := false
 var _held := {}
 var _jump := false
@@ -28,6 +35,7 @@ var _jump := false
 func _ready() -> void:
 	get_window().focus_exited.connect(_pause.bind(true))
 	overlay.set_water(pistol.water)
+	overlay.set_drowsiness(drowsiness)
 	_pause(false)
 
 
@@ -93,25 +101,28 @@ func _physics_process(delta: float) -> void:
 	_jump = false
 
 	pistol.advance(delta)
-	view.advance(delta)
 	spray.advance(delta)
 	for target in targets.get_children():
 		target.advance(delta)
-	overlay.advance(delta, pistol.can_refill(station))
 	if not _pending.is_empty():
 		_act(_pending)
 		_pending = &""
+	pistol.update_dip(delta, station, eyes.global_basis)
+	view.advance(delta, pistol.dip, pistol.tip_local)
+	station.show_contact(pistol.submerged, eyes.to_global(pistol.tip_local))
+	var nearby := player.global_position.distance_to(station.global_position) < 1.65
+	overlay.advance(delta, nearby, pistol.submerged)
 
 
 func _act(action: StringName) -> void:
 	overlay.hints = false
 	if action == &"use":
-		if pistol.refill(ROUND_ID, LIFE_ID, _sequence, station):
+		if pistol.refill(ROUND_ID, LIFE_ID, _sequence, station, _aim):
 			overlay.feedback("Refilled")
 		elif pistol.water == Pistol.CAPACITY:
 			overlay.feedback("Tank full")
 		else:
-			overlay.feedback("Move closer to the water tank")
+			overlay.feedback("Dip the nozzle in the barrel first")
 	else:
 		var shot := pistol.fire(ROUND_ID, LIFE_ID, _sequence, _aim)
 		if shot.status == "rejected":

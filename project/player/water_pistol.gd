@@ -4,12 +4,17 @@ extends RefCounted
 const CAPACITY := 12
 const INTERVAL := 0.20
 const REACH := 20.0
-const REFILL_DISTANCE := 2.05
+const Barrel := preload("res://levels/refill.gd")
+const DIP_REACH := 1.48
+const DIP_SECONDS := 0.22
 const EYE := Vector3(0, 1.61, 0)
 const MUZZLE := Vector3(0.19, -0.14, -0.58)
 const SOLIDS := 1 | 2 | 4  # Architecture, practice targets, actors.
 
 var water := CAPACITY
+var dip := 0.0
+var tip_local := MUZZLE
+var submerged := false
 var _actor: CharacterBody3D
 var _round: int
 var _life: int
@@ -41,12 +46,15 @@ func _ray(start: Vector3, end: Vector3) -> Dictionary:
 	return _actor.get_world_3d().direct_space_state.intersect_ray(query)
 
 
+func _valid_aim(aim: Basis) -> bool:
+	return aim.is_finite() and is_equal_approx(aim.determinant(), 1.0) \
+			and aim.is_equal_approx(aim.orthonormalized())
+
+
 func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
-	if not _new_action(round_id, life_id, sequence) or _delay > 0.00001:
+	if not _new_action(round_id, life_id, sequence) or _delay > 0.00001 or dip > 0.0:
 		return {"status": "rejected"}
-	if not aim.is_finite() or not is_equal_approx(aim.determinant(), 1.0):
-		return {"status": "rejected"}
-	if not aim.is_equal_approx(aim.orthonormalized()):
+	if not _valid_aim(aim):
 		return {"status": "rejected"}
 	if water == 0:
 		return {"status": "empty"}
@@ -72,16 +80,40 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 	}
 
 
-func can_refill(station: StaticBody3D) -> bool:
+func _water_contact(barrel: Barrel, aim: Basis) -> Vector3:
+	# Only the visible water face is eligible. A ray striking a stave or lip fails.
 	var eye := _actor.global_position + EYE
-	var tank := station.global_position + Vector3.UP * 1.05
-	if eye.distance_to(tank) > REFILL_DISTANCE:
+	var center := barrel.global_position + Vector3.UP * Barrel.WATER_Y
+	if eye.distance_to(center) > DIP_REACH + Barrel.INNER_RADIUS or aim.z.y < 0.1 or not _valid_aim(aim):
+		return Vector3.ZERO
+	var hit := _ray(eye, eye - aim.z * DIP_REACH)
+	if hit.get("collider") != barrel or hit.normal.y < 0.99:
+		return Vector3.ZERO
+	var local := barrel.to_local(hit.position)
+	if absf(local.y - Barrel.WATER_Y) > 0.005:
+		return Vector3.ZERO
+	# Keep the whole nozzle inside the opening, slightly below the waterline.
+	var tip: Vector3 = hit.position + aim.x * 0.07 + Vector3.DOWN * 0.045
+	return aim.transposed() * (tip - eye) if barrel.contains_tip(tip) else Vector3.ZERO
+
+
+func update_dip(delta: float, barrel: Barrel, aim: Basis) -> void:
+	var contact := Vector3.ZERO
+	if water < CAPACITY and _delay <= 0.00001:
+		contact = _water_contact(barrel, aim)
+	if contact != Vector3.ZERO:
+		tip_local = contact
+	dip = move_toward(dip, 0.0 if contact == Vector3.ZERO else 1.0, delta / DIP_SECONDS)
+	submerged = dip == 1.0
+
+
+func refill(round_id: int, life_id: int, sequence: int, barrel: Barrel, aim: Basis) -> bool:
+	if not _new_action(round_id, life_id, sequence) or not submerged or water == CAPACITY:
 		return false
-	return _ray(eye, tank).get("collider") == station
-
-
-func refill(round_id: int, life_id: int, sequence: int, station: StaticBody3D) -> bool:
-	if not _new_action(round_id, life_id, sequence) or water == CAPACITY or not can_refill(station):
+	# Revalidate the actual tip and sight line on the press, including after movement.
+	var tip := _actor.global_position + EYE + aim * tip_local
+	if not barrel.contains_tip(tip) or _water_contact(barrel, aim) == Vector3.ZERO:
 		return false
 	water = CAPACITY
+	submerged = false
 	return true

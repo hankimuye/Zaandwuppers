@@ -6,20 +6,24 @@ A family-friendly first-person water fight inspired by Urk folklore. The campaig
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
 
-Aim for the red rings in the courtyard or on the gallery. A hit turns the rings aqua. Try shooting the post, a crate and open sky. Each accepted shot uses one unit of water. When the pistol runs dry, walk to the blue tank marked with a drop.
+Aim for the red rings in the courtyard or on the gallery. A hit turns the rings aqua. Try shooting the post, a crate and open sky. Each shot shortens the blue line by one unit. The number beside it shows how many shots remain.
+
+**To refill**, walk up to the open barrel marked with a blue drop. Aim down at the water inside. The player reaches forward and dips the nozzle. When a ripple surrounds the tip and **E   Refill water** appears, press **E** once. You can top up a partly filled pistol. Pressing early or holding the key will not refill it.
+
+The purple moon marks **drowsiness**. It starts at 0% and stays there in this enemy-free courtyard. Sand attacks will raise it in the campaign. Refilling the pistol leaves it unchanged.
 
 | Action | Control |
 | --- | --- |
 | Move and look | WASD and mouse |
 | Run / jump | Hold Shift / press Space |
 | Fire one shot | Left click |
-| Fill the pistol | Press E within reach of the blue tank |
+| Fill the pistol | Aim into the barrel, then press E with the nozzle underwater |
 | Pause and release the pointer | Escape or switch away from the window |
 | Resume / quit while paused | Click or Escape / Q |
 
-The first settings for playtesting are 12 shots, a 0.20 second firing interval and a 20 m reach. Only the [shot rules](project/player/water_pistol.gd) decide where water lands. They check for cover from eye to muzzle and from muzzle to the aim point. The spray is visual. The refill needs a clear path to the tank. Pausing discards pending input. The resume click cannot fire.
+The first settings for playtesting are 12 shots, a 0.20 second firing interval and a 20 m reach. Only the [shot rules](project/player/water_pistol.gd) decide where water lands. They check for cover from eye to muzzle and from muzzle to the aim point. The spray is visual. The wooden rim and solid cover block a dip. The pistol cannot shoot during the reach or return. Pausing discards pending input. The resume click cannot fire.
 
-The practice targets and tank are separate from the shared courtyard. The doors are scenery. Enemies, scoring and LAN play are still to come.
+The practice targets and barrel are separate from the shared courtyard. The doors are scenery. Enemies, scoring and LAN play are still to come.
 
 ### Verification
 
@@ -27,13 +31,13 @@ The practice targets and tank are separate from the shared courtyard. The doors 
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [Practice](tests/practice.gd) | 13 | Press-time aim, hit and miss feedback, rapid clicks, empty water supply, focus, refill distance and cover, stale round and life |
+| [Practice](tests/practice.gd) | 18 | Aim, hits, misses, empty supply, focus, nozzle contact, key timing, cover, independent HUD meters and stale actions |
 | [Two local actors](tests/cover.gd) | 8 | Clear shot, duplicate after cooldown, near and downrange cover with a clear camera view, repeated in both directions |
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
 The focus test emits the window signal. The two actors use local physics without networking. The courtyard was also rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
 
-**Manual Mac mini M1 check pending.** Shoot both targets and try a close corner. Confirm the empty pistol stops firing, then refill with E. Switch away while holding the mouse button and check that resuming takes a fresh press to fire. Check mouse capture, the stairs and low beam in the same visit.
+**Manual Mac mini M1 check pending.** Shoot both targets and try a close corner. Check that the blue line empties and the pistol stops firing. Hold E before dipping, then release and press it again with the tip submerged. Only the fresh press should restore 12 shots. Check that the purple meter stays at 0%. Switch away while holding the mouse button and check that resuming takes a fresh press to fire. Check mouse capture, the stairs and low beam in the same visit.
 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
