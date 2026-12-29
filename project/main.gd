@@ -79,7 +79,7 @@ func _ready() -> void:
 		player.set_collision_mask_value(4, true)
 	get_window().focus_exited.connect(_pause.bind(true))
 	overlay.show_weapon(pistol.slot, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
-	overlay.set_water(pistol.water)
+	overlay.set_water(pistol.water, pistol.pack)
 	overlay.set_drowsiness(drowsiness)
 	_pause(false)
 
@@ -247,7 +247,12 @@ func _collect(delta: float) -> void:
 	for item in supplies.get_children():
 		if not item.in_reach(delta, player.global_position):
 			continue
-		if item.relief > 0:
+		if item.is_pack:
+			if not pistol.collect_pack():
+				continue
+			overlay.set_water(pistol.water, pistol.pack)
+			overlay.feedback("Waterpack   +%d" % pistol.pack)
+		elif item.relief > 0:
 			if drowsiness == 0:
 				continue
 			var relief := minf(drowsiness, item.relief)
@@ -320,12 +325,12 @@ func _act(action: StringName) -> void:
 			overlay.refill_hint()
 	else:
 		var shot := pistol.fire(ROUND_ID, LIFE_ID, _sequence, _aim)
-		if pistol.water == 0:
+		if pistol.available() == 0:
 			_held.erase(&"fire")
 		if shot.status == "rejected":
 			return
 		if shot.status == "empty":
-			overlay.feedback("Tank empty" if pistol.water == 0 else "Low water    ·    Press 1 for the pistol")
+			overlay.feedback("Tank empty" if pistol.available() == 0 else "Low water    ·    Press 1 for the pistol")
 			return
 		view.kick()
 		if shot.status == "projectile":
@@ -335,7 +340,7 @@ func _act(action: StringName) -> void:
 		else:
 			_fire_streams(shot)
 	view.set_fill(float(pistol.water) / Pistol.CAPACITY)
-	overlay.set_water(pistol.water)
+	overlay.set_water(pistol.water, pistol.pack)
 
 
 func _splash(projectile: Projectile) -> void:

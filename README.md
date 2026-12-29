@@ -2,9 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04G · Water-rocket launcher**
+**Current step · ZA-04H · Weapon balance and consumable waterpack**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
+
+**Try the waterpack.** Move left with **A** to collect the red rocket launcher marked **6**. Look a little further left towards the foot of the stairs. Walk over the blue backpack marked **+6**. Press **1** and fire once. The turquoise pack meter drops to five while the blue water line stays full. Press **6** and fire a rocket at the upstairs target. The last five pack units and one regular unit pay for it. You have 11 left.
 
 **Try the water-rocket launcher.** From the start, hold **A** to move directly left. Stop when you collect the red launcher marked **6**. Aim at the right Korrel’s belly and click once. The splash can put both guards to sleep. Fire your second rocket at the red target upstairs. Walk to the barrel, look down, wait for the nozzle to dip and press **E** to refill.
 
@@ -30,26 +32,30 @@ The **blue line** shows water remaining. The **purple moon** shows drowsiness. A
 
 Start with the small translucent blue pistol. Walk over a gun to equip it. The pressure blaster marked **2** is on the right. Select a collected gun with keys **1** to **6**. The HUD shows body hit strength as **SOAK** and peak splash strength as **MAX**. A Korrel needs two points of soak to fall asleep.
 
-| Gun | Body soak | Head soak | Water per shot | Reach |
-| --- | ---: | ---: | ---: | ---: |
-| 1 · Water pistol | 1 | 2 | 1 | 10 m |
-| 2 · Pressure blaster | 2 | 4 | 2 | 20 m |
-| 3 · Double barrel | 2 per stream | 4 per stream | 3 | 6 m |
-| 4 · Water-bomb launcher | 4 direct | 4 direct | 4 | Arc depends on aim |
-| 5 · Rotary water gun | 1 | 2 | 1 | 14 m |
-| 6 · Water-rocket launcher | 6 direct | 6 direct | 6 | 45 m |
+All guns share 12 refillable units. A fresh pack adds six. The last two columns count complete shots, including both streams of the double barrel as one shot.
 
-The rocket launcher fires twice on a full supply. Its two blue bands show the water left. Each click launches one rocket at 18 m/s. It flies straight for up to 2.5 seconds, so lead a moving target. An impact delivers six points on a direct hit or within 1.35 m, three out to 2.70 m and one out to 3.60 m. Use rockets in open spaces. Choose the water bomb to lob over low walls.
+| Gun | Body soak | Head soak | Cost | Reach | Shots | With pack |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| 1 · Water pistol | 1 | 2 | 1 | 10 m | 12 | 18 |
+| 2 · Pressure blaster | 2 | 4 | 2 | 20 m | 6 | 9 |
+| 3 · Double barrel | 2 per stream | 4 per stream | 3 | 6 m | 4 | 6 |
+| 4 · Water-bomb launcher | 4 direct | 4 direct | 4 | Arc depends on aim | 3 | 4 |
+| 5 · Rotary water gun | 1 | 2 | 1 | 14 m | 12 | 18 |
+| 6 · Water-rocket launcher | 6 direct | 6 direct | 6 | 45 m | 2 | 3 |
 
-The rotary gun fires immediately when ready. Each jet turns the barrels by one third of a revolution, bringing the next one to the top. Holding fire gives 7.5 jets per second. A full supply lasts about 1.5 seconds, so short bursts help. Releasing the button, changing guns, dipping, running dry, pausing or losing focus ends a burst. Press again to resume.
+**Why change the pressure blaster?** It could deliver ten body soak points per second at 20 m. A third of a second between shots brings that down to six, while a single body hit still puts a Korrel to sleep. The rotary gun leads sustained fire at 7.5 points per second. These rates assume perfect timing and aim, without refilling. Against a single Korrel, a starter headshot saves a unit compared with the blaster. Against two close Korrels, a well-aimed double barrel can save another unit compared with two blaster shots.
 
-A full supply holds three bombs. The bomb launcher’s three blue bands show the water left. Aim higher to lob over low cover. The bomb bursts on first contact. A direct hit delivers four points once, even on a headshot. Other exposed targets take four points within 1.15 m of impact, two out to 2.15 m and one out to 2.8 m.
+The rocket launcher fires twice on the ordinary supply. Its two blue bands show the water left. Each click launches one rocket at 18 m/s. It flies straight for up to 2.5 seconds, so lead a moving target. An impact delivers six points on a direct hit or within 1.35 m, three out to 2.70 m and one out to 3.60 m. Use rockets in open spaces. Choose the water bomb to lob over low walls.
+
+The rotary gun fires immediately when ready. Each jet turns the barrels by one third of a revolution, bringing the next one to the top. Holding fire gives 7.5 jets per second. Twelve jets take about 1.5 seconds from the first to the last. With a pack, 18 jets take about 2.3 seconds. Releasing the button, changing guns, dipping, running dry, pausing or losing focus ends a burst. Press again to resume.
+
+The ordinary supply holds three bombs. With a full pack, four bombs leave two units for another gun. The bomb launcher’s three blue bands show the water left. Aim higher to lob over low cover. The bomb bursts on first contact. A direct hit delivers four points once, even on a headshot. Other exposed targets take four points within 1.15 m of impact, two out to 2.15 m and one out to 2.8 m.
 
 Both launchers check for solid cover between the splash and each guard’s centre. A direct hit counts once, with no extra head or splash damage. The 2× bonus applies if it was active when the shot left the gun.
 
 Each side of the double barrel can hit a different target. The two streams can hit a head and a body in one burst. Two streams on one body deliver four points and count as one kill. A wall can block either side independently. A shot costs three units even if one or both streams miss. With fewer than three units left, the gun holds fire.
 
-These are playtest settings. All guns draw from the same 12 water units. With one unit left, switch to the pistol. Picking up or switching weapons leaves the water level unchanged. You can finish the courtyard with the pistol alone. Restarting returns all five weapon pickups to the yard.
+These are playtest settings. With one unit left, switch to the pistol. Picking up or switching weapons leaves the water level unchanged. You can finish the courtyard with the pistol alone. Restarting returns all five weapon pickups to the yard.
 
 ### What to pick up
 
@@ -57,6 +63,7 @@ Walk over a floating item. Each one can be collected once per attempt. Initial v
 
 | Item | Where to look from the start | Effect |
 | --- | --- | --- |
+| Waterpack +6 | Beyond gun 6, towards the stairs | Adds six single-use water units |
 | Turquoise shell · 1 pearl | In front of the barrel, towards the centre | Blocks one hit |
 | Coral shell · 2 pearls | On the right near the crates | Blocks two hits |
 | Gold shell · 3 pearls | At the foot of the stairs | Blocks three hits |
@@ -64,6 +71,8 @@ Walk over a floating item. Each one can be collected once per attempt. Initial v
 | Drink 20 | Between the start and the three vats | Removes up to 20 percentage points of drowsiness |
 | Drink 40 | On the gallery near the top of the stairs | Removes up to 40 points |
 | Drink 60 | Inside the storeroom below the gallery | Removes up to 60 points |
+
+The waterpack works with every weapon. Shots draw from it first, even on a miss. If the total falls short of a full shot, both amounts stay unchanged. One pack lasts until you spend it. While carrying one, you leave any other pack in place. The gun’s water bands and blue HUD line show the ordinary supply. Dipping and pressing **E** refills only that supply.
 
 A stronger shell replaces your remaining protection. An equal or weaker one stays where it is. The HUD shows hits remaining and the bonus countdown. Try the red practice targets before and after collecting 2×. One point of soak flashes aqua. Stronger hits flash violet. Double damage doubles the values in both columns once. A boosted starter headshot delivers four points. Practice targets have no head bonus. Each shot still costs the usual amount of water.
 
@@ -90,7 +99,7 @@ Walk up, aim down at the water and wait for the nozzle to dip. A ripple and an *
 | Resume while paused | Click or Escape |
 | Quit while paused or at the results screen | Q |
 
-Switching preserves the delay after a shot. It lasts 0.20 seconds for the pistol or blaster, 0.65 seconds for the double barrel, 0.85 seconds for the bomb launcher, about 0.133 seconds for the rotary gun and 1.10 seconds for the rocket launcher. Finish dipping before switching. The [shot rules](project/player/water_pistol.gd) check for cover from eye to muzzle. The hit test traces each jet in a straight line. [Bombs and rockets](project/player/water_projectile.gd) check their flight paths each physics tick. The spray is visual. The wooden rim and solid cover block a dip. No gun can shoot during the reach or return. Pausing discards pending input. The resume click cannot fire.
+Switching preserves the delay after a shot. It lasts 0.20 seconds for the pistol, one third of a second for the blaster, 0.65 seconds for the double barrel, 0.85 seconds for the bomb launcher, about 0.133 seconds for the rotary gun and 1.10 seconds for the rocket launcher. Finish dipping before switching. The [shot rules](project/player/water_pistol.gd) check for cover from eye to muzzle. The hit test traces each jet in a straight line. [Bombs and rockets](project/player/water_projectile.gd) check their flight paths each physics tick. The spray is visual. The wooden rim and solid cover block a dip. No gun can shoot during the reach or return. Pausing discards pending input. The resume click cannot fire.
 
 [Encounter placements](project/campaign/encounter.tscn) are separate from the shared courtyard. Clear **Play Encounter** on the main scene root in the editor to practise without the opponents, pickups or objective. The gate stays closed in practice. LAN play is planned for ZA-05.
 
@@ -102,6 +111,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Weapon balance](tests/balance.gd) | 12 | Shot counts, body strength, firing intervals and water left for each gun with and without a pack |
+| [Waterpack](tests/waterpack.gd) | 16 | Full and empty tank, reserve first, mixed payment, failed shots, second pickup, HUD, pause, switching, rotary fire, vat refill and retry |
 | [Water rockets](tests/rockets.gd) | 12 | Pickup, water cost, turn, pause, weapon changes, delay, partial supply, dipping, sustained click and retry |
 | [Water trails](tests/spray.gd) | 12 | Both sweep directions, release, gravity, droplets, overlap, pause, switching, cleanup, single-hit scoring and separate nozzles |
 | [Rotary gun](tests/rotary.gd) | 24 | Pickup, taps, eight-tick cadence, aim changes, cover, boost, rotation, interruption, dry fire, three tips, refill and retry |
@@ -109,7 +120,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Projectile flight and splash](tests/splash.gd) | 24 | Bomb arc, rocket speed and direction, low and thin walls, cover added in flight, blocked nozzle, divider, splash bands, boost timing, delayed hits and expiry |
 | [Hit zones](tests/zones.gd) | 9 | Head and body feedback, water cost, cover, grass, crouch, jump, boost, sleeping heaps and mixed double-barrel hits |
 | [Double barrel](tests/twin.gd) | 13 | Pickup order, split hits, simultaneous kills, range, delay, insufficient water, both tips, double damage, independent throws and retry |
-| [Weapons](tests/weapons.gd) | 13 | Ownership, range, water cost, strength, cooldown, last unit, dipping, switching, double damage and retry |
+| [Weapons](tests/weapons.gd) | 14 | Ownership, range, water cost, strength, cooldown, last unit, dipping, switching, double damage and retry |
 | [Level](tests/level.gd) | 12 | Locked and open gate, pause, optional combat, separate floors, repeat visits, partial and perfect results, rounding and replay |
 | [Supplies](tests/supplies.gd) | 16 | All vat and drink sizes, partial transfers, dry vats, switching sources, renewable refills, recovery limits and reset |
 | [Encounter](tests/encounter.gd) | 8 | Warning, flight, pause, drowsiness, cover, sidestep, partial soak and interrupted attack |
@@ -119,6 +130,10 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
 The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. An earlier ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. For ZA-04F.1 an input-only run at 60 fps used four jets to soak both guards and eight to sweep the wall in both directions. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**ZA-04H · Linux courtyard run.** At 30 fps, two starter hits put the first guard to sleep. After collecting the launcher and pack, one starter headshot put the other guard to sleep and left five pack units. Dipping and pressing E restored the ordinary supply from ten to twelve. A rocket hit the gallery target for six and left eleven ordinary units and an empty pack.
+
+**ZA-04H · Manual Mac mini M1 check pending.** Try the opening waterpack sequence. Check that the reserve is clear while carrying a shell and that the ordinary meter stays readable as the pack runs out. Compare quick blaster taps at the upstairs disc with a rotary burst and check the feel of the new delay.
 
 **ZA-04G · Linux courtyard run.** At 30 fps, using movement, mouse and refill inputs from the start, the first rocket soaked the right Korrel for six points and the left for three. The second hit the gallery target. A dip and E restored all 12 units. A third rocket hit the yard target and left six units.
 
@@ -143,6 +158,8 @@ The practice and movement checks run with the encounter disabled. The encounter 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/balance.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/waterpack.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/rockets.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/spray.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/rotary.gd"
@@ -162,7 +179,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Next · ZA-04H.** Review [all six weapons](docs/ZA-01.md#campaign-weapons) for balance and decide whether to trial the finite waterpack. Trial enemy attacks in ZA-04I, water intercepting selected sand attacks in ZA-04J and mixed encounters in ZA-04K.
+**Next · ZA-04I.** Trial new enemy attacks. Follow with water intercepting selected sand attacks in ZA-04J and mixed encounters in ZA-04K. Revisit weapon balance as tougher opponents become playable.
 
 ### Source of the movement rules
 

@@ -1,15 +1,20 @@
 extends "res://campaign/pickup_view.gd"
 ## Single-use pickup. Bob the art without changing the collection radius.
 @export_enum("Double damage", "Turquoise shell", "Coral shell", "Gold shell",
-		"Drink 20", "Drink 40", "Drink 60") var tier := 0
+		"Drink 20", "Drink 40", "Drink 60", "Waterpack") var tier := 0
+const Pistol := preload("res://player/water_pistol.gd")
 const DRINKS := {4: 20, 5: 40, 6: 60}
 var _time := 0.0
+@onready var is_pack := tier == 7
 @onready var relief: int = DRINKS.get(tier, 0)
 @onready var _anchor := position
 
 
 func _ready() -> void:
-	setup(tier, relief)
+	if is_pack:
+		_waterpack(self, Pistol.PACK_CAPACITY)
+	else:
+		setup(tier, relief)
 
 
 func in_reach(delta: float, player: Vector3) -> bool:

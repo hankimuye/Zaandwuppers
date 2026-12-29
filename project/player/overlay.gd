@@ -6,6 +6,7 @@ const INK := Color("102b38")
 const PAPER := Color("fff7db")
 const ACCENT := Color("ffcd69")
 const WATER := Color("38abff")
+const PACK := Color("5ce7d4")
 const SLEEP := Color("c6afff")
 const TRACK := Color("456072")
 const DIP_HINT := "Dip the nozzle in the barrel first"
@@ -20,6 +21,7 @@ var paused := false:
 		paused = value
 		queue_redraw()
 var _remaining := CAPACITY
+var _pack := 0
 var _slot := Pistol.STARTER
 var _strength := 0
 var _drowsiness := 0.0
@@ -64,8 +66,9 @@ func show_weapon(slot: int, strength: int) -> void:
 		queue_redraw()
 
 
-func set_water(value: int) -> void:
+func set_water(value: int, pack: int) -> void:
 	_remaining = value
+	_pack = pack
 	queue_redraw()
 
 
@@ -158,8 +161,9 @@ func _meter(origin: Vector2, label: String, amount: String, fraction: float, tin
 
 
 func _gauges() -> void:
-	var p := Vector2(26, size.y - 143)
-	_panel(Rect2(p - Vector2(0, 37), Vector2(244, 154)))
+	var extra := 40 if _pack > 0 else 0
+	var p := Vector2(26, size.y - 143 - extra)
+	_panel(Rect2(p - Vector2(0, 37), Vector2(244, 154 + extra)))
 	var tag: String = ["1   Water pistol", "2   Blaster", "3   Double barrel",
 			"4   Water bombs", "5   Rotary gun", "6   Rockets"][_slot - 1]
 	var soak := "SOAK  %d" % _strength
@@ -172,6 +176,14 @@ func _gauges() -> void:
 	draw_string(ThemeDB.fallback_font, p + Vector2(131, -11), soak,
 			HORIZONTAL_ALIGNMENT_RIGHT, 95, 15, SLEEP if _double > 0 else ACCENT)
 	draw_line(p + Vector2(15, 0), p + Vector2(228, 0), TRACK, 1.0)
+	if _pack > 0:
+		draw_string(ThemeDB.fallback_font, p + Vector2(16, 29), "PACK  +%d" % _pack,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 15, PACK)
+		var step := 132.0 / Pistol.PACK_CAPACITY
+		for i in Pistol.PACK_CAPACITY:
+			draw_rect(Rect2(p + Vector2(96 + i * step, 17), Vector2(step - 4, 12)),
+					PACK if i < _pack else TRACK)
+		p.y += extra
 	var drop := p + Vector2(25, 37)
 	draw_circle(drop, 9.0, WATER, true, -1, true)
 	draw_colored_polygon([drop + Vector2(-8, -4), drop + Vector2(0, -18), drop + Vector2(8, -4)], WATER)
@@ -185,6 +197,7 @@ func _gauges() -> void:
 	_meter(p + Vector2(47, 81), "DROWSINESS", "%d%%" % floori(_drowsiness),
 			_drowsiness / 100.0, SLEEP)
 	if _shield > 0 or _double > 0:
+		p.y -= extra
 		_panel(Rect2(p - Vector2(0, 81), Vector2(244, 36)))
 		if _shield > 0:
 			draw_string(ThemeDB.fallback_font, p + Vector2(15, -57), "SHELL   × %d" % _shield,
@@ -296,5 +309,5 @@ func _draw() -> void:
 		_badge("Empty vat", size.y - 105, ACCENT)
 	elif _near and _remaining < CAPACITY and _message.is_empty():
 		_badge("Aim down into the barrel", size.y - 105, PAPER)
-	elif _remaining == 0 and not _near:
+	elif _remaining == 0 and _pack == 0 and not _near:
 		_badge("Find the water barrel", size.y - 105, ACCENT)

@@ -69,6 +69,76 @@ func _drink(face: Node3D, relief: int) -> void:
 	face.add_child(amount)
 
 
+func _waterpack(face: Node3D, units: int) -> void:
+	# One painted surface for the reservoir, straps, handle and front pocket.
+	var body := SurfaceTool.new()
+	body.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var paint := StandardMaterial3D.new()
+	paint.vertex_color_use_as_albedo = true
+	paint.vertex_color_is_srgb = true
+	paint.roughness = 0.32
+	body.set_material(paint)
+	var coral := Color("ff532f")
+	var aqua := Color("17dcfa")
+	_pack_pad(body, Vector3(0, 0.46, -0.04), Vector3(0.33, 0.08, 0.10), 0.035, TRIM)
+	_pack_pad(body, Vector3(0, -0.06, 0), Vector3(0.73, 0.81, 0.26), 0.17, INK)
+	_pack_pad(body, Vector3(0, -0.06, 0.08), Vector3(0.68, 0.74, 0.24), 0.14, aqua)
+	for side in [-1.0, 1.0]:
+		var x: float = side * 0.30
+		_pack_pad(body, Vector3(x * 0.4, 0.37, -0.04), Vector3(0.09, 0.20, 0.09), 0.04, coral)
+		_pack_pad(body, Vector3(x, -0.05, 0.04), Vector3(0.125, 0.78, 0.39), 0.062, coral)
+		_pack_pad(body, Vector3(x, -0.16, 0.23), Vector3(0.15, 0.12, 0.06), 0.03, TRIM)
+		_pack_pad(body, Vector3(x, -0.16, 0.26), Vector3(0.096, 0.05, 0.02), 0.018, INK)
+	_pack_pad(body, Vector3(0, -0.06, 0.21), Vector3(0.425, 0.555, 0.07), 0.15, PEARL)
+	_pack_pad(body, Vector3(0, -0.06, 0.24), Vector3(0.383, 0.513, 0.04), 0.13, INK)
+	# Match the teardrop on the refill barrels.
+	body.set_color(aqua)
+	for degrees in range(30, -210, -15):
+		body.add_vertex(Vector3(0, 0.16, 0.266))
+		for angle in [deg_to_rad(degrees), deg_to_rad(degrees - 15)]:
+			body.add_vertex(Vector3(0, 0.042, 0.266) + Vector3(cos(angle), sin(angle), 0) * 0.077)
+	body.generate_normals()
+	var visual := MeshInstance3D.new()
+	visual.mesh = body.commit()
+	face.add_child(visual)
+	var badge := Label3D.new()
+	badge.text = "+%d" % units
+	badge.font_size = 100
+	badge.pixel_size = 0.00235
+	badge.outline_size = 4
+	badge.outline_modulate = Color.WHITE
+	badge.position = Vector3(0, -0.15, 0.27)
+	badge.double_sided = false
+	face.add_child(badge)
+
+
+func _pack_pad(body: SurfaceTool, at: Vector3, size: Vector3, radius: float, tint: Color) -> void:
+	# Trace four rounded corners, joining each rim to a bevel on the front.
+	var half := size * 0.5
+	var inset := Vector3(half.x - radius, half.y - radius, 0)
+	var lip := minf(0.024, minf(half.z, radius * 0.65))
+	var depth := Vector3.BACK * half.z
+	var a: Vector3
+	var b: Vector3
+	var c: Vector3
+	body.set_color(tint)
+	for i in 21:
+		var turn := floorf(i / 5.0) * PI / 2
+		var corner := at + Vector3(1, 1, 0).rotated(Vector3.BACK, turn) * inset
+		var radial := Vector3.RIGHT.rotated(Vector3.BACK, turn + (i % 5) * PI / 8)
+		var edge := corner + radial * radius
+		var back := edge - depth
+		var rim := edge + depth - Vector3.BACK * lip
+		var front := edge + depth - radial * lip
+		if i > 0:
+			for point in [a, b, rim, a, rim, back, b, c, front, b, front, rim,
+					at - depth, a, back, at + depth, front, c]:
+				body.add_vertex(point)
+		a = back
+		b = rim
+		c = front
+
+
 func _shell(face: Node3D, tier: int) -> void:
 	var tint: Color = SHELLS[tier - 1]
 	var fan := ImmediateMesh.new()

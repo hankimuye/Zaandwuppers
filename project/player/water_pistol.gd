@@ -1,7 +1,8 @@
 extends RefCounted
-## One session-owned water supply per actor life. Queries run on physics ticks.
+## One refillable supply and an optional reserve per actor life.
 ## The first visible water surface determines the source for this dip.
 const CAPACITY := 12
+const PACK_CAPACITY := 6
 const STARTER := 1
 const BLASTER := 2
 const TWIN := 3
@@ -19,7 +20,7 @@ const FAN_ANGLES := [12.0, 6.0, 0.0]
 # Soak per hit is independent of the amount of water spent.
 const WEAPONS := {
 	STARTER: {"strength": 1, "cost": 1, "reach": 10.0, "interval": 0.20},
-	BLASTER: {"strength": 2, "cost": 2, "reach": 20.0, "interval": 0.20},
+	BLASTER: {"strength": 2, "cost": 2, "reach": 20.0, "interval": 20.0 / 60.0},
 	TWIN: {"strength": 2, "cost": 3, "reach": 6.0, "interval": 0.65},
 	LAUNCHER: {"strength": 4, "cost": 4, "interval": 0.85},
 	ROTARY: {"strength": 1, "cost": 1, "reach": 14.0, "interval": ROTARY_INTERVAL},
@@ -33,6 +34,7 @@ const MUZZLE := Vector3(0.19, -0.14, -0.58)
 const SOLIDS := 1 | 2 | 4  # Architecture, practice targets, actors.
 
 var water := CAPACITY
+var pack := 0
 var slot := STARTER
 var _owned := {STARTER: true}
 var dip := 0.0
@@ -84,6 +86,17 @@ func owns(weapon: int) -> bool:
 	return _owned.has(weapon)
 
 
+func collect_pack() -> bool:
+	if pack > 0:
+		return false
+	pack = PACK_CAPACITY
+	return true
+
+
+func available() -> int:
+	return water + pack
+
+
 func collect_weapon(weapon: int) -> void:
 	if not WEAPONS.has(weapon) or owns(weapon):
 		return
@@ -107,10 +120,13 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 	if not _valid_aim(aim):
 		return {"status": "rejected"}
 	var weapon: Dictionary = WEAPONS[slot]
-	if water < weapon.cost:
+	if available() < weapon.cost:
 		return {"status": "empty"}
 
-	water -= weapon.cost
+	# Pay once for the whole shot, even when it spans both supplies.
+	var extra := mini(pack, weapon.cost)
+	pack -= extra
+	water -= weapon.cost - extra
 	_delay = weapon.interval
 	var eye := _actor.global_position + EYE
 	if slot == LAUNCHER or slot == ROCKET:

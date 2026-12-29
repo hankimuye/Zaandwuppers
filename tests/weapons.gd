@@ -67,15 +67,16 @@ func _run() -> void:
 	_check(pistol.slot == 1 and pistol.water == 9, "switching guns cannot bypass the firing interval")
 	await _ticks(12)
 	await _press(KEY_2)
+	_check(not pistol.ready_to_fire(), "the blaster is still recovering after 19 ticks across switches")
 	session.eyes.look_at(session.korrels[0].global_position + Vector3.UP * 0.55)
 	await _fire()
 	_check(session.korrels[0].sleeping and session.korrels[0]._soak == 2
 			and session.objective.results().kills == 1 and pistol.water == 7,
-			"one unboosted blaster body shot puts the Korrel to sleep")
+			"tick 20 permits the next blaster shot and one body hit puts the Korrel to sleep")
 
 	session.eyes.rotation.x = 1.0
 	for i in 4:
-		await _ticks(13)
+		await _ticks(18)
 		await _fire()
 	_check(pistol.water == 1 and not session.spray.visible, "one unit cannot fire the blaster and stays available")
 	await _press(KEY_1)
@@ -101,7 +102,7 @@ func _run() -> void:
 
 	session.player.position = session.station.position + Vector3(0, 0.01, 1.08)
 	session.eyes.look_at(session.station.global_position + Vector3.UP * session.station.water_y)
-	await _ticks(30)
+	await _ticks(34)
 	var contact: bool = pistol.submerged and session.station.contains_tip(session.view._body.global_position)
 	await _press(KEY_E)
 	_check(contact and pistol.slot == 2 and pistol.water == 12,
