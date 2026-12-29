@@ -41,6 +41,7 @@ func _use() -> void:
 
 func _run() -> void:
 	var session := preload("res://main.tscn").instantiate()
+	session.play_encounter = false
 	root.add_child(session)
 	await _ticks(6)
 	var pistol: Pistol = session.pistol

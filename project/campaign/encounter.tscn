@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/korrel.gd" id="1_guard"]
+[ext_resource type="Script" path="res://campaign/sand.gd" id="2_sand"]
+[ext_resource type="Script" path="res://campaign/pickup.gd" id="3_item"]
+
+[node name="Encounter" type="Node3D"]
+
+[node name="Korrel" type="CharacterBody3D" parent="."]
+position = Vector3(-1.15, 0, 0.55)
+script = ExtResource("1_guard")
+
+[node name="Sand" type="Node3D" parent="."]
+script = ExtResource("2_sand")
+
+[node name="Supplies" type="Node3D" parent="."]
+
+[node name="Turquoise" type="Node3D" parent="Supplies"]
+position = Vector3(-1.51, 0.74, 4.18)
+script = ExtResource("3_item")
+tier = 1
+
+[node name="Coral" type="Node3D" parent="Supplies"]
+position = Vector3(5.1, 0.74, 2.0)
+script = ExtResource("3_item")
+tier = 2
+
+[node name="Gold" type="Node3D" parent="Supplies"]
+position = Vector3(-6.33, 0.74, 2.78)
+script = ExtResource("3_item")
+tier = 3
+
+[node name="Double" type="Node3D" parent="Supplies"]
+position = Vector3(0.61, 0.74, 3.55)
+script = ExtResource("3_item")

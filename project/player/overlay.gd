@@ -23,6 +23,17 @@ var _near := false
 var _dipped := false
 var _message := ""
 var _timer := 0.0
+var _shield := 0
+var _double := 0
+var _cleared := false
+
+
+func encounter(shield: int, seconds: int, cleared: bool) -> void:
+	if _shield != shield or _double != seconds or _cleared != cleared:
+		_shield = shield
+		_double = seconds
+		_cleared = cleared
+		queue_redraw()
 
 
 func set_water(value: int) -> void:
@@ -37,7 +48,7 @@ func set_drowsiness(value: float) -> void:
 
 func feedback(message: String) -> void:
 	_message = message
-	_timer = 0.38 if message in ["Hit!", "Miss"] else 0.85
+	_timer = 0.38 if message.begins_with("Hit!") or message == "Miss" else 0.85
 	queue_redraw()
 
 
@@ -99,6 +110,14 @@ func _gauges() -> void:
 	draw_circle(moon + Vector2(8, -7), 1.8, PAPER, true, -1, true)
 	_meter(p + Vector2(47, 81), "DROWSINESS", "%d%%" % floori(_drowsiness),
 			_drowsiness / 100.0, SLEEP)
+	if _shield > 0 or _double > 0:
+		_panel(Rect2(p - Vector2(0, 44), Vector2(244, 36)))
+		if _shield > 0:
+			draw_string(ThemeDB.fallback_font, p + Vector2(15, -20), "SHELL   × %d" % _shield,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ACCENT)
+		if _double > 0:
+			draw_string(ThemeDB.fallback_font, p + Vector2(143, -20), "2×   %ds" % _double,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SLEEP)
 
 
 func _draw() -> void:
@@ -112,7 +131,12 @@ func _draw() -> void:
 		_line("Click or press Esc to resume     ·     Q to quit", center.y + 106, 20, ACCENT)
 		return
 	_gauges()
-	var hit := _message == "Hit!"
+	if _drowsiness >= 100:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.68))
+		_line("You fell asleep", center.y - 15, 48, PAPER)
+		_line("Press R to try again", center.y + 40, 22, SLEEP)
+		return
+	var hit := _message.begins_with("Hit!") or _message == "Korrel soaked!"
 	for i in 4:
 		var axis := Vector2.RIGHT.rotated(PI * (i * 0.5 + (0.25 if hit else 0.0)))
 		var a := center + axis * 7
@@ -121,9 +145,14 @@ func _draw() -> void:
 		draw_line(a, b, ACCENT if hit else Color.WHITE, 2.0, true)
 	draw_circle(center, 3.0, INK, true, -1, true)
 	draw_circle(center, 1.8, Color.WHITE, true, -1, true)
-	if hints:
+	var notice := not _message.is_empty() and not hit and _message != "Miss"
+	if notice:
+		_badge(_message, 24, PAPER)
+	elif _cleared:
+		_badge("Korrel is asleep    ·    R   Play again", 24, PAPER)
+	elif hints:
 		_badge("Left click   Fire     ·     Dip + E   Refill     ·     Esc   Controls", 24, PAPER)
-	if not _message.is_empty():
+	if (hit and _message != "Korrel soaked!") or _message == "Miss":
 		_badge(_message, center.y + 44, ACCENT if hit else PAPER)
 	if _dipped:
 		_badge("E   Refill water", size.y - 105, PAPER)

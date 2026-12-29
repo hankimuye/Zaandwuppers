@@ -2,15 +2,30 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-03B · Water pistol practice**
+**Current step · ZA-03C · The first Korrel**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
 
-Aim for the red rings in the courtyard or on the gallery. A hit turns the rings aqua. Try shooting the post, a crate and open sky. Each shot shortens the blue line by one unit. The number beside it shows how many shots remain.
+**Watch the tuft of grass.** When the Korrel crouches and an exclamation mark appears, get ready to move. Wait for it to throw, then sidestep or take cover. One well-aimed splash puts it to sleep in a heap of wet sand. You can keep practising in the yard or press **R** to play again.
+
+The **blue line** shows water remaining. The **purple moon** shows drowsiness. An unprotected hit adds 20 percentage points. At 100% you fall asleep. Time alone never makes you sleepy.
+
+### What to pick up
+
+Walk over a floating item. Each one can be collected once per attempt. Initial values are for playtesting.
+
+| Item | Where to look from the start | Effect |
+| --- | --- | --- |
+| Turquoise shell · 1 pearl | In front of the barrel, towards the centre | Blocks one hit |
+| Coral shell · 2 pearls | On the right near the crates | Blocks two hits |
+| Gold shell · 3 pearls | At the foot of the stairs | Blocks three hits |
+| Violet 2× token | Just right of centre | Double damage for 15 seconds of play |
+
+A stronger shell replaces your remaining protection. An equal or weaker one stays where it is. The HUD shows hits remaining and the bonus countdown. Try the red practice targets before and after collecting 2×. A normal hit flashes aqua, a double hit violet. Both cost one shot. Even without a bonus, a single shot is enough for a Korrel.
 
 **To refill**, walk up to the open barrel marked with a blue drop. Aim down at the water inside. The player reaches forward and dips the nozzle. When a ripple surrounds the tip and **E   Refill water** appears, press **E** once. You can top up a partly filled pistol. Pressing early or holding the key will not refill it.
 
-The purple moon marks **drowsiness**. It starts at 0% and stays there in this enemy-free courtyard. Sand attacks will raise it in the campaign. Refilling the pistol leaves it unchanged.
+Refilling leaves drowsiness unchanged. The current barrel is renewable. [Different vat sizes and recovery packs](docs/ZA-01.md#campaign-supplies) are planned for a later round.
 
 | Action | Control |
 | --- | --- |
@@ -18,12 +33,15 @@ The purple moon marks **drowsiness**. It starts at 0% and stays there in this en
 | Run / jump | Hold Shift / press Space |
 | Fire one shot | Left click |
 | Fill the pistol | Aim into the barrel, then press E with the nozzle underwater |
+| Retry after either you or the Korrel falls asleep | R |
 | Pause and release the pointer | Escape or switch away from the window |
 | Resume / quit while paused | Click or Escape / Q |
 
 The first settings for playtesting are 12 shots, a 0.20 second firing interval and a 20 m reach. Only the [shot rules](project/player/water_pistol.gd) decide where water lands. They check for cover from eye to muzzle and from muzzle to the aim point. The spray is visual. The wooden rim and solid cover block a dip. The pistol cannot shoot during the reach or return. Pausing discards pending input. The resume click cannot fire.
 
-The practice targets and barrel are separate from the shared courtyard. The doors are scenery. Enemies, scoring and LAN play are still to come.
+[Encounter placements](project/campaign/encounter.tscn) are separate from the shared courtyard. Clear **Play Encounter** on the main scene root in the editor to practise without the opponent or pickups. The doors are scenery. Scoring and LAN play are still to come.
+
+The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of the illustrated development plan. The Urk spatial mixer can supply a listener, pause and one-shot sounds when the first effects are ready. This trial is silent. The crouch, warning mark and flying sand give the player visual cues.
 
 ### Verification
 
@@ -31,23 +49,27 @@ The practice targets and barrel are separate from the shared courtyard. The door
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Encounter](tests/encounter.gd) | 7 | Warning, flight, pause, drowsiness, cover, sidestep and interrupted attack |
+| [Equipment](tests/equipment.gd) | 12 | All three shells, protection, double damage, countdown, loss and fresh attempts |
 | [Practice](tests/practice.gd) | 18 | Aim, hits, misses, empty supply, focus, nozzle contact, key timing, cover, independent HUD meters and stale actions |
 | [Two local actors](tests/cover.gd) | 8 | Clear shot, duplicate after cooldown, near and downrange cover with a clear camera view, repeated in both directions |
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
-The focus test emits the window signal. The two actors use local physics without networking. The courtyard was also rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+The practice and movement checks run with the encounter disabled. The encounter and equipment checks use the active opponent. The focus test emits the window signal. The two actors use local physics without networking. The courtyard was also rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
 
-**Manual Mac mini M1 check pending.** Shoot both targets and try a close corner. Check that the blue line empties and the pistol stops firing. Hold E before dipping, then release and press it again with the tip submerged. Only the fresh press should restore 12 shots. Check that the purple meter stays at 0%. Switch away while holding the mouse button and check that resuming takes a fresh press to fire. Check mouse capture, the stairs and low beam in the same visit.
+**Manual Mac mini M1 check pending.** Try dodging the first throw and letting one hit. Check whether the warning is readable and the time to react feels fair. Pick up a shell, watch it block a hit, then try 2× on a target. Soak the Korrel and check the sleeping pose. Restart with R, then let five hits land and retry. Check mouse capture, switching away during a throw, the dip and refill, and smooth movement on the stairs.
 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/encounter.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/equipment.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/practice.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/cover.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd"
 ```
 
-[ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds). ZA-03C introduces a single Korrel and awaits authorisation.
+[ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds). ZA-04 will turn this encounter into a short level in small rounds.
 
 ### Source of the movement rules
 

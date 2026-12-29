@@ -46,6 +46,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var session := scene.instantiate()
+	session.play_encounter = false
 	root.add_child(session)
 	player = session.get_node("Player")
 	var eyes: Camera3D = player.get_node("Eyes")

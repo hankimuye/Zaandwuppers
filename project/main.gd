@@ -1,14 +1,21 @@
 extends Node3D
-## Single local practice session. Only the local view owns mouse capture.
+## The local session applies hits. The courtyard and pistol remain mode-independent.
 const Motor := preload("res://player/motor.gd")
 const Overlay := preload("res://player/overlay.gd")
 const Pistol := preload("res://player/water_pistol.gd")
 const Barrel := preload("res://levels/refill.gd")
+const Encounter := preload("res://campaign/encounter.tscn")
+const Korrel := preload("res://campaign/korrel.gd")
+const Sand := preload("res://campaign/sand.gd")
 const ROUND_ID := 1
 const LIFE_ID := 1
 const SENSITIVITY := 0.002
 const PITCH_LIMIT := deg_to_rad(85.0)
 const HELD_ACTIONS := [&"move_forward", &"move_back", &"move_left", &"move_right", &"run"]
+const DOUBLE_SECONDS := 15.0
+const SAND_HIT := 20.0
+
+@export var play_encounter := true
 
 @onready var player: Motor = $Player
 @onready var eyes: Camera3D = $Player/Eyes
@@ -18,6 +25,11 @@ const HELD_ACTIONS := [&"move_forward", &"move_back", &"move_left", &"move_right
 @onready var station: Barrel = $Practice/Refill
 @onready var targets: Node3D = $Practice/Targets
 @onready var spray: Node3D = $Spray
+var korrel: Korrel
+var sand: Sand
+var supplies: Node3D
+var shield := 0
+var double_left := 0.0
 var _pending: StringName
 var _aim := Basis.IDENTITY
 var _sequence := 0
@@ -33,6 +45,13 @@ var _jump := false
 
 
 func _ready() -> void:
+	if play_encounter:
+		var encounter := Encounter.instantiate()
+		add_child(encounter)
+		korrel = encounter.get_node("Korrel")
+		sand = encounter.get_node("Sand")
+		supplies = encounter.get_node("Supplies")
+		player.set_collision_mask_value(3, true)
 	get_window().focus_exited.connect(_pause.bind(true))
 	overlay.set_water(pistol.water)
 	overlay.set_drowsiness(drowsiness)
@@ -67,6 +86,11 @@ func _input(event: InputEvent) -> void:
 		elif event is InputEventKey and event.pressed and event.keycode == KEY_Q:
 			get_tree().quit()
 		return
+	if event.is_action_pressed(&"retry") and play_encounter and (korrel.sleeping or drowsiness >= 100):
+		get_tree().reload_current_scene()
+		return
+	if drowsiness >= 100:
+		return
 	if event is InputEventMouseMotion:
 		player.rotation.y = wrapf(player.rotation.y - event.screen_relative.x * SENSITIVITY, -PI, PI)
 		eyes.rotation.x = clampf(eyes.rotation.x - event.screen_relative.y * SENSITIVITY,
@@ -90,7 +114,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if paused:
+	if paused or drowsiness >= 100:
 		return
 	var axis := Vector2(
 			int(_held.has(&"move_right")) - int(_held.has(&"move_left")),
@@ -104,14 +128,42 @@ func _physics_process(delta: float) -> void:
 	spray.advance(delta)
 	for target in targets.get_children():
 		target.advance(delta)
+	if play_encounter:
+		_collect(delta)
 	if not _pending.is_empty():
 		_act(_pending)
 		_pending = &""
+	if play_encounter:
+		korrel.advance(delta, player, sand)
+		if sand.advance(delta) == player:
+			if shield > 0:
+				shield -= 1
+				overlay.feedback("Shell blocked the sand!")
+			else:
+				drowsiness += SAND_HIT
+				overlay.feedback("Sand hit!   +%d%% drowsiness" % int(SAND_HIT))
+		overlay.encounter(shield, ceili(double_left), korrel.sleeping)
 	pistol.update_dip(delta, station, eyes.global_basis)
 	view.advance(delta, pistol.dip, pistol.tip_local)
 	station.show_contact(pistol.submerged, eyes.to_global(pistol.tip_local))
 	var nearby := player.global_position.distance_to(station.global_position) < 1.65
 	overlay.advance(delta, nearby, pistol.submerged)
+
+
+func _collect(delta: float) -> void:
+	double_left = maxf(0, double_left - delta)
+	for item in supplies.get_children():
+		if not item.in_reach(delta, player.global_position):
+			continue
+		if item.tier == 0:
+			double_left = DOUBLE_SECONDS
+			overlay.feedback("Double damage!")
+		elif item.tier > shield:
+			shield = item.tier
+			overlay.feedback("Seashell shield")
+		else:
+			continue
+		item.hide()
 
 
 func _act(action: StringName) -> void:
@@ -134,9 +186,15 @@ func _act(action: StringName) -> void:
 		spray.show_shot(eyes.global_position + _aim * (view.scale * Pistol.MUZZLE),
 				shot.point, shot.normal)
 		var hit: Node = shot.collider
-		if hit != null and hit.is_in_group(&"practice_target"):
-			hit.splash()
-			overlay.feedback("Hit!")
+		var power := 2 if double_left > 0.0 else 1
+		if hit != null and hit == korrel:
+			korrel.soak(power)
+			if korrel.sleeping:
+				sand.hide()
+				overlay.feedback("Korrel soaked!")
+		elif hit != null and hit.is_in_group(&"practice_target"):
+			hit.splash(power)
+			overlay.feedback("Hit!   2×" if power == 2 else "Hit!")
 		else:
 			overlay.feedback("Miss")
 	view.set_fill(float(pistol.water) / Pistol.CAPACITY)

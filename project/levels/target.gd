@@ -7,6 +7,7 @@ const FLASH_SECONDS := 0.32
 
 var _rings := StandardMaterial3D.new()
 var _flash := 0.0
+var last_power := 0
 
 
 func _ready() -> void:
@@ -30,15 +31,17 @@ func _ready() -> void:
 	_cylinder(stand, Vector3.UP * 0.56, 0.076, 0.86, trim, true)
 
 
-func splash() -> void:
+func splash(power: int) -> void:
+	last_power = power
 	_flash = FLASH_SECONDS
-	_rings.albedo_color = WET
+	_rings.albedo_color = WET if power == 1 else Color("b764ff")
 
 
 func advance(delta: float) -> void:
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta)
-		_rings.albedo_color = CORAL.lerp(WET, smoothstep(0.0, 0.16, _flash))
+		var tint := WET if last_power == 1 else Color("b764ff")
+		_rings.albedo_color = CORAL.lerp(tint, smoothstep(0.0, 0.16, _flash))
 
 
 func _paint(color: Color) -> StandardMaterial3D:
