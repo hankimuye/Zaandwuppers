@@ -2,9 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04I.2 · The Zaandskipper’s sandstorm**
+**Current step · ZA-04J · Sandball interception**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
+
+**Shoot a sandball out of the air.** Open [zaandkieper_trial.tscn](project/zaandkieper_trial.tscn) and press **F6**. Stay at the starting position. Follow the sandball with the crosshair as it rises above the pink shell. Fire the pistol near the top of the arc. Look for a blue ring, falling clumps of wet sand and **Sandball stopped!** Check that the shield and drowsiness meters hold steady.
+
+Guns **1, 2, 3 and 5** can intercept. One jet is enough. The shot still costs water and the jet ends at the ball. The thrower stays dry unless another jet reaches it. Both barrels can stop the same ball for the normal three-unit cost. Water bombs and rockets keep their splash rules. Dodge a Korrel’s loose sand or shoot the Zaandskipper’s glowing base to interrupt a storm. The 0.25 m target radius is provisional.
 
 **Try the Zaandskipper.** Open [zaandskipper_trial.tscn](project/zaandskipper_trial.tscn) and press **F6**. Watch for raised arms and an orange circle at your feet. Run sideways with **Shift + D** and turn to watch the storm rise where you stood. On the next warning, aim at the bright spiral below the arms and fire once. The HUD confirms the interruption. Eight direct pistol hits to the base put the guard to sleep, leaving four water units.
 
@@ -121,6 +125,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Interception](tests/interception.gd) | 9 | Three throws, cost, target behind the ball, pause, fading splash, miss, repeat and intact shield |
+| [Jet targets](tests/jet_targets.gd) | 11 | Reach, blaster, rotary, both barrels, launcher exclusion, cover at two distances, cancelled throw and late shot |
 | [Zaandskipper](tests/zaandskipper.gd) | 18 | Fixed warning, pause, timing, dodge, shield, body and base hits, last-tick interruption, sleep, score and retry |
 | [Sandstorm](tests/sandstorm.gd) | 7 | Boundary, safe return, jump, upper gallery, covered and exposed sides of a wall |
 | [Zaandkieper](tests/zaandkieper.gd) | 16 | Single guard, warning and release cadence, pause, dodge, shield, hit zones, soaking, score, retry and line of sight |
@@ -144,6 +150,10 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
 The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. An earlier ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. For ZA-04F.1 an input-only run at 60 fps used four jets to soak both guards and eight to sweep the wall in both directions. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**ZA-04J · Linux courtyard run.** At 30 fps the first shot missed and the sandball raised drowsiness to 25%. One starter jet stopped the second throw. After collecting the double barrel and turquoise shell, the player stopped the third ball for three water units. Drowsiness stayed at 25% and the shield kept its pearl. Two double-barrel shots put the guard to sleep, leaving one unit.
+
+**ZA-04J · Manual Mac mini M1 check pending.** Try the opening interception. Check whether the crosshair feels accurate on a rising ball, the blue burst is easy to distinguish from orange sand and the double barrel makes a close save easier.
 
 **ZA-04I.2 · Linux courtyard run.** A 30 fps input-only run cleared the first ring. The second storm raised drowsiness to 35%. The turquoise shell absorbed the third, leaving drowsiness at 35%. A pistol jet to the base stopped the fourth storm. Seven more jets put the guard to sleep and the kill counted once.
 
@@ -182,6 +192,8 @@ The practice and movement checks run with the encounter disabled. The encounter 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/interception.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/jet_targets.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/zaandskipper.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/sandstorm.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/zaandkieper.gd"
@@ -207,7 +219,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-04J.** Try intercepting an airborne sandball with water before combining opponents in ZA-04K. Revisit weapon balance as tougher opponents become playable.
+**Proposed next · ZA-04K.** Try one Korrel alongside one Zaandkieper in a separate courtyard encounter. Revisit weapon balance as tougher opponents become playable.
 
 ### Source of the movement rules
 

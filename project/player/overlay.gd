@@ -94,6 +94,14 @@ func soak_feedback(heads: int, bodies: int, asleep: int, multiplier: int,
 	_hit_tint = ACCENT if heads > 0 or base_hit else Color("72edff")
 
 
+func interception(asleep: int, hit_guard: bool) -> void:
+	var note := "Sandball stopped!"
+	if hit_guard:
+		note += "    ·    " + guard_name + (" soaked!" if asleep > 0 else " dampened")
+	feedback(note)
+	_hit_tint = Color("72edff")
+
+
 func splash_feedback(wet: int, asleep: int, disc_power: int) -> void:
 	if wet > 0:
 		var note := guard_name + " dampened"

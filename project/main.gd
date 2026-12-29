@@ -8,6 +8,7 @@ const Barrel := preload("res://levels/refill.gd")
 const Encounter := preload("res://campaign/encounter.tscn")
 const Objective := preload("res://campaign/courtyard_objective.gd")
 const Guard := preload("res://campaign/sand_guard.gd")
+const Sandball := preload("res://campaign/sandball.gd")
 const SELECT := {
 	&"weapon_1": Pistol.STARTER, &"weapon_2": Pistol.BLASTER,
 	&"weapon_3": Pistol.TWIN, &"weapon_4": Pistol.LAUNCHER,
@@ -374,6 +375,7 @@ func _splash(projectile: Projectile) -> void:
 
 func _fire_streams(shot: Dictionary) -> void:
 	var hits := {}
+	var balls := {}
 	var bases := {}
 	var heads := 0
 	var bodies := 0
@@ -395,10 +397,17 @@ func _fire_streams(shot: Dictionary) -> void:
 			else:
 				bodies += 1
 			hit = hit.get_parent()
+		elif hit is Area3D and hit.get_parent() is Sandball:
+			balls[hit.get_parent()] = true
+			continue
 		elif hit == null or not hit.is_in_group(&"practice_target"):
 			continue
 		hits[hit] = hits.get(hit, 0) + strength
 	# Resolve both paths before disabling any target's collision.
+	var stopped := false
+	for ball: Sandball in balls:
+		if ball.intercept(eyes.global_position):
+			stopped = true
 	var asleep := 0
 	var interrupted := false
 	var feedback := "Miss"
@@ -412,7 +421,9 @@ func _fire_streams(shot: Dictionary) -> void:
 		else:
 			hit.splash(power)
 			feedback = "Hit!   Soak %d" % power if power > 1 else "Hit!"
-	if heads + bodies > 0 or not bases.is_empty():
+	if stopped:
+		overlay.interception(asleep, heads + bodies > 0 or not bases.is_empty())
+	elif heads + bodies > 0 or not bases.is_empty():
 		overlay.soak_feedback(heads, bodies, asleep, Guard.Zones.WEAK_MULTIPLIER,
 				not bases.is_empty(), interrupted)
 	else:

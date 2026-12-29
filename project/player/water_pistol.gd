@@ -32,6 +32,8 @@ const DIP_SECONDS := 0.22
 const EYE := Vector3(0, 1.61, 0)
 const MUZZLE := Vector3(0.19, -0.14, -0.58)
 const SOLIDS := 1 | 2 | 4  # Architecture, practice targets, actors.
+const JET_TARGET := 16
+const JET_MASK := SOLIDS | JET_TARGET
 
 var water := CAPACITY
 var pack := 0
@@ -70,8 +72,8 @@ func _new_action(round_id: int, life_id: int, sequence: int) -> bool:
 	return true
 
 
-func _ray(start: Vector3, end: Vector3) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(start, end, SOLIDS, [_actor.get_rid()])
+func _ray(start: Vector3, end: Vector3, mask := SOLIDS) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(start, end, mask, [_actor.get_rid()])
 	query.collide_with_areas = true
 	query.hit_from_inside = true
 	return _actor.get_world_3d().direct_space_state.intersect_ray(query)
@@ -168,7 +170,7 @@ func _impact(hit: Dictionary, fallback: Vector3) -> Dictionary:
 
 func _stream(eye: Vector3, aim: Basis, reach: float, side: int) -> Dictionary:
 	var muzzle := eye + aim * (MUZZLE + Vector3.RIGHT * (HALF_GAP * side))
-	var blocked := _ray(eye, muzzle)
+	var blocked := _ray(eye, muzzle, JET_MASK)
 	if not blocked.is_empty():
 		return _impact(blocked, muzzle)
 
@@ -177,15 +179,15 @@ func _stream(eye: Vector3, aim: Basis, reach: float, side: int) -> Dictionary:
 	for angle in FAN_ANGLES if side != 0 else [0.0]:
 		var direction := -aim.z.rotated(aim.y, -side * deg_to_rad(angle))
 		var limit := eye + direction * reach
-		var sight := _ray(eye, limit)
+		var sight := _ray(eye, limit, JET_MASK)
 		var point: Vector3 = sight.get("position", limit)
 		if not sight.is_empty():
 			# Cross the sighted surface by 2 mm for Jolt endpoint contacts.
 			point += muzzle.direction_to(point) * 0.002
-		var hit := _ray(muzzle, point)
+		var hit := _ray(muzzle, point, JET_MASK)
 		if outer.is_empty():
 			outer = _impact(hit, point)
-		if not hit.is_empty() and hit.collider.collision_layer & (2 | 4):
+		if not hit.is_empty() and hit.collider.collision_layer & (2 | 4 | JET_TARGET):
 			return _impact(hit, point)
 	return outer
 
