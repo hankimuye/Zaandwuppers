@@ -1,51 +1,68 @@
 extends StaticBody3D
-## The cylinder ends at the waterline. Only the wooden lip extends above it.
-const RADIUS := 0.64
-const INNER_RADIUS := 0.56
-const WATER_Y := 1.06
-const RIM_Y := 1.12
+## One reserve per placed vat. The renewable practice barrel stays at full height.
+@export_enum("Renewable:0", "Small:3", "Medium:6", "Large:12") var capacity := 0
+
+# Radius and full water height in metres. All collision shapes use these dimensions.
+const SIZE := {0: Vector2(0.64, 1.06), 3: Vector2(0.43, 0.76),
+		6: Vector2(0.55, 0.93), 12: Vector2(0.72, 1.19)}
+const DROP := 0.09
+const DEPTH := 0.06  # Keep the submerged nozzle above the wooden bottom.
 const STAVES := 20
 const INK := Color("183541")
 const GOLD := Color("e49d38")
 const WOOD := [Color("c27740"), Color("d98c4b"), Color("b76b37"), Color("d47c3d")]
+
+var remaining := -1
+var water_y: float
+var _opening: float
+var _body: CollisionShape3D
+var _water: MeshInstance3D
 var _ripple: MeshInstance3D
+var _counter: Label3D
 
 
 func _ready() -> void:
 	collision_layer = 1
+	var radius: float = SIZE[capacity].x
+	water_y = SIZE[capacity].y
+	remaining = capacity if capacity > 0 else -1
+	_opening = radius * 0.875
+	var rim := water_y + 0.06
+	var base := water_y - DROP - DEPTH
 	var body := CylinderShape3D.new()
-	body.radius = RADIUS
-	body.height = WATER_Y
-	_shape(body, Transform3D(Basis.IDENTITY, Vector3.UP * WATER_Y / 2))
+	body.radius = radius
+	body.height = water_y
+	_body = _shape(body, Transform3D(Basis.IDENTITY, Vector3.UP * water_y / 2))
 	var lip := BoxShape3D.new()
-	lip.size = Vector3(2 * RADIUS * tan(PI / STAVES), RIM_Y - WATER_Y, RADIUS - INNER_RADIUS)
+	lip.size = Vector3(2 * radius * tan(PI / STAVES), rim - base, radius - _opening)
 	for i in STAVES:
 		var turn := Basis(Vector3.UP, i * TAU / STAVES)
-		var center := Vector3(0, (RIM_Y + WATER_Y) / 2, (RADIUS + INNER_RADIUS) / 2)
+		var center := Vector3(0, (rim + base) / 2, (radius + _opening) / 2)
 		_shape(lip, Transform3D(turn, turn * center))
 
-	# Faceted wooden staves widen around the belly. Keep the rim open.
 	var timber := ImmediateMesh.new()
 	var grain := StandardMaterial3D.new()
 	grain.vertex_color_use_as_albedo = true
 	timber.surface_begin(Mesh.PRIMITIVE_TRIANGLES, grain)
-	_band(timber, 0.0, 0.59, 0.56, RADIUS)
-	_band(timber, 0.56, RADIUS, RIM_Y, 0.615)
-	_band(timber, RIM_Y, 0.615, RIM_Y, INNER_RADIUS)
-	_band(timber, RIM_Y, INNER_RADIUS, WATER_Y - 0.01, INNER_RADIUS)
+	_band(timber, 0.0, radius * 0.92, rim * 0.5, radius)
+	_band(timber, rim * 0.5, radius, rim, radius * 0.96)
+	_band(timber, rim, radius * 0.96, rim, _opening)
+	_band(timber, rim, _opening, base - 0.01, _opening)
 	timber.surface_end()
 	_visual(timber, Vector3.ZERO)
-	for y in [0.14, 0.97]:
-		var radius := 0.626 if y < 0.5 else RADIUS
-		_disk(Vector3.UP * y, radius, 0.105, INK)
-		_disk(Vector3.UP * y, radius + 0.002, 0.017, GOLD)
-
-	_disk(Vector3.UP * (WATER_Y - 0.01), INNER_RADIUS + 0.012, 0.02, Color("138cd3"))
-	for p in [Vector2(-0.25, -0.21), Vector2(-0.12, -0.27), Vector2(0.31, 0.13)]:
-		var glint := _disk(Vector3(p.x, WATER_Y + 0.001, p.y), 0.065, 0.001, Color("9ae7fb"))
+	for y in [rim * 0.125, rim * 0.865]:
+		var hoop := radius * (0.975 if y < rim * 0.5 else 1.0)
+		_disk(Vector3.UP * y, hoop, rim * 0.094, INK, false)
+		_disk(Vector3.UP * y, hoop + 0.002, 0.017, GOLD, false)
+	_disk(Vector3.UP * (base - 0.01), _opening + 0.01, 0.02, Color("81472d"))
+	_water = _disk(Vector3.UP * (water_y - 0.01), _opening + 0.01, 0.02, Color("138cd3"))
+	for p in [Vector2(-0.45, -0.38), Vector2(-0.21, -0.48), Vector2(0.55, 0.23)]:
+		var at := Vector3(p.x * _opening, water_y + 0.001, p.y * _opening)
+		var glint := _disk(at, radius * 0.1, 0.001, Color("9ae7fb"))
 		glint.scale.z = 0.22
 		glint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_badge()
+		glint.reparent(_water)
+	_badge(radius, rim * 0.5)
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.084
 	ring.outer_radius = 0.095
@@ -54,14 +71,38 @@ func _ready() -> void:
 	ring.material = foam
 	_ripple = _visual(ring, Vector3.ZERO)
 	_ripple.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_ripple.visible = false
+	_ripple.hide()
+
+
+func take_water(requested: int) -> int:
+	if requested <= 0 or remaining == 0:
+		return 0
+	if capacity == 0:
+		return requested
+	var amount := mini(requested, remaining)
+	remaining -= amount
+	_counter.text = str(remaining)
+	water_y = SIZE[capacity].y - DROP * (1.0 - float(remaining) / capacity)
+	if remaining == 0:
+		water_y -= DEPTH
+		_water.hide()
+		_counter.modulate = Color("ffb483")
+	_water.position.y = water_y - 0.01
+	_body.shape.height = water_y
+	_body.position.y = water_y * 0.5
+	return amount
+
+
+func contains_tip(world_point: Vector3) -> bool:
+	var p := to_local(world_point)
+	return remaining != 0 and p.y < water_y and p.y > 0.0 and Vector2(p.x, p.z).length() < _opening - 0.1
 
 
 func show_contact(submerged: bool, tip: Vector3) -> void:
-	_ripple.visible = submerged
-	if submerged:
+	_ripple.visible = submerged and remaining != 0
+	if _ripple.visible:
 		_ripple.position = to_local(tip)
-		_ripple.position.y = WATER_Y + 0.003
+		_ripple.position.y = water_y + 0.003
 
 
 func _band(mesh: ImmediateMesh, y0: float, r0: float, y1: float, r1: float) -> void:
@@ -79,9 +120,10 @@ func _band(mesh: ImmediateMesh, y0: float, r0: float, y1: float, r1: float) -> v
 			mesh.surface_add_vertex(v)
 
 
-func _badge() -> void:
-	_disk(Vector3(0, 0.56, 0.635), 0.267, 0.04, GOLD).rotation.x = PI / 2
-	_disk(Vector3(0, 0.56, 0.654), 0.24, 0.024, INK).rotation.x = PI / 2
+func _badge(radius: float, y: float) -> void:
+	var size := radius * 0.45
+	_disk(Vector3(0, y, radius - 0.005), size, 0.04, GOLD).rotation.x = PI / 2
+	_disk(Vector3(0, y, radius + 0.014), size * 0.91, 0.024, INK).rotation.x = PI / 2
 	var drop := ImmediateMesh.new()
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color("4de6ff")
@@ -92,19 +134,36 @@ func _badge() -> void:
 		for angle in [deg_to_rad(degrees), deg_to_rad(degrees - 10)]:
 			drop.surface_add_vertex(Vector3(cos(angle), sin(angle), 0) * 0.119 + Vector3.DOWN * 0.04)
 	drop.surface_end()
-	_visual(drop, Vector3(0, 0.56, 0.669))
+	var icon := _visual(drop, Vector3(0, y, radius + 0.029))
+	if capacity == 0:
+		return
+	icon.scale *= size * 1.52
+	icon.position.y += size * 0.49
+	_counter = Label3D.new()
+	_counter.position = Vector3(0, y - 0.19 * size, radius + 0.031)
+	_counter.text = str(remaining)
+	_counter.font_size = 100
+	_counter.pixel_size = size * 0.0108
+	_counter.outline_size = 3
+	_counter.outline_modulate = Color.WHITE
+	_counter.double_sided = false
+	add_child(_counter)
 
 
-func _shape(shape: Shape3D, pose: Transform3D) -> void:
+func _shape(shape: Shape3D, pose: Transform3D) -> CollisionShape3D:
 	var collider := CollisionShape3D.new()
 	collider.shape = shape
 	collider.transform = pose
 	add_child(collider)
+	return collider
 
 
-func _disk(at: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+func _disk(at: Vector3, radius: float, height: float, color: Color,
+		capped := true) -> MeshInstance3D:
 	var mesh := CylinderMesh.new()
 	mesh.radial_segments = 40
+	mesh.cap_top = capped
+	mesh.cap_bottom = capped
 	mesh.bottom_radius = radius
 	mesh.top_radius = radius
 	mesh.height = height
@@ -122,8 +181,3 @@ func _visual(mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	visual.position = at
 	add_child(visual)
 	return visual
-
-
-func contains_tip(world_point: Vector3) -> bool:
-	var p := to_local(world_point)
-	return p.y < WATER_Y and p.y > 0.0 and Vector2(p.x, p.z).length() < INNER_RADIUS - 0.1

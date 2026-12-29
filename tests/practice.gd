@@ -106,7 +106,7 @@ func _run() -> void:
 	_check(pistol.dip == 0 and pistol.water == 0, "wooden lip blocks the dip")
 
 	session.drowsiness = 38.0
-	var waterline: Vector3 = session.station.global_position + Vector3.UP * Pistol.Barrel.WATER_Y
+	var waterline: Vector3 = session.station.global_position + Vector3.UP * session.station.water_y
 	session.eyes.look_at(waterline)
 	await _ticks(3)
 	_recharge(true)
@@ -144,10 +144,10 @@ func _run() -> void:
 	session.station.position = Vector3(3.36, 0, -6.5)
 	session.player.position = Vector3(4.90, 0.01, -6.5)
 	await _ticks(3)
-	var aim := Basis.looking_at(Vector3(3.65, Pistol.Barrel.WATER_Y, -6.5) - session.eyes.global_position)
+	var aim := Basis.looking_at(Vector3(3.65, session.station.water_y, -6.5) - session.eyes.global_position)
 	probe.advance(0.25)
-	probe.update_dip(0.5, session.station, aim)
-	_check(not probe.submerged and not probe.refill(2, 3, 2, session.station, aim)
+	probe.update_dip(0.5, aim)
+	_check(not probe.submerged and probe.refill(2, 3, 2, aim) == 0
 			and probe.water == full - 1, "a barrel behind cover cannot refill")
 	print("ZA-03B practice failures: ", failures)
 	quit(0 if failures == 0 else 1)

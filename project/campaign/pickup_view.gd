@@ -1,14 +1,17 @@
 extends Node3D
-## Static, double-sided pickup art. The session owns collection and effects.
+## Static pickup art. The session owns collection and effects.
 const INK := Color("103349")
 const PEARL := Color("fff9de")
 const TRIM := Color("ffc044")
 const SHELLS := [Color("02acac"), Color("fb5240"), Color("f69a16")]
 
 
-func setup(tier: int) -> void:
+func setup(tier: int, relief: int) -> void:
 	var face := Node3D.new()
 	add_child(face)
+	if relief > 0:
+		_drink(face, relief)
+		return
 	if tier == 0:
 		_token(face)
 	else:
@@ -16,6 +19,54 @@ func setup(tier: int) -> void:
 	var back := face.duplicate() as Node3D
 	back.rotation.y = PI
 	add_child(back)
+
+
+func _drink(face: Node3D, relief: int) -> void:
+	# The can is modelled at 90 cm. Its centre stays on the pickup's bobbing pivot.
+	face.scale = Vector3.ONE * lerpf(0.58, 1.0, (relief - 20.0) / 40.0)
+	var can := Node3D.new()
+	can.rotation.x = -PI / 2
+	face.add_child(can)
+	var silver := Color("c4d7de")
+	_disc(can, Vector3.BACK * -0.405, 0.28, 0.81, Color("08cb88"))
+	_disc(can, Vector3.BACK * -0.45, 0.266, 0.05, silver)
+	_disc(can, Vector3.BACK * 0.4, 0.265, 0.05, silver)
+	_disc(can, Vector3.BACK * 0.45, 0.226, 0.003, Color("7299a9"))
+	_disc(can, Vector3.BACK * -0.37, 0.292, 0.065, PEARL)
+	_disc(can, Vector3.BACK * -0.308, 0.292, 0.02, TRIM)
+	var tab := MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.045
+	ring.outer_radius = 0.068
+	tab.mesh = ring
+	tab.position = Vector3(0, 0.458, -0.044)
+	tab.scale.z = 1.52
+	face.add_child(tab)
+
+	# A sunrise above the number marks a wake-up drink.
+	_disc(face, Vector3(0, 0.168, 0.247), 0.122, 0.03, TRIM)
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = TRIM
+	var box := BoxMesh.new()
+	box.size = Vector3(0.025, 0.067, 0.02)
+	box.material = gold
+	for i in range(-2, 3):
+		var ray := MeshInstance3D.new()
+		ray.mesh = box
+		ray.rotation.z = i * 0.67
+		ray.position = Vector3(0, 0.168, 0.271) + ray.basis.y * 0.18
+		face.add_child(ray)
+	_disc(face, Vector3(0, -0.045, 0.229), 0.238, 0.057, PEARL)
+	_disc(face, Vector3(0, -0.045, 0.285), 0.208, 0.018, INK)
+	var amount := Label3D.new()
+	amount.text = str(relief)
+	amount.font_size = 112
+	amount.pixel_size = 0.0024
+	amount.outline_size = 5
+	amount.outline_modulate = Color.WHITE
+	amount.position = Vector3(0, -0.045, 0.308)
+	amount.double_sided = false
+	face.add_child(amount)
 
 
 func _shell(face: Node3D, tier: int) -> void:

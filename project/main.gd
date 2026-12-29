@@ -25,6 +25,7 @@ const SAND_HIT := 20.0
 @onready var station: Barrel = $Practice/Refill
 @onready var targets: Node3D = $Practice/Targets
 @onready var spray: Node3D = $Spray
+var _vats: Array[Barrel] = []
 var korrel: Korrel
 var sand: Sand
 var supplies: Node3D
@@ -45,12 +46,14 @@ var _jump := false
 
 
 func _ready() -> void:
+	_vats.append(station)
 	if play_encounter:
 		var encounter := Encounter.instantiate()
 		add_child(encounter)
 		korrel = encounter.get_node("Korrel")
 		sand = encounter.get_node("Sand")
 		supplies = encounter.get_node("Supplies")
+		_vats.append_array(encounter.get_node("Vats").get_children())
 		player.set_collision_mask_value(3, true)
 	get_window().focus_exited.connect(_pause.bind(true))
 	overlay.set_water(pistol.water)
@@ -143,11 +146,23 @@ func _physics_process(delta: float) -> void:
 				drowsiness += SAND_HIT
 				overlay.feedback("Sand hit!   +%d%% drowsiness" % int(SAND_HIT))
 		overlay.encounter(shield, ceili(double_left), korrel.sleeping)
-	pistol.update_dip(delta, station, eyes.global_basis)
+	pistol.update_dip(delta, eyes.global_basis)
 	view.advance(delta, pistol.dip, pistol.tip_local)
-	station.show_contact(pistol.submerged, eyes.to_global(pistol.tip_local))
-	var nearby := player.global_position.distance_to(station.global_position) < 1.65
-	overlay.advance(delta, nearby, pistol.submerged)
+	_show_water(delta)
+
+
+func _show_water(delta: float) -> void:
+	# Proximity is only a hint. The pistol chooses the source by contact.
+	var nearby := pistol.source
+	var distance := 1.65
+	var tip := eyes.to_global(pistol.tip_local)
+	for vat in _vats:
+		vat.show_contact(pistol.submerged and vat == pistol.source, tip)
+		var gap := player.global_position.distance_to(vat.global_position)
+		if pistol.source == null and gap < distance:
+			nearby = vat
+			distance = gap
+	overlay.advance(delta, nearby != null, pistol.submerged, nearby.remaining if nearby else -1)
 
 
 func _collect(delta: float) -> void:
@@ -155,7 +170,13 @@ func _collect(delta: float) -> void:
 	for item in supplies.get_children():
 		if not item.in_reach(delta, player.global_position):
 			continue
-		if item.tier == 0:
+		if item.relief > 0:
+			if drowsiness == 0:
+				continue
+			var relief := minf(drowsiness, item.relief)
+			drowsiness -= relief
+			overlay.feedback("Drowsiness   −%d%%" % int(relief))
+		elif item.tier == 0:
 			double_left = DOUBLE_SECONDS
 			overlay.feedback("Double damage!")
 		elif item.tier > shield:
@@ -169,12 +190,17 @@ func _collect(delta: float) -> void:
 func _act(action: StringName) -> void:
 	overlay.hints = false
 	if action == &"use":
-		if pistol.refill(ROUND_ID, LIFE_ID, _sequence, station, _aim):
-			overlay.feedback("Refilled")
+		var amount := pistol.refill(ROUND_ID, LIFE_ID, _sequence, _aim)
+		if amount > 0:
+			var left := pistol.source.remaining
+			var note := "Water   +%d" % amount
+			if left >= 0:
+				note += "    ·    Vat empty" if left == 0 else "    ·    %d left" % left
+			overlay.feedback(note)
 		elif pistol.water == Pistol.CAPACITY:
 			overlay.feedback("Tank full")
 		else:
-			overlay.feedback("Dip the nozzle in the barrel first")
+			overlay.refill_hint()
 	else:
 		var shot := pistol.fire(ROUND_ID, LIFE_ID, _sequence, _aim)
 		if shot.status == "rejected":

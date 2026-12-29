@@ -2,7 +2,7 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-03C · The first Korrel**
+**Current step · ZA-04A · Water vats and recovery drinks**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
 
@@ -20,12 +20,21 @@ Walk over a floating item. Each one can be collected once per attempt. Initial v
 | Coral shell · 2 pearls | On the right near the crates | Blocks two hits |
 | Gold shell · 3 pearls | At the foot of the stairs | Blocks three hits |
 | Violet 2× token | Just right of centre | Double damage for 15 seconds of play |
+| Drink 20 | Between the start and the three vats | Removes up to 20 percentage points of drowsiness |
+| Drink 40 | On the gallery near the top of the stairs | Removes up to 40 points |
+| Drink 60 | Inside the storeroom below the gallery | Removes up to 60 points |
 
 A stronger shell replaces your remaining protection. An equal or weaker one stays where it is. The HUD shows hits remaining and the bonus countdown. Try the red practice targets before and after collecting 2×. A normal hit flashes aqua, a double hit violet. Both cost one shot. Even without a bonus, a single shot is enough for a Korrel.
 
-**To refill**, walk up to the open barrel marked with a blue drop. Aim down at the water inside. The player reaches forward and dips the nozzle. When a ripple surrounds the tip and **E   Refill water** appears, press **E** once. You can top up a partly filled pistol. Pressing early or holding the key will not refill it.
+The mint-green cans have a sun and a number on the front. A drink stays available while you are at 0% drowsiness. If you use a 40-point drink at 20%, the HUD reports a reduction of 20 points and the can is spent. Water and shield protection are unaffected.
 
-Refilling leaves drowsiness unchanged. The current barrel is renewable. [Different vat sizes and recovery packs](docs/ZA-01.md#campaign-supplies) are planned for a later round.
+### Where to refill
+
+Turn right at the start. The three numbered vats hold **3, 6 and 12 shots**. Each badge shows how many shots remain. The unnumbered barrel on the left is renewable, so you can always refill an empty pistol.
+
+Walk up, aim down at the water and wait for the nozzle to dip. A ripple and an **E** prompt show when you can refill and how much you can take. Press **E** once. The pistol takes only what fits. For example, if you have 10 of 12 shots and dip into a full six-shot vat, four shots stay in the vat. An empty vat shows a zero and a dry wooden bottom. Refilling never changes drowsiness. Restarting restores all supplies.
+
+### Controls
 
 | Action | Control |
 | --- | --- |
@@ -49,19 +58,21 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Supplies](tests/supplies.gd) | 16 | All vat and drink sizes, partial transfers, dry vats, switching sources, renewable refills, recovery limits and reset |
 | [Encounter](tests/encounter.gd) | 7 | Warning, flight, pause, drowsiness, cover, sidestep and interrupted attack |
 | [Equipment](tests/equipment.gd) | 12 | All three shells, protection, double damage, countdown, loss and fresh attempts |
 | [Practice](tests/practice.gd) | 18 | Aim, hits, misses, empty supply, focus, nozzle contact, key timing, cover, independent HUD meters and stale actions |
 | [Two local actors](tests/cover.gd) | 8 | Clear shot, duplicate after cooldown, near and downrange cover with a clear camera view, repeated in both directions |
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
-The practice and movement checks run with the encounter disabled. The encounter and equipment checks use the active opponent. The focus test emits the window signal. The two actors use local physics without networking. The courtyard was also rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+The practice and movement checks run with the encounter disabled. The encounter and equipment checks use the active opponent. The supplies checks put the Korrel to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The courtyard was also rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
 
-**Manual Mac mini M1 check pending.** Try dodging the first throw and letting one hit. Check whether the warning is readable and the time to react feels fair. Pick up a shell, watch it block a hit, then try 2× on a target. Soak the Korrel and check the sleeping pose. Restart with R, then let five hits land and retry. Check mouse capture, switching away during a throw, the dip and refill, and smooth movement on the stairs.
+**Manual Mac mini M1 check pending.** Check the three vat numbers from the start, then try topping up and emptying a vat. Try the nearby drink before and after a sand hit. Check the gallery and storeroom cans. Try dodging the first throw and letting one hit. Check whether the warning is readable and the time to react feels fair. Pick up a shell, watch it block a hit, then try 2× on a target. Soak the Korrel and check the sleeping pose. Restart with R, then let five hits land and retry. Check mouse capture, switching away during a throw, the dip and refill, and smooth movement on the stairs.
 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/supplies.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/encounter.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/equipment.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/practice.gd"
@@ -69,7 +80,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/cover.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd"
 ```
 
-[ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds). ZA-04 will turn this encounter into a short level in small rounds.
+[ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds). ZA-04B will add a level objective and a working exit.
 
 ### Source of the movement rules
 

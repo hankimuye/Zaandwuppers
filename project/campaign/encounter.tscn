@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://campaign/korrel.gd" id="1_guard"]
 [ext_resource type="Script" path="res://campaign/sand.gd" id="2_sand"]
 [ext_resource type="Script" path="res://campaign/pickup.gd" id="3_item"]
+[ext_resource type="Script" path="res://levels/refill.gd" id="4_vat"]
 
 [node name="Encounter" type="Node3D"]
 
@@ -33,3 +34,38 @@ tier = 3
 [node name="Double" type="Node3D" parent="Supplies"]
 position = Vector3(0.61, 0.74, 3.55)
 script = ExtResource("3_item")
+
+[node name="Drink20" type="Node3D" parent="Supplies"]
+position = Vector3(3.05, 0.74, 6.65)
+script = ExtResource("3_item")
+tier = 4
+
+[node name="Drink40" type="Node3D" parent="Supplies"]
+position = Vector3(-5.05, 3.74, -5.60)
+script = ExtResource("3_item")
+tier = 5
+
+[node name="Drink60" type="Node3D" parent="Supplies"]
+position = Vector3(1.9, 0.74, -7.16)
+script = ExtResource("3_item")
+tier = 6
+
+[node name="Vats" type="Node3D" parent="."]
+
+[node name="Small" type="StaticBody3D" parent="Vats"]
+position = Vector3(6.45, 0, 4.35)
+rotation_degrees = Vector3(0, -90, 0)
+script = ExtResource("4_vat")
+capacity = 3
+
+[node name="Medium" type="StaticBody3D" parent="Vats"]
+position = Vector3(6.45, 0, 6.38)
+rotation_degrees = Vector3(0, -90, 0)
+script = ExtResource("4_vat")
+capacity = 6
+
+[node name="Large" type="StaticBody3D" parent="Vats"]
+position = Vector3(6.45, 0, 8.57)
+rotation_degrees = Vector3(0, -90, 0)
+script = ExtResource("4_vat")
+capacity = 12

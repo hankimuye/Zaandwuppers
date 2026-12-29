@@ -7,6 +7,7 @@ const ACCENT := Color("ffcd69")
 const WATER := Color("38abff")
 const SLEEP := Color("c6afff")
 const TRACK := Color("456072")
+const DIP_HINT := "Dip the nozzle in the barrel first"
 
 var hints := true:
 	set(value):
@@ -19,6 +20,7 @@ var paused := false:
 		queue_redraw()
 var _remaining := CAPACITY
 var _drowsiness := 0.0
+var _reserve := -1
 var _near := false
 var _dipped := false
 var _message := ""
@@ -52,10 +54,15 @@ func feedback(message: String) -> void:
 	queue_redraw()
 
 
-func advance(delta: float, near_station: bool, dipped: bool) -> void:
-	if _near != near_station or _dipped != dipped:
+func refill_hint() -> void:
+	feedback("Empty vat" if _near and _reserve == 0 else DIP_HINT)
+
+
+func advance(delta: float, near_station: bool, dipped: bool, reserve: int) -> void:
+	if _near != near_station or _dipped != dipped or _reserve != reserve:
+		_reserve = reserve
 		_dipped = dipped
-		if dipped and _message != "Refilled":
+		if dipped and _message in [DIP_HINT, "Empty vat"]:
 			_message = ""
 		_near = near_station
 		queue_redraw()
@@ -155,7 +162,13 @@ func _draw() -> void:
 	if (hit and _message != "Korrel soaked!") or _message == "Miss":
 		_badge(_message, center.y + 44, ACCENT if hit else PAPER)
 	if _dipped:
-		_badge("E   Refill water", size.y - 105, PAPER)
+		var amount := CAPACITY - _remaining
+		if _reserve >= 0:
+			amount = mini(amount, _reserve)
+		var supply := "Unlimited" if _reserve < 0 else "%d in vat" % _reserve
+		_badge("E   Refill +%d    ·    %s" % [amount, supply], size.y - 105, PAPER)
+	elif _near and _reserve == 0 and _message.is_empty():
+		_badge("Empty vat", size.y - 105, ACCENT)
 	elif _near and _remaining < CAPACITY and _message.is_empty():
 		_badge("Aim down into the barrel", size.y - 105, PAPER)
 	elif _remaining == 0 and not _near:

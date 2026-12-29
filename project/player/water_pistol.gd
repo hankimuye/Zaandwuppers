@@ -1,6 +1,6 @@
 extends RefCounted
 ## One session-owned water supply per actor life. Queries run on physics ticks.
-## Only the session supplies the actor, active station and accepted aim.
+## The first visible water surface determines the source for this dip.
 const CAPACITY := 12
 const INTERVAL := 0.20
 const REACH := 20.0
@@ -15,6 +15,7 @@ var water := CAPACITY
 var dip := 0.0
 var tip_local := MUZZLE
 var submerged := false
+var source: Barrel
 var _actor: CharacterBody3D
 var _round: int
 var _life: int
@@ -80,40 +81,44 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 	}
 
 
-func _water_contact(barrel: Barrel, aim: Basis) -> Vector3:
-	# Only the visible water face is eligible. A ray striking a stave or lip fails.
+func _water_contact(aim: Basis) -> Dictionary:
+	if aim.z.y < 0.1 or not _valid_aim(aim):
+		return {}
 	var eye := _actor.global_position + EYE
-	var center := barrel.global_position + Vector3.UP * Barrel.WATER_Y
-	if eye.distance_to(center) > DIP_REACH + Barrel.INNER_RADIUS or aim.z.y < 0.1 or not _valid_aim(aim):
-		return Vector3.ZERO
 	var hit := _ray(eye, eye - aim.z * DIP_REACH)
-	if hit.get("collider") != barrel or hit.normal.y < 0.99:
-		return Vector3.ZERO
-	var local := barrel.to_local(hit.position)
-	if absf(local.y - Barrel.WATER_Y) > 0.005:
-		return Vector3.ZERO
-	# Keep the whole nozzle inside the opening, slightly below the waterline.
+	var barrel := hit.get("collider") as Barrel
+	if barrel == null or hit.normal.y < 0.99:
+		return {}
+	if absf(barrel.to_local(hit.position).y - barrel.water_y) > 0.005:
+		return {}
 	var tip: Vector3 = hit.position + aim.x * 0.07 + Vector3.DOWN * 0.045
-	return aim.transposed() * (tip - eye) if barrel.contains_tip(tip) else Vector3.ZERO
+	if not barrel.contains_tip(tip):
+		return {}
+	return {"source": barrel, "tip": aim.transposed() * (tip - eye)}
 
 
-func update_dip(delta: float, barrel: Barrel, aim: Basis) -> void:
-	var contact := Vector3.ZERO
+func update_dip(delta: float, aim: Basis) -> void:
+	var contact := {}
 	if water < CAPACITY and _delay <= 0.00001:
-		contact = _water_contact(barrel, aim)
-	if contact != Vector3.ZERO:
-		tip_local = contact
-	dip = move_toward(dip, 0.0 if contact == Vector3.ZERO else 1.0, delta / DIP_SECONDS)
+		contact = _water_contact(aim)
+	var next := contact.get("source") as Barrel
+	if next != null:
+		if source != next:
+			dip = 0.0
+		tip_local = contact.tip
+	source = next
+	dip = move_toward(dip, 0.0 if source == null else 1.0, delta / DIP_SECONDS)
 	submerged = dip == 1.0
 
 
-func refill(round_id: int, life_id: int, sequence: int, barrel: Barrel, aim: Basis) -> bool:
-	if not _new_action(round_id, life_id, sequence) or not submerged or water == CAPACITY:
-		return false
-	# Revalidate the actual tip and sight line on the press, including after movement.
+func refill(round_id: int, life_id: int, sequence: int, aim: Basis) -> int:
+	if not _new_action(round_id, life_id, sequence) or not submerged or source == null:
+		return 0
+	# A press cannot use the previous vat's dip to draw from a different one.
 	var tip := _actor.global_position + EYE + aim * tip_local
-	if not barrel.contains_tip(tip) or _water_contact(barrel, aim) == Vector3.ZERO:
-		return false
-	water = CAPACITY
+	if _water_contact(aim).get("source") != source or not source.contains_tip(tip):
+		return 0
+	var amount := source.take_water(CAPACITY - water)
+	water += amount
 	submerged = false
-	return true
+	return amount
