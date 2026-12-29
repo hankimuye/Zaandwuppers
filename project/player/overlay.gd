@@ -34,6 +34,7 @@ var _slot := Pistol.STARTER
 var _inventory := 1 << Pistol.STARTER
 var _strength := 0
 var _drowsiness := 0.0
+var _sleep_warning := false
 var _reserve := -1
 var _near := false
 var _dipped := false
@@ -90,8 +91,9 @@ func set_water(value: int, pack: int) -> void:
 	queue_redraw()
 
 
-func set_drowsiness(value: float) -> void:
+func set_drowsiness(value: float, warning := false) -> void:
 	_drowsiness = value
+	_sleep_warning = warning
 	queue_redraw()
 
 
@@ -410,6 +412,8 @@ func _draw() -> void:
 		_badge("Empty vat", prompt_y, ACCENT)
 	elif _near and _remaining < CAPACITY:
 		_badge("Aim down into the barrel", prompt_y, PAPER)
+	elif _sleep_warning:
+		_badge("Falling asleep!    ·    Find an energy drink", prompt_y, SLEEP)
 	elif _remaining == 0 and _pack == 0 and not _near:
 		_badge("Find the water barrel", prompt_y, ACCENT)
 	elif hints:

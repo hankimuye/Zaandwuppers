@@ -19,7 +19,8 @@ func _ready() -> void:
 	floor_snap_length = 0.2
 
 
-func simulate(move_axis: Vector2, running: bool, jump_pressed: bool, delta: float) -> void:
+func simulate(move_axis: Vector2, running: bool, jump_pressed: bool, delta: float,
+		response := 1.0) -> void:
 	var grounded := is_on_floor()
 	var direction := global_basis * Vector3(move_axis.x, 0.0, move_axis.y).limit_length()
 	var speed := RUN_SPEED if running else WALK_SPEED
@@ -28,6 +29,8 @@ func simulate(move_axis: Vector2, running: bool, jump_pressed: bool, delta: floa
 	var rate := AIR_CONTROL
 	if grounded:
 		rate = BRAKING if target.length_squared() < horizontal.length_squared() else ACCELERATION
+	if not move_axis.is_zero_approx():
+		rate *= response
 	horizontal = horizontal.move_toward(target, rate * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y

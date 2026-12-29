@@ -20,6 +20,7 @@ const SENSITIVITY := 0.002
 const PITCH_LIMIT := deg_to_rad(85.0)
 const HELD_ACTIONS := [&"move_forward", &"move_back", &"move_left", &"move_right", &"run"]
 const DOUBLE_SECONDS := 15.0
+const DROWSY_THRESHOLD := 90.0
 
 @export var play_encounter := true
 @export var guard_roster: PackedScene = preload("res://campaign/korrels.tscn")
@@ -27,6 +28,7 @@ const DOUBLE_SECONDS := 15.0
 @onready var player: Motor = $Player
 @onready var eyes: Camera3D = $Player/Eyes
 @onready var overlay: Overlay = $Canvas/Overlay
+@onready var _vision: ColorRect = $Canvas/DrowsyVision
 @onready var pistol := Pistol.new(player, ROUND_ID, LIFE_ID)
 @onready var view: Node3D = $Player/Eyes/PistolView
 @onready var station: Barrel = $Practice/Refill
@@ -50,12 +52,14 @@ var _weapon_actions := [&"fire", &"use"] + SELECT.keys()
 var _pending: StringName
 var _aim := Basis.IDENTITY
 var _sequence := 0
+var _fatigue := 0.0
+var _blur := 0.0
 # Practice starts awake. Only the game session can change drowsiness.
 var drowsiness := 0.0:
 	set(value):
 		drowsiness = clampf(value, 0.0, 100.0)
 		if is_node_ready():
-			overlay.set_drowsiness(drowsiness)
+			_sync_drowsiness()
 var paused := false
 var _held := {}
 var _jump := false
@@ -85,8 +89,27 @@ func _ready() -> void:
 	get_window().focus_exited.connect(_pause.bind(true))
 	overlay.show_weapon(pistol, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
 	overlay.set_water(pistol.water, pistol.pack)
-	overlay.set_drowsiness(drowsiness)
+	_sync_drowsiness()
 	_pause(false)
+
+
+func _sync_drowsiness() -> void:
+	var warning := play_encounter and drowsiness >= DROWSY_THRESHOLD and drowsiness < 100.0
+	_fatigue = 0.0
+	if warning:
+		_fatigue = lerpf(0.6, 1.0, inverse_lerp(DROWSY_THRESHOLD, 100.0, drowsiness))
+	else:
+		_blur = 0.0
+		_vision.hide()
+	overlay.set_drowsiness(drowsiness, warning)
+
+
+func _advance_vision(delta: float) -> void:
+	if _blur == _fatigue:
+		return
+	_blur = move_toward(_blur, _fatigue, delta * 3.0)
+	_vision.material.set_shader_parameter("severity", _blur)
+	_vision.show()
 
 
 func _exit_tree() -> void:
@@ -167,7 +190,7 @@ func _physics_process(delta: float) -> void:
 			int(_held.has(&"move_back")) - int(_held.has(&"move_forward")))
 	if _jump or not axis.is_zero_approx():
 		overlay.hints = false
-	player.simulate(axis, _held.has(&"run"), _jump, delta)
+	player.simulate(axis, _held.has(&"run"), _jump, delta, 1.0 - 0.6 * _fatigue)
 	_jump = false
 
 	pistol.advance(delta)
@@ -203,6 +226,7 @@ func _physics_process(delta: float) -> void:
 		overlay.encounter(shield, ceili(double_left))
 		overlay.show_weapon(pistol, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
 		if drowsiness < 100:
+			_advance_vision(delta)
 			_advance_goal(delta, previous)
 		else:
 			_held.clear()
@@ -223,6 +247,7 @@ func _advance_goal(delta: float, previous: Vector3) -> void:
 		overlay.feedback(message)
 	overlay.show_goal(objective.has_key)
 	if objective.complete:
+		_vision.hide()
 		_held.clear()
 		player.velocity = Vector3.ZERO
 		view.hide()
