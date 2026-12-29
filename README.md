@@ -2,9 +2,9 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · [ZA-01 · Game requirements and scope](docs/ZA-01.md)**
+**Current step · [ZA-02 · Architecture and integration design](docs/ZA-02.md)**
 
-The [campaign progression](docs/ZA-01.md#campaign-progression) records the confirmed unlock rule. [Five proposals](docs/ZA-01.md#decisions-for-approval) cover pacing, level layout and saves, retries, LAN deathmatch and player-made levels. Architecture and implementation remain pending.
+The [requirements](docs/ZA-01.md) specify four sequential worlds of five levels each. ZA-02 proposes how to share gameplay across modes and preserve progress on replay. The [implementation plan](docs/ZA-02.md#6-proposed-implementation-rounds) starts with movement in a neutral courtyard. Implementation awaits approval.
 
 ## Framework reuse assessment
 
