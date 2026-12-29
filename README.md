@@ -2,9 +2,18 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-04M · Fight around a corner**
+**Current step · ZA-04N · Equipment between levels**
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
+
+**Try two levels in a row.** Open [progression_trial.tscn](project/progression_trial.tscn) and press **F6**. In the open courtyard, pick up the rocket launcher on the left and the gold shell near the stairs. Take the key upstairs, select **6** and walk through the gate behind the starting point. The scorecard previews your gear for the second courtyard. You can advance with any score.
+
+| First scorecard | Start Courtyard Corners with |
+| --- | --- |
+| **Enter** · Take gear | All collected guns, the selected weapon, at least 6/12 water, remaining pack and shield, at most 50% drowsiness |
+| **P** · Fresh pistol | Just the pistol, 12/12 water, no pack or shield and 0% drowsiness |
+
+The key, scores and double damage reset either way. Press **R** after falling asleep or soaking a guard to retry with the equipment you brought into that level. On a scorecard, **R** replays the completed level with a fresh pistol and **Q** quits. **Enter** on the final scorecard starts a new run. The comparison is temporary. It writes no saves and unlocks no worlds.
 
 **Try the two approaches.** Open [corner_trial.tscn](project/corner_trial.tscn) and press **F6**. Start behind the wall with the blue water drop. Follow the red arrows left to face the nearby Korrel or the blue arrows right to face the Zaandkieper. Peek out slowly and watch for a wind-up. Moving farther around a corner can bring both guards into play.
 
@@ -155,6 +164,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Level progression](tests/progression.gd) | 14 | Both entry choices, score and key reset, limits, HUD and held gun, pickups, retry, replay and new run |
 | [Courtyard corners](tests/corner.gd) | 15 | Layout, protected start, independent approaches, retreat under fire, splash protection, limited refill, pistol finish and retry |
 | [Rocket and bomb jumps](tests/rocket_jump.gd) | 18 | Height, angular push, cost, pause, landing on wet cover, ceiling and courtyard boundary |
 | [Wooden crates](tests/crates.gd) | 24 | All six guns, mixed shots, cover, hidden supplies, collection, reserve limits, scoring and retry |
@@ -186,6 +196,10 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Movement](tests/courtyard.gd) | 15 | Existing movement, stairs, beam clearance, focus loss and pause |
 
 The practice and movement checks run with the encounter disabled. The encounter and equipment checks use live opponents. The supplies checks put both Korrels to sleep first. The focus test emits the window signal. The two actors use local physics without networking. The level checks use fixed starting positions for individual cases. An earlier ZA-04D.1 run used only movement, mouse and fire inputs from the start to soak both Korrels with four starter body hits, skip both weapon pickups, collect both pearls, climb the stairs, take the key and jump back into the yard to reach the exit. An earlier ZA-04E run used movement, mouse and E inputs from the start. The player collected the launcher, put both guards to sleep with one bomb, hit the practice target with a second and refilled from 4 to 12 units. An earlier ZA-04F run used movement, mouse and E inputs from the start. A five-jet sweep put both guards to sleep. Seven more jets emptied the supply at the practice disc. The medium vat gave six units and a fresh three-shot burst left three. For ZA-04F.1 an input-only run at 60 fps used four jets to soak both guards and eight to sweep the wall in both directions. The courtyard was rendered with Mesa software OpenGL. The virtual display could not change V-Sync. These checks do not measure Mac performance.
+
+**ZA-04N · Linux playthrough.** A scripted player left the first yard with an empty tank, five reserve units and three shield pearls. The next yard opened with the rocket launcher selected, six water and the same reserve and shield. A rocket from the right soaked both guards and left five water in the tank. Test wider guard spacing before changing rocket strength.
+
+**ZA-04N · Manual Mac mini M1 check pending.** Try both entries. Check the scorecard, mouse capture, weapon and bottom bar on arrival. Compare the first fight with the rocket and the pistol. After falling asleep, check that retry restores the equipment shown at entry.
 
 **ZA-04M · Linux courtyard runs.** The player fired twice from the right, retreated and refilled from 10 to 12. Four units remained in the vat. A separate test triggered the Zaandkieper, then strafed behind cover during its wind-up. Its ball hit the far face within splash range. Drowsiness stayed at zero. Two more runs started on opposite sides of the wall and reached the key and exit without firing or jumping. These were scripted input runs.
 
@@ -252,6 +266,7 @@ The practice and movement checks run with the encounter disabled. The encounter 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/progression.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/corner.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/rocket_jump.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/crates.gd"
@@ -285,7 +300,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-04N.** Decide what players take to the next level before adding saves. Use a short two-level trial to compare carrying equipment with a fresh pistol start. Keep retries and replays separate from campaign progress.
+**Proposed next · ZA-04O.** Agree on the equipment rule within a world and at its boundary. Then test the five-level order and the next gateway in memory before adding disk saves.
 
 ### Source of the movement rules
 

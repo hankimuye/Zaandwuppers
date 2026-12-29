@@ -1,5 +1,9 @@
 extends Node3D
 ## The local session applies hits. The courtyard and pistol remain mode-independent.
+signal retry_requested
+signal level_finished
+
+const Gear := preload("res://campaign/entry_gear.gd")
 const Motor := preload("res://player/motor.gd")
 const Overlay := preload("res://player/overlay.gd")
 const Pistol := preload("res://player/water_pistol.gd")
@@ -50,6 +54,7 @@ var launcher: Node3D
 var rotary: Node3D
 var rocket: Node3D
 var shield := 0
+var entry_gear: Gear
 var double_left := 0.0
 var _weapon_actions := [&"fire", &"use"] + SELECT.keys()
 var _pending: StringName
@@ -89,11 +94,29 @@ func _ready() -> void:
 		_vats.append_array(encounter.get_node("Vats").get_children())
 		player.set_collision_mask_value(3, true)
 		player.set_collision_mask_value(4, true)
+		if entry_gear:
+			_restore_gear()
 	get_window().focus_exited.connect(_pause.bind(true))
 	overlay.show_weapon(pistol, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
 	overlay.set_water(pistol.water, pistol.pack)
 	_sync_drowsiness()
 	_pause(false)
+
+
+func _restore_gear() -> void:
+	for slot in entry_gear.slots:
+		pistol.collect_weapon(slot)
+	pistol.slot = entry_gear.selected
+	pistol.water = entry_gear.water
+	pistol.pack = entry_gear.pack
+	shield = entry_gear.shield
+	drowsiness = entry_gear.drowsiness
+	for pickup in [blaster, twin, launcher, rotary, rocket]:
+		if pistol.owns(pickup.slot):
+			pickup.hide()
+	view.equip(pistol.slot)
+	view.set_fill(float(pistol.water) / Pistol.CAPACITY)
+	overlay.encounter(shield, 0)
 
 
 func _sync_drowsiness() -> void:
@@ -133,12 +156,19 @@ func _pause(value: bool) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
 
 
+func _retry() -> void:
+	if retry_requested.has_connections():
+		retry_requested.emit()
+	else:
+		get_tree().reload_current_scene()
+
+
 func _input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
 	if objective and objective.complete:
 		if event.is_action_pressed(&"retry"):
-			get_tree().reload_current_scene()
+			_retry()
 		elif event is InputEventKey and event.pressed and event.keycode == KEY_Q:
 			get_tree().quit()
 		return
@@ -152,7 +182,7 @@ func _input(event: InputEvent) -> void:
 			get_tree().quit()
 		return
 	if event.is_action_pressed(&"retry") and play_encounter and (drowsiness >= 100 or objective.results().kills > 0):
-		get_tree().reload_current_scene()
+		_retry()
 		return
 	if drowsiness >= 100:
 		return
@@ -263,6 +293,7 @@ func _advance_goal(delta: float, previous: Vector3) -> void:
 			projectile.queue_free()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		overlay.finish(objective.results(), objective.totals())
+		level_finished.emit()
 
 
 func _show_water(delta: float) -> void:

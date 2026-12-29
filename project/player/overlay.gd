@@ -47,6 +47,8 @@ var _goal := ""
 var _has_key := false
 var _results := {}
 var _totals := {}
+var trial_stage := 0
+var gear_summary := ""
 
 
 func encounter(shield: int, seconds: int) -> void:
@@ -298,7 +300,8 @@ func _objective() -> void:
 		draw_arc(icon + Vector2(5, -5), 6, 0, TAU, 24, ink, 3, true)
 		draw_line(icon, icon + Vector2(-11, 11), ink, 3, true)
 		draw_line(icon + Vector2(-9, 8), icon + Vector2(-5, 12), ink, 3, true)
-	_label(1143, 35, "GATE OPEN" if _has_key else "COURTYARD", 15, ink)
+	var stage := "LEVEL %d / 2" % trial_stage if trial_stage else "COURTYARD"
+	_label(1143, 35, "GATE OPEN" if _has_key else stage, 15, ink)
 	draw_multiline_string(ThemeDB.fallback_font, Vector2(1104, 62), _goal,
 			HORIZONTAL_ALIGNMENT_CENTER, 161, 19, 2, PAPER)
 
@@ -341,10 +344,16 @@ func _percentage(count: int, total: int) -> String:
 
 func _scorecard(center: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.48))
-	_panel(Rect2(center - Vector2(265, 201), Vector2(530, 402)))
+	var offer := not gear_summary.is_empty()
+	var extra := 164 if offer else 0
+	center.y -= extra * 0.5
+	_panel(Rect2(center - Vector2(265, 201), Vector2(530, 402 + extra)))
 	var font := ThemeDB.fallback_font
-	_line("T H E   C O U R T Y A R D", center.y - 150, 15, ACCENT)
-	_line("Level complete", center.y - 95, 40, PAPER)
+	var title := "T H E   C O U R T Y A R D"
+	if trial_stage:
+		title = "1 / 2     ·     OPEN COURTYARD" if offer else "2 / 2     ·     COURTYARD CORNERS"
+	_line(title, center.y - 150, 15, ACCENT)
+	_line("Trial complete" if trial_stage == 2 else "Level complete", center.y - 95, 40, PAPER)
 	var names := {"kills": "Kills", "secrets": "Secrets found", "treasure": "Treasure found"}
 	var y := center.y - 38
 	for category in names:
@@ -362,7 +371,25 @@ func _scorecard(center: Vector2) -> void:
 		if count > 0:
 			draw_line(start, start + Vector2.RIGHT * 424 * fraction, Color("6ce6d0"), 5)
 		y += 60
-	_line("R   Play again      ·      Q   Quit", center.y + 162, 18, PAPER)
+	if offer:
+		_next_level(center)
+	elif trial_stage == 2:
+		_line("Enter   New run      ·      R   Replay      ·      Q   Quit", center.y + 162, 17, PAPER)
+	else:
+		_line("R   Play again      ·      Q   Quit", center.y + 162, 18, PAPER)
+
+
+func _next_level(center: Vector2) -> void:
+	_line("NEXT    ·    COURTYARD CORNERS", center.y + 152, 16, PACK)
+	for i in 6:
+		var origin := center + Vector2(-212 + 72 * i, 166)
+		draw_rect(Rect2(origin, Vector2(64, 40)), WELL)
+		if i + 1 == _slot:
+			draw_rect(Rect2(origin, Vector2(64, 40)), ACCENT, false, 2)
+		WeaponIcons.draw(self, origin + Vector2(5, 5), i + 1, has_weapon(i + 1))
+	_line(gear_summary, center.y + 233, 16, PAPER)
+	_line("Enter   Take gear      ·      P   Fresh pistol", center.y + 287, 21, ACCENT)
+	_line("R   Replay      ·      Q   Quit", center.y + 328, 16, PAPER)
 
 
 func _draw() -> void:
