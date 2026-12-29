@@ -63,6 +63,7 @@ func _ready() -> void:
 		overlay.show_goal(false)
 		_vats.append_array(encounter.get_node("Vats").get_children())
 		player.set_collision_mask_value(3, true)
+		player.set_collision_mask_value(4, true)
 	get_window().focus_exited.connect(_pause.bind(true))
 	overlay.show_weapon(pistol.slot, _soak_power(Pistol.WEAPONS[pistol.slot].strength))
 	overlay.set_water(pistol.water)
@@ -285,13 +286,24 @@ func _act(action: StringName) -> void:
 func _fire_streams(shot: Dictionary) -> void:
 	view.kick()
 	var hits := {}
+	var heads := 0
+	var bodies := 0
 	for i in shot.streams.size():
 		var stream: Dictionary = shot.streams[i]
 		var effect := spray if i == 0 else second_spray
 		effect.show_shot(view.nozzle(i), stream.point, stream.normal, shot.strength)
 		var hit: Node = stream.collider
-		if hit is Korrel or (hit != null and hit.is_in_group(&"practice_target")):
-			hits[hit] = hits.get(hit, 0) + shot.strength
+		var strength: int = shot.strength
+		if hit is Korrel.Zones:
+			if hit.is_head(stream.shape):
+				strength *= Korrel.Zones.HEAD_MULTIPLIER
+				heads += 1
+			else:
+				bodies += 1
+			hit = hit.get_parent()
+		elif hit == null or not hit.is_in_group(&"practice_target"):
+			continue
+		hits[hit] = hits.get(hit, 0) + strength
 	# Resolve both paths before disabling any target's collision.
 	var asleep := 0
 	var feedback := "Miss"
@@ -301,11 +313,10 @@ func _fire_streams(shot: Dictionary) -> void:
 			hit.soak(power)
 			if hit.sleeping:
 				asleep += 1
-			else:
-				feedback = "Hit!   One more splash"
 		else:
 			hit.splash(power)
 			feedback = "Hit!   Soak %d" % power if power > 1 else "Hit!"
-	if asleep > 0:
-		feedback = "Two Korrels soaked!" if asleep == 2 else "Korrel soaked!"
-	overlay.feedback(feedback)
+	if heads + bodies > 0:
+		overlay.soak_feedback(heads, bodies, asleep, Korrel.Zones.HEAD_MULTIPLIER)
+	else:
+		overlay.feedback(feedback)

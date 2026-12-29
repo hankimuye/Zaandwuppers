@@ -137,9 +137,9 @@ func _tuft() -> void:
 		_crest.add_child(leaf)
 
 
-func pose(time: float, crouch: float, leap: float, warning: bool, holding: bool) -> void:
+func pose(time: float, pose_scale: Vector3, crouch: float, leap: float, warning: bool, holding: bool) -> void:
 	var breathe := sin(time * 5.5)
-	_body.scale = Vector3(1.0 + crouch * 0.16, 1.0 - crouch * 0.33 + breathe * 0.023, 1.0)
+	_body.scale = pose_scale
 	_arms[0].rotation.z = -0.45 - leap * 1.42 - crouch * 0.4
 	_arms[1].rotation.z = 0.46 + leap * 1.94 + crouch * 1.65
 	_arms[1].rotation.x = -0.62 * leap

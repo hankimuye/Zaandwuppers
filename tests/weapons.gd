@@ -67,10 +67,11 @@ func _run() -> void:
 	_check(pistol.slot == 1 and pistol.water == 9, "switching guns cannot bypass the firing interval")
 	await _ticks(12)
 	await _press(KEY_2)
-	session.eyes.look_at(session.korrels[0].global_position + Vector3.UP * 0.85)
+	session.eyes.look_at(session.korrels[0].global_position + Vector3.UP * 0.55)
 	await _fire()
-	_check(session.korrels[0].sleeping and session.objective.results().kills == 1 and pistol.water == 7,
-			"one unboosted blaster shot puts the Korrel to sleep")
+	_check(session.korrels[0].sleeping and session.korrels[0]._soak == 2
+			and session.objective.results().kills == 1 and pistol.water == 7,
+			"one unboosted blaster body shot puts the Korrel to sleep")
 
 	session.eyes.rotation.x = 1.0
 	for i in 4:

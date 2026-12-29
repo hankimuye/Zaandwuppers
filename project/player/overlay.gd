@@ -27,6 +27,7 @@ var _reserve := -1
 var _near := false
 var _dipped := false
 var _message := ""
+var _hit_tint := Color.TRANSPARENT
 var _timer := 0.0
 var _shield := 0
 var _double := 0
@@ -73,7 +74,19 @@ func set_drowsiness(value: float) -> void:
 	queue_redraw()
 
 
+func soak_feedback(heads: int, bodies: int, asleep: int, multiplier: int) -> void:
+	var zone := "Body hit"
+	if heads > 0:
+		zone = "Headshot!   ×%d" % multiplier if bodies == 0 else "Head + body"
+	var result := "One more splash"
+	if asleep > 0:
+		result = "Two Korrels soaked!" if asleep == 2 else "Korrel soaked!"
+	feedback(zone + "    ·    " + result)
+	_hit_tint = ACCENT if heads > 0 else Color("72edff")
+
+
 func feedback(message: String) -> void:
+	_hit_tint = Color.TRANSPARENT
 	_message = message
 	_timer = 0.38 if message.begins_with("Hit!") or message == "Miss" else 0.85
 	queue_redraw()
@@ -230,24 +243,27 @@ func _draw() -> void:
 		_line("You fell asleep", center.y - 15, 48, PAPER)
 		_line("Press R to try again", center.y + 40, 22, SLEEP)
 		return
-	var hit := _message.begins_with("Hit!") or _message == "Korrel soaked!"
+	var practice_hit := _message.begins_with("Hit!")
+	var korrel_hit := _hit_tint.a > 0.0 and not _message.is_empty()
+	var hit := practice_hit or korrel_hit
+	var tint := _hit_tint if korrel_hit else ACCENT
 	for i in 4:
 		var axis := Vector2.RIGHT.rotated(PI * (i * 0.5 + (0.25 if hit else 0.0)))
 		var a := center + axis * 7
 		var b := center + axis * (19 if hit else 13)
 		draw_line(a, b, INK, 4.0, true)
-		draw_line(a, b, ACCENT if hit else Color.WHITE, 2.0, true)
+		draw_line(a, b, tint if hit else Color.WHITE, 2.0, true)
 	draw_circle(center, 3.0, INK, true, -1, true)
 	draw_circle(center, 1.8, Color.WHITE, true, -1, true)
-	var notice := not _message.is_empty() and not hit and _message != "Miss"
+	var notice := not _message.is_empty() and not practice_hit and _message != "Miss"
 	if not _goal.is_empty():
 		_objective()
 	var hint_y := 90.0 if size.x < 1050 and not _goal.is_empty() else 24.0
 	if notice:
-		_badge(_message, hint_y, PAPER)
+		_badge(_message, hint_y, tint if korrel_hit else PAPER)
 	elif hints:
 		_badge("Left click   Fire     ·     Dip + E   Refill     ·     Esc   Controls", hint_y, PAPER)
-	if (hit and _message != "Korrel soaked!") or _message == "Miss":
+	if practice_hit or _message == "Miss":
 		_badge(_message, center.y + 44, ACCENT if hit else PAPER)
 	if _dipped:
 		var amount := CAPACITY - _remaining

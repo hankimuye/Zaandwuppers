@@ -77,7 +77,7 @@ func _run() -> void:
 	await _ticks(15)
 	session.player.position = Vector3(0, 0.01, 7.6)
 	await _ticks(4)
-	await _shoot_at(session.korrels[0], 0.8)
+	await _shoot_at(session.korrels[0], 0.55)
 	_check(session.korrels[0].sleeping and session.korrels[0]._soak == 2 and session.pistol.water == 10,
 			"one boosted splash applies two units to one Korrel")
 	await _retry()

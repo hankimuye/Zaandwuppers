@@ -1,6 +1,7 @@
 extends CharacterBody3D
 ## Each guard owns one pinch in flight. The session advances the whole fight.
 const Model := preload("res://campaign/korrel_view.gd")
+const Zones := preload("res://campaign/korrel_zones.gd")
 const Sand := preload("res://campaign/sand.gd")
 const WARNING := 0.94
 const HOP := 0.84
@@ -16,6 +17,7 @@ var winding_up := false
 var _time := 0.0
 var _soak := 0
 var _model := Model.new()
+var _zones := Zones.new()
 var _shape := CapsuleShape3D.new()
 var _collider := CollisionShape3D.new()
 
@@ -23,13 +25,14 @@ var _collider := CollisionShape3D.new()
 func _ready() -> void:
 	add_child(sand)
 	sand.top_level = true
-	collision_layer = 4
-	collision_mask = 1 | 2 | 4
+	collision_layer = 8
+	collision_mask = 1 | 2 | 4 | 8
 	_shape.radius = 0.56
 	_shape.height = 1.52
 	_collider.shape = _shape
 	_collider.position.y = 0.76
 	add_child(_collider)
+	add_child(_zones)
 	add_child(_model)
 
 
@@ -45,6 +48,7 @@ func soak(amount: int) -> void:
 	winding_up = false
 	_time = 0.0
 	collision_layer = 0
+	_zones.collision_layer = 0
 	_model.doze()
 
 
@@ -79,7 +83,9 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 	_collider.position.y = _shape.height * 0.5
 	position.y = _floor + leap * 0.91
 	var release_time := REST + WARNING + RELEASE
-	_model.pose(_time, crouch, leap, winding_up, _time >= REST and _time < release_time)
+	var pose_scale := Vector3(1.0 + crouch * 0.16, 1.0 - crouch * 0.33 + sin(_time * 5.5) * 0.023, 1.0)
+	_zones.scale = pose_scale
+	_model.pose(_time, pose_scale, crouch, leap, winding_up, _time >= REST and _time < release_time)
 	if before < release_time and _time >= release_time:
 		var hand := _model.hand.global_position
 		if _clear(global_position + Vector3.UP, hand) and _clear(hand, aim):

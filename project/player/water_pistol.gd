@@ -56,6 +56,7 @@ func _new_action(round_id: int, life_id: int, sequence: int) -> bool:
 
 func _ray(start: Vector3, end: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(start, end, SOLIDS, [_actor.get_rid()])
+	query.collide_with_areas = true
 	query.hit_from_inside = true
 	return _actor.get_world_3d().direct_space_state.intersect_ray(query)
 
@@ -109,6 +110,7 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 
 func _impact(hit: Dictionary, fallback: Vector3) -> Dictionary:
 	return {"point": hit.get("position", fallback), "collider": hit.get("collider"),
+			"shape": hit.get("shape", -1),
 			"normal": hit.get("normal", Vector3.ZERO)}
 
 

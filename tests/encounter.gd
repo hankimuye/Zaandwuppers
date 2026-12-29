@@ -77,7 +77,7 @@ func _run() -> void:
 			"a sidestep after release dodges the throw")
 
 	warned = await _until(warning)
-	session.eyes.look_at(korrel.global_position + Vector3.UP * 0.90)
+	session.eyes.look_at(korrel.global_position + Vector3.UP * 0.45)
 	var water: int = session.pistol.water
 	for shot in 2:
 		var click := InputEventMouseButton.new()

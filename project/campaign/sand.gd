@@ -34,7 +34,7 @@ func launch(origin: Vector3, target: Vector3, sender: RID) -> void:
 	_velocity = (target - origin) / transit - 0.5 * GRAVITY * transit
 	_remaining = transit + 0.9
 	_query.exclude = [sender]
-	_query.collision_mask = 1 | 2 | 4
+	_query.collision_mask = 1 | 2 | 4 | 8
 	_query.hit_from_inside = true
 	look_at(origin + _velocity, Vector3.UP)
 	reset_physics_interpolation()
