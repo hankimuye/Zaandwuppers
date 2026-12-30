@@ -434,7 +434,7 @@ func _splash(projectile: Projectile) -> void:
 	var report := Overlay.GuardHits.new()
 	var disc_power := 0
 	for guard in guards:
-		if guard.sleeping:
+		if not guard.splashable():
 			continue
 		var power := projectile.power_at(guard, guard.splash_center())
 		if power > 0:

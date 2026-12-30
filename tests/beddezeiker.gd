@@ -1,65 +1,15 @@
-extends SceneTree
+extends "guard_trial.gd"
 ## Staged contact, cover and timing checks. Continuous inputs live in beddezeiker_run.gd.
 const Trial := preload("res://beddezeiker_trial.tscn")
 const Guard := preload("res://campaign/beddezeiker.gd")
 const Phase := Guard.Phase
 const Zone := Guard.Zones.Zone
-const TICK := 1.0 / 60.0
-var checks := 0
-var failures := 0
-var game
 var actor: Guard
 
 
-func _initialize() -> void:
-	_run.call_deferred()
-
-
-func _check(ok: bool, label: String) -> void:
-	checks += 1
-	failures += int(not ok)
-	print("PASS " if ok else "FAIL ", label)
-
-
 func _start(mode := 1) -> void:
-	if game:
-		game.free()
-	game = Trial.instantiate()
-	game.difficulty = mode
-	root.add_child(game)
-	game.set_physics_process(false)
+	await _load_trial(Trial, mode)
 	actor = game.guards[0]
-	await physics_frame
-
-
-func _step(count := 1) -> void:
-	for i in count:
-		game._physics_process(TICK)
-		await physics_frame
-
-
-func _until(phase: Guard.Phase, limit: int) -> int:
-	for i in limit:
-		if actor.phase == phase:
-			return i
-		await _step()
-	return -1
-
-
-func _trace(start: Vector3, at: Vector3) -> int:
-	var ray := PhysicsRayQueryParameters3D.create(start, at, 4)
-	ray.collide_with_areas = true
-	ray.collide_with_bodies = false
-	var contact := root.world_3d.direct_space_state.intersect_ray(ray)
-	if contact.get("collider") == actor._zones:
-		return actor._zones.zone(contact.shape)
-	return -1
-
-
-func _shoot(at: Vector3) -> void:
-	game._aim = Basis.looking_at(at - game.eyes.global_position)
-	game._sequence += 1
-	game._act(&"fire")
 
 
 func _contact() -> void:

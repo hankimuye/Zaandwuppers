@@ -56,9 +56,14 @@ func splash_center() -> Vector3:
 	return _zones.to_global(Vector3.UP * 0.7)
 
 
+# Jets already trace these zones. Splash damage must respect their absence too.
+func splashable() -> bool:
+	return _zones.collision_layer != 0
+
+
 ## Returns true when a base hit interrupted a pending attack.
 func soak(amount: int, base_hit := false) -> bool:
-	if sleeping or amount <= 0:
+	if not splashable() or amount <= 0:
 		return false
 	if armoured:
 		_model.glance()

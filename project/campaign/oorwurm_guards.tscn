@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/oorwurm.gd" id="1_earwig"]
+
+[node name="Guards" type="Node3D"]
+
+[node name="Burrower" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, -3.5)
+script = ExtResource("1_earwig")

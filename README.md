@@ -2,7 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP14 · Rattleworks · Underground Labyrinth 2-2**
+**Current step · ZA-SP15 · Oorwurm in Amber Cut**
+
+Open [oorwurm_trial.tscn](project/oorwurm_trial.tscn) in Godot 4.8 and press **F6** to try the new earwig on Medium. This separate practice tunnel leaves campaign progress alone.
+
+Watch the [Oorwurm](docs/ZA-SP15.md) dive. A dark furrow runs towards the spot where you were standing. Step across it as the mound rises. The pincers snap straight ahead. Spray the face when it breaks the surface. A surviving earwig backs away, circles and digs again.
+
+Take the key below the fossil. The side passages each hold a pearl. Return through the gate behind the starting point.
+
+### Rattleworks · Underground Labyrinth 2-2
 
 Press **Enter** after Chalk Shaft in the island campaign. For a standalone Medium pistol start, open [rattleworks_trial.tscn](project/rattleworks_trial.tscn) in Godot 4.8 and press **F6**.
 
@@ -274,6 +282,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Oorwurm](tests/oorwurm.gd) | 41 | Patrol, burrowing, cover, strike timing, late dodge, water targets, follow-up and sleep |
+| [Amber Cut](tests/oorwurm_run.gd) | 3 | Pistol, walking sidestep and full scores on all three difficulties. [Results](docs/ZA-SP15.md) |
 | [Rattleworks routes](tests/rattleworks_routes.gd) | 7 | Both climbs with the pistol on all three difficulties and a complete Medium sweep. [Results](docs/ZA-SP14.md) |
 | [Rattleworks floor](tests/rattleworks_floor.gd) | 113 | Walkable area, stairways, alerts, roll lanes, refills, split drum, key, drive and exit |
 | [Beddezeiker](tests/beddezeiker.gd) | 36 | Moving hit zones, aim lock, shell, contact, cover, pause, recovery and sleep |
@@ -452,7 +462,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP15.** Test the Oorwurm in a short tunnel before building Whispering Forks. Make its approaching furrow visible in time to sidestep, then let the player soak it as it emerges. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP16.** Build Whispering Forks for Underground Labyrinth 2-3. Use shell carvings to distinguish the two main paths. Hide a third fork and give the first Oorwurm a clear bed of sand. Verify both pistol routes and the checkpoint from Rattleworks. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 
