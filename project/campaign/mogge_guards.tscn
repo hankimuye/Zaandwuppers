@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/korrel_watch.gd" id="1_watch"]
+[ext_resource type="Script" path="res://campaign/mogge.gd" id="2_mogge"]
+[ext_resource type="Script" path="res://campaign/patrolling_korrel.gd" id="3_sentry"]
+
+[node name="Guards" type="Node3D"]
+script = ExtResource("1_watch")
+
+[node name="Skimmer" type="CharacterBody3D" parent="."]
+position = Vector3(-1.4, 1.14, 0.1)
+script = ExtResource("2_mogge")
+notice_range = 13.0
+
+[node name="Needle" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(1.6, 1.14, -10.8)
+script = ExtResource("2_mogge")
+notice_range = 8.6
+partner = NodePath("../Lockwatch")
+
+[node name="Lockwatch" type="CharacterBody3D" parent="."]
+position = Vector3(-3.75, 0, -14.5)
+script = ExtResource("3_sentry")
+notice_range = 8.5
+beat = Vector2(2.15, 0)
+veteran = true

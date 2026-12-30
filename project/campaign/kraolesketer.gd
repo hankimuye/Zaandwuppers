@@ -1,4 +1,4 @@
-extends "res://campaign/sand_guard.gd"
+extends "res://campaign/flying_guard.gd"
 ## Place the guard at the centre of a clear air pocket below a lantern.
 ## The initial transform fixes the patrol plane and the first sweep.
 const Moth := preload("res://campaign/kraolesketer_view.gd")
@@ -43,9 +43,7 @@ func set_difficulty(mode: int) -> void:
 
 func _ready() -> void:
 	super()
-	_shape.radius = 0.57
-	_shape.height = _shape.radius * 2.0
-	_collider.position.y = 0
+	_flight_body(0.57, LANDING)
 	_targets.fit(_look)
 	global_position = _orbit()
 	_yaw = rotation.y
@@ -88,27 +86,8 @@ func _pose() -> void:
 	_targets.follow(_look)
 
 
-# The ordinary guard's home height is airborne here. Find the actual surface
-# below the last hit, including raised decks, before handing off to sleep.
-func soak(amount: int, base_hit := false) -> bool:
-	if sleeping:
-		return false
-	super(amount, base_hit)
-	if sleeping:
-		var ray := PhysicsRayQueryParameters3D.create(global_position,
-				global_position + Vector3.DOWN * 100.0, 1 | 2, [get_rid()])
-		var floor_hit := get_world_3d().direct_space_state.intersect_ray(ray)
-		if floor_hit.is_empty():
-			_floor = position.y
-		else:
-			_floor = position.y + floor_hit.position.y - global_position.y + LANDING
-	return false
-
-
-func advance(delta: float, player: CharacterBody3D) -> void:
-	super(delta, player)
-	if sleeping and is_equal_approx(position.y, _floor):
-		_look.landed()
+func _landed() -> void:
+	_look.landed()
 
 
 func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:

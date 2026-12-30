@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP19.2 · Flanking at Sun Gate**
+**Current step · ZA-SP20 · Mogge at Reed Quay**
+
+Open [mogge_trial.tscn](project/mogge_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight. Step sideways when the Mogge raises its wings and its eyes flash gold. Aim between the eyes as it kicks back. At the lock, watch the copper-crested Korrel after the first dodge. Either guard can bring the other into the fight.
+
+[Reed Quay](docs/ZA-SP20.md) is a small trial for the Sunken World. Campaign saves and the temporary 3-1 encounter are unchanged.
+
+### Flanking at Sun Gate
 
 Fire at the nearer Korrel, dodge its throw, then watch the other guard's hand before stopping. At the west market the second Korrel can change sides depending on where you stand between the counters. [Flanking rules and pistol results](docs/ZA-SP19.2.md).
 
@@ -318,6 +324,9 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Mogge](tests/mogge.gd) | 34 | Moving targets, recoil, warning, lock, cover, pause, shield, follow-up, soaking and landing |
+| [Lock patrol](tests/mogge_pair.gd) | 16 | Local calls, blocked sight, rapid headshots, crossing angles and three responses to a mixed attack |
+| [Reed Quay](tests/mogge_run.gd) | 4 | Pistol sweeps on all three difficulties and a Medium key-only run. [Results](docs/ZA-SP20.md) |
 | [Reinforcements](tests/reinforcements.gd) | 13 | Approach, return, mixed calls, pause, armour, distance, cover, height, sleep and no relay |
 | [Market flanks](tests/flank_posts.gd) | 24 | Two angles, blocked approaches, screened firing positions, timing, pause and return |
 | [Sun Gate pair](tests/sun_gate_pair.gd) | 3 | One dodge, a reversal and rapid headshots. [Combat results](docs/ZA-SP19.2.md) |
@@ -509,7 +518,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP20.** Prototype the Mogge in a small reed-lined encounter before building 3-1, Reed Locks. Give it a low, darting approach and a visible pause before the nip. Test the pistol counter on all three difficulties with the sound off. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP21.** Build Reed Locks, the first full-size Sunken World level. Give the player two routes across the dry gates, a maintenance walk to discover and an open bend for the mixed patrol. Verify both pistol routes and the third hall checkpoint. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 
