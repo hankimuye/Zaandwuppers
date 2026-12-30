@@ -2,7 +2,7 @@
 
 **31 December 2026 · Production proposal**
 
-Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. [Three bridges](ZA-SP03.md) connect the island to the unscored practice courtyard. The original 21-stage plan includes the island and twenty realm levels. Whether the island earns a separate scorecard remains open. All ten levels in the Sand Kingdom and Underground Labyrinth are playable at full scale. The Sunken World opens with [Reed Locks](ZA-SP21.md). The other nine realm slots still use temporary encounters to exercise progression. [Bucket Lane](ZA-SP04.md) remains a separate Drulepuul test.
+Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. [Three bridges](ZA-SP03.md) connect the island to the unscored practice courtyard. The original 21-stage plan includes the island and twenty realm levels. Whether the island earns a separate scorecard remains open. All ten levels in the Sand Kingdom and Underground Labyrinth are playable at full scale. The Sunken World opens with [Reed Locks](ZA-SP21.md) and [Shell Breakwater](ZA-SP23.md). The other eight realm slots still use temporary encounters to exercise progression. [Bucket Lane](ZA-SP04.md) remains a separate Drulepuul test.
 
 ## How large is a level?
 
@@ -10,9 +10,9 @@ Apply the [scale study](ZA-SP01.md) to **each** scored level, including the fina
 
 Spend the space on route choices. Show a landmark early, let the player approach it from two directions and open a shorter way back. Give each district a fight, discovery or navigation decision. Record first-clear and treasure-hunt times separately. Cut empty stretches even when that means redesigning a district to meet the target.
 
-[Reinforcements](ZA-SP19.1.md) apply across the eleven full-size levels. A nearby Korrel can run towards a fight and a Drulepuul can join from its charging lane. Sun Gate, Ommelebommele Stien and Reed Locks also have tougher copper-crested Korrels. Six Mogge–Korrel patrols defend Reed Locks. Preserve sight of the approaching helper and a way to disengage when placing future pairs.
+[Reinforcements](ZA-SP19.1.md) apply across the twelve full-size levels. A nearby Korrel can run towards a fight and a Drulepuul can join from its charging lane. Sun Gate, Ommelebommele Stien, Reed Locks and Shell Breakwater also have tougher copper-crested Korrels. Six Mogge–Korrel patrols defend Reed Locks. Two more patrols and four shell bearer pairs defend Shell Breakwater. Preserve sight of the approaching helper and a way to disengage when placing future pairs.
 
-[Coordinated flanking](ZA-SP19.2.md) is active for two Sun Gate pairs. Test each new firing position from both sides of cover before using it elsewhere. Preserve a way to dodge the follow-up, even with the starter pistol.
+[Coordinated flanking](ZA-SP19.2.md) is active for two pairs at Sun Gate and two at Shell Breakwater. Test each new firing position from both sides of cover before using it elsewhere. Preserve a way to dodge the follow-up, even with the starter pistol.
 
 ## Proposed route
 
@@ -37,7 +37,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 | 2-5 · [Ommelebommele Stien](ZA-SP19.md) | Follow the rails to the stone, climb the copper stairs or take the turquoise cut. Collect the key and descend through the rock as the surf rises. | Follow the second scallop to the hidden cradle. |
 | **3 · Sunken World** | | |
 | 3-1 · [Reed Locks](ZA-SP21.md) | Dodge the first **[Mogge](ZA-SP20.md)**. Cross the high walk or follow the reed beds. Lift the fish gate with the key. | Follow the maintenance pier to the winch hut. |
-| 3-2 · Shell Breakwater | Double back around a buttress to flank the shield of an **[Inkeldekinkeldekoria](ZA-SP22.md)**. | Search a hollow shell. |
+| 3-2 · [Shell Breakwater](ZA-SP23.md) | Climb the sea wall or flank the **[Inkeldekinkeldekoria](ZA-SP22.md)** between staggered piers. Lower the bridge with the key. | Search the hollow shell below the parapet. |
 | 3-3 · Bell Foundry | Circle the casting pits. Step out of an **Ouwe logger** slam and fire during recovery. | Climb inside the great bell. |
 | 3-4 · Funnel Court | Cross the drained basin. Interrupt a **Zaandskipper** by soaking its base before the storm forms. | Slip through a drain to a waterpack. |
 | 3-5 · Crown Reef | Ascend the reef terraces. Trade a storm-prone upper path for a tight shell-guarded passage. | Look back beneath the crown arch. |
@@ -51,7 +51,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 ## Production order and acceptance
 
 1. **Prove the scale.** Start with the standalone Sun Gate layout. [Both combat approaches, refills and the return loop](ZA-SP02.md) passed on Linux. Use the first Mac mini M1 playtest to review pacing and frame times.
-2. **Connect the opening.** The island, courtyard and five Sand Kingdom prototypes now connect. The fifth exit opens the second hall and Chalk Shaft. From Chalk Shaft, continue through Rattleworks, Whispering Forks and Lantern Vault to the Ommelebommele Stien. Its exit opens the third hall and Reed Locks. The next temporary encounter is 3-2. The [Drum House](ZA-SP13.md), [Amber Cut](ZA-SP15.md), [Lamp Gallery](ZA-SP17.md), [Reed Quay](ZA-SP20.md) and [Shell Jetty](ZA-SP22.md) remain available for separate practice. Keep each bridge checkpoint separate from the original trial. Revisit the save revision as production maps replace placeholders. Test retry, resume, replay isolation and recovery after a failed write.
+2. **Connect the opening.** The island, courtyard and five Sand Kingdom prototypes now connect. The fifth exit opens the second hall and Chalk Shaft. From Chalk Shaft, continue through Rattleworks, Whispering Forks and Lantern Vault to the Ommelebommele Stien. Its exit opens the third hall and Reed Locks. Reed Locks leads to Shell Breakwater. The next temporary encounter is 3-3. The [Drum House](ZA-SP13.md), [Amber Cut](ZA-SP15.md), [Lamp Gallery](ZA-SP17.md), [Reed Quay](ZA-SP20.md) and [Shell Jetty](ZA-SP22.md) remain available for separate practice. Keep each bridge checkpoint separate from the original trial. Revisit the save revision as production maps replace placeholders. Test retry, resume, replay isolation and recovery after a failed write.
 3. **Finish one world at a time.** Build and test each new opponent separately, then integrate it at the listed debut. Keep warnings readable with sound off. Count sleeping creatures once. A butterfly can dry a damp ally but cannot wake one. Check the fifth exit and next gateway after each world.
 4. **Accept each level.** Start with just the pistol, then try carried gear. Keep a renewable refill reachable when vats run dry. Require no special jump, upgrade or perfect score. Check every optional route, all three score percentages and the objective-only finish. Keep shared geometry independent of solo placements for later arena use.
 5. **Finish the game.** Complete all 13 enemy types and Klaas Vaak, all six weapons, supplies, animation, effects, sound, menus, controls and ending. Play from a new game through final results and reload the completed campaign. Record focused Linux automation separately from manual Mac mini M1 checks of clarity, input, audio, performance and playability.

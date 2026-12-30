@@ -1,0 +1,432 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/korrel_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://campaign/patrolling_korrel.gd" id="p"]
+[ext_resource type="Script" path="res://campaign/mogge.gd" id="f"]
+[ext_resource type="Script" path="res://campaign/drulepuul.gd" id="d"]
+[ext_resource type="Script" path="res://campaign/kiln_keeper.gd" id="h"]
+[ext_resource type="Script" path="res://campaign/zaandwupper.gd" id="j"]
+[ext_resource type="Script" path="res://campaign/druul_apien.gd" id="a"]
+[ext_resource type="Script" path="res://campaign/beddezeiker.gd" id="b"]
+[ext_resource type="Script" path="res://campaign/inkel.gd" id="i"]
+
+[node name="Guards" type="Node3D"]
+script = ExtResource("watch")
+recovery_scale = 0.72
+
+[node name="Cockle" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(-46, 0, 43)
+script = ExtResource("i")
+notice_range = 10
+beat = Vector2(1.25, 0)
+partner = NodePath("../Gaff")
+
+[node name="Gaff" type="CharacterBody3D" parent="."]
+position = Vector3(-42.5, 0, 46)
+script = ExtResource("p")
+notice_range = 8
+beat = Vector2(0, 1.3)
+veteran = true
+
+[node name="Mend" type="CharacterBody3D" parent="."]
+position = Vector3(-49, 0, 33)
+script = ExtResource("p")
+notice_range = 9
+beat = Vector2(1.25, 0)
+veteran = true
+flank_posts = PackedVector2Array(-53, 35, -51, 32)
+squad = &"Dock"
+
+[node name="Creel" type="CharacterBody3D" parent="."]
+position = Vector3(-44, 0, 31)
+script = ExtResource("p")
+notice_range = 9
+beat = Vector2(0, 1.8)
+veteran = true
+flank_posts = PackedVector2Array(-42, 36, -41.7, 33)
+squad = &"Dock"
+
+[node name="Knot" type="CharacterBody3D" parent="."]
+position = Vector3(-57, 0, 37)
+script = ExtResource("d")
+notice_range = 7
+
+[node name="Fuse" type="CharacterBody3D" parent="."]
+position = Vector3(-15, 0, 46)
+script = ExtResource("h")
+notice_range = 17
+sidestep = Vector2(0, 1.3)
+
+[node name="Jetty" type="CharacterBody3D" parent="."]
+position = Vector3(-19, 0, 49)
+script = ExtResource("p")
+notice_range = 13
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Luff" type="CharacterBody3D" parent="."]
+position = Vector3(-51, 6, 12)
+script = ExtResource("p")
+notice_range = 10
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Stern" type="CharacterBody3D" parent="."]
+position = Vector3(-54, 6, 3)
+script = ExtResource("d")
+notice_range = 7
+
+[node name="Rope" type="CharacterBody3D" parent="."]
+position = Vector3(-47, 6, 0)
+script = ExtResource("j")
+notice_range = 9
+beat = Vector2(1.25, 0)
+
+[node name="Hood" type="CharacterBody3D" parent="."]
+position = Vector3(-50, 12, -22)
+script = ExtResource("h")
+notice_range = 11
+sidestep = Vector2(1.25, 0)
+
+[node name="Spiral" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(-50, 12, -32)
+script = ExtResource("i")
+notice_range = 10
+beat = Vector2(1.25, 0)
+partner = NodePath("../Lure")
+
+[node name="Lure" type="CharacterBody3D" parent="."]
+position = Vector3(-46, 12, -35)
+script = ExtResource("p")
+notice_range = 9
+beat = Vector2(0, 1.45)
+veteran = true
+
+[node name="Wind" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(-53, 13.14, -50)
+script = ExtResource("f")
+notice_range = 8
+partner = NodePath("../Vane")
+
+[node name="Vane" type="CharacterBody3D" parent="."]
+position = Vector3(-48, 12, -53)
+script = ExtResource("p")
+notice_range = 8
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Crimp" type="CharacterBody3D" parent="."]
+position = Vector3(-35, 12, -40)
+script = ExtResource("b")
+notice_range = 11
+beat = Vector2(0, 1.3)
+
+[node name="Fife" type="CharacterBody3D" parent="."]
+position = Vector3(-25, 12, -41)
+script = ExtResource("p")
+notice_range = 15
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Drum" type="CharacterBody3D" parent="."]
+position = Vector3(-20, 12, -48)
+script = ExtResource("j")
+notice_range = 9
+beat = Vector2(1.25, 0)
+
+[node name="Shanty" type="CharacterBody3D" parent="."]
+position = Vector3(-10, 12, -52)
+script = ExtResource("h")
+notice_range = 11
+sidestep = Vector2(0, 1.2)
+
+[node name="Bell" type="CharacterBody3D" parent="."]
+position = Vector3(-2, 12, -49)
+script = ExtResource("d")
+notice_range = 7
+
+[node name="Nail" type="CharacterBody3D" parent="."]
+position = Vector3(9.5, 12, -51)
+script = ExtResource("p")
+notice_range = 10
+beat = Vector2(0, 2)
+veteran = true
+
+[node name="Pitch" type="CharacterBody3D" parent="."]
+position = Vector3(12, 12, -40)
+script = ExtResource("b")
+notice_range = 9
+beat = Vector2(0, 1.5)
+
+[node name="Hook" type="CharacterBody3D" parent="."]
+position = Vector3(23, 12, -41)
+script = ExtResource("h")
+notice_range = 14
+sidestep = Vector2(0, 1.3)
+
+[node name="Sinker" type="CharacterBody3D" parent="."]
+position = Vector3(34, 12, -44)
+script = ExtResource("j")
+notice_range = 9
+beat = Vector2(1.25, 0)
+
+[node name="Bait" type="CharacterBody3D" parent="."]
+position = Vector3(38, 12, -39)
+script = ExtResource("p")
+notice_range = 12
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Cross" type="CharacterBody3D" parent="."]
+position = Vector3(50, 12, -43)
+script = ExtResource("p")
+notice_range = 10
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Breeze" type="CharacterBody3D" parent="."]
+position = Vector3(48, 12, -34)
+script = ExtResource("d")
+notice_range = 7
+
+[node name="Spray" type="CharacterBody3D" parent="."]
+position = Vector3(51, 12, -24)
+script = ExtResource("h")
+notice_range = 10
+sidestep = Vector2(1.25, 0)
+
+[node name="Tack" type="CharacterBody3D" parent="."]
+position = Vector3(50, 6, 1)
+script = ExtResource("b")
+notice_range = 11
+beat = Vector2(1.25, 0)
+
+[node name="Reel" type="CharacterBody3D" parent="."]
+position = Vector3(54, 6, 9)
+script = ExtResource("p")
+notice_range = 12
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Cleat" type="CharacterBody3D" parent="."]
+position = Vector3(46, 6, 11)
+script = ExtResource("d")
+notice_range = 7
+
+[node name="Dusk" type="CharacterBody3D" parent="."]
+position = Vector3(50, 0, 33)
+script = ExtResource("j")
+notice_range = 10
+beat = Vector2(1.25, 0)
+
+[node name="Bobbin" type="CharacterBody3D" parent="."]
+position = Vector3(-35, 6, 8)
+script = ExtResource("p")
+notice_range = 10
+beat = Vector2(0, 2)
+veteran = true
+
+[node name="Cloth" type="CharacterBody3D" parent="."]
+position = Vector3(-25, 6, 7)
+script = ExtResource("d")
+notice_range = 7
+
+[node name="Spool" type="CharacterBody3D" parent="."]
+position = Vector3(-14, 6, 8)
+script = ExtResource("h")
+notice_range = 9
+sidestep = Vector2(1.25, 0)
+
+[node name="Tin" type="CharacterBody3D" parent="."]
+position = Vector3(27, 6, -20)
+script = ExtResource("p")
+notice_range = 10
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Oxide" type="CharacterBody3D" parent="."]
+position = Vector3(32, 6, -13)
+script = ExtResource("j")
+notice_range = 9
+beat = Vector2(1.25, 0)
+
+[node name="Cork" type="CharacterBody3D" parent="."]
+position = Vector3(-30, 0, 30)
+script = ExtResource("b")
+notice_range = 11
+beat = Vector2(1.25, 0)
+
+[node name="Float" type="CharacterBody3D" parent="."]
+position = Vector3(-30, 0, 18)
+script = ExtResource("h")
+notice_range = 15
+sidestep = Vector2(1.25, 0)
+
+[node name="Kelp" type="CharacterBody3D" parent="."]
+position = Vector3(-33, 0, 9)
+script = ExtResource("p")
+notice_range = 8
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Loft" type="CharacterBody3D" parent="."]
+position = Vector3(-30.7, 0, -7)
+script = ExtResource("a")
+rotation_degrees = Vector3(0, -90, 0)
+notice_range = 9
+
+[node name="Break" type="CharacterBody3D" parent="."]
+position = Vector3(-34, 0, -13)
+script = ExtResource("d")
+notice_range = 7
+
+[node name="Whelk" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(-29, 0, -24)
+script = ExtResource("i")
+rotation_degrees = Vector3(0, -90, 0)
+notice_range = 12
+beat = Vector2(0, 1.4)
+partner = NodePath("../Auger")
+
+[node name="Auger" type="CharacterBody3D" parent="."]
+position = Vector3(-25, 0, -27)
+script = ExtResource("p")
+notice_range = 14
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Chisel" type="CharacterBody3D" parent="."]
+position = Vector3(-13, 0, -22)
+script = ExtResource("j")
+notice_range = 9
+beat = Vector2(1.25, 0)
+
+[node name="Chain" type="CharacterBody3D" parent="."]
+position = Vector3(-12, 0, -13)
+script = ExtResource("h")
+notice_range = 14
+sidestep = Vector2(1.25, 0)
+
+[node name="Rivet" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, -9)
+script = ExtResource("b")
+notice_range = 10
+beat = Vector2(0, 1.4)
+
+[node name="Spar" type="CharacterBody3D" parent="."]
+position = Vector3(3, 0, 1)
+script = ExtResource("p")
+notice_range = 13
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Lintel" type="CharacterBody3D" parent="."]
+position = Vector3(14, 0, -1.3)
+script = ExtResource("a")
+notice_range = 10
+
+[node name="Brine" type="CharacterBody3D" parent="."]
+position = Vector3(19, 0, 5)
+script = ExtResource("d")
+notice_range = 7
+
+[node name="Plank" type="CharacterBody3D" parent="."]
+position = Vector3(30, 0, 10)
+script = ExtResource("h")
+notice_range = 14
+sidestep = Vector2(0, 1)
+
+[node name="Bolt" type="CharacterBody3D" parent="."]
+position = Vector3(28, 0, 19)
+script = ExtResource("j")
+notice_range = 9
+beat = Vector2(1.25, 0)
+
+[node name="Lime" type="CharacterBody3D" parent="."]
+position = Vector3(29, 0, 28)
+script = ExtResource("p")
+notice_range = 9
+beat = Vector2(1.25, 0)
+veteran = true
+flank_posts = PackedVector2Array(25.7, 26, 32, 24)
+squad = &"Brick"
+
+[node name="Trowel" type="CharacterBody3D" parent="."]
+position = Vector3(31, 0, 33)
+script = ExtResource("p")
+notice_range = 8
+beat = Vector2(1.25, 0)
+veteran = true
+flank_posts = PackedVector2Array(33, 27, 25.7, 29)
+squad = &"Brick"
+
+[node name="Cob" type="CharacterBody3D" parent="."]
+position = Vector3(-29, 0, -42)
+script = ExtResource("p")
+notice_range = 10
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Lamp" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(-11, 1.14, -43)
+script = ExtResource("f")
+notice_range = 10
+partner = NodePath("../Wick")
+
+[node name="Wick" type="CharacterBody3D" parent="."]
+position = Vector3(-7, 0, -46)
+script = ExtResource("p")
+notice_range = 9
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Echo" type="CharacterBody3D" parent="."]
+position = Vector3(3, 0, -44)
+script = ExtResource("d")
+notice_range = 7
+
+[node name="Gunwale" type="CharacterBody3D" parent="."]
+position = Vector3(15, 0, -45)
+script = ExtResource("h")
+notice_range = 11
+sidestep = Vector2(0, 2)
+
+[node name="Stave" type="CharacterBody3D" parent="."]
+position = Vector3(27, 0, -44)
+script = ExtResource("j")
+notice_range = 9
+beat = Vector2(1.25, 0)
+
+[node name="Cove" type="CharacterBody3D" parent="."]
+position = Vector3(31, 0, -30)
+script = ExtResource("p")
+notice_range = 10
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Conch" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(47, 0, 43)
+script = ExtResource("i")
+rotation_degrees = Vector3(0, 180, 0)
+notice_range = 14
+beat = Vector2(1.25, 0)
+partner = NodePath("../Lode")
+
+[node name="Lode" type="CharacterBody3D" parent="."]
+position = Vector3(51, 0, 45)
+script = ExtResource("p")
+notice_range = 12
+beat = Vector2(1.25, 0)
+veteran = true
+
+[node name="Hull" type="CharacterBody3D" parent="."]
+position = Vector3(28, 0, 48)
+script = ExtResource("h")
+notice_range = 17
+sidestep = Vector2(0, 1.65)
+
+[node name="Keel" type="CharacterBody3D" parent="."]
+position = Vector3(16, 0, 47)
+script = ExtResource("b")
+notice_range = 10
+beat = Vector2(0, 1.5)

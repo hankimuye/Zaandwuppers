@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP22 · Inkeldekinkeldekoria at Shell Jetty**
+**Current step · ZA-SP23 · Shell Breakwater · Sunken World 3-2**
+
+Press **Enter** after Reed Locks or open [shell_breakwater_trial.tscn](project/shell_breakwater_trial.tscn) in Godot 4.8 and press **F6** for a separate Medium run.
+
+At [Shell Breakwater](docs/ZA-SP23.md), draw the shell bearer's charge and watch the Korrel beside it. The red stairs climb the sea wall. The turquoise path winds beneath it. Two stairways let you change routes. Take the key below the giant scallop and cross the lowering drawbridge when both halves meet. The exit is behind the starting point.
+
+### Inkeldekinkeldekoria at Shell Jetty
 
 Open [inkel_trial.tscn](project/inkel_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight. Watch the ribbed shell turn amber. Step across the charge and aim between the eyestalks. If the shell comes back up, keep circling or draw a second charge. At the arch, a splash on the shell can bring a copper-crested Korrel in from the other side.
 
@@ -34,7 +40,7 @@ Press **Enter** after Lantern Vault or open [stien_trial.tscn](project/stien_tri
 
 In [Ommelebommele Stien](docs/ZA-SP19.md), follow the underground rails out to the stone. Climb the copper stairs on the left or take the turquoise cut on the right. Both lead to the golden key on the far side. When the surf rises, head down the middle ramp to the gate. For treasure, look for the matching scallop below the overlook.
 
-Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to a temporary encounter in 3-2.
+Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to Shell Breakwater. The next temporary encounter is 3-3.
 
 ### Lantern Vault · Underground Labyrinth 2-4
 
@@ -122,7 +128,7 @@ In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the key terrace nine metres 
 
 Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
 
-The eleven full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
+The twelve full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
 
 ### Bucket Bazaar · Sand Kingdom 1-2
 
@@ -147,7 +153,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The Sand Kingdom, Underground Labyrinth and first level of the Sunken World have eleven full-size prototypes. The other nine realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The Sand Kingdom, Underground Labyrinth and first two levels of the Sunken World have twelve full-size prototypes. The other eight realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -336,6 +342,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Shell Breakwater routes](tests/shell_breakwater_routes.gd) | 9 | Both routes on all three difficulties, a complete Medium sweep and two no-fire sprints to the bend. [Results](docs/ZA-SP23.md) |
+| [Shell Breakwater floor](tests/shell_breakwater_floor.gd) | 166 | Seven flights, stacked floors, supplies, eight flank positions, six mixed patrols, bridge, pearl, pause and exit |
 | [Inkeldekinkeldekoria](tests/inkel.gd) | 47 | Sidestep, locked heading, contact, recovery turn, pause, shield, cover, sleep and local cooperation |
 | [Shell impacts](tests/inkel_water.gd) | 29 | Frontal deflection, angled twin streams, boosted shots, direct and radial explosives, overlapping guards |
 | [Shell Jetty](tests/inkel_run.gd) | 5 | Three full pistol runs, a Hard counterattack and a Medium key-only finish. [Results](docs/ZA-SP22.md) |
@@ -383,7 +391,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 157 | Eleven maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1 and 3-1, resume through 3-2 |
+| [Island progression](tests/island_progress.gd) | 174 | Twelve maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1 and 3-1, resume through 3-3 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 24 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
@@ -535,7 +543,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP23.** Build Shell Breakwater, Sunken World 3-2. Wind the routes around the sea wall so players have a reason to change direction. Give the shell bearer and its partner different firing angles. Check the pistol routes, the sprint for the key and progress into 3-3. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP24.** Prototype the Ouwe logger for Bell Foundry in a small standalone encounter. Test a slow approach, a clearly signalled slam, a short recovery and one supporting guard. Check the pistol on all three difficulties. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 
