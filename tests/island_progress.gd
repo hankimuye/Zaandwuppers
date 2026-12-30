@@ -137,17 +137,31 @@ func _check_sandglass(label: String) -> void:
 			label + " with the water-rocket launcher available to collect")
 
 
-func _check_labyrinth(label: String) -> void:
+func _check_shaft(label: String) -> void:
 	var stage = game.session
-	_check(game.current == 6 and stage.overlay.level_code == "2-1" and stage.difficulty == 2,
-			label + " on Hard")
+	_check(game.current == 6 and stage.get_node("Courtyard").level_id == &"chalk_shaft"
+			and stage.overlay.level_code == "2-1" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and stage.watch.difficulty == 2, label + " on Hard")
+	var scout = stage.get_node("Encounter/Guards/Scout")
+	_check(scout.species == "Druul apien" and scout.rest_adjustment < 0,
+			label + " with Hard recovery for the climber")
 	var starter_only := true
 	for weapon: int in Pistol.WEAPONS:
 		if stage.pistol.owns(weapon) != (weapon == Pistol.STARTER):
 			starter_only = false
 	_check(starter_only and stage.pistol.slot == Pistol.STARTER and stage.pistol.water == Pistol.CAPACITY
-			and stage.pistol.pack == 0 and stage.shield == 0 and stage.drowsiness == 0.0,
-			label + " awake with just the full starter pistol")
+			and stage.pistol.pack == 0 and stage.shield == 0 and stage.drowsiness == 0.0
+			and stage.blaster.visible and stage.twin.visible, label + " with a fresh pistol and floor pickups")
+
+
+func _check_after_shaft(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 7 and stage.overlay.level_code == "2-2" and stage.difficulty == 2
+			and game.route.completed == 6 and not game.replay and not game.route.unlocked(3),
+			label + " on Hard with the third realm locked")
+	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.slot == Pistol.BLASTER
+			and stage.pistol.water == 8 and stage.drowsiness == 50.0,
+			label + " with the Chalk Shaft blaster, water and capped drowsiness")
 
 
 func _run() -> void:
@@ -241,7 +255,7 @@ func _run() -> void:
 	await _door(3)
 	_check(game.current == 0, "third realm still locked")
 	await _door(2)
-	_check_labyrinth("enter 2-1 from the second hall")
+	_check_shaft("enter Chalk Shaft from the second hall")
 	await _launch(0)
 	_check(game.route.completed == 0 and game.save.id == ids[0], "Easy cannot inherit Hard progress")
 	await _door(1)
@@ -251,7 +265,33 @@ func _run() -> void:
 			and not game.route.unlocked(3) and not game.route.unlocked(4) and game.save.gear == null,
 			"same bridge restores just the first two open realms on relaunch")
 	await _door(2)
-	_check_labyrinth("enter 2-1 after relaunch")
+	_check_shaft("resume Chalk Shaft from disk")
+	await _place(1, 42, 18)
+	_check(game.session.pistol.slot == Pistol.BLASTER, "collect the shaft blaster before defeat")
+	game.session.pistol.water = 1
+	game.session.drowsiness = 100.0
+	await _tap(KEY_R)
+	_check_shaft("retry Chalk Shaft")
+	await _place(1, 42, 18)
+	game.session.pistol.water = 8
+	game.session.drowsiness = 61.0
+	await _finish()
+	_check(game.session.objective.complete and game.session.overlay.saved
+			and game.session.overlay.next_level == "2-2" and game.route.completed == 6
+			and not game.route.unlocked(3), "Chalk Shaft saves 2-1 and offers 2-2")
+	# Replay with a fresh pistol. Finishing again must not replace the first clear.
+	var saved: int = game.save.generation
+	await _tap(KEY_R)
+	_check_shaft("replay Chalk Shaft")
+	await _finish()
+	_check(game.replay and game.session.objective.complete and not game.session.overlay.saved
+			and game.save.generation == saved, "2-1 replay leaves the checkpoint alone")
+	await _tap(KEY_ENTER)
+	await _door(2)
+	_check_after_shaft("enter 2-2 after replay")
+	await _launch(2)
+	await _door(2)
+	_check_after_shaft("resume 2-2 from disk")
 	game.free()
 	for id in ids:
 		var dir: String = Store.ROOT + id + "/"

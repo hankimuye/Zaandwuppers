@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://main.tscn" id="1_base"]
+[ext_resource type="Script" path="res://levels/chalk_shaft.gd" id="2_shaft"]
+[ext_resource type="PackedScene" path="res://campaign/chalk_shaft_encounter.tscn" id="3_solo"]
+[ext_resource type="PackedScene" path="res://campaign/chalk_shaft_guards.tscn" id="4_guards"]
+
+[node name="ChalkShaftTrial" instance=ExtResource("1_base")]
+encounter_scene = ExtResource("3_solo")
+guard_roster = ExtResource("4_guards")
+
+[node name="Courtyard" parent="." index="0"]
+script = ExtResource("2_shaft")
+level_id = &"chalk_shaft"
+revision = 1
+
+[node name="Sun" parent="Courtyard" index="1"]
+rotation_degrees = Vector3(-66, 22, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 0.73
+shadow_bias = 0.057
+shadow_normal_bias = 1.5
+light_angular_distance = 0.8
+directional_shadow_max_distance = 70.0
+
+[node name="Refill" parent="Practice" index="0"]
+position = Vector3(-12, 18, 46)
+
+[node name="Yard" parent="Practice/Targets" index="0"]
+position = Vector3(42, 0, 44)
+
+[node name="Gallery" parent="Practice/Targets" index="1"]
+position = Vector3(-23, 0, 44)
+
+[node name="Player" parent="." index="5"]
+position = Vector3(-8, 18.01, 44)
+
+[node name="Eyes" parent="Player" index="1"]
+rotation = Vector3(0.06, 0, 0)
+far = 210.0
+
+[node name="Overlay" parent="Canvas" index="1"]
+trial_name = "CHALK SHAFT"
+visual_refill = true
+key_hint = "Key by the\ngold lamps"
+exit_hint = "Follow the\nrails"

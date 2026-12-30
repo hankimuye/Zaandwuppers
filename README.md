@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP11 · Druul apien in the Chalk Gallery**
+**Current step · ZA-SP12 · Chalk Shaft · Underground Labyrinth 2-1**
+
+Finish Sandglass, return to the courtyard and enter the second hall. You keep your bridge difficulty and start the new world with a full water pistol. For a fresh Medium run without saves, open [chalk_shaft_trial.tscn](project/chalk_shaft_trial.tscn) in Godot 4.8 and press **F6**.
+
+In [Chalk Shaft](docs/ZA-SP12.md), look up at the first climber before stepping out onto the high walk. Take the stairs on the right, then choose the open scaffold beside the winding wheel or the covered tram cut. The three hanging gold lamps mark the key. As the hoist starts moving, head down to the rails and follow them to the ore gate. The top brace and the stores under the starting deck each hide a pearl.
+
+### Druul apien · Chalk Gallery practice
 
 Open [druul_apien_trial.tscn](project/druul_apien_trial.tscn) in Godot 4.8 and press **F6**. This standalone Medium encounter starts with a water pistol and leaves campaign progress alone.
 
@@ -14,7 +20,7 @@ Press **Enter** after Pennant Run to play the Sand Kingdom finale. Open [sandgla
 
 In [Sandglass](docs/ZA-SP10.md), start high above the exit and follow the dark blue stairs down to the fork. Cross the red bridge beside the falling sand or take the vaulted passage below the far wall. The key rests on a gold dial. Follow the teal stairs down to the gate beneath the starting gallery. A side path winds back up around the glass.
 
-Finishing the fifth level in the island campaign opens the Underground Labyrinth. The second hall currently leads to a test encounter.
+Finishing the fifth level in the island campaign opens the Underground Labyrinth. The second hall leads to Chalk Shaft.
 
 ### Pennant Run · Sand Kingdom 1-4
 
@@ -42,7 +48,7 @@ In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the key terrace nine metres 
 
 Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
 
-The five full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
+The six full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
 
 ### Bucket Bazaar · Sand Kingdom 1-2
 
@@ -67,7 +73,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. All five Sand Kingdom levels are full-size prototypes. The other 15 realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The five Sand Kingdom levels and the first Underground Labyrinth level are full-size prototypes. The other 14 realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -256,6 +262,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Chalk Shaft routes](tests/chalk_shaft_routes.gd) | 7 | Both descents with the pistol on Easy, Medium and Hard plus a full Medium sweep. [Results](docs/ZA-SP12.md) |
+| [Chalk Shaft floor](tests/chalk_shaft_floor.gd) | 98 | Four heights, six flights, wall grips, alerts, supplies, gate, hoist and optional finds |
 | [Druul apien](tests/druul_apien.gd) | 22 | Wall support, moving targets, shadow, paired throws, cover, knockdown, recovery and soak on each difficulty |
 | [Chalk Gallery](tests/apien_run.gd) | 1 | Full Medium pistol run with two walking dodges, a knockdown and all finds. [Results](docs/ZA-SP11.md) |
 | [Sandglass routes](tests/sandglass_routes.gd) | 7 | Both routes with the starter pistol on all three difficulties and a full Medium circuit. [Results](docs/ZA-SP10.md) |
@@ -276,7 +284,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 63 | All five maps, saves, retry, weapon carry, rocket pickup, return to court, second gateway and fresh gear in 2-1 |
+| [Island progression](tests/island_progress.gd) | 78 | Six maps, retry, second gateway, fresh gear at 2-1, replay isolation and saved equipment at 2-2 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 17 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
@@ -428,7 +436,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP12.** Build Chalk Shaft for 2-1. Introduce the climber on an open landing before mixing it with ground patrols. Verify the scaffold descent, upper cache and second-hall checkpoint. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP13.** Test the Beddezeiker in a separate encounter before building Rattleworks for 2-2. Give the armoured woodlouse a readable windup, a rolling attack the player can sidestep and a brief chance to soak its exposed belly. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 
