@@ -107,12 +107,20 @@ func _check_steps(label: String) -> void:
 			label + " with the launcher available to collect")
 
 
-func _check_after_steps(label: String) -> void:
+func _check_pennant(label: String) -> void:
 	var stage = game.session
-	_check(game.current == 4 and stage.overlay.level_code == "1-4" and stage.difficulty == 2
-			and stage.pistol.owns(Pistol.TWIN) and stage.pistol.owns(Pistol.LAUNCHER)
-			and stage.pistol.slot == Pistol.LAUNCHER and not game.route.unlocked(2),
-			label + " on Hard with the launcher and second realm locked")
+	_check(game.current == 4 and stage.get_node("Courtyard").level_id == &"pennant_run"
+			and stage.overlay.level_code == "1-4" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and stage.watch.difficulty == 2 and not game.route.unlocked(2),
+			label + " on Hard with the second realm locked")
+	_check(stage.guards[0].species == "Zaandwupper" and stage.guards[0].rest_adjustment < 0,
+			label + " with shorter jumper recovery")
+	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
+			and stage.pistol.owns(Pistol.LAUNCHER) and stage.pistol.slot == Pistol.LAUNCHER
+			and stage.pistol.water == 6 and stage.shield == 2 and stage.drowsiness == 50.0,
+			label + " with Kiln Steps gear")
+	_check(not stage.pistol.owns(Pistol.ROTARY) and stage.rotary != null and stage.rotary.visible,
+			label + " with the rotary gun available to collect")
 
 
 func _run() -> void:
@@ -165,16 +173,29 @@ func _run() -> void:
 			_check_steps("retry Kiln Steps")
 			await _place(6, 42)
 		if slot == 3:
-			_check_after_steps("enter 1-4")
+			_check_pennant("enter Pennant Run")
 			await _launch(2)
 			await _door(1)
-			_check_after_steps("resume 1-4 from disk")
+			_check_pennant("resume Pennant Run from disk")
+			await _place(-12, 43)
+			_check(game.session.pistol.slot == Pistol.ROTARY, "collect rotary gun before defeat")
+			game.session.pistol.water = 1
+			game.session.shield = 0
+			game.session.drowsiness = 100.0
+			await _tap(KEY_R)
+			_check_pennant("retry Pennant Run")
+			await _place(-12, 43)
 		if slot == 4:
+			_check(game.current == 5 and game.session.overlay.level_code == "1-5"
+					and game.session.pistol.slot == Pistol.ROTARY and game.session.difficulty == 2,
+					"enter 1-5 on Hard with the rotary gun selected")
 			await _tap(KEY_ESCAPE)
 			await _tap(KEY_H)
 			_check(game.current == 0 and not game.route.unlocked(2), "1-4 leaves second realm locked")
+			await _launch(2)
 			await _door(1)
-			_check(game.current == 5, "door resumes the unfinished realm")
+			_check(game.current == 5 and game.session.pistol.owns(Pistol.ROTARY)
+					and game.session.pistol.slot == Pistol.ROTARY, "door resumes 1-5 with the saved rotary gun")
 	_check(game.current == 0 and game.session.guards.is_empty() and game.session.player.position.z < -42
 			and game.session.overlay.difficulty == 2, "1-5 returns to the peaceful courtyard")
 	await _door(3)

@@ -1,0 +1,260 @@
+extends "campaign_run.gd"
+## Input-only climbs and a return under the low pennants. No gear carried in.
+
+
+func _vat(id: String) -> void:
+	if game.pistol.water < game.pistol.CAPACITY:
+		await super._vat(id)
+
+
+func _jumper(id: String) -> void:
+	var guard = game.get_node("Encounter/Guards/" + id)
+	for i in 6:
+		if guard.sleeping:
+			break
+		await _aim(guard.global_position + Vector3.UP * guard._look.head_height())
+		_click()
+		await _wait(16)
+	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
+	print("%.1f s  " % (ticks/60.0), id, "  water ", game.pistol.available(), " drowsy ", game.drowsiness)
+
+
+func _muster() -> void:
+	await _wait(30)
+	await _go(-20,42)
+	_check(game.shield == 1, "collect shell")
+	var first = game.guards[0]
+	for i in 130:
+		if first.sand.visible:
+			break
+		await _wait(1)
+	_check(first.sand.visible, "first leap")
+	await _wait(10)
+	_key(KEY_D, true)
+	_key(KEY_SHIFT, true)
+	await _wait(27)
+	_key(KEY_D, false)
+	_key(KEY_SHIFT, false)
+	await _wait(9)
+	_check(game.shield == 1, "avoid the first landing")
+	await _jumper("Pennon")
+	await _go(-17,30)
+
+
+# The sweep enters the stores from the return stairs, crosses beneath both
+# battlements and comes back around the heel of the blue ramp.
+func _stores() -> void:
+	await _go(-20,22)
+	await _go(-20,12,0.18)
+	await _duel("Cleat")
+	await _go(-20,8)
+	await _go(-12,8)
+	await _duel("Beater")
+	await _go(-12,-6)
+	await _go(-12,-21)
+	await _duel("Selvedge")
+	await _go(-13,-29.5)
+	await _go(-18,-29)
+	await _vat("Stock")
+	await _go(-4,-29.5)
+	await _duel("Knot")
+	await _go(7,-29)
+	await _go(12,-31)
+	await _duel("Hem")
+	await _go(14,-31)
+	await _vat("Depot")
+	await _go(14,-29.5)
+	await _go(19,-30)
+	await _go(19,-23.5)
+	await _go(30,-23.5)
+	await _duel("Halyard")
+	await _go(30,-16)
+	await _go(36,-14)
+	await _duel("Bollard")
+	await _go(41,-13)
+	await _go(47,-12)
+	await _go(46,0)
+	await _go(47,6)
+	await _go(40,6)
+	await _duel("Shuttle")
+	await _go(36,6)
+	await _duel("Twill")
+	await _go(32,3)
+	await _go(32,-2)
+	await _vat("Cloth")
+	await _go(30,-2)
+	await _go(32,-6)
+	await _go(24,-6)
+	await _jumper("Pennant")
+	await _go(22,2)
+	await _go(22,8)
+	await _go(32,9)
+	await _go(32,21)
+	await _duel("Tenter")
+	await _go(30,24)
+	await _go(24,24)
+	await _go(21,28)
+	await _vat("Rope")
+	await _go(19,28)
+	await _go(21,31)
+	await _duel("Canvas")
+	await _go(23,40)
+	await _go(30,40)
+	await _duel("Cutter")
+	await _go(6,40)
+	await _duel("Dyer")
+	await _go(-4,40)
+	await _go(-4,33.5)
+	await _go(-10,33.5)
+	await _duel("Hank")
+	await _go(-9,28)
+	await _vat("Rise")
+	await _go(-12,30)
+	await _go(-17,30)
+
+
+func _arcade() -> void:
+	await _go(-20,26)
+	await _go(-27,26)
+	await _vat("Flags")
+	await _go(-31,24)
+	await _duel("Rally")
+	await _go(-36,22)
+	await _duel("Spool")
+	await _go(-37,17)
+	await _duel("Warp")
+	await _duel("Weft")
+	await _go(-37,8)
+	await _duel("Cord")
+	await _go(-37,3)
+	await _go(-39,1)
+	await _vat("Arch")
+	await _go(-37,-4)
+	await _go(-37,-9)
+	await _duel("Spinner",28)
+	await _go(-37,-25)
+	await _duel("Skein")
+	await _go(-37,-33)
+	await _go(-35,-33)
+	await _vat("Loom")
+	await _go(-30,-36)
+	await _jumper("Swallow")
+	await _go(-19,-36)
+	await _duel("Dye")
+	await _go(-11,-37)
+	await _vat("Stair")
+	await _go(-6,-36,0.16)
+	await _go(7.5,-36,0.21)
+	await _jumper("Salute")
+	await _go(15,-36)
+	await _go(17,-32)
+	await _duel("Sleeve")
+	await _go(20,-30)
+	await _vat("Shade")
+	await _go(25,-30.5)
+	await _duel("Carillon")
+	await _go(30,-31)
+	await _go(30,-26,0.19)
+	await _go(30,-20,0.25)
+	await _duel("Stripe")
+	await _go(30,-12)
+	await _jumper("Vane")
+	await _go(30,-8)
+	await _vat("Mast")
+
+
+func _bridge() -> void:
+	await _duel("Hank")
+	await _go(-9,28)
+	await _vat("Rise")
+	await _go(-6,29,0.18)
+	await _go(11,29,0.26)
+	await _duel("Jack")
+	await _go(20,29,0.13)
+	await _go(19,33)
+	await _jumper("Streamer")
+	await _go(18,38)
+	await _vat("Top")
+	await _go(21,41)
+	await _go(30,41)
+	await _duel("Blue")
+	await _go(38,41)
+	await _go(38,34)
+	await _duel("Flank")
+	await _go(40,31)
+	await _vat("Wind")
+	await _go(38,24,0.15)
+	await _go(38,16,0.02)
+	await _duel("Foretop",21)
+	await _go(38,10)
+	await _duel("Gale")
+	await _go(38,6)
+	if game.pistol.water < game.pistol.CAPACITY:
+		await _go(36,6)
+		await _vat("Clew")
+	await _go(32,4)
+	await _jumper("Vane")
+
+
+func _return_walk(secret := false) -> void:
+	await _go(32,-4,0.07)
+	_check(game.objective.has_key, "mast key")
+	await _go(28,-5)
+	await _duel("Swivel")
+	await _go(20,-5,-0.13)
+	await _go(12.75,-5,-0.25)
+	_check(absf(player.position.y-6) < 0.05, "drop to the low pennants")
+	if secret:
+		await _go(12,-5)
+		await _go(12,-14)
+		await _go(8,-14)
+		await _go(12,-14)
+		await _go(12,-5)
+	await _go(8,-5)
+	await _duel("Lip")
+	await _go(-3,-5)
+	await _go(-3,-3)
+	await _vat("Watch")
+	await _go(-7,-5,-0.2)
+	await _go(-20,-5,-0.21)
+	await _go(-20,0)
+	await _duel("Cleat")
+	await _go(-20,13,0.04)
+	await _go(-20,25,-0.14)
+
+
+func _run() -> void:
+	headshot_reserve = 8
+	var args := OS.get_cmdline_user_args()
+	var route: String = "west" if args.is_empty() else args[0]
+	var mode := ["easy","medium","hard"].find(args[1] if args.size() > 1 else "medium")
+	if mode < 0 or route not in ["west","east","full"]:
+		quit(1)
+		return
+	game = load("res://pennant_run_trial.tscn").instantiate()
+	game.difficulty = mode
+	root.add_child(game)
+	player = game.player
+	eyes = game.eyes
+	await _muster()
+	if route == "full":
+		await _stores()
+		await _arcade()
+		await _return_walk(true)
+		await _go(-17,30)
+		await _bridge()
+	elif route == "west":
+		await _arcade()
+	else:
+		await _bridge()
+	await _return_walk()
+	await _go(-20,54,0.06)
+	if route == "full":
+		_check(game.objective.results() == game.objective.totals(), "all guards, treasure and secret")
+	_check(game.objective.complete and throws > 0, "finish under attack")
+	_check(game.pistol.slot == 1 and not game.pistol.owns(5), "pistol only")
+	print("RESULT ", route, " mode ", mode, " %.1f s, %.1f m, " % [ticks/60.0,distance],
+			fired, " shots, ", throws, " attacks, peak ", peak, " water ", game.pistol.available(),
+			" score ", game.objective.results(), "/", game.objective.totals())
+	await _wait(72)
+	quit(1 if failed else 0)
