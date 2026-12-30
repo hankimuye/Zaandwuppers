@@ -2,7 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP16 · Whispering Forks · Underground Labyrinth 2-3**
+**Current step · ZA-SP17 · Kraolesketer in the Lamp Gallery**
+
+Open [kraolesketer_trial.tscn](project/kraolesketer_trial.tscn) in Godot 4.8 stable and press **F6**. This standalone Medium encounter leaves your campaign saves alone.
+
+Watch the [Kraolesketer](docs/ZA-SP17.md) bank around the hanging lantern. Aim between the antennae when its wings spread and the four golden spots light up. When the wings fold back, step sideways. Turn towards the low, braking moth before it climbs for another pass. The face takes double soak.
+
+Take the key below the twin lamps. Search both recesses for pearls and look under the unlit lamp for the secret. The exit is behind the starting point.
+
+### Whispering Forks · Underground Labyrinth 2-3
 
 Press **Enter** after Rattleworks. For a fresh Medium run, open [whispering_forks_trial.tscn](project/whispering_forks_trial.tscn) in Godot 4.8 and press **F6**.
 
@@ -288,6 +296,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Kraolesketer](tests/kraolesketer.gd) | 43 | Wing and head hits, warning, dive timing, cover, repeat attack, shield, pause and landing |
+| [Lamp Gallery](tests/kraolesketer_run.gd) | 3 | Two walking dodges and full scores with the pistol on all three difficulties. [Results](docs/ZA-SP17.md) |
 | [Whispering Forks routes](tests/whispering_forks_routes.gd) | 7 | Both shell paths on Easy, Medium and Hard plus a full Medium sweep with the pistol. [Results](docs/ZA-SP16.md) |
 | [Whispering Forks floor](tests/whispering_forks_floor.gd) | 120 | Six flights, stacked decks, shell routes, ambush lanes, guards, water, key, crown, pause, gate and treasure |
 | [Oorwurm](tests/oorwurm.gd) | 41 | Patrol, burrowing, cover, strike timing, late dodge, water targets, follow-up and sleep |
@@ -470,7 +480,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP17.** Prototype the Kraolesketer in one lamp gallery before building Lantern Vault. Check that the hover and dive read against both bright and dark backgrounds, that a sideways step can evade the committed dive and that the pistol has a fair opening on every difficulty. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP18.** Build Lantern Vault for Underground Labyrinth 2-4. Introduce the first moth alone, combine later dives with ranged attacks, hide the secret behind an unlit lamp and verify both pistol routes and the 2-5 checkpoint. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 
