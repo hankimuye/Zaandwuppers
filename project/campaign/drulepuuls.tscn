@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/drulepuul.gd" id="1_imp"]
+
+[node name="Guards" type="Node3D"]
+
+[node name="Scout" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, 3)
+script = ExtResource("1_imp")
+bucket = Color(0, 0.61, 0.66, 1)
+patrol_width = 0.85
+
+[node name="Left" type="CharacterBody3D" parent="."]
+position = Vector3(-0.94, 0, -8.4)
+script = ExtResource("1_imp")
+bucket = Color(0.96, 0.26, 0.19, 1)
+notice_range = 6.0
+flank_left = true
+approach_seconds = 0.55
+patrol_width = 0.26
+
+[node name="Right" type="CharacterBody3D" parent="."]
+position = Vector3(0.94, 0, -8.4)
+script = ExtResource("1_imp")
+bucket = Color(0.4, 0.32, 0.85, 1)
+notice_range = 6.0
+approach_seconds = 1.40
+patrol_width = 0.26
+
+[connection signal="splashed" from="Left" to="Right" method="alert_from_partner"]
+[connection signal="splashed" from="Right" to="Left" method="alert_from_partner"]

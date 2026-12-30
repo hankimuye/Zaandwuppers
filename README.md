@@ -2,7 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP03 · Three bridges from Urk**
+**Current step · ZA-SP04 · The Drulepuul**
+
+Open [drulepuul_trial.tscn](project/drulepuul_trial.tscn) in Godot 4.8 and press **F6** for [Bucket Lane](docs/ZA-SP04.md). Sidestep the arrows, then shoot while the little bucket crab sees stars. Try a pistol shot at the red bucket from a distance and watch the purple one. On a second run, take the double barrel on the right and catch both together. The key beneath the bucket tower opens the starting gate.
+
+### Campaign · Three bridges from Urk
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The offline game starts on [Urk](project/island_run.tscn) using Compatibility and Jolt. Turn around to see the village and the lighthouse. The houses form the edge of the playable area.
 
@@ -200,6 +204,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Drulepuul](tests/drulepuul.gd) | 17 | Warning, pause, collision, shield, recovery, cover, partner reaction and retry |
+| [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
 | [Island progression](tests/island_progress.gd) | 21 | Locked choice, closed doors, five level exits, retry, return to court, isolated saves and resume |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 10 | Patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
@@ -353,7 +359,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP04.** Prototype the Drulepuul in one small encounter before building Bucket Bazaar (1-2). ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP05.** Lay out Bucket Bazaar (1-2) as a standalone level. Measure the accessible floor and walk both approaches to the bucket tower and the return shortcut with the starter pistol. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

@@ -2,7 +2,7 @@
 
 **30 December 2026 · Production proposal**
 
-Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. [Three bridges](ZA-SP03.md) connect the island to the unscored practice courtyard. The original 21-stage plan includes the island and twenty realm levels. Whether the island earns a separate scorecard remains open. Only Sun Gate currently has a full-size level prototype. The remaining trial rooms exercise progression.
+Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. [Three bridges](ZA-SP03.md) connect the island to the unscored practice courtyard. The original 21-stage plan includes the island and twenty realm levels. Whether the island earns a separate scorecard remains open. Only Sun Gate currently has a full-size level prototype. The remaining trial rooms exercise progression. [Bucket Lane](ZA-SP04.md) tests the next enemy separately while the campaign still uses its existing 1-2 room.
 
 ## How large is a level?
 
@@ -21,7 +21,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 | Island · Het Verdronken Land | Face the sandcastle with the village behind you. Cross one of the three bridges and open the castle door. | Try the three targets and refill before entering a hall. |
 | **1 · Sand Kingdom** | | |
 | 1-1 · [Sun Gate](ZA-SP02.md) | Spot the first **Korrel** patrol and fight through the market or east lane. Take the gallery key and follow the high bridge toward the windmill. | Find the western pearl store and eastern pearl alcove. |
-| 1-2 · Bucket Bazaar | Weave between stalls to the bucket tower. Catch paired **Drulepuul** with the double barrel. | Break through a stack of crates. |
+| 1-2 · Bucket Bazaar | Weave between stalls to the bucket tower. Catch paired [**Drulepuuls**](ZA-SP04.md) with the double barrel or use the pistol to deal with each charge. | Break through a stack of crates. |
 | 1-3 · Kiln Steps | Climb between kilns. Intercept a **Zaandkieper** sandball or duck behind a chimney. | Check the cold kiln for a shell. |
 | 1-4 · Pennant Run | Cross the battlements. Watch a **Zaandwupper** fold its legs and sidestep its long leap. | Follow the lowest pennants to a parapet ledge. |
 | 1-5 · Sandglass | Spiral down the glass to its narrow waist. Choose the exposed bridge or the Drulepuul tunnels. | Climb the inner spiral for a pearl. |

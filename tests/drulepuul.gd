@@ -1,0 +1,138 @@
+extends SceneTree
+## Staged contact tests. See drulepuul_run.gd for continuous input-only routes.
+const TRIAL := preload("res://drulepuul_trial.tscn")
+var game
+var scout
+var checks := 0
+var failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(condition: bool, label: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+	print("PASS " if condition else "FAIL ", label)
+
+
+func _tap(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	for down in [true, false]:
+		event.pressed = down
+		root.push_input(event)
+
+
+func _wait(frames: int) -> void:
+	for i in frames:
+		await physics_frame
+
+
+func _start(mode: int) -> void:
+	if current_scene:
+		current_scene.free()
+	game = TRIAL.instantiate()
+	game.difficulty = mode
+	root.add_child(game)
+	current_scene = game
+	scout = game.guards[0]
+	game.player.position = Vector3(0, 0.01, 7.2)
+	await _wait(46)
+
+
+func _run() -> void:
+	await _start(1)
+	_check(scout.winding_up and scout.sand.visible and game.drowsiness == 0,
+			"stationary player sees warning before contact")
+	var before: Vector3 = scout.position
+	var wind: float = scout.sand.wind
+	_tap(KEY_ESCAPE)
+	await _wait(60)
+	_check(game.paused and scout.position == before and scout.sand.wind == wind,
+			"pause freezes wind-up")
+	_tap(KEY_ESCAPE)
+	await _wait(44)
+	_check(scout.position == before and game.drowsiness == 0, "warning does no damage")
+	await _wait(45)
+	_check(game.drowsiness == 15 and scout._recover > 0 and not scout.sand.visible,
+			"first contact adds fifteen and ends the charge")
+	await _wait(65)
+	_check(game.drowsiness == 15 and scout._recover > 0, "no repeated damage during recovery")
+
+	await _start(0)
+	game.shield = 1
+	await _wait(160)
+	_check(game.drowsiness == 0 and game.shield == 0 and scout._recover > 0,
+			"one shell absorbs contact and Easy recovery lasts longer")
+
+	await _start(2)
+	await _wait(160)
+	_check(game.drowsiness == 15 and scout._recover == 0 and game.overlay.difficulty == 2,
+			"Hard shortens recovery without changing damage")
+
+	await _start(1)
+	var midway: Vector3 = scout.position.lerp(game.player.position, 0.5)
+	midway.y = 0
+	game.get_node("Courtyard")._crate(&"Cover", midway, 1.35)
+	await _wait(90)
+	_check(scout._recover > 0 and scout.position.z < midway.z and game.drowsiness == 0,
+			"solid crate stops the body even after the warning was painted")
+	await _wait(130)
+	_check(not scout.sand.visible and game.drowsiness == 0, "cover also blocks sight")
+
+	await _start(1)
+	await _wait(55)
+	_check(scout.sand.rushing and game.drowsiness == 0, "rush has travel time")
+	scout.soak(2)
+	await _wait(70)
+	_check(scout.sleeping and not scout.sand.visible and game.drowsiness == 0
+			and game.objective.results().kills == 1, "sleep cancels a moving rush and scores once")
+	_tap(KEY_R)
+	for i in 30:
+		await process_frame
+		if current_scene and current_scene != game:
+			break
+	_check(current_scene and current_scene != game and not current_scene.guards[0].sleeping
+			and current_scene.objective.results().kills == 0, "retry resets enemies and score")
+
+	# Shoot from beyond their passive sight range with the starting pistol.
+	await _start(1)
+	scout.soak(2)
+	game.player.position = Vector3(0, 0.01, -0.6)
+	await _wait(4)
+	var left = game.guards[1]
+	var right = game.guards[2]
+	_check(left._alert_left == 0 and right._alert_left == 0 and right._engaged == 0,
+			"the scout does not wake the far pair")
+	var aim: Vector3 = left.position + Vector3.UP * 0.89 - game.eyes.global_position
+	game.player.rotation.y = atan2(-aim.x, -aim.z)
+	game.eyes.rotation.x = asin(aim.normalized().y)
+	var shot := InputEventMouseButton.new()
+	shot.button_index = MOUSE_BUTTON_LEFT
+	for down in [true, false]:
+		shot.pressed = down
+		root.push_input(shot)
+	await _wait(3)
+	_check(left.sleeping and right._alert_left > 0 and right._engaged > 0,
+			"one bucket shot alerts the other guard outside normal sight")
+	for i in 150:
+		if right.winding_up:
+			break
+		await _wait(1)
+	_check(right.winding_up, "partner closes to charging distance")
+	game.player.position = Vector3(0, 0.01, 11)
+	await _wait(250)
+	_check(right._alert_left == 0 and not right.sand.visible, "the alert expires after retreat")
+
+	await _start(1)
+	game.get_node("Courtyard")._block(Vector3(0, 1, -8.4), Vector3(0.15, 2, 2), Color.WHITE, true)
+	await _wait(2)
+	game.guards[2].soak(1)
+	_check(game.guards[2]._alert_left > 0 and game.guards[1]._alert_left == 0,
+			"a solid wall isolates the other guard")
+	print("Drulepuul ", checks - failures, "/", checks)
+	quit(1 if failures else 0)

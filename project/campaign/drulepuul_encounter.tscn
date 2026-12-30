@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/blaster_pickup.gd" id="1_gun"]
+[ext_resource type="Script" path="res://campaign/pickup.gd" id="2_supply"]
+[ext_resource type="Script" path="res://campaign/courtyard_objective.gd" id="3_score"]
+[ext_resource type="Script" path="res://campaign/relic_view.gd" id="4_relic"]
+
+[sub_resource type="BoxShape3D" id="Nook"]
+size = Vector3(3, 2.4, 4)
+
+[node name="Encounter" type="Node3D"]
+
+[node name="Twin" type="Node3D" parent="."]
+position = Vector3(2.1, 0.9, 0.8)
+script = ExtResource("1_gun")
+slot = 3
+
+[node name="Supplies" type="Node3D" parent="."]
+
+[node name="Shell" type="Node3D" parent="Supplies"]
+position = Vector3(-5.5, 0.74, 8)
+script = ExtResource("2_supply")
+tier = 1
+
+[node name="Drink" type="Node3D" parent="Supplies"]
+position = Vector3(-5.5, 0.74, -2.4)
+script = ExtResource("2_supply")
+tier = 4
+
+[node name="Vats" type="Node3D" parent="."]
+
+[node name="Objective" type="Node3D" parent="."]
+script = ExtResource("3_score")
+
+[node name="GalleryKey" type="Node3D" parent="Objective"]
+position = Vector3(0, 1.15, -10.4)
+script = ExtResource("4_relic")
+is_key = true
+
+[node name="Storeroom" type="Area3D" parent="Objective"]
+position = Vector3(-8, 1.2, -9)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds" type="CollisionShape3D" parent="Objective/Storeroom"]
+shape = SubResource("Nook")
+
+[node name="Treasures" type="Node3D" parent="Objective"]
+
+[node name="PearlWest" type="Node3D" parent="Objective/Treasures"]
+position = Vector3(-8, 0.75, -9)
+script = ExtResource("4_relic")
+
+[node name="PearlEast" type="Node3D" parent="Objective/Treasures"]
+position = Vector3(8, 0.75, -9)
+script = ExtResource("4_relic")
