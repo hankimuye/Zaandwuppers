@@ -439,7 +439,7 @@ func _splash(projectile: Projectile) -> void:
 		var power := projectile.power_at(guard, guard.splash_center())
 		if power > 0:
 			guard.soak(power)
-			report.add(guard.species, guard.sleeping)
+			report.add(guard.species, guard.sleeping, guard.armoured)
 	for target in targets.get_children():
 		var power := projectile.power_at(target, target.to_global(target.CENTRE))
 		if power > 0:
@@ -484,6 +484,7 @@ func _fire_streams(shot: Dictionary) -> void:
 	var balls := {}
 	var bases := {}
 	var heads := 0
+	var belly := false
 	var bodies := 0
 	for i in shot.streams.size():
 		var stream: Dictionary = shot.streams[i]
@@ -500,9 +501,11 @@ func _fire_streams(shot: Dictionary) -> void:
 				strength *= Guard.Zones.WEAK_MULTIPLIER
 			if zone == Guard.Zones.Zone.BASE:
 				bases[hit.get_parent()] = true
+			elif zone == Guard.Zones.Zone.BELLY:
+				belly = true
 			elif zone == Guard.Zones.Zone.HEAD:
 				heads += 1
-			else:
+			elif not hit.get_parent().armoured:
 				bodies += 1
 			hit = hit.get_parent()
 		elif hit is Area3D and hit.get_parent() is Sandball:
@@ -524,7 +527,7 @@ func _fire_streams(shot: Dictionary) -> void:
 		if hit is Guard:
 			if hit.soak(power, bases.has(hit)):
 				interrupted = true
-			report.add(hit.species, hit.sleeping)
+			report.add(hit.species, hit.sleeping, hit.armoured)
 		elif hit is Crate:
 			feedback = _wet_crate(hit, power)
 		else:
@@ -534,6 +537,6 @@ func _fire_streams(shot: Dictionary) -> void:
 		overlay.interception(report)
 	elif not report.is_empty():
 		overlay.soak_feedback(heads, bodies, report, Guard.Zones.WEAK_MULTIPLIER,
-				not bases.is_empty(), interrupted)
+				not bases.is_empty(), interrupted, belly)
 	else:
 		overlay.feedback(feedback)

@@ -38,18 +38,22 @@ func walk(actor: CharacterBody3D, distance: float) -> Vector3:
 	return moved
 
 
-func sweep(actor: CharacterBody3D, motion: Vector3) -> Vector3:
-	if motion.is_zero_approx():
-		return Vector3.ZERO
+# Require level ground at the leading edge before sweeping a body forward.
+func supported(actor: CharacterBody3D, motion: Vector3, margin: float) -> bool:
 	var start := actor.global_position
 	var foot := Vector3(start.x, _start.y, start.z)
-	# Stop short of a stair or drop, including when the actor is already in flight.
-	var ahead := foot + motion + motion.normalized() * 0.28
+	var ahead := foot + motion + motion.normalized() * margin
 	_support.from = ahead + Vector3.UP * 0.1
 	_support.to = ahead - Vector3.UP * 0.1
 	var hit := actor.get_world_3d().direct_space_state.intersect_ray(_support)
-	if hit.is_empty() or hit.normal.y < 0.99 or absf(hit.position.y - foot.y) > 0.02:
+	return not hit.is_empty() and hit.normal.y >= 0.99 and absf(hit.position.y - foot.y) <= 0.02
+
+
+func sweep(actor: CharacterBody3D, motion: Vector3) -> Vector3:
+	if motion.is_zero_approx() or not supported(actor, motion, 0.28):
 		return Vector3.ZERO
+	var start := actor.global_position
+	var foot := Vector3(start.x, _start.y, start.z)
 	# Don't clear a low obstacle with the lifted capsule and then land inside it.
 	if start.y > foot.y + 0.001 and actor.test_move(Transform3D(actor.global_basis, foot), motion):
 		return Vector3.ZERO

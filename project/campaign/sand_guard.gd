@@ -13,6 +13,7 @@ var species: String
 var rest_adjustment := 0.0
 var sand: Attack
 var sleeping := false
+var armoured := false
 var winding_up := false
 @onready var _floor := position.y
 var _time := 0.0
@@ -58,6 +59,9 @@ func splash_center() -> Vector3:
 ## Returns true when a base hit interrupted a pending attack.
 func soak(amount: int, base_hit := false) -> bool:
 	if sleeping or amount <= 0:
+		return false
+	if armoured:
+		_model.glance()
 		return false
 	_soak += amount
 	if _soak < _soak_required:

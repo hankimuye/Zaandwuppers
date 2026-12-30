@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP12 · Chalk Shaft · Underground Labyrinth 2-1**
+**Current step · ZA-SP13 · Beddezeiker in the Drum House**
+
+Open [beddezeiker_trial.tscn](project/beddezeiker_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium encounter. The [Beddezeiker](docs/ZA-SP13.md) folds its legs behind nine overlapping plates. When the plates close, step sideways. The rolling shell sheds water and carries on past you. Turn to catch the exposed belly while the legs are kicking.
+
+Look beneath the sorting drums for the key. Search behind the ore hopper for the secret. The gate is behind the starting point. This practice room leaves campaign progress alone.
+
+### Chalk Shaft · Underground Labyrinth 2-1
 
 Finish Sandglass, return to the courtyard and enter the second hall. You keep your bridge difficulty and start the new world with a full water pistol. For a fresh Medium run without saves, open [chalk_shaft_trial.tscn](project/chalk_shaft_trial.tscn) in Godot 4.8 and press **F6**.
 
@@ -262,6 +268,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Beddezeiker](tests/beddezeiker.gd) | 31 | Moving hit zones, aim lock, shell, contact, cover, pause, recovery and sleep |
+| [Drum House](tests/beddezeiker_run.gd) | 3 | Pistol runs on Easy, Medium and Hard with a walking dodge and all finds. [Results](docs/ZA-SP13.md) |
 | [Chalk Shaft routes](tests/chalk_shaft_routes.gd) | 7 | Both descents with the pistol on Easy, Medium and Hard plus a full Medium sweep. [Results](docs/ZA-SP12.md) |
 | [Chalk Shaft floor](tests/chalk_shaft_floor.gd) | 98 | Four heights, six flights, wall grips, alerts, supplies, gate, hoist and optional finds |
 | [Druul apien](tests/druul_apien.gd) | 22 | Wall support, moving targets, shadow, paired throws, cover, knockdown, recovery and soak on each difficulty |
@@ -436,7 +444,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP13.** Test the Beddezeiker in a separate encounter before building Rattleworks for 2-2. Give the armoured woodlouse a readable windup, a rolling attack the player can sidestep and a brief chance to soak its exposed belly. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP14.** Build Rattleworks for Underground Labyrinth 2-2. Give the first Beddezeiker a level sorting floor and two clear escape lanes. Prove the pistol routes, split-drum secret and checkpoint from Chalk Shaft. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

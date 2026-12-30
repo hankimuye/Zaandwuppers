@@ -119,17 +119,25 @@ func set_drowsiness(value: float, warning := false) -> void:
 class GuardHits:
 	var soaked: Array[String] = []
 	var damp: Array[String] = []
+	var deflected := false
 
-	func add(species: String, sleeping: bool) -> void:
-		if sleeping:
+	func add(species: String, sleeping: bool, armoured := false) -> void:
+		if armoured:
+			deflected = true
+		elif sleeping:
 			soaked.append(species)
 		else:
 			damp.append(species)
 
 	func is_empty() -> bool:
-		return soaked.is_empty() and damp.is_empty()
+		return soaked.is_empty() and damp.is_empty() and not deflected
+
+	func only_deflected() -> bool:
+		return deflected and soaked.is_empty() and damp.is_empty()
 
 	func summary() -> String:
+		if only_deflected():
+			return "Deflected!"
 		if soaked == ["Korrel", "Korrel"]:
 			return "Two Korrels soaked!"
 		if damp == ["Korrel", "Korrel"]:
@@ -145,17 +153,22 @@ class GuardHits:
 
 
 func soak_feedback(heads: int, bodies: int, report: GuardHits, multiplier: int,
-		base_hit := false, interrupted := false) -> void:
+		base_hit := false, interrupted := false, belly := false) -> void:
+	if report.only_deflected():
+		feedback(report.summary())
+		return
 	var zone := "Body hit"
 	if base_hit:
 		zone = "Base hit!   ×%d" % multiplier if bodies == 0 else "Base + body"
+	elif belly:
+		zone = "Belly hit!   ×%d" % multiplier if bodies == 0 else "Belly + body"
 	elif heads > 0:
 		zone = "Headshot!   ×%d" % multiplier if bodies == 0 else "Head + body"
 	var result := report.summary()
 	if interrupted:
 		result = "Storm stopped!"
 	feedback(zone + "    ·    " + result)
-	_hit_tint = ACCENT if heads > 0 or base_hit else Color("72edff")
+	_hit_tint = ACCENT if heads > 0 or base_hit or belly else Color("72edff")
 
 
 func interception(report: GuardHits) -> void:

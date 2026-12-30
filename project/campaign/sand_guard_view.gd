@@ -198,6 +198,11 @@ func release_point() -> Vector3:
 	return hand.global_position
 
 
+# A closed shell can react to a jet without accumulating wetness.
+func glance() -> void:
+	pass
+
+
 func dampen(fraction: float, amount: int) -> void:
 	_wet = fraction
 	_sand.set_shader_parameter("wet", _wet)

@@ -3,7 +3,7 @@ extends Area3D
 const SIDES := 16
 const EYE_LINE := Vector3(0.90, 0.58, 0.51)
 const WEAK_MULTIPLIER := 2
-enum Zone { BODY, HEAD, BASE }
+enum Zone { BODY, HEAD, BASE, BELLY }
 var _weak: int
 var _kind := Zone.HEAD
 
