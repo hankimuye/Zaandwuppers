@@ -2,6 +2,7 @@ extends SceneTree
 ## Place the player at boundaries for focused checks. island_walk covers the actual journey.
 const Trial := preload("res://island_run.tscn")
 const Store := preload("res://campaign/slot_store.gd")
+const Pistol := preload("res://player/water_pistol.gd")
 var game
 var ids := []
 var failures := 0
@@ -69,13 +70,28 @@ func _door(number: int) -> void:
 
 
 func _finish() -> void:
-	var sun: bool = game.current == 1
-	await _place(0, -33 if sun else -7, 5 if sun else 3)
+	var key: Vector3 = game.session.objective.get_node("GalleryKey").global_position
+	await _place(key.x, key.z, key.y - 1.15)
 	await _ticks(56)
-	await _place(0, 53.5 if sun else 9.5)
+	var gate: Vector3 = game.session.gate.global_position
+	await _place(gate.x, gate.z - 0.5)
 	_key(KEY_S, true)
 	await _ticks(22)
 	_key(KEY_S, false)
+
+
+func _check_bazaar(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 2 and stage.get_node("Courtyard").level_id == &"bucket_bazaar"
+			and stage.difficulty == 2 and stage.watch.difficulty == 2
+			and stage.overlay.difficulty == 2, label + " on Hard")
+	var scout = stage.get_node("Encounter/Guards/Scout")
+	var toll = stage.get_node("Encounter/Guards/Toll")
+	_check(scout.rest_adjustment < 0 and toll.rest_adjustment == 0
+			and toll.recovery_seconds < 0.95, label + " with distinct rush and throw recovery")
+	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.slot == Pistol.BLASTER
+			and stage.pistol.water == 9 and stage.pistol.pack == Pistol.PACK_CAPACITY
+			and stage.shield == 2 and stage.drowsiness == 23.0, label + " with Sun Gate gear")
 
 
 func _run() -> void:
@@ -95,11 +111,22 @@ func _run() -> void:
 	game.session.drowsiness = 100.0
 	await _tap(KEY_R)
 	_check(game.session.watch.difficulty == 2 and game.session.drowsiness == 0, "pause and retry preserve Hard")
+	# Non-default gear distinguishes a restored checkpoint from a fresh encounter.
+	await _place(2.5, 26)  # Blaster
+	await _place(43, -44)  # Waterpack
+	await _place(-42, 32)  # Coral shield
+	game.session.pistol.water = 9
+	game.session.drowsiness = 23.0
 	for slot in range(1, 6):
 		await _finish()
 		_check(game.session.objective.complete and game.session.overlay.saved and game.route.completed == slot
 				and game.session.difficulty == 2, "save Hard 1-%d" % slot)
 		await _tap(KEY_ENTER)
+		if slot == 1:
+			_check_bazaar("enter Bucket Bazaar")
+			await _launch(2)
+			await _door(1)
+			_check_bazaar("resume Bucket Bazaar from disk")
 		if slot == 4:
 			await _tap(KEY_ESCAPE)
 			await _tap(KEY_H)

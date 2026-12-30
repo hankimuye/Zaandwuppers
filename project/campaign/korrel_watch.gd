@@ -9,15 +9,20 @@ const SETTINGS := [
 	{speed = 1.40, vision = 1.00, reach = 19.0, memory = 5.0, rest = 1.58},
 	{speed = 1.85, vision = 1.20, reach = 22.0, memory = 7.0, rest = 0.95},
 ]
+@export_range(0.4, 1.0) var recovery_scale := 1.0
 var difficulty := Difficulty.MEDIUM
 var _guards: Array[Sentry] = []
 
 
 func _ready() -> void:
-	_guards.assign(get_children())
+	# Mixed rosters can also contain charging guards with their own pairing.
+	for child in get_children():
+		if child is Sentry:
+			_guards.append(child)
 	var setting: Dictionary = SETTINGS[difficulty]
+	var rest: float = setting.rest * (1.0 if difficulty == Difficulty.EASY else recovery_scale)
 	for guard in _guards:
-		guard.configure(setting.speed, setting.vision, setting.reach, setting.memory, setting.rest)
+		guard.configure(setting.speed, setting.vision, setting.reach, setting.memory, rest)
 
 
 # Use only paid, resolved jet paths. The first solid ends the trace.

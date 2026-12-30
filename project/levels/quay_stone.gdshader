@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode specular_disabled;
 // Worn limestone for the market. Grain and shallow mortar stay fixed to the stones.
 uniform vec3 tint : source_color = vec3(0.61, 0.57, 0.50);
+uniform vec2 court_half_extent = vec2(10.0, 14.0);
 varying vec3 pos;
 varying vec3 axis;
 
@@ -41,7 +42,7 @@ void fragment() {
 	float grain = mix(0.94, 1.04, fleck) * mix(0.88, 1.08, pits);
 	vec3 stone = tint * mix(0.84, 1.08, bed) * mix(0.81, 1.10, weather);
 	vec3 joint = mix(stone * 0.64, stone * (1.13 - 0.13 * bevel), mortar);
-	float fade = horizontal ? min(14.0 - abs(pos.z), 10.0 - abs(pos.x)) : pos.y;
+	float fade = horizontal ? min(court_half_extent.y - abs(pos.z), court_half_extent.x - abs(pos.x)) : pos.y;
 	ALBEDO = joint * grain * mix(0.74, 1.0, smoothstep(0.0, 1.2, fade));
 	ROUGHNESS = 0.94;
 }

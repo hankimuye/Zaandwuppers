@@ -52,6 +52,7 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 			and sees(target + Vector3.UP * 1.16)):
 		super(delta, player)
 		return
+	_model.advance_hit(delta)
 	# Keep the rest clock running, but don't start a warning while looking away.
 	_time = minf(_time + delta, REST - 0.2)
 	_zones.scale = Vector3.ONE

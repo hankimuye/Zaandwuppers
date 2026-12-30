@@ -10,7 +10,7 @@ var _palms: Array[Node3D] = []
 func _ready() -> void:
 	_assemble(Sculpt.new().meshes())
 	_piece(_body, &"body")
-	_piece(_body, &"hood")
+	_piece(_head, &"hood")
 	_crest.position = Vector3(0,1.227,0.189)
 	_piece(_crest, &"plume")
 	for i in 2:

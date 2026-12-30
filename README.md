@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP04.3 · The Korrel at Sun Gate**
+**Current step · ZA-SP05 · Bucket Bazaar, Sand Kingdom 1-2**
+
+Press **Enter** after Sun Gate in the island campaign, or open [bucket_bazaar_trial.tscn](project/bucket_bazaar_trial.tscn) with **F6** for a standalone Medium run. Follow the rust awnings or the blue-green quay to the hanging copper bucket. Take the key and use the high timber walk to return to the starting gate.
+
+[Bucket Bazaar](docs/ZA-SP05.md) has 11,765 m² of connected floor, 16 Korrels, six Drulepuuls, a hidden vault and two pearls. A surviving guard recoils for 0.24 seconds and can still attack. Korrels here recover faster between throws on Medium and Hard. Easy keeps the Sun Gate rhythm.
+
+### The Korrel at Sun Gate
 
 Meet the [new Korrel](docs/ZA-SP04.3.md) in the Sand Kingdom through **F5**, or run [Sun Gate](project/sun_gate_trial.tscn) with **F6**. Watch for a crest of dark mussel shells, a rope sash and a raised handful of sand. The patrols here and the Drulepuuls in Bucket Lane take two pistol body hits on Easy, three on Medium and four on Hard. A direct headshot counts twice. Both standalone trials start on Medium.
 
@@ -19,7 +25,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. Sun Gate is the first full-size level. The other 19 slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. Sun Gate and Bucket Bazaar are full-size prototypes. The other 18 realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -208,10 +214,14 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Bazaar routes](tests/bucket_bazaar_run.gd) | 6 | Two climbs, both Hard runs, Easy west and a perfect Medium pistol circuit. [Measurements and commands](docs/ZA-SP05.md) |
+| [Bazaar floor and gate](tests/bucket_bazaar.gd) | 19 | Floor area, guard clearance, staircases, high walk, vault, pearls and gate |
+| [Hit reactions](tests/hit_reaction.gd) | 9 | Patrol, throwing hand, hit zones, charge, repeated hits, pause and sleep |
+| [Throw timing](tests/bazaar_tempo.gd) | 3 | Actual releases and hits at seven metres on all three settings |
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 21 | Locked choice, closed doors, five level exits, retry, return to court, isolated saves and resume |
+| [Island progression](tests/island_progress.gd) | 27 | Locked choice, five exits, retry, isolated checkpoints, return to court and restored Bazaar gear and difficulty |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 17 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Current measurements](docs/ZA-SP04.3.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
@@ -363,7 +373,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP05.** Lay out Bucket Bazaar (1-2) as a standalone level. Measure the accessible floor and walk both approaches to the bucket tower and the return shortcut with the starter pistol. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP06.** Adapt the Zaandkieper to the coastal art direction and test sandball interception and cover at a single kiln for Kiln Steps (1-3). ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

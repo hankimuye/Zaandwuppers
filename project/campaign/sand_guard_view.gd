@@ -5,9 +5,15 @@ const COCOA := Color("401b12")
 const TURF := Color("869c30")
 const GRAIN := Color("efaa2e")
 const HONEY := Color("ffcf41")
+const HIT_SECONDS := 0.24
 
 var hand := Node3D.new()
 var _body := Node3D.new()
+var _head := Node3D.new()
+var _hit_phase := 1.0
+var _hit_side := 1.0
+var _hit_weight := 1.0
+var _hit_from := Transform3D.IDENTITY
 var _sand := ShaderMaterial.new()
 var _wet := 0.0
 var _sphere := SphereMesh.new()
@@ -25,17 +31,24 @@ var _meshes: Dictionary
 var _last_pose: Dictionary[Node3D, Transform3D] = {}
 
 
+# Recoil moves the face and headdress together, independent of the throwing hand.
+func _rig() -> void:
+	add_child(_body)
+	_body.add_child(_head)
+	_head.add_child(_open)
+	_head.add_child(_closed)
+	_head.add_child(_crest)
+	_closed.hide()
+	add_child(_pool)
+	_pool.hide()
+
+
 # Mesh data is shared between guards. Material and pose always belong to this guard.
 func _assemble(meshes: Dictionary) -> void:
 	_meshes = meshes
 	_sand.shader = preload("res://campaign/sand_surface.gdshader")
-	add_child(_body)
-	_body.add_child(_open)
+	_rig()
 	_piece(_open, &"eyes")
-	_body.add_child(_closed)
-	_body.add_child(_crest)
-	add_child(_pool)
-	_pool.hide()
 
 
 func _piece(parent: Node3D, id: StringName) -> MeshInstance3D:
@@ -59,18 +72,12 @@ func _ready() -> void:
 	_palette[GRAIN] = _sand
 	_sphere.radial_segments = 24
 	_sphere.rings = 12
-	add_child(_body)
-	_body.add_child(_open)
-	_body.add_child(_closed)
-	_body.add_child(_crest)
-	_closed.hide()
-	_blob(_body, Vector3(0, 0.75, 0), Vector3(1.22, 1.32, 1.04))
+	_rig()
+	_blob(_head, Vector3(0, 0.75, 0), Vector3(1.22, 1.32, 1.04))
 	_blob(_body, Vector3(0, 0.50, -0.03), Vector3(1.30, 0.86, 1.10))
 	_face()
 	_limbs()
 	_tuft()
-	add_child(_pool)
-	_pool.hide()
 	_blob(_pool, Vector3(0, 0.013, 0), Vector3(2.00, 0.022, 1.54), Color("2397b1"))
 	for i in 9:
 		var at := Vector3(cos(2.4 * i), 0, sin(2.4 * i)) * (0.79 + 0.13 * sin(i))
@@ -111,7 +118,7 @@ func _face() -> void:
 		_blob(_open, Vector3(x + 0.031, 0.904, 0.525), Vector3.ONE * 0.027, HONEY)
 		var brow := _blob(_open, Vector3(x, 1.13, 0.39), Vector3(0.185, 0.043, 0.062), COCOA)
 		brow.rotation.z = side * 0.18 - 0.09
-		var blush := _blob(_body, Vector3(side * 0.353, 0.797, 0.418),
+		var blush := _blob(_head, Vector3(side * 0.353, 0.797, 0.418),
 				Vector3(0.168, 0.081, 0.038), Color("e9662a"))
 		blush.rotation.y = side * 0.58
 		for i in [-1, 1]:
@@ -121,7 +128,7 @@ func _face() -> void:
 	_blob(_open, Vector3(0, 0.741, 0.518), Vector3(0.333, 0.206, 0.044), COCOA)
 	_blob(_open, Vector3(0, 0.849, 0.527), Vector3(0.352, 0.133, 0.038))
 	_blob(_open, Vector3(0, 0.694, 0.534), Vector3(0.168, 0.081, 0.025), Color("f97653"))
-	_blob(_body, Vector3(0, 0.843, 0.549), Vector3(0.112, 0.076, 0.071))
+	_blob(_head, Vector3(0, 0.843, 0.549), Vector3(0.112, 0.076, 0.071))
 	_blob(_closed, Vector3(0, 0.72, 0.521), Vector3(0.102, 0.131, 0.037), COCOA)
 
 
@@ -190,9 +197,30 @@ func release_point() -> Vector3:
 	return hand.global_position
 
 
-func dampen(fraction: float) -> void:
+func dampen(fraction: float, amount: int) -> void:
 	_wet = fraction
 	_sand.set_shader_parameter("wet", _wet)
+	_hit_from = _head.transform
+	_hit_phase = 0.0
+	_hit_side *= -1.0
+	_hit_weight = minf(1.3, 1.0 + 0.2 * (amount - 1))
+
+
+# The simulation clock freezes with pause. Blend rapid hits from the current
+# tilt, rock back briefly, then overshoot a little before settling.
+func advance_hit(delta: float) -> void:
+	if _hit_phase >= 1.0:
+		return
+	_hit_phase = minf(1.0, _hit_phase + delta / HIT_SECONDS)
+	var rise := smoothstep(0.0, 0.25, _hit_phase)
+	var kick := 1.0 - smoothstep(0.25, 0.65, _hit_phase)
+	kick -= 0.22 * (smoothstep(0.52, 0.74, _hit_phase) - smoothstep(0.74, 1.0, _hit_phase))
+	kick *= _hit_weight
+	var pivot := Vector3(0, 0.67, 0)
+	var tilt := Basis.from_euler(Vector3(-0.16, -0.08 * _hit_side, 0.14 * _hit_side) * kick)
+	var back := Vector3(0, 0.012, -0.04) * kick
+	var recoil := Transform3D(tilt, pivot + back - tilt * pivot)
+	_head.transform = _hit_from.interpolate_with(recoil, rise) if rise < 1.0 else recoil
 
 
 func doze() -> void:

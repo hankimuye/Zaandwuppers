@@ -1,7 +1,10 @@
 extends "res://campaign/realm_sequence.gd"
 ## Sharing progression never implies sharing a save. A bridge opens one adventure.
 const START := preload("res://campaign/approach.tscn")
-const SUN_GATE := preload("res://sun_gate_trial.tscn")
+const LEVELS: Dictionary[int, PackedScene] = {
+	1: preload("res://sun_gate_trial.tscn"),
+	2: preload("res://bucket_bazaar_trial.tscn"),
+}
 const Approach := preload("res://campaign/approach.gd")
 const MODES := ["Easy", "Medium", "Hard"]
 var adventures := ["ac82ca0123044db19ec48f84f9229a69", "77186ff0dd934356b26420d83aad9981",
@@ -59,7 +62,7 @@ func _enter_realm(number: int) -> void:
 
 
 func _make_session(slot: int) -> Session:
-	var level: Session = SUN_GATE.instantiate() if slot == 1 else super(slot)
+	var level: Session = LEVELS[slot].instantiate() if LEVELS.has(slot) else super(slot)
 	level.difficulty = bridge as Session.Watch.Difficulty
 	var hud := level.get_node("Canvas/Overlay")
 	hud.visual_refill = true

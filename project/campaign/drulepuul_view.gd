@@ -13,7 +13,7 @@ var _shins: Array[Node3D] = []
 
 func _ready() -> void:
 	_assemble(Sculpt.new().meshes())
-	_piece(_body, &"head")
+	_piece(_head, &"head")
 	_crest.position = REST
 	_crest.add_child(_pail)
 	for i in 2:

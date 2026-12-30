@@ -61,7 +61,7 @@ func soak(amount: int, base_hit := false) -> bool:
 		return false
 	_soak += amount
 	if _soak < _soak_required:
-		_model.dampen(float(_soak) / _soak_required)
+		_model.dampen(float(_soak) / _soak_required, amount)
 		if base_hit and winding_up:
 			winding_up = false
 			sand.hide()
@@ -84,6 +84,7 @@ func _clear(from: Vector3, to: Vector3) -> bool:
 
 
 func advance(delta: float, player: CharacterBody3D) -> void:
+	_model.advance_hit(delta)
 	if sleeping:
 		_time += delta
 		position.y = move_toward(position.y, _floor, 4.5 * delta)
