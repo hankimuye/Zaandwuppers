@@ -2,11 +2,17 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP24.1 · Ouwe logger at Bell Yard**
+**Current step · ZA-SP25 · Bell Foundry · Sunken World 3-3**
+
+Press **Enter** after Shell Breakwater to continue the island campaign. For a separate Medium run with a fresh pistol, open [bell_foundry_trial.tscn](project/bell_foundry_trial.tscn) in Godot 4.8 and press **F6**.
+
+At [Bell Foundry](docs/ZA-SP25.md), jump the opening sand wave as the forepaws land. Take the turquoise arcade to the left or the red stairs to the right. Two crossings let you change sides above the casting pits. Take the key beneath the great bell and follow the gold bands back through the lifting shutter. Watch for a second flight of stairs inside the bell.
+
+### Ouwe logger at Bell Yard · ZA-SP24.1
 
 Open [bell_yard_trial.tscn](project/bell_yard_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight. Look for the Ouwe logger’s curled horns and high, wave-shaped back. He rears onto his hind legs and marks the paving. Move outside the ring or jump the crest as his forepaws come down. When his eyes turn blue, aim for his lowered face. In the next court, watch the Korrel on his flank.
 
-Take the key under the great bell and return to the entry gate. [Bell Yard](docs/ZA-SP24.md) is a practice encounter. The campaign still has twelve full-size realm maps.
+Take the key under the great bell and return to the entry gate. [Bell Yard](docs/ZA-SP24.md) is a practice encounter.
 
 ### Shell Breakwater · Sunken World 3-2
 
@@ -46,7 +52,7 @@ Press **Enter** after Lantern Vault or open [stien_trial.tscn](project/stien_tri
 
 In [Ommelebommele Stien](docs/ZA-SP19.md), follow the underground rails out to the stone. Climb the copper stairs on the left or take the turquoise cut on the right. Both lead to the golden key on the far side. When the surf rises, head down the middle ramp to the gate. For treasure, look for the matching scallop below the overlook.
 
-Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to Shell Breakwater. The next temporary encounter is 3-3.
+Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to Shell Breakwater and Bell Foundry. The next temporary encounter is 3-4.
 
 ### Lantern Vault · Underground Labyrinth 2-4
 
@@ -134,7 +140,7 @@ In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the key terrace nine metres 
 
 Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
 
-The twelve full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
+The thirteen full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
 
 ### Bucket Bazaar · Sand Kingdom 1-2
 
@@ -159,7 +165,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The Sand Kingdom, Underground Labyrinth and first two levels of the Sunken World have twelve full-size prototypes. The other eight realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The Sand Kingdom, Underground Labyrinth and first three levels of the Sunken World have thirteen full-size prototypes. The other seven realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -349,6 +355,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | Checks | Passed | Scope |
 | --- | ---: | --- |
 | [Ouwe logger](tests/logger.gd) | 53 | Hind foot placement, fixed aim, timing, jumping, shields, pause, breakable cover, repeat slams and cooperation |
+| [Bell Foundry routes](tests/bell_foundry_routes.gd) | 8 | Both pistol routes on all three difficulties, the climb inside the bell and a full Medium sweep. [Results](docs/ZA-SP25.md) |
+| [Bell Foundry floor](tests/bell_foundry_floor.gd) | 177 | Seven flights, overlapping paths, supplies, four pit rims, six paired patrols, pause, shutter, clapper, pearls, secret and key-only exit |
 | [Ouwe logger water hits](tests/logger_water.gd) | 26 | Horns, forepaws, crest, head and body hits, recoil, twin jets, boost, bombs, rockets and sleep |
 | [Bell Yard](tests/logger_run.gd) | 6 | Full pistol runs on all three difficulties, reversed target order on Hard, a short sidestep and a key-only escape. [Results](docs/ZA-SP24.md) |
 | [Shell Breakwater routes](tests/shell_breakwater_routes.gd) | 9 | Both routes on all three difficulties, a complete Medium sweep and two no-fire sprints to the bend. [Results](docs/ZA-SP23.md) |
@@ -400,7 +408,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 174 | Twelve maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1 and 3-1, resume through 3-3 |
+| [Island progression](tests/island_progress.gd) | 191 | Thirteen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1 and 3-1, resume through 3-4 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 24 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
@@ -552,7 +560,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP25.** Build Bell Foundry, Sunken World 3-3. Circle the casting pits, climb into the great bell and face an Ouwe logger with support. Test both routes with the pistol and verify the campaign handoff from Shell Breakwater through to 3-4. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP26.** Build Funnel Court, Sunken World 3-4. Give the Zaandskipper room to raise a sand funnel in the drained basin. Let the player interrupt it with the pistol and find a waterpack through a drain. Verify entry from Bell Foundry and the handoff to 3-5. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

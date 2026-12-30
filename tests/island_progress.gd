@@ -263,13 +263,30 @@ func _check_breakwater(label: String) -> void:
 
 func _check_foundry(label: String) -> void:
 	var stage = game.session
-	_check(game.current == 13 and stage.overlay.level_code == "3-3" and stage.overlay.difficulty == 2
-			and stage.difficulty == 2 and game.route.completed == 12 and not game.replay
-			and not game.route.unlocked(4), label + " on Hard with the fourth realm locked")
+	_check(game.current == 13 and stage.get_node("Courtyard").level_id == &"bell_foundry"
+			and stage.overlay.level_code == "3-3" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and stage.watch.difficulty == 2 and not game.replay
+			and game.route.completed == 12 and not game.route.unlocked(4),
+			label + " on Hard with the fourth realm locked")
+	var loggers: Array = stage.guards.filter(func(guard): return guard.species == "Ouwe logger")
+	_check(not loggers.is_empty() and is_equal_approx(loggers[0]._hold, 0.58)
+			and is_equal_approx(loggers[0]._exposure, 0.86), label + " with Hard slam timing")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
 			and stage.pistol.slot == Pistol.TWIN and not stage.blaster.visible and not stage.twin.visible
 			and stage.pistol.water == 6 and stage.drowsiness == 50.0,
 			label + " with both guns and Shell Breakwater entry limits")
+	_check(not stage.pistol.owns(Pistol.LAUNCHER) and stage.launcher.visible, label + " with the launcher available")
+
+
+func _check_funnel(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 14 and stage.overlay.level_code == "3-4" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and game.route.completed == 13 and not game.replay
+			and not game.route.unlocked(4), label + " on Hard with the fourth realm locked")
+	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
+			and stage.pistol.owns(Pistol.LAUNCHER) and stage.pistol.slot == Pistol.LAUNCHER
+			and not stage.blaster.visible and not stage.twin.visible and not stage.launcher.visible
+			and stage.pistol.water == 9 and stage.drowsiness == 32.0, label + " with Bell Foundry gear")
 
 
 func _replay(slot: int, title: String) -> void:
@@ -544,10 +561,32 @@ func _run() -> void:
 	await _door(4)
 	_check(game.current == 0 and game.session.player.position.z > -77.8, "3-2 leaves the fourth door shut")
 	await _door(3)
-	_check_foundry("enter 3-3 after replay")
+	_check_foundry("enter Bell Foundry after replay")
 	await _launch(2)
 	await _door(3)
-	_check_foundry("resume 3-3 from disk")
+	_check_foundry("resume Bell Foundry from disk")
+	var launcher: Vector3 = game.session.launcher.global_position
+	await _place(launcher.x, launcher.z, launcher.y - 0.9)
+	_check(game.session.pistol.slot == Pistol.LAUNCHER, "collect the Bell Foundry launcher before defeat")
+	game.session.pistol.water = 1
+	game.session.drowsiness = 100.0
+	await _tap(KEY_R)
+	_check_foundry("retry Bell Foundry")
+	await _place(launcher.x, launcher.z, launcher.y - 0.9)
+	game.session.pistol.water = 9
+	game.session.drowsiness = 32.0
+	await _finish()
+	_check(game.session.objective.complete and game.session.overlay.saved
+			and game.session.overlay.next_level == "3-4" and game.route.completed == 13
+			and not game.route.unlocked(4), "Bell Foundry saves 3-3 and offers 3-4")
+	await _replay(13, "Bell Foundry")
+	await _door(4)
+	_check(game.current == 0 and game.session.player.position.z > -77.8, "3-3 leaves the fourth door shut")
+	await _door(3)
+	_check_funnel("enter 3-4 after replay")
+	await _launch(2)
+	await _door(3)
+	_check_funnel("resume 3-4 from disk")
 	game.free()
 	for id in ids:
 		var dir: String = Store.ROOT + id + "/"
