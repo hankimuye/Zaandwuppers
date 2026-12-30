@@ -39,3 +39,38 @@ func _climber(id: String) -> void:
 			await _follow(guard, 34)
 	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
 	print("%.1f s  " % (ticks / 60.0), id, " water ", game.pistol.available(), " peak ", peak)
+
+
+func _roller(id: String) -> void:
+	var guard = game.get_node("Encounter/Guards/" + id)
+	var dodges := 0
+	var shots := 0
+	for tick in 550:
+		if guard.sleeping:
+			break
+		var target: Vector3 = guard.splash_center()
+		if guard.phase == guard.Phase.BELLY:
+			target = guard.belly_center()
+		elif guard.phase == guard.Phase.PROWL:
+			target = guard.head_center()
+		var to := target - eyes.global_position
+		var change := Vector2(angle_difference(player.rotation.y, atan2(-to.x, -to.z)),
+				asin(to.normalized().y) - eyes.rotation.x)
+		var mouse := InputEventMouseMotion.new()
+		mouse.screen_relative = -(change * 0.34).limit_length(0.10) / game.SENSITIVITY
+		root.push_input(mouse)
+		if guard.armoured and guard.winding_up:
+			_key(KEY_A, true)
+			await _wait(35)
+			_key(KEY_A, false)
+			dodges += 1
+		elif (guard.phase == guard.Phase.BELLY or guard.phase == guard.Phase.PROWL) \
+				and to.length() <= 9.9 and change.length() < 0.055 and game.pistol.ready_to_fire():
+			_click()
+			shots += 1
+			await _wait(16)
+		else:
+			await _wait(1)
+	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
+	print("%.1f s  " % (ticks / 60.0), id, " shots ", shots, " water ", game.pistol.available(),
+			" drowsy ", game.drowsiness, " sidesteps ", dodges, " at ", player.position)

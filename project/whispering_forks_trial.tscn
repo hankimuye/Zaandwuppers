@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://main.tscn" id="1_base"]
+[ext_resource type="Script" path="res://levels/whispering_forks.gd" id="2_forks"]
+[ext_resource type="PackedScene" path="res://campaign/whispering_forks_encounter.tscn" id="3_solo"]
+[ext_resource type="PackedScene" path="res://campaign/whispering_forks_guards.tscn" id="4_guards"]
+
+[node name="WhisperingForksTrial" instance=ExtResource("1_base")]
+encounter_scene = ExtResource("3_solo")
+guard_roster = ExtResource("4_guards")
+
+[node name="Courtyard" parent="." index="0"]
+script = ExtResource("2_forks")
+level_id = &"whispering_forks"
+revision = 1
+
+[node name="Sun" parent="Courtyard" index="1"]
+rotation_degrees = Vector3(-64, -26, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 0.79
+shadow_bias = 0.057
+shadow_normal_bias = 1.5
+light_angular_distance = 0.8
+directional_shadow_max_distance = 70.0
+
+[node name="Refill" parent="Practice" index="0"]
+position = Vector3(-5, 0, 55)
+
+[node name="Yard" parent="Practice/Targets" index="0"]
+position = Vector3(5, 0, 62)
+
+[node name="Gallery" parent="Practice/Targets" index="1"]
+position = Vector3(-5, 0, 62)
+
+[node name="Player" parent="." index="5"]
+position = Vector3(0, 0.01, 60)
+
+[node name="Eyes" parent="Player" index="1"]
+rotation = Vector3(0.03, 0, 0)
+far = 210.0
+
+[node name="Overlay" parent="Canvas" index="1"]
+trial_name = "WHISPERING FORKS"
+visual_refill = true
+key_hint = "Key below the\ncrown gear"
+exit_hint = "Gate by the\ngreen arch"

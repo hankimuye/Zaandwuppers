@@ -2,7 +2,7 @@
 
 **30 December 2026 · Production proposal**
 
-Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. [Three bridges](ZA-SP03.md) connect the island to the unscored practice courtyard. The original 21-stage plan includes the island and twenty realm levels. Whether the island earns a separate scorecard remains open. All five Sand Kingdom levels and the first two Underground Labyrinth levels, [Chalk Shaft](ZA-SP12.md) and [Rattleworks](ZA-SP14.md), are playable at full scale. The other thirteen realm rooms exercise progression. [Bucket Lane](ZA-SP04.md) remains a separate Drulepuul test.
+Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. [Three bridges](ZA-SP03.md) connect the island to the unscored practice courtyard. The original 21-stage plan includes the island and twenty realm levels. Whether the island earns a separate scorecard remains open. All five Sand Kingdom levels and the first three Underground Labyrinth levels, [Chalk Shaft](ZA-SP12.md), [Rattleworks](ZA-SP14.md) and [Whispering Forks](ZA-SP16.md), are playable at full scale. The other twelve realm rooms exercise progression. [Bucket Lane](ZA-SP04.md) remains a separate Drulepuul test.
 
 ## How large is a level?
 
@@ -28,7 +28,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 | **2 · Underground Labyrinth** | | |
 | 2-1 · [Chalk Shaft](ZA-SP12.md) | Face the first **[Druul apien](ZA-SP11.md)** on the high walk. Take the scaffold or the covered tram cut to the gold lamps. Follow the rails back to the ore gate. | Cross the top brace and search the stores below the start. |
 | 2-2 · [Rattleworks](ZA-SP14.md) | Sidestep the rolling **[Beddezeiker](ZA-SP13.md)**, choose a climb to the crown gear and return between the turning drums. | Search the covered siding and the split drum below the west deck. |
-| 2-3 · Whispering Forks | Follow shell signs through branching tunnels. Step across the approaching furrow of an **[Oorwurm](ZA-SP15.md)**. | Take the unmarked third fork. |
+| 2-3 · [Whispering Forks](ZA-SP16.md) | Dodge the **[Oorwurm](ZA-SP15.md)**. Follow the amber spiral or blue scallop to the key and return beneath the pearl. | Take the unmarked third fork below the gallery. |
 | 2-4 · Lantern Vault | Cross lamp galleries. Aim while a **Kraolesketer** hovers before its dive. | Search behind the unlit lamp. |
 | 2-5 · Ommelebommele Stien | Follow the underground passage to the stone. Circle its base under fire from climbing apien and diving moths. | Find the cradle niche below the stone. |
 | **3 · Sunken World** | | |
@@ -47,7 +47,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 ## Production order and acceptance
 
 1. **Prove the scale.** Start with the standalone Sun Gate layout. [Both combat approaches, refills and the return loop](ZA-SP02.md) passed on Linux. Use the first Mac mini M1 playtest to review pacing and frame times.
-2. **Connect the opening.** The island, courtyard and five Sand Kingdom prototypes now connect. The fifth exit opens the second hall and Chalk Shaft. The checkpoint after Chalk Shaft leads to Rattleworks, then to a temporary 2-3 encounter. The [Drum House](ZA-SP13.md) and [Amber Cut](ZA-SP15.md) remain available for separate practice. Keep each bridge checkpoint separate from the original trial. Revisit the save revision as production maps replace placeholders. Test retry, resume, replay isolation and recovery after a failed write.
+2. **Connect the opening.** The island, courtyard and five Sand Kingdom prototypes now connect. The fifth exit opens the second hall and Chalk Shaft. The checkpoint after Chalk Shaft leads to Rattleworks and Whispering Forks. The 2-4 checkpoint opens a temporary encounter. The [Drum House](ZA-SP13.md) and [Amber Cut](ZA-SP15.md) remain available for separate practice. Keep each bridge checkpoint separate from the original trial. Revisit the save revision as production maps replace placeholders. Test retry, resume, replay isolation and recovery after a failed write.
 3. **Finish one world at a time.** Build and test each new opponent separately, then integrate it at the listed debut. Keep warnings readable with sound off. Count sleeping creatures once. A butterfly can dry a damp ally but cannot wake one. Check the fifth exit and next gateway after each world.
 4. **Accept each level.** Start with just the pistol, then try carried gear. Keep a renewable refill reachable when vats run dry. Require no special jump, upgrade or perfect score. Check every optional route, all three score percentages and the objective-only finish. Keep shared geometry independent of solo placements for later arena use.
 5. **Finish the game.** Complete all 13 enemy types and Klaas Vaak, all six weapons, supplies, animation, effects, sound, menus, controls and ending. Play from a new game through final results and reload the completed campaign. Record focused Linux automation separately from manual Mac mini M1 checks of clarity, input, audio, performance and playability.

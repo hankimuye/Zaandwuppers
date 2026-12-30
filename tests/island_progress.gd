@@ -171,14 +171,58 @@ func _check_rattleworks(label: String) -> void:
 			label + " with the launcher and double barrel still available")
 
 
-func _check_after_rattleworks(label: String) -> void:
+func _check_forks(label: String) -> void:
 	var stage = game.session
-	_check(game.current == 8 and stage.overlay.level_code == "2-3" and stage.difficulty == 2
+	_check(game.current == 8 and stage.get_node("Courtyard").level_id == &"whispering_forks"
+			and stage.overlay.level_code == "2-3" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and stage.watch.difficulty == 2
 			and game.route.completed == 7 and not game.replay and not game.route.unlocked(3),
 			label + " on Hard with the third realm locked")
+	var rasp = stage.get_node("Encounter/Guards/Rasp")
+	_check(rasp.species == "Oorwurm" and is_equal_approx(rasp._speed, 12.5)
+			and is_equal_approx(rasp._heave, 0.20), label + " with a Hard burrow and warning")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.LAUNCHER)
 			and stage.pistol.slot == Pistol.LAUNCHER and stage.pistol.water == 6
-			and stage.drowsiness == 50.0, label + " with Rattleworks gear and entry limits")
+			and stage.drowsiness == 50.0 and not stage.blaster.visible,
+			label + " with Rattleworks gear and entry limits")
+	_check(not stage.pistol.owns(Pistol.ROTARY) and stage.rotary.visible and stage.twin.visible,
+			label + " with the rotary gun and double barrel still available")
+
+
+func _check_after_forks(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 9 and stage.overlay.level_code == "2-4" and stage.difficulty == 2
+			and game.route.completed == 8 and not game.replay and not game.route.unlocked(3),
+			label + " on Hard with the third realm locked")
+	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.LAUNCHER)
+			and stage.pistol.owns(Pistol.ROTARY) and stage.pistol.slot == Pistol.ROTARY
+			and stage.pistol.water == 10 and stage.drowsiness == 30.0,
+			label + " with Whispering Forks gear")
+
+
+func _replay_mine(slot: int, title: String) -> void:
+	var saved: int = game.save.generation
+	var code: String = game.session.overlay.level_code
+	await _tap(KEY_R)
+	var stage = game.session
+	var fresh := true
+	for weapon: int in Pistol.WEAPONS:
+		if stage.pistol.owns(weapon) != (weapon == Pistol.STARTER):
+			fresh = false
+	for pickup in stage._weapon_pickups:
+		if not pickup.visible:
+			fresh = false
+	_check(game.replay and game.current == slot and stage.difficulty == 2 and fresh
+			and stage.pistol.slot == Pistol.STARTER and stage.pistol.water == Pistol.CAPACITY
+			and stage.drowsiness == 0.0 and stage.pistol.pack == 0 and stage.shield == 0,
+			"replay " + title + " with fresh gear on the original difficulty")
+	await _finish()
+	_check(game.replay and stage.objective.complete and not stage.overlay.saved
+			and game.save.generation == saved, code + " replay leaves the checkpoint alone")
+	await _tap(KEY_ENTER)
+	await _door(3)
+	_check(game.current == 0 and game.session.player.position.z > -77.8, code + " leaves the third door shut")
+	await _door(2)
 
 
 func _run() -> void:
@@ -322,24 +366,29 @@ func _run() -> void:
 	_check(game.session.objective.complete and game.session.overlay.saved
 			and game.session.overlay.next_level == "2-3" and game.route.completed == 7
 			and not game.route.unlocked(3), "Rattleworks saves 2-2 and offers 2-3")
-	saved = game.save.generation
-	await _tap(KEY_R)
-	_check(game.replay and game.current == 7 and game.session.difficulty == 2
-			and game.session.pistol.slot == Pistol.STARTER and not game.session.pistol.owns(Pistol.BLASTER)
-			and not game.session.pistol.owns(Pistol.LAUNCHER) and game.session.pistol.water == Pistol.CAPACITY
-			and game.session.drowsiness == 0.0 and game.session.blaster.visible and game.session.launcher.visible,
-			"replay Rattleworks with fresh gear on the original difficulty")
-	await _finish()
-	_check(game.replay and game.session.objective.complete and not game.session.overlay.saved
-			and game.save.generation == saved, "2-2 replay leaves the checkpoint alone")
-	await _tap(KEY_ENTER)
-	await _door(3)
-	_check(game.current == 0 and game.session.player.position.z > -77.8, "2-2 leaves the third door shut")
-	await _door(2)
-	_check_after_rattleworks("enter 2-3 after replay")
+	await _replay_mine(7, "Rattleworks")
+	_check_forks("enter Whispering Forks after replay")
 	await _launch(2)
 	await _door(2)
-	_check_after_rattleworks("resume 2-3 from disk")
+	_check_forks("resume Whispering Forks from disk")
+	await _place(4, 54)
+	_check(game.session.pistol.slot == Pistol.ROTARY, "collect the Whispering Forks rotary gun before defeat")
+	game.session.pistol.water = 1
+	game.session.drowsiness = 100.0
+	await _tap(KEY_R)
+	_check_forks("retry Whispering Forks")
+	await _place(4, 54)
+	game.session.pistol.water = 10
+	game.session.drowsiness = 30.0
+	await _finish()
+	_check(game.session.objective.complete and game.session.overlay.saved
+			and game.session.overlay.next_level == "2-4" and game.route.completed == 8
+			and not game.route.unlocked(3), "Whispering Forks saves 2-3 and offers 2-4")
+	await _replay_mine(8, "Whispering Forks")
+	_check_after_forks("enter 2-4 after replay")
+	await _launch(2)
+	await _door(2)
+	_check_after_forks("resume 2-4 from disk")
 	game.free()
 	for id in ids:
 		var dir: String = Store.ROOT + id + "/"

@@ -1,0 +1,425 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/blaster_pickup.gd" id="1_gun"]
+[ext_resource type="Script" path="res://campaign/pickup.gd" id="2_supply"]
+[ext_resource type="Script" path="res://campaign/courtyard_objective.gd" id="3_score"]
+[ext_resource type="Script" path="res://campaign/relic_view.gd" id="4_relic"]
+[ext_resource type="Script" path="res://levels/refill.gd" id="5_vat"]
+
+[sub_resource type="BoxShape3D" id="Nook"]
+size = Vector3(2.6, 2.6, 3.2)
+
+[node name="Encounter" type="Node3D"]
+
+[node name="Blaster" type="Node3D" parent="."]
+position = Vector3(4, 0.9, 59)
+script = ExtResource("1_gun")
+slot = 2
+
+[node name="Twin" type="Node3D" parent="."]
+position = Vector3(-4, 0.9, 59)
+script = ExtResource("1_gun")
+slot = 3
+
+[node name="Rotary" type="Node3D" parent="."]
+position = Vector3(4, 0.9, 54)
+script = ExtResource("1_gun")
+slot = 5
+
+[node name="Supplies" type="Node3D" parent="."]
+
+[node name="Shell" type="Node3D" parent="Supplies"]
+position = Vector3(0, 0.74, 55)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Hose" type="Node3D" parent="Supplies"]
+position = Vector3(0, 0.74, 44)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Fork" type="Node3D" parent="Supplies"]
+position = Vector3(0, 0.74, 31)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Spare" type="Node3D" parent="Supplies"]
+position = Vector3(-16, 0.74, 30)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Copper" type="Node3D" parent="Supplies"]
+position = Vector3(-32, 0.74, 26)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Pitch" type="Node3D" parent="Supplies"]
+position = Vector3(-24, 0.74, 8)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Cask" type="Node3D" parent="Supplies"]
+position = Vector3(-37, 0.74, 8)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="West" type="Node3D" parent="Supplies"]
+position = Vector3(-52, 0.74, 9)
+script = ExtResource("2_supply")
+tier = 1
+
+[node name="Ties" type="Node3D" parent="Supplies"]
+position = Vector3(-46, 6.74, -14)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Pine" type="Node3D" parent="Supplies"]
+position = Vector3(-49, 6.74, -22)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Helix" type="Node3D" parent="Supplies"]
+position = Vector3(-34, 6.74, -27)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Turn" type="Node3D" parent="Supplies"]
+position = Vector3(-17, 12.74, -22)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Latch" type="Node3D" parent="Supplies"]
+position = Vector3(-9, 12.74, -22)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Port" type="Node3D" parent="Supplies"]
+position = Vector3(17, 0.74, 31)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Green" type="Node3D" parent="Supplies"]
+position = Vector3(24, 0.74, 26)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Shade" type="Node3D" parent="Supplies"]
+position = Vector3(24, 0.74, 12)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Dawn" type="Node3D" parent="Supplies"]
+position = Vector3(24, 0.74, -6)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Screen" type="Node3D" parent="Supplies"]
+position = Vector3(32, 0.74, -7)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Fluke" type="Node3D" parent="Supplies"]
+position = Vector3(45, 0.74, -7)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Rise" type="Node3D" parent="Supplies"]
+position = Vector3(44.5, 0.74, -23)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Cool" type="Node3D" parent="Supplies"]
+position = Vector3(44.5, 6.74, -38)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Basin" type="Node3D" parent="Supplies"]
+position = Vector3(38, 6.74, -44)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Arch" type="Node3D" parent="Supplies"]
+position = Vector3(32, 6.74, -44)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Sun" type="Node3D" parent="Supplies"]
+position = Vector3(17, 12.74, -44)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Apex" type="Node3D" parent="Supplies"]
+position = Vector3(0, 12.74, -45)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Eye" type="Node3D" parent="Supplies"]
+position = Vector3(0, 12.74, -31)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Cord" type="Node3D" parent="Supplies"]
+position = Vector3(0, 12.74, -25)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Bridge" type="Node3D" parent="Supplies"]
+position = Vector3(0, 12.74, -7)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Lip" type="Node3D" parent="Supplies"]
+position = Vector3(0, 12.74, 9)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Iris" type="Node3D" parent="Supplies"]
+position = Vector3(0, 12.74, 21)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Span" type="Node3D" parent="Supplies"]
+position = Vector3(15, 12.74, 22)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Slide" type="Node3D" parent="Supplies"]
+position = Vector3(25, 12.74, 25)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Surf" type="Node3D" parent="Supplies"]
+position = Vector3(25, 6.74, 48)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Tide" type="Node3D" parent="Supplies"]
+position = Vector3(25, 0.74, 61)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Cove" type="Node3D" parent="Supplies"]
+position = Vector3(-11, 0.74, 1)
+script = ExtResource("2_supply")
+tier = 3
+
+[node name="Floor" type="Node3D" parent="Supplies"]
+position = Vector3(-11, 0.74, -11)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Mist" type="Node3D" parent="Supplies"]
+position = Vector3(0, 0.74, -11)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Pass" type="Node3D" parent="Supplies"]
+position = Vector3(-12, 0.74, -25)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Nook" type="Node3D" parent="Supplies"]
+position = Vector3(0, 0.74, -27)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Bright" type="Node3D" parent="Supplies"]
+position = Vector3(12, 0.74, -22)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Luster" type="Node3D" parent="Supplies"]
+position = Vector3(24, 0.74, -36)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Torch" type="Node3D" parent="Supplies"]
+position = Vector3(12, 0.74, -43)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Damp" type="Node3D" parent="Supplies"]
+position = Vector3(0, 0.74, -45)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Pack" type="Node3D" parent="Supplies"]
+position = Vector3(-14, 0.74, -42)
+script = ExtResource("2_supply")
+tier = 7
+
+[node name="Wood" type="Node3D" parent="Supplies"]
+position = Vector3(-25, 0.74, -42)
+script = ExtResource("2_supply")
+tier = 2
+
+[node name="Forge" type="Node3D" parent="Supplies"]
+position = Vector3(-38, 0.74, -44)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Rare" type="Node3D" parent="Supplies"]
+position = Vector3(-31, 0.74, -25)
+script = ExtResource("2_supply")
+tier = 0
+
+[node name="OriginPack" type="Node3D" parent="Supplies"]
+script = ExtResource("2_supply")
+tier = 7
+inside_crate = &"Origin"
+
+[node name="SparPack" type="Node3D" parent="Supplies"]
+script = ExtResource("2_supply")
+tier = 7
+inside_crate = &"Spar"
+
+[node name="StarPack" type="Node3D" parent="Supplies"]
+script = ExtResource("2_supply")
+tier = 7
+inside_crate = &"Star"
+
+[node name="BrinePack" type="Node3D" parent="Supplies"]
+script = ExtResource("2_supply")
+tier = 7
+inside_crate = &"Brine"
+
+[node name="LatchPack" type="Node3D" parent="Supplies"]
+script = ExtResource("2_supply")
+tier = 7
+inside_crate = &"Latch"
+
+[node name="Vats" type="Node3D" parent="."]
+
+[node name="Fork" type="StaticBody3D" parent="Vats"]
+position = Vector3(0, 0, 29)
+script = ExtResource("5_vat")
+
+[node name="Spiral" type="StaticBody3D" parent="Vats"]
+position = Vector3(-26, 0, 27)
+script = ExtResource("5_vat")
+
+[node name="Niche" type="StaticBody3D" parent="Vats"]
+position = Vector3(-22, 0, 10)
+script = ExtResource("5_vat")
+capacity = 12
+
+[node name="West" type="StaticBody3D" parent="Vats"]
+position = Vector3(-49, 0, 4)
+script = ExtResource("5_vat")
+
+[node name="Bench" type="StaticBody3D" parent="Vats"]
+position = Vector3(-43, 6, -18)
+script = ExtResource("5_vat")
+
+[node name="Rig" type="StaticBody3D" parent="Vats"]
+position = Vector3(-34, 6, -25)
+script = ExtResource("5_vat")
+capacity = 12
+
+[node name="Turn" type="StaticBody3D" parent="Vats"]
+position = Vector3(-15, 12, -20)
+script = ExtResource("5_vat")
+
+[node name="Fan" type="StaticBody3D" parent="Vats"]
+position = Vector3(27, 0, 26)
+script = ExtResource("5_vat")
+
+[node name="Slip" type="StaticBody3D" parent="Vats"]
+position = Vector3(22, 0, 12)
+script = ExtResource("5_vat")
+capacity = 12
+
+[node name="Bend" type="StaticBody3D" parent="Vats"]
+position = Vector3(31, 0, -4)
+script = ExtResource("5_vat")
+
+[node name="Wall" type="StaticBody3D" parent="Vats"]
+position = Vector3(47, 0, -12)
+script = ExtResource("5_vat")
+
+[node name="Arch" type="StaticBody3D" parent="Vats"]
+position = Vector3(38, 6, -41)
+script = ExtResource("5_vat")
+
+[node name="East" type="StaticBody3D" parent="Vats"]
+position = Vector3(15, 12, -42)
+script = ExtResource("5_vat")
+capacity = 12
+
+[node name="Apex" type="StaticBody3D" parent="Vats"]
+position = Vector3(3, 12, -45)
+script = ExtResource("5_vat")
+
+[node name="Key" type="StaticBody3D" parent="Vats"]
+position = Vector3(3, 12, -26)
+script = ExtResource("5_vat")
+
+[node name="Crown" type="StaticBody3D" parent="Vats"]
+position = Vector3(-3, 12, 9)
+script = ExtResource("5_vat")
+
+[node name="Span" type="StaticBody3D" parent="Vats"]
+position = Vector3(17, 12, 24)
+script = ExtResource("5_vat")
+capacity = 12
+
+[node name="Foot" type="StaticBody3D" parent="Vats"]
+position = Vector3(23, 6, 46)
+script = ExtResource("5_vat")
+
+[node name="Gate" type="StaticBody3D" parent="Vats"]
+position = Vector3(28, 0, 61)
+script = ExtResource("5_vat")
+
+[node name="Cove" type="StaticBody3D" parent="Vats"]
+position = Vector3(-9, 0, -5)
+script = ExtResource("5_vat")
+
+[node name="Ink" type="StaticBody3D" parent="Vats"]
+position = Vector3(-4, 0, -30)
+script = ExtResource("5_vat")
+
+[node name="Pool" type="StaticBody3D" parent="Vats"]
+position = Vector3(25, 0, -25)
+script = ExtResource("5_vat")
+
+[node name="Chalk" type="StaticBody3D" parent="Vats"]
+position = Vector3(3, 0, -45)
+script = ExtResource("5_vat")
+capacity = 12
+
+[node name="Pit" type="StaticBody3D" parent="Vats"]
+position = Vector3(-26, 0, -40)
+script = ExtResource("5_vat")
+
+[node name="Reed" type="StaticBody3D" parent="Vats"]
+position = Vector3(-36, 0, -40)
+script = ExtResource("5_vat")
+
+[node name="Objective" type="Node3D" parent="."]
+script = ExtResource("3_score")
+
+[node name="GalleryKey" type="Node3D" parent="Objective"]
+position = Vector3(0, 13.15, -35)
+script = ExtResource("4_relic")
+is_key = true
+
+[node name="Storeroom" type="Area3D" parent="Objective"]
+position = Vector3(-11, 1.3, 8)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds" type="CollisionShape3D" parent="Objective/Storeroom"]
+shape = SubResource("Nook")
+
+[node name="Treasures" type="Node3D" parent="Objective"]
+
+[node name="PearlPool" type="Node3D" parent="Objective/Treasures"]
+position = Vector3(24, 0.75, -27)
+script = ExtResource("4_relic")
+
+[node name="PearlVault" type="Node3D" parent="Objective/Treasures"]
+position = Vector3(-11, 0.75, 8)
+script = ExtResource("4_relic")
