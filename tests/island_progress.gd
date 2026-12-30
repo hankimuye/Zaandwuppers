@@ -94,6 +94,27 @@ func _check_bazaar(label: String) -> void:
 			and stage.shield == 2 and stage.drowsiness == 23.0, label + " with Sun Gate gear")
 
 
+func _check_steps(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 3 and stage.get_node("Courtyard").level_id == &"kiln_steps"
+			and stage.difficulty == 2 and stage.watch.difficulty == 2
+			and stage.overlay.difficulty == 2 and stage.overlay.level_code == "1-3", label + " on Hard")
+	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
+			and stage.pistol.slot == Pistol.TWIN and stage.pistol.water == 6
+			and stage.pistol.pack == 0 and stage.shield == 2 and stage.drowsiness == 50.0,
+			label + " with Bazaar gear and entry limits")
+	_check(not stage.pistol.owns(Pistol.LAUNCHER) and stage.launcher != null and stage.launcher.visible,
+			label + " with the launcher available to collect")
+
+
+func _check_after_steps(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 4 and stage.overlay.level_code == "1-4" and stage.difficulty == 2
+			and stage.pistol.owns(Pistol.TWIN) and stage.pistol.owns(Pistol.LAUNCHER)
+			and stage.pistol.slot == Pistol.LAUNCHER and not game.route.unlocked(2),
+			label + " on Hard with the launcher and second realm locked")
+
+
 func _run() -> void:
 	await _launch(2)
 	_check(game.bridge == 2 and game.save.id == ids[2], "Hard uses its own checkpoint")
@@ -127,6 +148,27 @@ func _run() -> void:
 			await _launch(2)
 			await _door(1)
 			_check_bazaar("resume Bucket Bazaar from disk")
+			await _place(4.5, 45)  # Take the double barrel. Finish short of water and tired.
+			game.session.pistol.pack = 0
+			game.session.pistol.water = 4
+			game.session.drowsiness = 62.0
+		if slot == 2:
+			_check_steps("enter Kiln Steps")
+			await _launch(2)
+			await _door(1)
+			_check_steps("resume Kiln Steps from disk")
+			await _place(6, 42)
+			_check(game.session.pistol.slot == Pistol.LAUNCHER, "collect launcher before defeat")
+			game.session.pistol.water = 1
+			game.session.drowsiness = 100.0
+			await _tap(KEY_R)
+			_check_steps("retry Kiln Steps")
+			await _place(6, 42)
+		if slot == 3:
+			_check_after_steps("enter 1-4")
+			await _launch(2)
+			await _door(1)
+			_check_after_steps("resume 1-4 from disk")
 		if slot == 4:
 			await _tap(KEY_ESCAPE)
 			await _tap(KEY_H)

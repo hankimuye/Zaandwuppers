@@ -1,28 +1,5 @@
-extends "sun_gate_run.gd"
+extends "campaign_run.gd"
 ## Live starter-pistol runs. The bridge setting is supplied once, before play.
-
-
-func _duel(id: String, delay := 10) -> void:
-	var guard = game.get_node("Encounter/Guards/" + id)
-	await _aim(guard.splash_center())
-	await _wait(delay)
-	for i in 6:
-		if guard.sleeping:
-			break
-		var high: bool = i > 0 or game.pistol.available() <= 4
-		var target: Vector3 = _eyes_of(guard) if high else guard.splash_center()
-		if guard.species == "Drulepuul":
-			target = guard.position + Vector3.UP * (0.81 if high else 0.23)
-		await _aim(target)
-		_click()
-		await _wait(20)
-	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
-	print("%.1f s  " % (ticks / 60.0), id, "  water ", game.pistol.available(),
-			"  drowsy ", game.drowsiness, " attacks ", throws)
-
-
-func _vat(id: String) -> void:
-	await _refill(game.get_node("Encounter/Vats/" + id))
 
 
 func _cargo() -> void:

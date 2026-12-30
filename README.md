@@ -2,11 +2,17 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP06 · Kiln Yard and enemy attack balance**
+**Current step · ZA-SP07 · Kiln Steps · Sand Kingdom 1-3**
+
+Press **Enter** on the Bucket Bazaar scorecard in the island campaign. For a standalone Medium run, open [kiln_steps_trial.tscn](project/kiln_steps_trial.tscn) and press **F6**. The water-bomb launcher is to the right of the entrance. The starting pistol can clear the entire level.
+
+In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the key terrace nine metres above the ground. Take three short flights through the red workshops or climb the long flight beyond the blue arcade. Once you have the key, follow the turquoise edges down to the gate between the twin chimneys. Look under the workshops for two pearls and a cold kiln.
+
+### Kiln Yard · Attack practice
 
 Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
 
-The two full campaign maps now use a quicker, lighter Korrel pinch. The kiln thrower is being tested separately for Kiln Steps. F5 progression and checkpoints are unchanged.
+The three full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
 
 ### Bucket Bazaar · Sand Kingdom 1-2
 
@@ -31,7 +37,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. Sun Gate and Bucket Bazaar are full-size prototypes. The other 18 realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. Sun Gate, Bucket Bazaar and Kiln Steps are full-size prototypes. The other 17 realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -133,7 +139,7 @@ The results screen shows **kills, secrets found and treasure found** as counts a
 
 **Watch the shell crest.** When the Korrel crouches and raises sand, get ready to move. Wait for it to throw, then sidestep or take cover. The head and body move with the crouch and jump. Water passes through the tips of the crest. A pistol body hit darkens the sand, but the Korrel can still attack until it falls asleep.
 
-The **blue line** shows water remaining. The **purple moon** shows drowsiness. An unprotected Korrel hit adds 20 percentage points. At 100% you fall asleep. Time alone never makes you sleepy.
+The **blue line** shows water remaining. The **purple moon** shows drowsiness. An unprotected hit from a stationary trial Korrel adds 20 percentage points. Patrolling Korrels in the campaign add 12. At 100% you fall asleep. Time alone never makes you sleepy.
 
 ### Choose your water gun
 
@@ -220,6 +226,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Kiln Steps routes](tests/kiln_steps_run.gd) | 7 | Both climbs on all three difficulties and a full Medium circuit with the starter pistol. [Results](docs/ZA-SP07.md) |
+| [Kiln Steps floor](tests/kiln_steps.gd) | 30 | Connected walking area, four flights, clearance, supplies, cold kiln, both pearls and gate |
 | [Attack variation](tests/attack_variation.gd) | 13 | Time to contact, power, walking, reversal, sprint, difficulty and fixed flight |
 | [Kiln Yard](tests/kiln_run.gd) | 1 | Continuous starter-pistol run through a glancing hit, reversal, cover, interception and key exit |
 | [Bazaar routes](tests/bucket_bazaar_run.gd) | 6 | Two climbs, both Hard runs, Easy west and a perfect Medium pistol circuit. [ZA-SP05 runs](docs/ZA-SP05.md) and [new pinch measurements](docs/ZA-SP06.md) |
@@ -229,7 +237,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 27 | Locked choice, five exits, retry, isolated checkpoints, return to court and restored Bazaar gear and difficulty |
+| [Island progression](tests/island_progress.gd) | 39 | Locked choice, five exits, retry, separate checkpoints, restored equipment in the Bazaar and Kiln Steps, launcher carry into 1-4 and return to court |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 17 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |

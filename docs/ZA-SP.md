@@ -2,7 +2,7 @@
 
 **30 December 2026 · Production proposal**
 
-Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. [Three bridges](ZA-SP03.md) connect the island to the unscored practice courtyard. The original 21-stage plan includes the island and twenty realm levels. Whether the island earns a separate scorecard remains open. Sun Gate and [Bucket Bazaar](ZA-SP05.md) are the two full-size prototypes. The other eighteen realm rooms exercise progression. [Bucket Lane](ZA-SP04.md) remains a separate Drulepuul test.
+Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. [Three bridges](ZA-SP03.md) connect the island to the unscored practice courtyard. The original 21-stage plan includes the island and twenty realm levels. Whether the island earns a separate scorecard remains open. Sun Gate, [Bucket Bazaar](ZA-SP05.md) and [Kiln Steps](ZA-SP07.md) are full-size prototypes. The other seventeen realm rooms exercise progression. [Bucket Lane](ZA-SP04.md) remains a separate Drulepuul test.
 
 ## How large is a level?
 
@@ -22,7 +22,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 | **1 · Sand Kingdom** | | |
 | 1-1 · [Sun Gate](ZA-SP02.md) | Spot the first **Korrel** patrol and fight through the market or east lane. Take the gallery key and follow the high bridge toward the windmill. | Find the western pearl store and eastern pearl alcove. |
 | 1-2 · [Bucket Bazaar](ZA-SP05.md) | Weave between stalls to the bucket tower. Catch paired [**Drulepuuls**](ZA-SP04.md) with the double barrel or use the pistol to deal with each charge. | Break through the cargo crates or circle behind them. Look beneath the gallery for a second pearl. |
-| 1-3 · Kiln Steps | Climb between kilns. Change direction as the **Zaandkieper** releases a ball, intercept it or duck behind a chimney. | Check the cold kiln for a shell. |
+| 1-3 · [Kiln Steps](ZA-SP07.md) | Climb through the firing galleries or past the cooling arcade. Change direction as the **Zaandkieper** releases a ball, intercept it or duck behind a chimney. | Find the cold kiln’s shell and pearl and the second pearl behind the tile stock. |
 | 1-4 · Pennant Run | Cross the battlements. Watch a **Zaandwupper** fold its legs and sidestep its long leap. | Follow the lowest pennants to a parapet ledge. |
 | 1-5 · Sandglass | Spiral down the glass to its narrow waist. Choose the exposed bridge or the Drulepuul tunnels. | Climb the inner spiral for a pearl. |
 | **2 · Underground Labyrinth** | | |
@@ -47,7 +47,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 ## Production order and acceptance
 
 1. **Prove the scale.** Start with the standalone Sun Gate layout. [Both combat approaches, refills and the return loop](ZA-SP02.md) passed on Linux. Use the first Mac mini M1 playtest to review pacing and frame times.
-2. **Connect the opening.** The island, courtyard, Sun Gate and Bucket Bazaar now connect. Keep each bridge checkpoint separate from the original trial. Revisit the save revision as production maps replace placeholders. Test retry, resume, replay isolation and recovery after a failed write.
+2. **Connect the opening.** The island, courtyard, Sun Gate, Bucket Bazaar and Kiln Steps now connect. Keep each bridge checkpoint separate from the original trial. Revisit the save revision as production maps replace placeholders. Test retry, resume, replay isolation and recovery after a failed write.
 3. **Finish one world at a time.** Build and test each new opponent separately, then integrate it at the listed debut. Keep warnings readable with sound off. Count sleeping creatures once. A butterfly can dry a damp ally but cannot wake one. Check the fifth exit and next gateway after each world.
 4. **Accept each level.** Start with just the pistol, then try carried gear. Keep a renewable refill reachable when vats run dry. Require no special jump, upgrade or perfect score. Check every optional route, all three score percentages and the objective-only finish. Keep shared geometry independent of solo placements for later arena use.
 5. **Finish the game.** Complete all 13 enemy types and Klaas Vaak, all six weapons, supplies, animation, effects, sound, menus, controls and ending. Play from a new game through final results and reload the completed campaign. Record focused Linux automation separately from manual Mac mini M1 checks of clarity, input, audio, performance and playability.
