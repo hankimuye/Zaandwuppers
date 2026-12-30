@@ -6,7 +6,7 @@ Press **F5** to start the [island run](../project/island_run.tscn). The player f
 
 ## The crossing
 
-Three roads lead to wooden bridges. A sign, colour and one to three gold diamonds identify each choice. Each span is 26 metres long. Easy is on the left, Medium in the middle and Hard on the right. Hard has a 2.8 metre break in both deck and rails. Take a running jump at the white chevrons. Missing the jump returns the player to the Urk end without choosing a mode.
+Three roads lead to wooden bridges. A sign, colour and one to three gold diamonds identify each choice. Each span is 26 metres long. Easy is on the left, Medium in the middle and Hard on the right. Hard has a 2.8 metre break in both deck and rails. Run and jump just before the red plank at the gap. Missing the jump returns the player to the Urk end without choosing a mode.
 
 The first landing on the castle bank locks the difficulty for that run. Turning back before reaching the bank is allowed. Crossing a second bridge later has no effect. Pause shows the selection. The former mouse and arrow selectors and the process-wide preference have been removed. The separate Sun Gate scene opens on Medium.
 
@@ -16,7 +16,7 @@ The [walking session](../project/campaign/approach.gd) observes the motor's posi
 
 The roads meet before a sliding double door. Its **E** symbol lights up in reach. The practice court has three reactive discs and a renewable barrel. Fire, approach the splashes, watch the animated gun dip and press **E** when the nozzle is in the water. Practice is optional. It cannot cost the player water on starting a realm. There are no enemies along the approach or in the courtyard.
 
-Four walkable halls carry different colours and emblems. A padlock marks a closed door. An arrow leads to the next playable realm. A check marks a cleared realm. On a new run only the sun portal opens, leading to Sun Gate. There is no key or firing requirement in the courtyard.
+Four walkable halls carry different colours and emblems. A padlock marks a closed door. An open arch with a gold keystone marks the next playable realm. A check marks a cleared realm. On a new run only the sun portal opens, leading to Sun Gate. There is no key or firing requirement in the courtyard.
 
 | Completed | Newly accessible hall | First level |
 | --- | --- | --- |

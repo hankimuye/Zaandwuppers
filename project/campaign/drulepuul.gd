@@ -13,7 +13,7 @@ const ALERT_SECONDS := 4.0
 const ALERT_RANGE := 10.5
 const PARTNER_RANGE := 6.0
 
-@export var bucket := Color("04baba")
+@export var bucket := Color("1d605e")
 @export var flank_left := false
 @export_range(0.0, 2.5) var approach_seconds := 0.60
 @export_range(0.0, 2.0) var patrol_width := 0.5

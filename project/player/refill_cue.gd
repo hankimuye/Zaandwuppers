@@ -103,9 +103,7 @@ func draw(c: Control, origin: Vector2, meter: Vector2, slot: int, reserve: int) 
 	c.draw_set_transform(action)
 	match _mode:
 		DIP:
-			var y := 8 + 11 * pulse
-			c.draw_line(Vector2(0, y - 32), Vector2(0, y), GOLD, 6, true)
-			c.draw_polyline([Vector2(-13, y - 14), Vector2(0, y), Vector2(13, y - 14)], GOLD, 6, true)
+			_drop(c, Vector2(0, lerpf(-10.0, 9.0, pulse)), 10)
 		PRESS:
 			panel.set_corner_radius_all(7)
 			panel.bg_color = Color("b56828")

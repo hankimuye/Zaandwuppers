@@ -8,7 +8,7 @@ The [three-bridge opening](ZA-SP03.md) supersedes the pause selector described b
 
 Wait at the entrance. Two Korrels walk across the path, turn at their posts and head back. Take a few steps and fire at the nearer one. Watch its partner stop, face the shot and prepare a throw. A moving player can sidestep it. Retreat behind cover and the guards eventually go back to their rounds.
 
-With room in the tank, blue splashes draw attention to usable barrels and vats. Up close, an animated picture shows the held weapon tipping into the barrel. A pulsing **E** replaces the down arrow once the actual muzzle is submerged. Pressing it sends drops toward the water meter and shows the amount gained. A cross marks a dry vat. The trial uses no written refill instructions. The goal for the island opener is to teach this first in shelter behind the dyke.
+With room in the tank, blue splashes draw attention to usable barrels and vats. Up close, an animated picture shows the held weapon tipping into the barrel. A pulsing **E** replaces the moving drop once the actual muzzle is submerged. Pressing it sends drops toward the water meter and shows the amount gained. A cross marks a dry vat. The trial uses no written refill instructions. The goal for the island opener is to teach this first in shelter behind the dyke.
 
 **Esc** pauses the trial. Click a mode or use **← / →**, then resume with **Esc**. Medium is the default. The choice lasts through retries in this process. Deciding how a production campaign stores difficulty can wait for the campaign menu and save design. The gateway trial keeps its own encounters and files.
 

@@ -12,7 +12,13 @@ guard_roster = ExtResource("4_guards")
 [node name="Courtyard" parent="." index="0"]
 script = ExtResource("2_lane")
 level_id = &"bucket_lane"
-revision = 1
+revision = 2
+
+[node name="Sun" parent="Courtyard" index="1"]
+rotation_degrees = Vector3(-36, -48, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 0.49
+light_angular_distance = 0.8
 
 [node name="Refill" parent="Practice" index="0"]
 position = Vector3(4, 0, 10)

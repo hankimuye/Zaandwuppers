@@ -15,11 +15,6 @@ func _ready() -> void:
 		_block(Vector3(side * 1.175, 3.04, 3.9), Vector3(2.35, 0.14, 0.69), paint)
 		_block(Vector3(side * 2.16, 1.64, 3.9), Vector3(0.38, 3.04, 0.72), CREAM)
 		_block(Vector3(side * 2.16, 1.62, 3.9), Vector3(0.26, 2.76, 0.73), paint)
-		for x in [1.08, 1.53]:
-			for y in [-1, 1]:
-				var stripe := _block(Vector3(side * x, 1.62 + y * 0.155, 4.24),
-						Vector3(0.44, 0.13, 0.035), paint)
-				stripe.rotation.z = -side * y * PI / 4
 	_water_banner()
 
 

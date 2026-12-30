@@ -1,41 +1,25 @@
 extends RefCounted
-## The moon loses its grin, yawns and nods off as the meter fills.
-const INK := Color("182245")
-const LIGHT := Color("fff5ff")
-const FACE := Color("d5c3ff")
+## The moon wanes in quarter steps as drowsiness rises.
+const INK := Color("292741")
+const LIGHT := Color("e8e0fa")
+const SILVER := Color("c8b4ea")
 
 
 static func draw(canvas: CanvasItem, center: Vector2, drowsiness: float) -> void:
 	var stage := clampi(floori(drowsiness / 25.0), 0, 4)
-	canvas.draw_circle(center, 25.5, INK, true, -1, true)
-	canvas.draw_circle(center, 24.0, Color("9070d2"), true, -1, true)
-	canvas.draw_circle(center - Vector2(1.6, 2.2), 21.3, FACE, true, -1, true)
-	canvas.draw_arc(center, 22.8, 3.6, 4.95, 18, LIGHT, 1.8, true)
-	for spot in [Vector3(-10, -14, 3.2), Vector3(-4, -17, 1.6), Vector3(15, 10, 2.4)]:
-		var p := center + Vector2(spot.x, spot.y)
-		canvas.draw_circle(p + Vector2.DOWN, spot.z, Color("f2e2ff"), true, -1, true)
-		canvas.draw_circle(p, spot.z, Color("ad93e7"), true, -1, true)
-
-	var face := center + Vector2.DOWN * stage * 0.7
-	for side in [-1, 1]:
-		var eye := face + Vector2(side * 8.0, -3)
-		canvas.draw_circle(eye + Vector2(side * 4, 6), 2.8, Color("f497bb"), true, -1, true)
-		if stage < 3:
-			canvas.draw_circle(eye, 4.1, INK, true, -1, true)
-			canvas.draw_circle(eye - Vector2(1.1, 1.2), 1.4, LIGHT, true, -1, true)
-			if stage > 0:
-				var lid := eye + Vector2.DOWN * (stage * 2 - 4)
-				canvas.draw_rect(Rect2(eye - Vector2(5, 5), Vector2(10, stage * 2 + 1)), FACE)
-				canvas.draw_line(lid + Vector2.LEFT * 5, lid + Vector2.RIGHT * 5, INK, 2, true)
-		else:
-			canvas.draw_arc(eye - Vector2.DOWN * 2, 5, 0.4, PI - 0.4, 10, INK, 2.6, true)
-
-	var mouth := face + Vector2(0, 6)
-	if stage == 2 or stage == 3:
-		canvas.draw_circle(mouth, 2.5 if stage == 2 else 4.5, INK, true, -1, true)
-	else:
-		var radius := 6.5 if stage == 0 else 4.5
-		canvas.draw_arc(mouth - Vector2.DOWN * 3, radius, 0.43, PI - 0.43, 12, INK, 2.6, true)
+	canvas.draw_circle(center, 24, INK, true, -1, true)
+	canvas.draw_arc(center, 24, 0, TAU, 48, SILVER, 1.75, true)
 	if stage == 4:
-		var z := center + Vector2(8, -17)
-		canvas.draw_polyline([z, z + Vector2(8, 0), z + Vector2(0, 8), z + Vector2(8, 8)], INK, 2.2, true)
+		return
+	# The outer limb stays circular. An elliptical terminator moves across it.
+	var limb := PackedVector2Array()
+	for i in 25:
+		limb.append(center + Vector2.from_angle(PI * (0.5 + i / 24.0)) * 21.0)
+	if stage != 2:
+		for i in range(1, 24):
+			var p := Vector2.from_angle(PI * (i / 24.0 - 0.5))
+			limb.append(center + Vector2(p.x * (1.0 - stage * 0.5), p.y) * 21.0)
+	canvas.draw_colored_polygon(limb, SILVER)
+	canvas.draw_arc(center, 20.5, 2.9, 4.45, 16, LIGHT, 2.2, true)
+	for mark in [Vector3(-13, -7, 3.1), Vector3(-15, -1, 1.6), Vector3(-14, 8, 2.2)]:
+		canvas.draw_circle(center + Vector2(mark.x, mark.y), mark.z, Color("9381b8"), true, -1, true)

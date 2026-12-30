@@ -47,16 +47,23 @@ func _start(mode: int) -> void:
 func _run() -> void:
 	await _start(1)
 	_check(scout.winding_up and scout.sand.visible and game.drowsiness == 0,
-			"stationary player sees warning before contact")
+			"scout winds up before contact")
 	var before: Vector3 = scout.position
 	var wind: float = scout.sand.wind
+	var claw: Vector3 = scout._model.hand.global_position
+	_check(scout.sand.find_children("*", "VisualInstance3D", true, false).is_empty()
+			and scout.find_children("*", "Label3D", true, false).is_empty(),
+			"charge carries no floor graphics or floating text")
 	_tap(KEY_ESCAPE)
 	await _wait(60)
-	_check(game.paused and scout.position == before and scout.sand.wind == wind,
+	_check(game.paused and scout.position == before and scout.sand.wind == wind
+			and scout._model.hand.global_position == claw,
 			"pause freezes wind-up")
 	_tap(KEY_ESCAPE)
 	await _wait(44)
 	_check(scout.position == before and game.drowsiness == 0, "warning does no damage")
+	_check(scout._model.hand.global_position.y > claw.y + 0.30 and scout.winding_up,
+			"pincer lifts visibly before launch")
 	await _wait(45)
 	_check(game.drowsiness == 15 and scout._recover > 0 and not scout.sand.visible,
 			"first contact adds fifteen and ends the charge")
@@ -80,7 +87,7 @@ func _run() -> void:
 	game.get_node("Courtyard")._crate(&"Cover", midway, 1.35)
 	await _wait(90)
 	_check(scout._recover > 0 and scout.position.z < midway.z and game.drowsiness == 0,
-			"solid crate stops the body even after the warning was painted")
+			"solid crate stops the rush after the heading locks")
 	await _wait(130)
 	_check(not scout.sand.visible and game.drowsiness == 0, "cover also blocks sight")
 

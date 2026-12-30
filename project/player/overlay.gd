@@ -320,8 +320,11 @@ func _objective() -> void:
 	var ink := PACK if _has_key else ACCENT
 	var icon := Vector2(1123, 30)
 	if _has_key:
-		draw_line(icon + Vector2.LEFT * 10, icon + Vector2.RIGHT * 10, ink, 4, true)
-		draw_polyline([icon + Vector2(1, -9), icon + Vector2(10, 0), icon + Vector2(1, 9)], ink, 4, true)
+		# An open arch echoes the current hall without implying a turn to the right.
+		draw_arc(icon, 8, PI, TAU, 18, ink, 3, true)
+		for side in [-1, 1]:
+			var post := icon + Vector2(side * 8, 0)
+			draw_line(post, post + Vector2.DOWN * 10, ink, 3, true)
 	else:
 		draw_arc(icon + Vector2(5, -5), 6, 0, TAU, 24, ink, 3, true)
 		draw_line(icon, icon + Vector2(-11, 11), ink, 3, true)

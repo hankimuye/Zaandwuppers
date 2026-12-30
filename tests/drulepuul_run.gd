@@ -82,7 +82,7 @@ func _scout(scout) -> void:
 		if scout.winding_up:
 			break
 		await _wait(1)
-	_check(scout.winding_up, "scout marks a lane")
+	_check(scout.winding_up, "scout commits to a direction")
 	await _aim(scout.splash_center())
 	var lane: Vector3 = scout.sand.direction
 	var end: Vector3 = player.position + lane * scout.sand.RUN_ON
@@ -91,7 +91,7 @@ func _scout(scout) -> void:
 	await _wait(30)
 	_key(KEY_A, false)
 	_check(scout.sand.direction == lane, "sidestep does not redirect the rush")
-	# Follow the committed movement and hold on the stars before firing.
+	# Follow the committed movement and watch it stagger before firing.
 	var start := ticks
 	await _aim(end + Vector3.UP * 0.45)
 	await _wait(maxi(0, 77 - (ticks - start)))

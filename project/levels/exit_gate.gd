@@ -73,10 +73,6 @@ func _passage() -> void:
 		for side in [-1, 1]:
 			_box(self, Vector3(side * 1.34, 1.5, z), Vector3(0.10, 3.0, 0.10), AQUA)
 		_box(self, Vector3(0, 2.94, z), Vector3(2.72, 0.10, 0.10), AQUA)
-	for z in [2.1, 1.47, 0.84]:
-		for side in [-1, 1]:
-			var mark := _box(self, Vector3(side * 0.26, 0.012, z), Vector3(0.66, 0.02, 0.15), BRASS)
-			mark.rotation.y = -side * 0.59
 
 
 func _box(parent: Node3D, at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:

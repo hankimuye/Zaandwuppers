@@ -1,13 +1,16 @@
 extends "res://campaign/korrel_view.gd"
-## A little sand crab under an upturned beach bucket. Local +Z faces the player.
-const ORANGE := Color("ed5223")
-const APRICOT := Color("ff9035")
-const SHELL := Color("fff4d3")
-const INK := Color("312034")
+## A sand crab shelters in a salvaged bucket. Local +Z faces the player.
+const IRON := Color("26313a")
+const BRASS := Color("c08e51")
+const SHELL := Color("af4e29")
+const RIDGE := Color("d37d40")
+const TIP := Color("55322b")
+const JOINT := Color("603523")
+const EYE := Color("ffb332")
 
-var _pail := StandardMaterial3D.new()
-var _bail := Node3D.new()
-var _stars := Node3D.new()
+var _pail := ShaderMaterial.new()
+var _enamel := Color.TRANSPARENT
+var _eyes := StandardMaterial3D.new()
 var _claws: Array[Node3D] = []
 var _thumbs: Array[Node3D] = []
 var _shins: Array[Node3D] = []
@@ -23,33 +26,50 @@ func _ready() -> void:
 	_body.add_child(_closed)
 	_body.add_child(_crest)
 	_closed.hide()
-	_blob(_body, Vector3(0, 0.44, 0), Vector3(1.00, 0.76, 0.86))
+	_blob(_body, Vector3(0, 0.435, 0), Vector3(1.0, 0.77, 0.86))
 	_face()
 	_limbs()
 	_bucket()
-	_effects()
-	animate(0, 0, false, 0, false, 0, Color("00a3aa"))
+	add_child(_pool)
+	_pool.hide()
+	_blob(_pool, Vector3(0, 0.011, 0), Vector3(1.34, 0.018, 1.04), Color("365c62"))
+	animate(0, 0, false, 0, false, 0, Color("1d605e"))
 
 
 func _face() -> void:
+	_eyes.albedo_color = EYE
+	_eyes.emission_enabled = true
+	_eyes.emission = EYE
+	_palette[EYE] = _eyes
 	for side in [-1.0, 1.0]:
-		var eye := Vector3(side * 0.17, 0.59, 0.35)
-		_blob(_body, eye, Vector3(0.315, 0.34, 0.21), SHELL)
-		var gaze := eye + Vector3(-side * 0.018, 0.018, 0.074)
-		_blob(_open, gaze, Vector3(0.205, 0.239, 0.125), INK)
-		_blob(_open, gaze + Vector3(-0.032, 0.055, 0.056), Vector3.ONE * 0.065, Color.WHITE)
-		_blob(_open, gaze + Vector3(0.033, -0.041, 0.055), Vector3.ONE * 0.034, HONEY)
-		for k in [-1.0, 1.0]:
-			var lid := _blob(_closed, eye + Vector3(k * 0.051, 0.005, 0.102),
-					Vector3(0.138, 0.044, 0.038), INK)
-			lid.rotation.z = 0.35 * k
-		var cheek := _blob(_body, Vector3(side * 0.304, 0.395, 0.34),
-				Vector3(0.149, 0.068, 0.054), ORANGE)
-		cheek.rotation.y = side * 0.51
-	_blob(_open, Vector3(0, 0.359, 0.406), Vector3(0.275, 0.182, 0.067), COCOA)
-	_blob(_open, Vector3(0, 0.315, 0.432), Vector3(0.14, 0.057, 0.023), Color("ff7665"))
-	_blob(_open, Vector3(0, 0.445, 0.429), Vector3(0.304, 0.108, 0.046))
-	_blob(_closed, Vector3(0, 0.354, 0.417), Vector3(0.093, 0.10, 0.038), COCOA)
+		var eye := Vector3(side * 0.158, 0.641, 0.353)
+		var slant: float = side * 0.23
+		_blob(_body, eye, Vector3(0.30, 0.171, 0.165), IRON).rotation.z = slant
+		_blob(_open, eye + Vector3(0, 0, 0.063), Vector3(0.197, 0.073, 0.068), EYE).rotation.z = slant
+		_blob(_open, eye + Vector3(0, 0, 0.10), Vector3(0.034, 0.076, 0.026), JOINT)
+		_blob(_closed, eye + Vector3(0, -0.012, 0.073), Vector3(0.20, 0.021, 0.034), BRASS)
+		# Ridge above the eye and two interlocking plates below it.
+		_blob(_body, eye + Vector3(0, 0.078, 0), Vector3(0.34, 0.10, 0.17)).rotation.z = slant
+		_blob(_body, Vector3(side * 0.166, 0.423, 0.372),
+				Vector3(0.285, 0.124, 0.126), SHELL).rotation.z = side * 0.60
+		_blob(_body, Vector3(side * 0.202, 0.355, 0.323),
+				Vector3(0.271, 0.096, 0.147), RIDGE).rotation.z = side * 0.58
+
+
+# Tapered pieces meet at hinge points. The shorter moving jaw pivots independently.
+func _segment(parent: Node3D, a: Vector3, b: Vector3, start: float, end: float, tint: Color) -> void:
+	var mesh := CylinderMesh.new()
+	mesh.radial_segments = 8
+	mesh.rings = 0
+	mesh.bottom_radius = start
+	mesh.top_radius = end
+	mesh.height = a.distance_to(b)
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.material_override = _palette[tint]
+	part.position = (a + b) / 2
+	part.basis = Basis(Quaternion(Vector3.UP, a.direction_to(b)))
+	parent.add_child(part)
 
 
 func _limbs() -> void:
@@ -58,34 +78,40 @@ func _limbs() -> void:
 			var leg := Node3D.new()
 			add_child(leg)
 			_feet.append(leg)
-			leg.position = Vector3(side * 0.33, 0.24, (index - 1) * 0.20)
-			_blob(leg, Vector3(side * 0.101, 0.039, 0), Vector3(0.31, 0.135, 0.13),
-					APRICOT).rotation.z = side * 0.34
+			leg.position = Vector3(side * 0.32, 0.241, (index - 1) * 0.22)
 			var shin := Node3D.new()
 			leg.add_child(shin)
 			_shins.append(shin)
-			shin.position = Vector3(side * 0.21, 0.08, 0)
-			_blob(shin, Vector3(side * 0.061, -0.147, 0), Vector3(0.118, 0.367, 0.125),
-					ORANGE).rotation.z = side * 0.37
+			shin.position = Vector3(side * 0.236, 0.096, 0)
+			_blob(leg, shin.position, Vector3(0.143, 0.146, 0.147), JOINT)
+			_segment(leg, Vector3.ZERO, shin.position, 0.081, 0.057, SHELL)
+			var ankle := Vector3(side * 0.097, -0.186, 0.016)
+			_blob(shin, ankle, Vector3(0.129, 0.13, 0.121), TIP)
+			_segment(shin, Vector3.ZERO, ankle, 0.082, 0.063, RIDGE)
+			_segment(shin, ankle, Vector3(side * 0.137, -0.34, 0.05), 0.065, 0.009, TIP)
+
 		var arm := Node3D.new()
 		_body.add_child(arm)
 		_arms.append(arm)
-		arm.position = Vector3(side * 0.376, 0.37, 0.116)
-		_blob(arm, Vector3(side * 0.083, 0.048, 0.065), Vector3(0.25, 0.166, 0.246))
+		arm.position = Vector3(side * 0.36, 0.36, 0.126)
 		var claw := hand if side > 0 else Node3D.new()
 		arm.add_child(claw)
 		_claws.append(claw)
-		claw.position = Vector3(side * 0.197, 0.071, 0.162)
-		_blob(claw, Vector3.ZERO, Vector3(0.304, 0.265, 0.256), ORANGE)
-		_blob(claw, Vector3(side * 0.087, 0.103, 0), Vector3(0.158, 0.246, 0.176), ORANGE)
-		_blob(claw, Vector3(side * 0.063, 0.20, 0), Vector3(0.106, 0.156, 0.121),
-				APRICOT).rotation.z = side * 0.53
-		_blob(claw, Vector3(side * 0.074, 0.041, 0.104), Vector3(0.055, 0.077, 0.034), HONEY)
+		claw.position = Vector3(side * 0.35, 0.116, 0.235)
+		_segment(arm, Vector3.ZERO, claw.position, 0.108, 0.077, JOINT)
+		claw.scale = Vector3.ONE * (1.12 if side > 0 else 0.94)
+		_blob(claw, Vector3.ZERO, Vector3(0.391, 0.32, 0.302), SHELL)
+		_blob(claw, Vector3(side * 0.11, 0.031, 0.034), Vector3(0.184, 0.33, 0.269), RIDGE)
+		var bend := Vector3(side * 0.146, 0.234, 0.019)
+		_segment(claw, Vector3(side * 0.083, 0.06, 0), bend, 0.121, 0.073, RIDGE)
+		_segment(claw, bend, Vector3(side * 0.039, 0.397, 0.06), 0.078, 0.006, TIP)
 		var thumb := Node3D.new()
 		claw.add_child(thumb)
 		_thumbs.append(thumb)
-		thumb.position = Vector3(-side * 0.072, 0.058, 0.028)
-		_blob(thumb, Vector3(0, 0.060, 0), Vector3(0.107, 0.21, 0.135), APRICOT)
+		thumb.position = Vector3(-side * 0.098, 0.076, 0.015)
+		var knuckle := Vector3(-side * 0.026, 0.141, 0.04)
+		_segment(thumb, Vector3.ZERO, knuckle, 0.089, 0.064, SHELL)
+		_segment(thumb, knuckle, Vector3(side * 0.08, 0.276, 0.058), 0.066, 0.007, TIP)
 
 
 func _band(y: float, height: float, bottom: float, top: float, paint: Material) -> void:
@@ -102,142 +128,80 @@ func _band(y: float, height: float, bottom: float, top: float, paint: Material) 
 
 
 func _bucket() -> void:
-	_crest.position = Vector3(0, 0.768, -0.025)
-	_pail.roughness = 0.42
-	_band(0.18, 0.36, 0.394, 0.318, _pail)
-	_band(0.015, 0.069, 0.43, 0.43, _pail)
-	_band(0.084, 0.048, 0.387, 0.377, _palette[SHELL])
-	_band(0.36, 0.038, 0.332, 0.332, _pail)
-	for i in 5:
-		var a := i * TAU / 5
-		var petal := _blob(_crest, Vector3(sin(a) * 0.068, 0.22 + cos(a) * 0.068,
-				0.347 - cos(a) * 0.014), Vector3(0.064, 0.114, 0.041), SHELL)
-		petal.rotation.z = -a
-	_blob(_crest, Vector3(0, 0.22, 0.371), Vector3.ONE * 0.095, HONEY)
-	_crest.add_child(_bail)
-	_bail.position.y = 0.087
-	for side in [-1.0, 1.0]:
-		_blob(_crest, Vector3(side * 0.407, 0.087, 0), Vector3(0.11, 0.13, 0.13), HONEY)
-	# The bail pivots on two brass studs. It hangs behind the brim when resting.
-	var wire := ImmediateMesh.new()
-	wire.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, _palette[HONEY])
-	for i in 21:
-		var a := PI * i / 20
-		var dir := Vector3(cos(a), sin(a), 0)
-		for radius in [0.421, 0.457]:
-			wire.surface_set_normal(Vector3.BACK)
-			wire.surface_add_vertex(dir * radius)
-	wire.surface_end()
-	_palette[HONEY].cull_mode = BaseMaterial3D.CULL_DISABLED
-	var handle := MeshInstance3D.new()
-	handle.mesh = wire
-	_bail.add_child(handle)
-	_blob(_bail, Vector3(0, 0.438, 0), Vector3(0.203, 0.065, 0.065), SHELL)
-
-
-func _effects() -> void:
-	add_child(_pool)
-	_pool.hide()
-	_blob(_pool, Vector3(0, 0.018, 0), Vector3(1.77, 0.029, 1.26), Color("249fb8"))
-	for i in 6:
-		var a := TAU * i / 6
-		_blob(_pool, Vector3(cos(a) * 0.76, 0.022, sin(a) * 0.56),
-				Vector3(0.31, 0.035, 0.235), Color("74e8f7"))
-	add_child(_sign)
-	_sign.text = "!"
-	_sign.font_size = 96
-	_sign.pixel_size = 0.0056
-	_sign.outline_size = 24
-	_sign.modulate = Color("fff352")
-	_sign.outline_modulate = Color("9b3419")
-	_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	add_child(_stars)
-	_stars.position.y = 1.26
-	var gold := StandardMaterial3D.new()
-	gold.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	gold.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	gold.albedo_color = Color("ffdf39")
-	gold.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var star := ImmediateMesh.new()
-	star.surface_begin(Mesh.PRIMITIVE_TRIANGLES, gold)
+	_crest.position = Vector3(0, 0.767, -0.024)
+	_pail.shader = preload("res://campaign/bucket_enamel.gdshader")
+	_palette[BRASS].metallic = 0.32
+	_palette[BRASS].roughness = 0.43
+	_band(0.18, 0.36, 0.406, 0.318, _pail)
+	_band(0, 0.077, 0.463, 0.415, _palette[IRON])
+	_band(0.035, 0.02, 0.433, 0.424, _palette[BRASS])
+	_band(0.324, 0.036, 0.341, 0.336, _palette[IRON])
+	_band(0.363, 0.032, 0.339, 0.334, _palette[BRASS])
+	_band(0.38, 0.009, 0.303, 0.295, _palette[IRON])
 	for i in 10:
-		star.surface_add_vertex(Vector3.ZERO)
-		for k in [i, i + 1]:
-			var a := float(k) * PI / 5
-			star.surface_add_vertex(Vector3(sin(a), cos(a), 0) * (0.056 if k % 2 else 0.134))
-	star.surface_end()
-	for i in 3:
-		var sparkle := MeshInstance3D.new()
-		sparkle.mesh = star
-		sparkle.position = Vector3(cos(i * TAU / 3) * 0.43, 0.055 * i, sin(i * TAU / 3) * 0.39)
-		sparkle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_stars.add_child(sparkle)
+		var a := (i + 0.5) * TAU / 10
+		_blob(_crest, Vector3(sin(a) * 0.39, 0.084, cos(a) * 0.39),
+				Vector3.ONE * 0.045, BRASS)
+	for side in [-1.0, 1.0]:
+		_blob(_crest, Vector3(side * 0.387, 0.14, 0), Vector3(0.11, 0.135, 0.135), IRON)
+		_blob(_crest, Vector3(side * 0.43, 0.14, 0), Vector3.ONE * 0.077, BRASS)
 
 
 func animate(time: float, stride: float, moving: bool, wind: float, rushing: bool,
 		dazed: float, paint: Color) -> void:
-	if _pail.albedo_color != paint:
-		_pail.albedo_color = paint
-	var brace := smoothstep(0, 0.82, wind)
+	if _enamel != paint:
+		_enamel = paint
+		_pail.set_shader_parameter("enamel", paint)
+	# Raise both pincers early, hold them apart and draw back just before release.
+	var brace := smoothstep(0.0, 0.48, wind)
+	var draw := smoothstep(0.52, 0.96, wind)
 	var dash := 1.0 if rushing else 0.0
 	var sway := sin(stride) if moving else 0.0
-	var wobble := sin(19 * time) * dazed
+	var wobble := sin(16 * time) * dazed
 	var recoil := smoothstep(0.82, 1.0, dazed)
-	var lift := sin(time * 4.9) * 0.009 + absf(sway) * 0.024
-	_body.position.y = lift - 0.054 * brace
-	_body.scale = Vector3(1 + 0.07 * brace, 1 - 0.045 * brace, 1)
-	_body.rotation.z = -0.032 * sway + 0.077 * wobble
-	_crest.rotation = Vector3(-0.08 + 0.21 * dash - 0.19 * recoil, 0,
-			0.078 + 0.087 * sway - 0.19 * wobble)
-	_bail.rotation.x = -1.96 + 1.95 * brace + 0.19 * sway - 0.3 * wobble
-	_sign.visible = wind > 0
-	_sign.position.y = 1.56 + 0.047 * sin(time * 19)
-	_stars.visible = dazed > 0
-	_stars.rotation.y = 6.7 * time
+	var lift := sin(time * 4.9) * 0.009 + absf(sway) * 0.022
+	_eyes.emission_energy_multiplier = 0.18 + 1.35 * brace
+	_body.position = Vector3(0, lift - 0.058 * brace, -0.10 * draw + 0.075 * dash)
+	_body.rotation.z = -0.032 * sway + 0.11 * wobble
+	_crest.rotation = Vector3(-0.135 + 0.08 * draw + 0.16 * dash - 0.22 * recoil, 0,
+			0.055 + 0.066 * sway - 0.23 * wobble)
 	for i in 2:
 		var side := float(2 * i - 1)
-		_arms[i].position.y = 0.37 + 0.15 * brace
-		_arms[i].rotation = Vector3(0, side * (0.82 * recoil - 0.53 * dash),
-				side * (-0.14 + 0.112 * sin(time * 5 + i) + 0.85 * brace - 0.42 * dazed))
-		_claws[i].rotation.z = -side * 0.78 * brace
-		_thumbs[i].rotation.z = side * (0.15 + brace * 0.66 + 0.21 * sin(14 * time))
+		_arms[i].position.y = 0.32 + 0.36 * brace - 0.13 * dazed
+		_arms[i].rotation = Vector3(0, side * (0.86 * recoil - 0.61 * dash),
+				side * (-0.11 + 0.086 * sin(time * 5 + i) + 0.65 * brace - 0.30 * dazed))
+		_claws[i].rotation.z = side * (0.41 - 1.26 * brace + 0.40 * dash)
+		_thumbs[i].rotation.z = side * (0.08 + 0.42 * brace + 0.13 * sin(12 * time))
 	for i in 6:
 		var side := -1.0 if i < 3 else 1.0
 		var step := stride + (i % 2) * PI
 		var swing := sin(step) if moving else 0.0
 		var raise := maxf(0, swing)
-		_feet[i].rotation.y = side * (0.47 * (1 - i % 3) + (0.32 * cos(step) if moving else 0.0))
-		_feet[i].rotation.z = side * (0.3 * raise - 0.19 * brace)
-		_shins[i].rotation.z = side * (0.31 * raise + 0.36 * brace)
+		_feet[i].rotation.y = side * (0.56 * (1 - i % 3) + 0.34 * swing)
+		_feet[i].rotation.z = side * (0.27 * raise - 0.12 * brace)
+		_shins[i].rotation.z = side * (0.33 * raise + 0.28 * brace)
 
 
 func doze() -> void:
 	_open.hide()
 	_closed.show()
-	_stars.hide()
-	_sign.hide()
-	_sign.text = "z Z"
-	_sign.modulate = Color("b8efff")
-	_sign.outline_modulate = Color("185173")
-	_sign.pixel_size = 0.003
 
 
 func settle(time: float) -> void:
-	var t := smoothstep(0.0, 0.38, time)
+	var t := smoothstep(0.0, 0.42, time)
 	var breathe := sin(3.4 * time)
 	_sand.set_shader_parameter("wet", lerpf(_wet, 1.0, t))
-	_body.scale = Vector3.ONE.lerp(Vector3(1.13, 0.58 + 0.021 * breathe, 1.07), t)
-	_body.position.y = 0
+	_body.scale = Vector3.ONE.lerp(Vector3(1.08, 0.57 + 0.016 * breathe, 1.07), t)
+	_body.position = Vector3.ZERO
 	_body.rotation.z = 0
-	_crest.rotation.z = 0.08 + t * 0.33
-	_bail.rotation.x = -2.15
+	_crest.rotation = Vector3(-0.12 + 0.39 * t, 0, 0.055 + t * 0.26)
 	for i in 2:
-		_arms[i].position.y = 0.37
-		_arms[i].rotation = Vector3(0, 0, (1 - 2 * i) * 0.64 * t)
-		_claws[i].rotation.z = 0
+		var side := float(2 * i - 1)
+		_arms[i].position.y = 0.36
+		_arms[i].rotation = Vector3(0, 0, -side * 0.44 * t)
+		_claws[i].rotation.z = side * 1.27 * t
+		_thumbs[i].rotation.z = 0
 	for leg in _feet:
 		leg.scale.y = 1.0 - 0.58 * t
-		leg.position.y = 0.24 * leg.scale.y
+		leg.position.y = 0.241 * leg.scale.y
 	_pool.visible = time > 0.09
-	_sign.visible = t > 0.84
-	_sign.position = Vector3(0.38, 0.97 + breathe * 0.051, 0)

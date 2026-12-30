@@ -1,13 +1,13 @@
 extends "res://player/barrel_model.gd"
 ## Two rolled nozzles share a low central grip. The origin lies between their lips.
 const HALF_GAP := preload("res://player/water_pistol.gd").HALF_GAP
-const INK := Color("073448")
-const ORANGE := Color("ff7721")
-const CORAL := Color("f4403b")
-const GOLD := Color("ffc34d")
-const CREAM := Color("fff1ce")
-const TEAL := Color("009999")
-const WATER := Color("18dbea")
+const INK := Color("142c34")
+const ORANGE := Color("c4602a")
+const CORAL := Color("793621")
+const GOLD := Color("c79a58")
+const CREAM := Color("a18d6b")
+const TEAL := Color("235a5c")
+const WATER := Color("158fbc")
 const START := 0.182
 const END := 0.303
 

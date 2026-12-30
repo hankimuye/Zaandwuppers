@@ -1,5 +1,5 @@
 extends "res://campaign/korrel_zones.gd"
-## The eyes and bucket form one head target. The handle and claws are decoration.
+## The eyes and bucket form one head target. The claws are decoration.
 
 
 func _build() -> void:

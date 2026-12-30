@@ -245,41 +245,18 @@ func _high_walk() -> void:
 		for z in [-23, -8, 6]:
 			_block(Vector3(side * 2.54, 5.33, z), Vector3(0.52, 0.66, 9), SAND, true)
 			_block(Vector3(side * 2.54, 5.68, z), Vector3(0.66, 0.1, 9), CREAM)
-	for z in [-27, -23, -14, -5, 4, 10]:
-		_chevron(Vector3(0, 5.025, z), Vector3.BACK, GOLD)
-
-
-# Two arms of a painted chevron, kept above the paving but outside collision.
-func _chevron(at: Vector3, direction: Vector3, paint: Color) -> void:
-	for side in [-1, 1]:
-		var across: Vector3 = direction.cross(Vector3.UP) * side
-		var bar := _block(at + across * 0.34, Vector3(0.9, 0.012, 0.23), paint)
-		bar.rotation.y = atan2(direction.x, direction.z) - side * 0.59
-		bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _wayfinding() -> void:
 	for side in [-1, 1]:
 		var paint := CORAL if side < 0 else TEAL
-		var lane := 25 if side < 0 else 33
-		# The sign on each tower is visible from the entry. Match its steps to the runner.
+		# Mirror the stair silhouette and match the cloth on the actual steps.
 		for start in [Vector3(10 * side, 3.3, 21.1), Vector3(22 * side, 3.3, -14.4)]:
 			_block(start, Vector3(4.9, 2.95, 0.16), paint)
-			for i in 4:
-				var step := Vector3(side * (-1.65 + i * 0.68), -1 + i * 0.32, 0.12)
-				_block(start + step, Vector3(0.71, 0.34, 0.09), CREAM)
-			var head: Vector3 = start + Vector3(side * 1.51, 0.69, 0.14)
-			for half in [-1, 1]:
-				var arrow := _block(head + Vector3(0, half * 0.37, 0), Vector3(1.0, 0.26, 0.11), GOLD)
-				arrow.rotation.z = -half * side * 0.95
-		# Trace the turn before the arcade, which passes under the key.
-		for x in [5, 12, 20]:
-			_chevron(Vector3(side * x, 0.012, 25), Vector3.RIGHT * side, paint)
-		for z in [22, 13, 7, 0, -5]:
-			_chevron(Vector3(side * lane, 0.012, z), Vector3.FORWARD, paint)
-		_chevron(Vector3(29 * side, 0.012, -15), Vector3.FORWARD, paint)
-		for x in [25, 11, 6]:
-			_chevron(Vector3(x * side, 5.012, -32), Vector3.LEFT * side, paint)
+			for i in 5:
+				var height := (i + 1) * 0.38
+				var step := Vector3(side * (i - 2) * 0.68, -0.95 + height / 2, 0.12)
+				_block(start + step, Vector3(0.68, height, 0.09), CREAM)
 		# Three turquoise diamonds hint at the pearl alcoves.
 		var marker := Vector3(-39.96, 1.35, -31.2) if side < 0 else Vector3(40, 1.35, 40.21)
 		for i in 3:

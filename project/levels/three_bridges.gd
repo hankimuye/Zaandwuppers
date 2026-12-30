@@ -85,8 +85,6 @@ func _paths() -> void:
 		_road(Vector3(0, 0, 36), Vector3(side * 11.7, 0, 22.7), 5.0, 0.018)
 		_road(Vector3(side * 11, 0, -6), Vector3(side * 11, 0, -11), 5.1, 0.004)
 		_road(Vector3(side * 11.6, 0, -8.4), Vector3(0, 0, -23), 5.0, 0.018)
-		for z in [-25, -30, -35]:
-			_piece(Vector3(0.48 * side, 0.04, z), Vector3(1.26, 0.02, 0.32), TEAL, -side * 0.60)
 
 
 func _edges() -> void:
@@ -137,8 +135,6 @@ func _break(x: float) -> void:
 			var tilt: float = side * (0.7 + 0.18 * (i % 4))
 			_piece(Vector3(x - 2.1 + i * 0.6, -0.32, 7.0 - side * 1.32),
 					Vector3(0.51, 0.14, 0.8), PLANKS[i%4], 0, tilt)
-		for z in [9.4, 10.6]:
-			_piece(Vector3(x + side * 0.58, 0.017, z), Vector3(1.45, 0.028, 0.32), IVORY, -side * 0.6)
 	_piece(Vector3(x, 0.025, 8.57), Vector3(4.4, 0.05, 0.3), PAINT[2])
 
 

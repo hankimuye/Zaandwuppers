@@ -1,10 +1,10 @@
 extends Node3D
 ## A pocket-sized translucent squirter. Local origin is the tip of the nozzle.
-const PLASTIC := Color("169deeab")
-const EDGE := Color("0961b4")
-const RIM := Color("46ceff")
-const GLINT := Color("b8f5ff")
-const TRIGGER := Color("ff302e")
+const PLASTIC := Color("166782aa")
+const EDGE := Color("173b50")
+const RIM := Color("b77b39")
+const GLINT := Color("8ab7bc")
+const TRIGGER := Color("dc5b29")
 const LENGTH := 0.206
 var _water: MeshInstance3D
 var _paint := {}
@@ -12,8 +12,8 @@ var _paint := {}
 
 func _ready() -> void:
 	# Bright water and the thin feed pipe are visible inside the moulding.
-	_water = _rod(Vector3(0, -0.004, 0.133), LENGTH, 0.020, Color("00b9fa"))
-	_rod(Vector3(0, 0.001, 0.124), 0.226, 0.006, Color("d4f8ff"))
+	_water = _rod(Vector3(0, -0.004, 0.133), LENGTH, 0.020, Color("0b9ecd"))
+	_rod(Vector3(0, 0.001, 0.124), 0.226, 0.006, Color("92d5da"))
 	_rod(Vector3(0, 0.001, 0.009), 0.018, 0.014, EDGE)
 	_rod(Vector3(0, 0.001, 0.012), 0.008, 0.016, RIM)
 	# The flat top, rounded muzzle and little plug at the back give the toy its outline.
@@ -34,7 +34,7 @@ func _ready() -> void:
 			pin.rotation = Vector3(0, 0, PI * 0.5)
 			var boss := _rod(Vector3(side * 0.031, 0, z), 0.002, 0.004, RIM)
 			boss.rotation = pin.rotation
-	# Angled handle, open trigger guard and the red finger lever.
+	# Angled handle, open trigger guard and the orange finger lever.
 	_mould(Vector3(0, -0.115, 0.244), Vector3(0.054, 0.160, 0.078), PLASTIC, -0.23)
 	_mould(Vector3(0, -0.190, 0.262), Vector3(0.057, 0.014, 0.083), EDGE, -0.23)
 	_mould(Vector3(0, -0.070, 0.109), Vector3(0.018, 0.057, 0.011), RIM, -0.35)
@@ -53,11 +53,11 @@ func _part(mesh: Mesh, at: Vector3, tint: Color) -> MeshInstance3D:
 	if not _paint.has(tint):
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = tint
-		mat.roughness = 0.22
+		mat.roughness = 0.38
 		mat.disable_receive_shadows = true
 		mat.emission_enabled = true
 		mat.emission = tint
-		mat.emission_energy_multiplier = 0.24
+		mat.emission_energy_multiplier = 0.055
 		if tint.a < 1.0:
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_paint[tint] = mat

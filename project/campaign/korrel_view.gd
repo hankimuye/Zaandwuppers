@@ -18,7 +18,7 @@ var _arms: Array[Node3D] = []
 var _feet: Array[Node3D] = []
 var _crest := Node3D.new()
 var _pinch: MeshInstance3D
-var _sign := Label3D.new()
+var _sign: Label3D
 var _pool := Node3D.new()
 var _marching := false
 var _idle_sway := 0.0
@@ -45,6 +45,7 @@ func _ready() -> void:
 	for i in 9:
 		var at := Vector3(cos(2.4 * i), 0, sin(2.4 * i)) * (0.79 + 0.13 * sin(i))
 		_blob(_pool, at, Vector3(0.40, 0.032, 0.41), Color("5dd2e0"))
+	_sign = Label3D.new()
 	add_child(_sign)
 	_sign.text = "!"
 	_sign.font_size = 96

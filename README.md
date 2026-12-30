@@ -2,9 +2,9 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP04 · The Drulepuul**
+**Current step · ZA-SP04.1 · Reading the Drulepuul**
 
-Open [drulepuul_trial.tscn](project/drulepuul_trial.tscn) in Godot 4.8 and press **F6** for [Bucket Lane](docs/ZA-SP04.md). Sidestep the arrows, then shoot while the little bucket crab sees stars. Try a pistol shot at the red bucket from a distance and watch the purple one. On a second run, take the double barrel on the right and catch both together. The key beneath the bucket tower opens the starting gate.
+Open [drulepuul_trial.tscn](project/drulepuul_trial.tscn) in Godot 4.8 and press **F6** for [Bucket Lane](docs/ZA-SP04.md). Watch the crab plant its feet and lift both pincers. Sidestep as it draws back, then shoot while it staggers. Try hitting the rust-red bucket from a distance and watch the guard in the slate-blue one. On a second run, take the double barrel on the right and catch both together. The key beneath the bucket tower opens the starting gate.
 
 ### Campaign · Three bridges from Urk
 
@@ -55,7 +55,7 @@ Each world uses the same five test encounters in order — two Korrels, a Zaandk
 
 The key, scores and double damage reset either way. Press **R** after falling asleep or soaking a guard to retry with the equipment you brought into that level. On a scorecard, **R** replays the completed level with a fresh pistol and **Q** quits. **Enter** on the final scorecard starts a new run. The comparison is temporary. It writes no saves and unlocks no worlds.
 
-**Try the two approaches.** Open [corner_trial.tscn](project/corner_trial.tscn) and press **F6**. Start behind the wall with the blue water drop. Follow the red arrows left to face the nearby Korrel or the blue arrows right to face the Zaandkieper. Peek out slowly and watch for a wind-up. Moving farther around a corner can bring both guards into play.
+**Try the two approaches.** Open [corner_trial.tscn](project/corner_trial.tscn) and press **F6**. Start behind the wall with the blue water drop. Go around the coral end on the left to face the nearby Korrel or the teal end on the right to face the Zaandkieper. Peek out slowly and watch for a wind-up. Moving farther around a corner can bring both guards into play.
 
 Fire a couple of pistol shots and retreat to the water drop. Aim into the vat, let the nozzle dip and press **E**. The vat starts with six units. If you used two, four stay in the vat. You can switch sides while the guards are out of sight. The stairs and the key are still accessible without firing.
 
@@ -83,7 +83,7 @@ Horizontal acceleration with a movement key held falls to 64% of normal at 90% d
 
 Step back with both guards in view and aim between them. The two jets can put the Korrel to sleep and leave the Zaandkieper damp. One more close burst can finish the fight. Each guard counts for 50% of the kill score. You can also stay at the start and use the pistol, or take the key upstairs and leave without a fight. Open [main.tscn](project/main.tscn) with **F6** for the original two-Korrel courtyard.
 
-**Read the bottom bar.** Water and shell protection sit on the left. The six numbered weapons are in the middle. A grey gun is still out in the courtyard. Collected guns appear in colour and a gold frame marks the one in your hand. On the right, the moon gets sleepier every 25 percentage points. Look beside it for the current objective. Hit messages and refill instructions briefly appear above the bar.
+**Read the bottom bar.** Water and shell protection sit on the left. The six numbered weapons are in the middle. A grey gun is still out in the courtyard. Collected guns appear in colour and a gold frame marks the one in your hand. On the right, the moon wanes every 25 percentage points of drowsiness. Look beside it for the current objective. Hit messages and refill instructions briefly appear above the bar.
 
 **Shoot a sandball out of the air.** Open [zaandkieper_trial.tscn](project/zaandkieper_trial.tscn) and press **F6**. Stay at the starting position. Follow the sandball with the crosshair as it rises above the pink shell. Fire the pistol near the top of the arc. Look for a blue ring, falling clumps of wet sand and **Sandball stopped!** Check that the shield and drowsiness meters hold steady.
 
@@ -204,7 +204,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [Drulepuul](tests/drulepuul.gd) | 17 | Warning, pause, collision, shield, recovery, cover, partner reaction and retry |
+| [Drulepuul](tests/drulepuul.gd) | 19 | Animated warning, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
 | [Island progression](tests/island_progress.gd) | 21 | Locked choice, closed doors, five level exits, retry, return to court, isolated saves and resume |
@@ -260,7 +260,7 @@ The practice and movement checks run with the encounter disabled. The encounter 
 
 **ZA-04M · Linux courtyard runs.** The player fired twice from the right, retreated and refilled from 10 to 12. Four units remained in the vat. A separate test triggered the Zaandkieper, then strafed behind cover during its wind-up. Its ball hit the far face within splash range. Drowsiness stayed at zero. Two more runs started on opposite sides of the wall and reached the key and exit without firing or jumping. These were scripted input runs.
 
-**ZA-04M · Manual Mac mini M1 check pending.** Compare the two F6 layouts. Check whether the arrows and water sign are clear, whether the first throw gives enough time to react and whether you want to return to the vat during the fight.
+**ZA-04M · Manual Mac mini M1 check pending.** Compare the two F6 layouts. Check whether the coloured ends and water sign are clear, whether the first throw gives enough time to react and whether you want to return to the vat during the fight.
 
 **ZA-04L.1 · Linux courtyard run.** The first water bomb put both guards to sleep. The next lifted the player onto the 1.45 m crate and added two soak points. Four pistol shots used the remaining water and revealed the spare pack. Walking over it added six units to the reserve. The recording slows down the jump to half speed. The heights above come from separate runs at normal speed with 60 physics ticks per second.
 

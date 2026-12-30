@@ -13,7 +13,7 @@ var _vortex := Shader.new()
 var _route := Route.new()
 var _gates: Array[StaticBody3D] = []
 var _portals: Array[Node3D] = []
-var _arrows: Array[Trim] = []
+var _arches: Array[Trim] = []
 var _checks: Array[Trim] = []
 
 
@@ -83,7 +83,7 @@ func set_progress(completed: int) -> void:
 		_gates[i].collision_layer = 0 if unlocked else 1
 		_portals[i].visible = unlocked
 		var cleared := completed >= (i + 1) * Route.PER_WORLD
-		_arrows[i].visible = not cleared
+		_arches[i].visible = not cleared
 		_checks[i].visible = cleared
 
 
@@ -232,14 +232,16 @@ func _door(x: float, paint: Color) -> void:
 	check.piece(sign_at + Vector3(0.22, 0.02, 0.19), Vector3(1.23, 0.24, 0.11), AQUA, 0.91)
 	check.build(portal)
 	_checks.append(check)
-	var guide := Trim.new()
-	guide.piece(sign_at + Vector3.BACK * 0.17, Vector3(0.33, 1.22, 0.1), AQUA)
+	# The open arch replaces the lock until the realm is complete.
+	var arch := Trim.new()
 	for s in [-1, 1]:
-		guide.piece(sign_at + Vector3(s * 0.27, 0.34, 0.18), Vector3(0.9, 0.29, 0.12), AQUA, -s * PI/4)
-		for z in [-64.5, -66.0, -70.5, -74.5]:
-			guide.piece(Vector3(x + s * 0.53, 0.04, z), Vector3(1.48, 0.018, 0.32), IVORY, 0, -s * 0.61)
-	guide.build(portal)
-	_arrows.append(guide)
+		arch.piece(sign_at + Vector3(s * 0.52, -0.32, 0.18), Vector3(0.22, 0.76, 0.11), IVORY)
+	for j in 7:
+		var angle := (j - 3) * PI / 7
+		var stone := Vector3(sin(angle) * 0.52, 0.06 + cos(angle) * 0.52, 0.18)
+		arch.piece(sign_at + stone, Vector3(0.26, 0.22, 0.11), SUN if j == 3 else IVORY, -angle)
+	arch.build(portal)
+	_arches.append(arch)
 	shut.build(gate)
 	var backdrop := _block(Vector3(x, 2.1, -79.4), Vector3(7.4, 5.4, 0.08), paint)
 	var glow := ShaderMaterial.new()
