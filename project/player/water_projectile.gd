@@ -74,10 +74,18 @@ func can_lift(feet: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(path).is_empty()
 
 
-## A direct contact replaces the radial hit. Only scenery screens the splash.
+## Preserve the exact water target on impact, even on a grazing hit.
+func direct_shape(target: Node3D) -> int:
+	var collider: Node = _contact.collider
+	if collider is Area3D and collider.get_parent() == target:
+		return _contact.shape
+	return -1
+
+
+## A direct contact replaces the radial hit. Scenery screens the splash first.
 func power_at(target: Node3D, center: Vector3) -> int:
 	var collider: Node = _contact.collider
-	if collider == target or (collider is Area3D and collider.get_parent() == target):
+	if collider == target or direct_shape(target) >= 0:
 		return _power.x
 	var distance := point.distance_to(center)
 	if distance > _radii.z:

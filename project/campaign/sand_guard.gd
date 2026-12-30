@@ -62,15 +62,25 @@ func splashable() -> bool:
 	return _zones.collision_layer != 0
 
 
+# A moving shield can block a particular impact without armouring the whole guard.
+func blocks_splash(_origin: Vector3, _direct_shape: int) -> bool:
+	return false
+
+
+func deflect() -> void:
+	splashed.emit(splash_center())
+	_model.glance()
+
+
 ## Returns true when a base hit interrupted a pending attack.
 func soak(amount: int, base_hit := false) -> bool:
 	if not splashable() or amount <= 0:
 		return false
 	# A hit can be heard even on armour or on the final point of soak.
-	splashed.emit(splash_center())
 	if armoured:
-		_model.glance()
+		deflect()
 		return false
+	splashed.emit(splash_center())
 	_soak += amount
 	if _soak < _soak_required:
 		_model.dampen(float(_soak) / _soak_required, amount)

@@ -1,9 +1,9 @@
 extends Area3D
-## Only water traces query these two shapes. Local +Z faces the player.
+## Only water traces query these shapes. Local +Z faces forward.
 const SIDES := 16
 const EYE_LINE := Vector3(0.90, 0.58, 0.51)
 const WEAK_MULTIPLIER := 2
-enum Zone { BODY, HEAD, BASE, BELLY }
+enum Zone { BODY, HEAD, BASE, BELLY, SHELL }
 var _weak: int
 var _kind := Zone.HEAD
 

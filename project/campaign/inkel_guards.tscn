@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/korrel_watch.gd" id="1_watch"]
+[ext_resource type="Script" path="res://campaign/inkel.gd" id="2_bearer"]
+[ext_resource type="Script" path="res://campaign/patrolling_korrel.gd" id="3_sentry"]
+
+[node name="Guards" type="Node3D"]
+script = ExtResource("1_watch")
+
+[node name="Cockle" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, 5)
+script = ExtResource("2_bearer")
+notice_range = 12.0
+
+[node name="Scallop" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(0, 0, -13)
+script = ExtResource("2_bearer")
+notice_range = 10.5
+partner = NodePath("../Outrider")
+
+[node name="Outrider" type="CharacterBody3D" parent="."]
+position = Vector3(-4.2, 0, -15)
+script = ExtResource("3_sentry")
+notice_range = 8.5
+beat = Vector2(-1.3, 1.8)
+veteran = true

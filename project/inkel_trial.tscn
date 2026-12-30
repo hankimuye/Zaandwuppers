@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://main.tscn" id="1_base"]
+[ext_resource type="Script" path="res://levels/shell_jetty.gd" id="2_jetty"]
+[ext_resource type="PackedScene" path="res://campaign/inkel_encounter.tscn" id="3_solo"]
+[ext_resource type="PackedScene" path="res://campaign/inkel_guards.tscn" id="4_guards"]
+
+[node name="InkelTrial" instance=ExtResource("1_base")]
+encounter_scene = ExtResource("3_solo")
+guard_roster = ExtResource("4_guards")
+
+[node name="Courtyard" parent="." index="0"]
+script = ExtResource("2_jetty")
+level_id = &"shell_jetty"
+revision = 1
+
+[node name="Sun" parent="Courtyard" index="1"]
+rotation_degrees = Vector3(-51, -38, 0)
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 0.94
+shadow_bias = 0.065
+shadow_normal_bias = 1.65
+directional_shadow_max_distance = 52.0
+
+[node name="Refill" parent="Practice" index="0"]
+position = Vector3(-4, 0, 13.5)
+
+[node name="Yard" parent="Practice/Targets" index="0"]
+position = Vector3(5, 0, 13)
+
+[node name="Gallery" parent="Practice/Targets" index="1"]
+position = Vector3(-5, 0, 13)
+
+[node name="Player" parent="." index="5"]
+position = Vector3(0, 0.01, 13)
+
+[node name="Eyes" parent="Player" index="1"]
+rotation = Vector3(-0.045, 0, 0)
+far = 240.0
+
+[node name="Overlay" parent="Canvas" index="1"]
+trial_name = "SHELL JETTY"
+visual_refill = true
+key_hint = "Key by the\nshell"
+exit_hint = "Back to the\nentry gate"

@@ -438,8 +438,12 @@ func _splash(projectile: Projectile) -> void:
 			continue
 		var power := projectile.power_at(guard, guard.splash_center())
 		if power > 0:
-			guard.soak(power)
-			report.add(guard.species, guard.sleeping, guard.armoured)
+			var blocked := guard.blocks_splash(projectile.point, projectile.direct_shape(guard))
+			if blocked:
+				guard.deflect()
+			else:
+				guard.soak(power)
+			report.add(guard.species, guard.sleeping, blocked or guard.armoured)
 	for target in targets.get_children():
 		var power := projectile.power_at(target, target.to_global(target.CENTRE))
 		if power > 0:
@@ -497,7 +501,11 @@ func _fire_streams(shot: Dictionary) -> void:
 		var strength: int = shot.strength
 		if hit is Guard.Zones:
 			var zone: Guard.Zones.Zone = hit.zone(stream.shape)
-			if zone != Guard.Zones.Zone.BODY:
+			# Keep a blocked path in the batch for feedback. A second barrel
+			# reaching the same guard's open side still contributes its own power.
+			if zone == Guard.Zones.Zone.SHELL:
+				strength = 0
+			elif zone != Guard.Zones.Zone.BODY:
 				strength *= Guard.Zones.WEAK_MULTIPLIER
 			if zone == Guard.Zones.Zone.BASE:
 				bases[hit.get_parent()] = true
@@ -505,7 +513,7 @@ func _fire_streams(shot: Dictionary) -> void:
 				belly = true
 			elif zone == Guard.Zones.Zone.HEAD:
 				heads += 1
-			elif not hit.get_parent().armoured:
+			elif strength > 0 and not hit.get_parent().armoured:
 				bodies += 1
 			hit = hit.get_parent()
 		elif hit is Area3D and hit.get_parent() is Sandball:
@@ -525,9 +533,11 @@ func _fire_streams(shot: Dictionary) -> void:
 	for hit in hits:
 		var power: int = hits[hit] * _soak_multiplier()
 		if hit is Guard:
-			if hit.soak(power, bases.has(hit)):
+			if power == 0:
+				hit.deflect()
+			elif hit.soak(power, bases.has(hit)):
 				interrupted = true
-			report.add(hit.species, hit.sleeping, hit.armoured)
+			report.add(hit.species, hit.sleeping, power == 0 or hit.armoured)
 		elif hit is Crate:
 			feedback = _wet_crate(hit, power)
 		else:

@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP21 · Reed Locks · Sunken World 3-1**
+**Current step · ZA-SP22 · Inkeldekinkeldekoria at Shell Jetty**
+
+Open [inkel_trial.tscn](project/inkel_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight. Watch the ribbed shell turn amber. Step across the charge and aim between the eyestalks. If the shell comes back up, keep circling or draw a second charge. At the arch, a splash on the shell can bring a copper-crested Korrel in from the other side.
+
+[Shell Jetty](docs/ZA-SP22.md) is a short practice encounter. The third campaign hall still leads to Reed Locks.
+
+### Reed Locks · Sunken World 3-1
 
 Finish Ommelebommele Stien and take the third hall, or open [reed_locks_trial.tscn](project/reed_locks_trial.tscn) in Godot 4.8 and press **F6** for a fresh Medium run.
 
@@ -330,6 +336,9 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Inkeldekinkeldekoria](tests/inkel.gd) | 47 | Sidestep, locked heading, contact, recovery turn, pause, shield, cover, sleep and local cooperation |
+| [Shell impacts](tests/inkel_water.gd) | 29 | Frontal deflection, angled twin streams, boosted shots, direct and radial explosives, overlapping guards |
+| [Shell Jetty](tests/inkel_run.gd) | 5 | Three full pistol runs, a Hard counterattack and a Medium key-only finish. [Results](docs/ZA-SP22.md) |
 | [Reed Locks routes](tests/reed_locks_routes.gd) | 7 | Both banks on all three difficulties and a complete Medium sweep with the pistol. [Results](docs/ZA-SP21.md) |
 | [Reed Locks floor](tests/reed_locks_floor.gd) | 172 | Seven flights, stacked paths, patrols, supplies, overhead shots, sluice, pause, treasure and key-only finish |
 | [Mogge](tests/mogge.gd) | 34 | Moving targets, recoil, warning, lock, cover, pause, shield, follow-up, soaking and landing |
@@ -526,7 +535,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP22.** Try the Inkeldekinkeldekoria in a small standalone encounter before building Shell Breakwater. Test whether a player with a pistol can draw a turn and reach the exposed side, first alone and then with a partner defending the flank. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP23.** Build Shell Breakwater, Sunken World 3-2. Wind the routes around the sea wall so players have a reason to change direction. Give the shell bearer and its partner different firing angles. Check the pistol routes, the sprint for the key and progress into 3-3. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 
