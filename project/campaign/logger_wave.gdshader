@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 
-// x is seconds after impact, negative while raising the hammers.
+// x is seconds after impact, negative while raising the forepaws.
 // y is the rim radius. z is the warning progress or fraction travelled.
 uniform vec3 phase;
 uniform float limits[64];
@@ -56,7 +56,7 @@ void vertex() {
 		float hop = random_seed(seed + 135.0);
 		float size = 0.012 + 0.043 * mass * mass;
 		if (ridge > 1.5) {
-			// A burst of heavy clumps from the two hammer prints.
+			// A burst of heavy clumps between the two paw prints.
 			float p = clamp(phase.x / (0.33 + 0.32 * hop), 0.0, 1.0);
 			r = 0.10 + p * (0.76 + 1.57 * scatter);
 			h += 4.0 * p * (1.0 - p) * (0.50 + 0.85 * hop);

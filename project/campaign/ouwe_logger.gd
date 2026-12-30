@@ -1,5 +1,5 @@
 extends "res://campaign/sand_guard.gd"
-## A foundry guard commits his footing before raising both hammers.
+## A foundry guard commits his footing before raising both forepaws.
 ## The player can lure him away from the narrow arch or jump the slam.
 const Lane := preload("res://campaign/guard_lane.gd")
 const View := preload("res://campaign/logger_view.gd")

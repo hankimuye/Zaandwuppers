@@ -17,27 +17,35 @@ func _timing(mode: int) -> void:
 	await _start(mode)
 	var start := actor.position
 	var foot := actor._look._feet[0].transform
+	var paw := actor._look.paw_pose(0)
 	await _step(24)
 	_check(actor.phase == Phase.PRESS and actor.position.distance_to(start) > 0.6
-			and foot != actor._look._feet[0].transform, "mode %d strides towards player" % mode)
+			and foot != actor._look._feet[0].transform and paw != actor._look.paw_pose(0),
+			"mode %d strides towards player on all four feet" % mode)
 	_check(await _until(Phase.LIFT, 230) > 0, "mode %d starts warning" % mode)
+	var left := actor._look._feet[0].position
+	var right := actor._look._feet[1].position
 	var fixed := actor.transform
 	var origin := actor.sand.global_position
 	_check(actor.armoured and actor.winding_up and actor.sand.visible
 			and origin.distance_to(actor.to_global(Vector3(0, 0, Heavy.PLANT))) < 0.01,
-			"mode %d fixes the hammer mark before the lift" % mode)
+			"mode %d fixes the impact point before the lift" % mode)
 	game.player.position = origin + Vector3(5.5, 0.001, 0)
 	var wait := await _until(Phase.STRIKE, 70)
 	var expected := ceili([1.04, 0.80, 0.58][mode] / TICK)
-	_check(absi(wait - expected) <= 1 and actor._look.fist_pose(0).origin.y > 3.5
-			and actor._look.fist_pose(1).origin.y > 3.5, "mode %d raises both fists on time" % mode)
+	_check(absi(wait - expected) <= 1 and actor._look.paw_pose(0).origin.y > 3.5
+			and actor._look.paw_pose(1).origin.y > 3.5, "mode %d raises both forepaws on time" % mode)
+	_check(actor.head_center().y > 2.5 and is_equal_approx(left.y, 0.26)
+			and left.is_equal_approx(actor._look._feet[0].position)
+			and right.is_equal_approx(actor._look._feet[1].position),
+			"mode %d rears on two planted hind feet" % mode)
 	_check(await _until(Phase.IMPACT, 15) == 13 and fixed.is_equal_approx(actor.transform)
 			and actor.sand.global_position.is_equal_approx(origin), "mode %d cannot steer the blow" % mode)
-	var planted := actor._look.fist_pose(0).origin.lerp(actor._look.fist_pose(1).origin, 0.5)
-	_check(actor.to_global(planted).distance_to(origin + Vector3.UP * 0.55) < 0.04
-			and not actor.winding_up and actor.armoured, "hammer contact matches the marked spot")
+	var planted := actor._look.paw_pose(0).origin.lerp(actor._look.paw_pose(1).origin, 0.5)
+	_check(actor.to_global(planted).distance_to(origin + Vector3.UP * 0.38) < 0.04
+			and not actor.winding_up and actor.armoured, "paw contact matches the marked spot")
 	await _until(Phase.REST, 25)
-	_check(game.drowsiness == 0 and not actor.armoured and actor.head_center().y < 1.8,
+	_check(game.drowsiness == 0 and not actor.armoured and actor.head_center().y < 1.4,
 			"mode %d clears the rim and exposes a lowered head" % mode)
 	var recovery := await _until(Phase.RISE, 92)
 	var duration := ceili([1.42, 1.10, 0.86][mode] / TICK)
@@ -49,10 +57,10 @@ func _contact() -> void:
 	await _start()
 	await _until(Phase.LIFT, 230)
 	await _step(26)
-	var fist := actor._look.fist_pose(1)
+	var paw := actor._look.paw_pose(1)
 	game._pause(true)
 	await _step(25)
-	_check(actor.winding_up and fist == actor._look.fist_pose(1), "pause freezes raised arms")
+	_check(actor.winding_up and paw == actor._look.paw_pose(1), "pause freezes raised forelegs")
 	game._pause(false)
 	await _until(Phase.IMPACT, 60)
 	await _step(2)

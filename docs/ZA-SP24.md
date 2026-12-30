@@ -6,9 +6,15 @@ Open [bell_yard_trial.tscn](../project/bell_yard_trial.tscn) in Godot 4.8 and pr
 
 ## Bell Yard
 
-The first Ouwe logger walks towards the player with a bronze bell on each fist. When the bells rise, an amber ring marks the outer edge of the coming slam. His feet and aim are fixed. Back out, get behind solid cover or jump as his arms drop. The sand comes outwards from the space between his fists. Once the crest passes, it is safe to land.
+### ZA-SP24.1 · Design B
 
-The bells stay planted while he bows his head. His eyes and bands turn blue. This is the opening for water. The face takes double jet damage and the body takes normal damage. The bronze fists still deflect shots. A direct bomb or rocket can soak the exposed guard once. When he stands up he keeps all previous soak and starts closing in again. The [sculpt](../project/campaign/logger_sculpt.gd) and [animation](../project/campaign/logger_view.gd) include the stride, two-handed lift, strike, glancing hits, recoil and sleep.
+The Ouwe logger now walks on four legs. A curling wave of sand forms its back. Two ridged ivory horns frame its eyes. The original upright bell carrier has been retired. The attack timing, expanding sand wave, difficulty settings and partner behaviour are unchanged.
+
+When the animal rises on its hind legs, an amber ring marks the outer edge of the coming slam. Its aim is fixed. Back out, get behind solid cover or jump as both forepaws come down. The sand comes outwards from the space between the paws. Once the crest passes, it is safe to land.
+
+The forepaws stay planted while the head drops and the eyes turn blue. This is the opening for water. The face takes double jet damage. The body and solid crest take normal damage. The horns and forepaws still deflect shots. A direct bomb or rocket can soak the exposed guard once. When the animal stands up it keeps all previous soak and starts closing in again.
+
+The [sculpt](../project/campaign/logger_sculpt.gd) combines a double curl with a [horned head](../project/campaign/logger_head.gd) and [four eroded feet](../project/campaign/logger_legs.gd). The [animation](../project/campaign/logger_view.gd) moves diagonally opposite feet together, braces the hind legs for the strike and lowers the head after impact. Individual guards share the meshes and keep separate poses, hit reactions, wetness and sleep state. The [water targets](../project/campaign/logger_zones.gd) approximate the main volumes. Fine horn tips, individual toes and the outermost curling lip are decorative.
 
 The far court adds a veteran Korrel. Even a deflected shot can alert a nearby partner. The Ouwe logger approaches on the side opposite the Korrel when he can see him. Brick piers block sight and break the call. Neither guard passes on an alarm just for hearing one. This works silently.
 
@@ -28,7 +34,7 @@ The [wave](../project/campaign/logger_wave.gd) assumes continuous paving. Keep t
 
 ## Automated Linux verification
 
-Godot 4.8 stable `6b1d9928d`, Jolt physics, Compatibility renderer. The [driver](../tests/logger_run.gd) sends keyboard and mouse events. It knows the layout, tracks heads and times jumps from the attack phase. These results establish feasibility with a fresh basic pistol. They give a highly practised player an advantage over someone learning the cues.
+Rechecked with design B on Godot 4.8 stable `6b1d9928d`, Jolt physics, Compatibility renderer. The [driver](../tests/logger_run.gd) sends keyboard and mouse events. It knows the layout, tracks heads and times jumps from the attack phase. These results establish feasibility with a fresh basic pistol. They give a highly practised player an advantage over someone learning the cues.
 
 Each full run tried one shot against closed armour, backed away from the first slam, jumped subsequent waves, refilled at the east barrel and took the coral shell and middle waterpack. All four ended with **3/3 guards asleep, 1/1 secret and 2/2 pearls**. Attacks count visible starts. Shields count remaining charges. Drowsiness is the peak before any recovery drinks.
 
@@ -37,16 +43,16 @@ Each full run tried one shot against closed armour, backed away from the first s
 | Easy, Korrel first | 39.8 s | 133.3 m | 17 | 4 | 2 | 0% | 9 |
 | Medium, Korrel first | 45.2 s | 135.1 m | 22 | 6 | 1 | 0% | 6 |
 | Hard, Korrel first | 48.9 s | 137.3 m | 26 | 8 | 1 | 0% | 4 |
-| Hard, Ouwe logger first | 47.7 s | 135.4 m | 26 | 10 | 0 | 24% | 4 |
+| Hard, Ouwe logger first | 47.8 s | 135.4 m | 26 | 10 | 0 | 24% | 4 |
 
 **Target choice mattered.** On Hard the first guard used the entire starting tank, including the deflection. The optional reserve to the left gives room for mistakes. In the far court, turning to the Korrel during the first recovery cost another slam cycle. It also cut the Korrel's successful hits from four to one. Both routes used the same water. Keep this choice in Bell Foundry and give the player sight of the supporting guard before the fight.
 
 **Two Medium comparisons.** A 35-tick walking sidestep during the lift left the player inside the rim and cost 38% drowsiness. Sprinting out along the west rail and returning along the east took 18.2 s over 98.3 m, with three attacks, no shots, no drowsiness and no optional score. The side lanes make this a very forgiving escape. Place a guard where the routes cross in 3-3, leaving room to disengage.
 
-- [50 guard and wave checks](../tests/logger.gd) cover all three timings, fixed aim, repeat hits, height, solid cover, a crate breaking mid-wave, pause and two-way assistance.
-- [21 water checks](../tests/logger_water.gd) cover moving bell plates, head and body hits, recoil, boosted shots, twin streams, direct bombs and rockets, sleep and scoring.
+- [53 guard and wave checks](../tests/logger.gd) cover all three timings, planted hind feet, fixed aim, repeat hits, height, solid cover, a crate breaking mid-wave, pause and two-way assistance.
+- [26 water checks](../tests/logger_water.gd) cover both horns and forepaws, the exposed face, crest and body hits, recoil, boosted shots, twin streams, direct bombs and rockets, sleep and scoring.
 
-The silent Medium recording follows the whole run. The portrait comparison synchronises two Hard runs through the second court. Both use 960 × 540 Linux software rendering at 20 fps per view, reduced shadows and antialiasing and the same 60 Hz simulation. The separate three-pose portrait uses a staged in-engine camera.
+The silent ZA-SP24.1 clip shows the first Medium attack with a tracking camera, then the first duel from the player’s view. Both takes use live inputs from the same driver, Linux software rendering at 960 × 540 and 30 fps, reduced shadows and antialiasing and the same 60 Hz simulation. The stills use a staged camera in Bell Yard. The older full run and Hard comparison show the original design.
 
 ### Repeat from the repository root after import
 
@@ -60,7 +66,7 @@ Use `easy`, `medium`, `hard` or `pressure` for full runs. The last option revers
 
 ## Outstanding manual Mac mini M1 checks
 
-Check whether a first-time player reads the planted fists and lowered head without instructions, can judge the jump on bright paving and can find water after missed shots. Check visibility of the Korrel, mouse tracking, frame pacing and the wave shader at the usual resolution. Human difficulty and reference hardware performance remain open.
+Check whether a first-time player reads the raised forepaws and lowered head without instructions, can judge the jump on bright paving and can find water after missed shots. Check visibility of the Korrel, mouse tracking, frame pacing and the wave shader at the usual resolution. Human difficulty and reference hardware performance remain open.
 
 ## Proposed next round
 

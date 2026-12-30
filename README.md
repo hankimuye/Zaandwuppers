@@ -2,9 +2,9 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP24 · Ouwe logger at Bell Yard**
+**Current step · ZA-SP24.1 · Ouwe logger at Bell Yard**
 
-Open [bell_yard_trial.tscn](project/bell_yard_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight. The Ouwe logger raises two bronze bells and marks the paving. Move outside the ring or jump the crest as the bells come down. When his eyes turn blue, aim for his lowered face. In the next court, watch the Korrel on his flank.
+Open [bell_yard_trial.tscn](project/bell_yard_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight. Look for the Ouwe logger’s curled horns and high, wave-shaped back. He rears onto his hind legs and marks the paving. Move outside the ring or jump the crest as his forepaws come down. When his eyes turn blue, aim for his lowered face. In the next court, watch the Korrel on his flank.
 
 Take the key under the great bell and return to the entry gate. [Bell Yard](docs/ZA-SP24.md) is a practice encounter. The campaign still has twelve full-size realm maps.
 
@@ -348,8 +348,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [Ouwe logger](tests/logger.gd) | 50 | Fixed aim, timing, jumping, shields, pause, breakable cover, repeat slams and cooperation |
-| [Bell armour](tests/logger_water.gd) | 21 | Moving cuffs, head and body hits, recoil, twin jets, boost, bombs, rockets and sleep |
+| [Ouwe logger](tests/logger.gd) | 53 | Hind foot placement, fixed aim, timing, jumping, shields, pause, breakable cover, repeat slams and cooperation |
+| [Ouwe logger water hits](tests/logger_water.gd) | 26 | Horns, forepaws, crest, head and body hits, recoil, twin jets, boost, bombs, rockets and sleep |
 | [Bell Yard](tests/logger_run.gd) | 6 | Full pistol runs on all three difficulties, reversed target order on Hard, a short sidestep and a key-only escape. [Results](docs/ZA-SP24.md) |
 | [Shell Breakwater routes](tests/shell_breakwater_routes.gd) | 9 | Both routes on all three difficulties, a complete Medium sweep and two no-fire sprints to the bend. [Results](docs/ZA-SP23.md) |
 | [Shell Breakwater floor](tests/shell_breakwater_floor.gd) | 166 | Seven flights, stacked floors, supplies, eight flank positions, six mixed patrols, bridge, pearl, pause and exit |

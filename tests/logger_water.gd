@@ -34,10 +34,10 @@ func _jets() -> void:
 	await _start(Pistol.STARTER, true)
 	_stand(Vector3.BACK * 4.5)
 	for side in 2:
-		var cuff := actor.to_global(actor._look.fist_pose(side).origin)
-		_check(_trace(game.eyes.global_position, cuff) == Zone.SHELL, "moving bell %d has a plate" % side)
-		_shoot(cuff)
-		_check(actor._soak == 0 and game.overlay._message == "Deflected!", "bronze stays closed during rest")
+		var paw := actor.to_global(actor._look.paw_pose(side).origin)
+		_check(_trace(game.eyes.global_position, paw) == Zone.SHELL, "moving paw %d has a protected sole" % side)
+		_shoot(paw)
+		_check(actor._soak == 0 and game.overlay._message == "Deflected!", "forepaw deflects jets during rest")
 		await _step(14)
 	_shoot(actor.head_center())
 	_check(actor._soak == 2 and game.overlay._message.contains("Headshot"), "lowered face takes two")
@@ -57,7 +57,22 @@ func _jets() -> void:
 	_stand(Vector3.BACK * 4.5)
 	_shoot(actor.head_center())
 	_check(actor._soak == 7 and calls == 6 and game.overlay._message == "Deflected!",
-			"plating returns immediately without losing earlier soak")
+			"dry crust returns immediately without losing earlier soak")
+
+
+func _profile() -> void:
+	await _start(Pistol.STARTER, true)
+	_stand(Vector3.BACK * 4.5)
+	for side in [-1, 1]:
+		var horn := actor.to_global(actor._look.head_pose() * Vector3(0.90 * side, 0.25, 0.30))
+		_check(_trace(game.eyes.global_position, horn) == Zone.SHELL, "horn follows the lowered head")
+		_shoot(horn)
+		_check(actor._soak == 0 and game.overlay._message == "Deflected!", "horn deflects a jet")
+		await _step(14)
+	_stand(Vector3.RIGHT * 4.5)
+	var crest := actor.to_global(actor._look.body_pose() * Vector3(0, 1.23, 0.15))
+	_shoot(crest)
+	_check(actor._soak == 1 and game.overlay._message.contains("Body hit"), "the solid crest takes body damage")
 
 
 func _twin() -> void:
@@ -107,6 +122,7 @@ func _projectiles(slot: int) -> void:
 
 func _run() -> void:
 	await _jets()
+	await _profile()
 	await _twin()
 	await _projectiles(Pistol.LAUNCHER)
 	await _projectiles(Pistol.ROCKET)

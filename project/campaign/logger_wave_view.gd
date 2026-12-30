@@ -1,5 +1,5 @@
 extends Node3D
-## A swept rim, the sand it kicks up, and a short spray from the hammer marks.
+## A swept rim, the sand it kicks up, and a short spray from the paw prints.
 ## All three use the attack's clock and its radial samples of solid cover.
 const SECTORS := 64
 const STEPS := 4 * SECTORS

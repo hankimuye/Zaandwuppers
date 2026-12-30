@@ -1,5 +1,5 @@
 extends "res://campaign/sand_attack.gd"
-## The ground wave is centred on the two planted fists. Only the moving
+## The ground wave is centred on the two planted forepaws. Only the moving
 ## front can hit. A player who clears it can land inside the ring safely.
 const Dust := preload("res://campaign/logger_wave_view.gd")
 const REACH := 5.2

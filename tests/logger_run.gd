@@ -1,5 +1,5 @@
 extends "mine_run.gd"
-## Play with keyboard and mouse events. Start by trying the casing. Back
+## Play with keyboard and mouse events. Start by trying the dry crust. Back
 ## out of the first ring, then jump on the downswing to hold firing range.
 const Heavy := preload("res://campaign/ouwe_logger.gd")
 const Phase := Heavy.Phase
@@ -21,7 +21,7 @@ func _fight(actor: Heavy, paired: bool, heavy_first := false) -> void:
 			if slams == 1 and not paired:
 				_click()
 				await _follow(actor, 10)
-				_check(actor._soak == 0 and actor.armoured, "opening jet glances off the casing")
+				_check(actor._soak == 0 and actor.armoured, "opening jet glances off the dry crust")
 				_key(KEY_S, true)
 				backing = true
 		if actor.phase == Phase.STRIKE and not backing and not jumped:
@@ -55,7 +55,7 @@ func _sidestep() -> void:
 		if smith.phase == Phase.LIFT:
 			break
 		await _follow(smith, 1)
-	_check(smith.phase == Phase.LIFT, "face the raised hammers")
+	_check(smith.phase == Phase.LIFT, "face the raised forepaws")
 	await _follow(smith, 12)
 	_key(KEY_A, true)
 	await _wait(35)
