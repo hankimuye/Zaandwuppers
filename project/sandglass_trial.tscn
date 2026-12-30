@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://main.tscn" id="1_base"]
+[ext_resource type="Script" path="res://levels/sandglass.gd" id="2_glass"]
+[ext_resource type="PackedScene" path="res://campaign/sandglass_encounter.tscn" id="3_solo"]
+[ext_resource type="PackedScene" path="res://campaign/sandglass_guards.tscn" id="4_guards"]
+
+[node name="SandglassTrial" instance=ExtResource("1_base")]
+encounter_scene = ExtResource("3_solo")
+guard_roster = ExtResource("4_guards")
+
+[node name="Courtyard" parent="." index="0"]
+script = ExtResource("2_glass")
+level_id = &"sandglass"
+revision = 1
+
+[node name="Sun" parent="Courtyard" index="1"]
+rotation_degrees = Vector3(-36, -37, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 0.52
+light_angular_distance = 0.8
+directional_shadow_max_distance = 65.0
+
+[node name="Refill" parent="Practice" index="0"]
+position = Vector3(-3, 18, 47)
+
+[node name="Yard" parent="Practice/Targets" index="0"]
+position = Vector3(46, 0, 48)
+
+[node name="Gallery" parent="Practice/Targets" index="1"]
+position = Vector3(-46, 0, 48)
+
+[node name="Player" parent="." index="5"]
+position = Vector3(0, 18.01, 46)
+
+[node name="Eyes" parent="Player" index="1"]
+rotation = Vector3(-0.08, 0, 0)
+far = 210.0
+
+[node name="Overlay" parent="Canvas" index="1"]
+trial_name = "SANDGLASS"
+visual_refill = true
+key_hint = "Key on the\ngold dial"
+exit_hint = "Gate under\nthe start"

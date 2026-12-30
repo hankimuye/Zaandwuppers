@@ -7,18 +7,6 @@ func _vat(id: String) -> void:
 		await super._vat(id)
 
 
-func _jumper(id: String) -> void:
-	var guard = game.get_node("Encounter/Guards/" + id)
-	for i in 6:
-		if guard.sleeping:
-			break
-		await _aim(guard.global_position + Vector3.UP * guard._look.head_height())
-		_click()
-		await _wait(16)
-	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
-	print("%.1f s  " % (ticks/60.0), id, "  water ", game.pistol.available(), " drowsy ", game.drowsiness)
-
-
 func _muster() -> void:
 	await _wait(30)
 	await _go(-20,42)

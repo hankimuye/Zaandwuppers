@@ -2,7 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP09 · Pennant Run · Sand Kingdom 1-4**
+**Current step · ZA-SP10 · Sandglass · Sand Kingdom 1-5**
+
+Press **Enter** after Pennant Run to play the Sand Kingdom finale. Open [sandglass_trial.tscn](project/sandglass_trial.tscn) with **F6** for a fresh Medium run without saves. The water-rocket launcher sits to your right on the upper gallery.
+
+In [Sandglass](docs/ZA-SP10.md), start high above the exit and follow the dark blue stairs down to the fork. Cross the red bridge beside the falling sand or take the vaulted passage below the far wall. The key rests on a gold dial. Follow the teal stairs down to the gate beneath the starting gallery. A side path winds back up around the glass.
+
+Finishing the fifth level in the island campaign opens the Underground Labyrinth. The second hall currently leads to a test encounter.
+
+### Pennant Run · Sand Kingdom 1-4
 
 Press **Enter** on the Kiln Steps scorecard in the island campaign. For a fresh Medium run, open [pennant_run_trial.tscn](project/pennant_run_trial.tscn) in Godot 4.8 and press **F6**. The rotary water gun is on the right as you enter. The starting pistol can take you all the way through.
 
@@ -16,7 +24,7 @@ Open [pennant_trial.tscn](project/pennant_trial.tscn) in Godot 4.8 and press **F
 
 ### Moving guards
 
-[Combat movement](docs/ZA-SP07.1.md) is live in all four Sand Kingdom maps. Try following a Korrel through the crouch at Sun Gate. It now bounds across your sights as it throws. In Kiln Steps, watch where the Zaandkieper plants its feet. The next lob can come from the other side of the lane.
+[Combat movement](docs/ZA-SP07.1.md) is live in all five Sand Kingdom maps. Try following a Korrel through the crouch at Sun Gate. It now bounds across your sights as it throws. In Kiln Steps, watch where the Zaandkieper plants its feet. The next lob can come from the other side of the lane.
 
 ### Kiln Steps · Sand Kingdom 1-3
 
@@ -28,7 +36,7 @@ In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the key terrace nine metres 
 
 Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
 
-The four full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
+The five full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
 
 ### Bucket Bazaar · Sand Kingdom 1-2
 
@@ -53,7 +61,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. Sun Gate, Bucket Bazaar, Kiln Steps and Pennant Run are full-size prototypes. The other 16 realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. All five Sand Kingdom levels are full-size prototypes. The other 15 realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -242,6 +250,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Sandglass routes](tests/sandglass_routes.gd) | 7 | Both routes with the starter pistol on all three difficulties and a full Medium circuit. [Results](docs/ZA-SP10.md) |
+| [Sandglass floor](tests/sandglass_floor.gd) | 55 | Connected storeys, stairs, patrol alerts, supplies, spiral, vault and gate |
 | [Pennant Run routes](tests/pennant_routes.gd) | 7 | Both climbs with the pistol on all three difficulties and a full Medium sweep. [Results](docs/ZA-SP09.md) |
 | [Pennant Run floor](tests/pennant_run_floor.gd) | 48 | Connected area, patrol alerts, five flights, clearance, supplies, both pearls, hidden ledge and gate |
 | [Zaandwupper](tests/zaandwupper.gd) | 21 | Moving head and body targets, attack timing, recoil, sleep, impact, shield, obstruction and walking dodges |
@@ -258,7 +268,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 51 | Locked choice, five exits, retry, separate checkpoints, launcher into Pennant Run, rotary gun into 1-5 and return to court |
+| [Island progression](tests/island_progress.gd) | 63 | All five maps, saves, retry, weapon carry, rocket pickup, return to court, second gateway and fresh gear in 2-1 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 17 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
@@ -410,7 +420,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP10.** Build Sandglass for Sand Kingdom 1-5. Prove the bridge and tunnel routes through the narrow waist with the starter pistol, then verify the fifth exit opens the Underground Labyrinth. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP11.** Prototype the wall-climbing Druul apien in a small underground shaft. Test its overhead warning, throws, hit zones and fall before building Chalk Shaft. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

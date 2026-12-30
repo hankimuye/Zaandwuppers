@@ -123,6 +123,33 @@ func _check_pennant(label: String) -> void:
 			label + " with the rotary gun available to collect")
 
 
+func _check_sandglass(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 5 and stage.get_node("Courtyard").level_id == &"sandglass"
+			and stage.overlay.level_code == "1-5" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and stage.watch.difficulty == 2 and not game.route.unlocked(2),
+			label + " on Hard with the second realm locked")
+	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
+			and stage.pistol.owns(Pistol.LAUNCHER) and stage.pistol.owns(Pistol.ROTARY)
+			and stage.pistol.slot == Pistol.ROTARY and stage.pistol.water == 6
+			and stage.shield == 2 and stage.drowsiness == 50.0, label + " with Pennant Run gear")
+	_check(not stage.pistol.owns(Pistol.ROCKET) and stage.rocket != null and stage.rocket.visible,
+			label + " with the water-rocket launcher available to collect")
+
+
+func _check_labyrinth(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 6 and stage.overlay.level_code == "2-1" and stage.difficulty == 2,
+			label + " on Hard")
+	var starter_only := true
+	for weapon: int in Pistol.WEAPONS:
+		if stage.pistol.owns(weapon) != (weapon == Pistol.STARTER):
+			starter_only = false
+	_check(starter_only and stage.pistol.slot == Pistol.STARTER and stage.pistol.water == Pistol.CAPACITY
+			and stage.pistol.pack == 0 and stage.shield == 0 and stage.drowsiness == 0.0,
+			label + " awake with just the full starter pistol")
+
+
 func _run() -> void:
 	await _launch(2)
 	_check(game.bridge == 2 and game.save.id == ids[2], "Hard uses its own checkpoint")
@@ -150,6 +177,11 @@ func _run() -> void:
 		await _finish()
 		_check(game.session.objective.complete and game.session.overlay.saved and game.route.completed == slot
 				and game.session.difficulty == 2, "save Hard 1-%d" % slot)
+		if slot == 5:
+			var score: Dictionary = game.session.objective.results()
+			_check(score.kills == 0 and score.secrets == 0 and score.treasure == 0
+					and game.route.unlocked(2) and not game.route.unlocked(3) and not game.route.unlocked(4),
+					"Sandglass exit alone opens the Underground Labyrinth")
 		await _tap(KEY_ENTER)
 		if slot == 1:
 			_check_bazaar("enter Bucket Bazaar")
@@ -186,30 +218,40 @@ func _run() -> void:
 			_check_pennant("retry Pennant Run")
 			await _place(-12, 43)
 		if slot == 4:
-			_check(game.current == 5 and game.session.overlay.level_code == "1-5"
-					and game.session.pistol.slot == Pistol.ROTARY and game.session.difficulty == 2,
-					"enter 1-5 on Hard with the rotary gun selected")
+			_check_sandglass("enter Sandglass")
 			await _tap(KEY_ESCAPE)
 			await _tap(KEY_H)
-			_check(game.current == 0 and not game.route.unlocked(2), "1-4 leaves second realm locked")
+			await _door(2)
+			_check(game.current == 0 and not game.route.unlocked(2)
+					and game.session.player.position.z > -77.8, "1-4 leaves the second door shut")
 			await _launch(2)
 			await _door(1)
-			_check(game.current == 5 and game.session.pistol.owns(Pistol.ROTARY)
-					and game.session.pistol.slot == Pistol.ROTARY, "door resumes 1-5 with the saved rotary gun")
+			_check_sandglass("resume Sandglass from disk")
+			await _place(7, 44, 18)
+			_check(game.session.pistol.slot == Pistol.ROCKET, "collect water-rocket launcher before defeat")
+			game.session.pistol.water = 1
+			game.session.shield = 0
+			game.session.drowsiness = 100.0
+			await _tap(KEY_R)
+			_check_sandglass("retry Sandglass")
+			await _place(7, 44, 18)
+			_check(game.session.pistol.slot == Pistol.ROCKET, "reclaim launcher before the fifth exit")
 	_check(game.current == 0 and game.session.guards.is_empty() and game.session.player.position.z < -42
 			and game.session.overlay.difficulty == 2, "1-5 returns to the peaceful courtyard")
 	await _door(3)
 	_check(game.current == 0, "third realm still locked")
 	await _door(2)
-	_check(game.current == 6 and game.session.difficulty == 2, "second hall leads to 2-1 on Hard")
+	_check_labyrinth("enter 2-1 from the second hall")
 	await _launch(0)
 	_check(game.route.completed == 0 and game.save.id == ids[0], "Easy cannot inherit Hard progress")
 	await _door(1)
 	_check(game.current == 1 and game.session.guards[0].recovery_seconds > 2.0, "Easy configures a fresh encounter")
 	await _launch(2)
-	_check(game.route.completed == 5 and game.bridge == 2, "same bridge restores progress on relaunch")
+	_check(game.route.completed == 5 and game.bridge == 2 and game.route.unlocked(2)
+			and not game.route.unlocked(3) and not game.route.unlocked(4) and game.save.gear == null,
+			"same bridge restores just the first two open realms on relaunch")
 	await _door(2)
-	_check(game.current == 6, "restored door opens onto 2-1")
+	_check_labyrinth("enter 2-1 after relaunch")
 	game.free()
 	for id in ids:
 		var dir: String = Store.ROOT + id + "/"
