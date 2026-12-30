@@ -2,7 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP07 · Kiln Steps · Sand Kingdom 1-3**
+**Current step · ZA-SP07.1 · Moving guards**
+
+[Combat movement](docs/ZA-SP07.1.md) is live in all three Sand Kingdom maps. Try following a Korrel through the crouch at Sun Gate. It now bounds across your sights as it throws. In Kiln Steps, watch where the Zaandkieper plants its feet. The next lob can come from the other side of the lane.
+
+### Kiln Steps · Sand Kingdom 1-3
 
 Press **Enter** on the Bucket Bazaar scorecard in the island campaign. For a standalone Medium run, open [kiln_steps_trial.tscn](project/kiln_steps_trial.tscn) and press **F6**. The water-bomb launcher is to the right of the entrance. The starting pistol can clear the entire level.
 
@@ -226,6 +230,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Guard movement](tests/guard_movement.gd) | 13 | Travelling throws, braced lobs, patrol space, obstacles, pause and sleep. [Five pistol runs after the change](docs/ZA-SP07.1.md) |
 | [Kiln Steps routes](tests/kiln_steps_run.gd) | 7 | Both climbs on all three difficulties and a full Medium circuit with the starter pistol. [Results](docs/ZA-SP07.md) |
 | [Kiln Steps floor](tests/kiln_steps.gd) | 30 | Connected walking area, four flights, clearance, supplies, cold kiln, both pearls and gate |
 | [Attack variation](tests/attack_variation.gd) | 13 | Time to contact, power, walking, reversal, sprint, difficulty and fixed flight |
@@ -389,7 +394,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP07.** Build the full Kiln Steps (1-3) map around the tested encounter. Prove two climbs and a return route with the starter pistol. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP08.** Test the Zaandwupper in a single battlement encounter before building Pennant Run. Give its leap a clear landing target and a window to counterattack with the pistol. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

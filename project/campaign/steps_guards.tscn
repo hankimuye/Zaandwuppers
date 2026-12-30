@@ -12,36 +12,43 @@ recovery_scale = 0.66
 [node name="Fireman" type="CharacterBody3D" parent="."]
 position = Vector3(0, 0, 35)
 script = ExtResource("4_keeper")
+sidestep = Vector2(2.1, 0)
 notice_range = 11.0
 
 [node name="Bellows" type="CharacterBody3D" parent="."]
 position = Vector3(-27, 3, 13)
 script = ExtResource("4_keeper")
+sidestep = Vector2(-1.65, 0)
 notice_range = 13.0
 
 [node name="Stoker" type="CharacterBody3D" parent="."]
 position = Vector3(-33, 6, -16)
 script = ExtResource("4_keeper")
+sidestep = Vector2(1.9, 0)
 notice_range = 14.0
 
 [node name="Watcher" type="CharacterBody3D" parent="."]
 position = Vector3(35, 9, -21.5)
 script = ExtResource("4_keeper")
+sidestep = Vector2(-2.2, 0)
 notice_range = 15.0
 
 [node name="Crown" type="CharacterBody3D" parent="."]
 position = Vector3(4, 9, -33)
 script = ExtResource("4_keeper")
+sidestep = Vector2(-2.1, 0)
 notice_range = 13.0
 
 [node name="Cinders" type="CharacterBody3D" parent="."]
 position = Vector3(4, 3, 5)
 script = ExtResource("4_keeper")
+sidestep = Vector2(1.88, 0)
 notice_range = 10.0
 
 [node name="Ash" type="CharacterBody3D" parent="."]
 position = Vector3(-17, 0, -16)
 script = ExtResource("4_keeper")
+sidestep = Vector2(0, -1.85)
 notice_range = 12.0
 
 [node name="Shovel" type="CharacterBody3D" parent="."]

@@ -1,6 +1,10 @@
 extends "res://campaign/zaandkieper_view.gd"
-## Keep the planted thrower's timeline and hand pivot. Only the fan and visor recoil.
+## Heavy steps between lobs. Only the fan and visor recoil.
 const Sculpt := preload("res://campaign/kiln_keeper_sculpt.gd")
+const HALF_STRIDE := 0.36
+var _step_phase := 0.0
+var _braced := false
+var _legs: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -11,8 +15,8 @@ func _ready() -> void:
 	_piece(_crest, &"fan")
 	for i in 2:
 		var side := 2 * i - 1
+		_legs.append(_piece(_body, &"link"))
 		var foot := _piece(_body, &"foot")
-		foot.position = Vector3(0.349 * side, 0.19, 0.05)
 		foot.rotation.y = 0.21 * side
 		foot.scale = Vector3(1.31, 1.24, 1.21)
 		_feet.append(foot)
@@ -31,7 +35,25 @@ func _ready() -> void:
 	pose(0.0, Vector3.ONE, 0.0, 0.0, false, false)
 
 
+func _foot(i: int, offset: Vector3, pitch: float) -> void:
+	var side := 2*i - 1
+	_feet[i].position = Vector3(0.349 * side, 0.19, 0.05) + offset
+	_feet[i].rotation.x = pitch
+	var hip := Vector3(side * 0.28, 0.45, -0.02)
+	var axis := _feet[i].position - hip
+	var frame := Basis.looking_at(axis, Vector3.FORWARD, true)
+	_legs[i].transform = Transform3D(frame.scaled_local(Vector3(1.62, 1.62, axis.length()/0.322)), hip)
+
+
+func _plant() -> void:
+	_body.position = Vector3.ZERO
+	for i in 2:
+		_foot(i, Vector3.ZERO, 0.0)
+
+
 func pose(time: float, pose_scale: Vector3, crouch: float, leap: float, warning: bool, holding: bool) -> void:
+	_plant()
+	_braced = warning or holding
 	super.pose(time, pose_scale, crouch, leap, warning, holding)
 	# Counterbalance the raised fist. Keep the throwing side of the lip behind it.
 	_crest.rotation.z = 0.065 + 0.10 * crouch + 0.014 * sin(time * 5.5)
@@ -39,10 +61,31 @@ func pose(time: float, pose_scale: Vector3, crouch: float, leap: float, warning:
 	_sand.set_shader_parameter("brace", 0.42 + 0.58 * crouch if warning else 0.0)
 
 
+func combat_step(local_motion: Vector3, delta: float) -> void:
+	local_motion.y = 0.0
+	var travel := local_motion.length()
+	if _braced or travel <= delta * 0.01:
+		return
+	var dir := local_motion / travel
+	_step_phase = fposmod(_step_phase + travel / HALF_STRIDE, 2.0)
+	# Shift the heavy crest over the supporting foot. Subtract the torso
+	# motion at each ankle so the planted sole stays at floor height.
+	var beat := sin(PI * _step_phase)
+	_body.position = Vector3(-0.047 * beat, 0.035 * beat * beat, 0)
+	_crest.rotation.z += 0.115 * beat
+	for i in 2:
+		var step := fposmod(_step_phase + i, 2.0)
+		var swing := maxf(0.0, step - 1.0)
+		var lift := sin(PI * swing)
+		var reach := (0.5 - step + 2.0 * smoothstep(0.0, 1.0, swing)) * HALF_STRIDE
+		var spread := (2*i - 1) * 0.11 * absf(dir.x)
+		_foot(i, dir * reach + Vector3(spread, 0.116 * lift, 0) - _body.position, -0.26 * lift)
+
+
 func doze() -> void:
 	_open.hide()
 	_pinch.hide()
-	for part in [_body, _crest] + _arms:
+	for part in [_body, _crest] + _arms + _feet + _legs:
 		_last_pose[part] = part.transform
 
 
@@ -51,6 +94,7 @@ func settle(time: float) -> void:
 	_sand.set_shader_parameter("wet", lerpf(_wet, 1.0, t))
 	_body.scale = Vector3(1.16, 0.41 + 0.017 * sin(time * 3.4), 1.12)
 	if not _last_pose.is_empty():
+		_plant()
 		_crest.rotation = Vector3(-1.14, 0, 0.23)
 		for i in 2:
 			_arms[i].position.y = 0.66

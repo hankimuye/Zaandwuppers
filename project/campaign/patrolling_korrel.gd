@@ -1,11 +1,12 @@
 extends "res://campaign/korrel.gd"
 ## A flat, authored beat between two safe posts. No pursuit across gaps or stairs.
+const Lane := preload("res://campaign/guard_lane.gd")
+const TAKEOFF := REST + WARNING
 const FLICK_SPEED := 12.0
 const FLICK_HIT := 12
 @export var beat := Vector2.ZERO
 @export var squad: StringName
-@onready var _home := position
-@onready var _far := position + Vector3(beat.x, 0, beat.y)
+@onready var _lane := Lane.new(global_position, beat)
 @onready var _normal_range := notice_range
 
 var alarm_left := 0.0
@@ -14,7 +15,7 @@ var _patrol_speed := 1.4
 var _sight := 0.0
 var _alarm_sight := 0.0
 var _memory := 0.0
-var _outbound := true
+var _jump_velocity := Vector3.ZERO
 var _stride := 0.0
 var _turn_left := 0.0
 
@@ -56,7 +57,9 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 	# Finish an existing throw normally. Korrel checks cover again at release.
 	if _time >= REST or (global_position.distance_to(target) <= notice_range
 			and sees(target + Vector3.UP * 1.16)):
+		var movement := _reposition(delta)
 		super(delta, player)
+		_look.combat_step(global_basis.inverse() * movement, delta)
 		return
 	_model.advance_hit(delta)
 	# Keep the rest clock running, but don't start a warning while looking away.
@@ -72,12 +75,27 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 	_look.animate(_time, Vector3.ONE)
 
 
+func _reposition(delta: float) -> Vector3:
+	_turn_left = 0.0
+	# Keep moving while gathering sand. Plant both feet for the deep crouch.
+	if _time < REST + WARNING * 0.42:
+		return _lane.walk(self, (_patrol_speed + 0.85) * delta)
+	if _time + delta <= TAKEOFF:
+		return Vector3.ZERO
+	if _time <= TAKEOFF:
+		_jump_velocity = _lane.launch(global_position, 2.3) / HOP
+	var flying := minf(_time + delta, TAKEOFF + HOP) - maxf(_time, TAKEOFF)
+	var requested := _jump_velocity * flying
+	var movement := _lane.sweep(self, requested)
+	if movement.dot(requested) < 0.95 * requested.length_squared():
+		_jump_velocity = Vector3.ZERO
+	return movement
+
+
 func _patrol(delta: float) -> bool:
-	var end := _far if _outbound else _home
-	var toward := end - position
-	toward.y = 0
+	var toward := _lane.toward(global_position)
 	if toward.length() < 0.025:
-		_outbound = not _outbound
+		_lane.turn()
 		_turn_left = 0.45
 		return false
 	var heading := atan2(toward.x, toward.z)
@@ -85,14 +103,9 @@ func _patrol(delta: float) -> bool:
 	_turn_left = maxf(0.0, _turn_left - delta)
 	if _turn_left > 0.0 or absf(angle_difference(rotation.y, heading)) > 0.15:
 		return false
-	var previous := position
-	# Sweep the actual capsule. A player standing in the lane can turn the guard back.
-	var hit := move_and_collide(toward.limit_length(_patrol_speed * delta))
-	var walked := previous.distance_to(position)
-	if hit:
-		_outbound = not _outbound
-		_turn_left = 0.45
+	var walked := _lane.walk(self, _patrol_speed * delta).length()
 	if walked > 0.0001:
 		_stride = fposmod(_stride + TAU * walked / Look.STRIDE, TAU)
 		return true
+	_turn_left = 0.45
 	return false

@@ -30,6 +30,9 @@ func _attempt(light: bool, movement: String, mode := Watch.Difficulty.MEDIUM) ->
 	var guard = scene.guards[int(light)]
 	scene.guards[int(not light)].soak(20)
 	guard.position = Vector3(0, 0, 4)
+	if light:
+		# Reset the posts too so both projectiles start on the same seven-metre course.
+		guard._lane = Watch.Sentry.Lane.new(guard.global_position, Vector2.ZERO)
 	var shot = guard.sand
 	var launched := -1
 	var arrived := -1

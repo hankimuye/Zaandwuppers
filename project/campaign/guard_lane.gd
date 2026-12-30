@@ -1,0 +1,57 @@
+extends RefCounted
+## Patrol and combat share the same two posts on one storey.
+var _start: Vector3
+var _end: Vector3
+var _outbound := true
+var _support := PhysicsRayQueryParameters3D.new()
+
+
+func _init(origin: Vector3, span: Vector2) -> void:
+	_start = origin
+	_end = origin + Vector3(span.x, 0, span.y)
+	_support.collision_mask = 1
+
+
+func toward(at: Vector3) -> Vector3:
+	return ((_end if _outbound else _start) - at).slide(Vector3.UP)
+
+
+func turn() -> void:
+	_outbound = not _outbound
+
+
+# At takeoff aim for the farther post. Do not reverse in midair.
+func launch(at: Vector3, distance: float) -> Vector3:
+	_outbound = at.distance_squared_to(_end) > at.distance_squared_to(_start)
+	return toward(at).limit_length(distance)
+
+
+func walk(actor: CharacterBody3D, distance: float) -> Vector3:
+	var offset := toward(actor.global_position)
+	if offset.length() < 0.025:
+		turn()
+		return Vector3.ZERO
+	var requested := offset.limit_length(distance)
+	var moved := sweep(actor, requested)
+	if moved.dot(requested) < 0.95 * requested.length_squared():
+		turn()
+	return moved
+
+
+func sweep(actor: CharacterBody3D, motion: Vector3) -> Vector3:
+	if motion.is_zero_approx():
+		return Vector3.ZERO
+	var start := actor.global_position
+	var foot := Vector3(start.x, _start.y, start.z)
+	# Stop short of a stair or drop, including when the actor is already in flight.
+	var ahead := foot + motion + motion.normalized() * 0.28
+	_support.from = ahead + Vector3.UP * 0.1
+	_support.to = ahead - Vector3.UP * 0.1
+	var hit := actor.get_world_3d().direct_space_state.intersect_ray(_support)
+	if hit.is_empty() or hit.normal.y < 0.99 or absf(hit.position.y - foot.y) > 0.02:
+		return Vector3.ZERO
+	# Don't clear a low obstacle with the lifted capsule and then land inside it.
+	if start.y > foot.y + 0.001 and actor.test_move(Transform3D(actor.global_basis, foot), motion):
+		return Vector3.ZERO
+	actor.move_and_collide(motion)
+	return (actor.global_position - start).slide(Vector3.UP)

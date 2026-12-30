@@ -7,7 +7,7 @@ static var _parts := {}
 func meshes() -> Dictionary:
 	if _parts.is_empty():
 		var shared := Korrel.new().meshes()
-		for part in [&"body", &"fist", &"foot"]:
+		for part in [&"body", &"fist", &"foot", &"link"]:
 			_parts[part] = shared[part]
 		_visor()
 		_fan()

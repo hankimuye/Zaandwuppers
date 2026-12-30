@@ -5,6 +5,8 @@ const STRIDE := 1.20
 var _legs: Array[Node3D] = []
 var _wrists: Array[Node3D] = []
 var _palms: Array[Node3D] = []
+var _step_phase := 0.0
+var _airborne := false
 
 
 func _ready() -> void:
@@ -45,10 +47,10 @@ func _arm(i: int, palm: Vector3, pitch: float, turn: float, lift := 0.0) -> void
 	_palms[i].rotation = Vector3(pitch,side*turn,-side*0.22)
 
 
-func _foot(i: int, reach: float, lift: float, pitch: float) -> void:
+func _foot(i: int, reach: float, lift: float, pitch: float, lateral := 0.0) -> void:
 	var side := i * 2 - 1
 	var foot := _feet[i]
-	foot.position = Vector3(side * 0.324,0.153 + lift,0.081 + reach)
+	foot.position = Vector3(side * 0.324 + lateral,0.153 + lift,0.081 + reach)
 	foot.rotation = Vector3(pitch,side*0.19,0.0)
 	_link(_legs[i],Vector3(side*0.243,0.411,-0.012),foot.position,1.47)
 
@@ -56,6 +58,7 @@ func _foot(i: int, reach: float, lift: float, pitch: float) -> void:
 func animate(time: float, pose_scale: Vector3, crouch := 0.0, wind := 0.0,
 		flight := 0.0, release_at := 0.0) -> void:
 	var leap := 4 * flight * (1.0 - flight)
+	_airborne = flight > 0.0
 	var warning := wind > 0 and wind < 1.0
 	var holding := wind > 0 and flight < release_at
 	_body.position = Vector3.ZERO
@@ -77,6 +80,29 @@ func animate(time: float, pose_scale: Vector3, crouch := 0.0, wind := 0.0,
 	_arm(0,Vector3(-0.706-0.28*leap,0.399-idle+0.26*leap,0.257+0.257*crouch),0.84,-0.19)
 	_foot(0,0.179*leap,0.107*leap,-0.81*leap)
 	_foot(1,-0.242*leap,0.115*leap,0.87*leap)
+
+
+func combat_step(local_motion: Vector3, delta: float) -> void:
+	# Keep the throwing pose above the waist. Follow the swept distance, even
+	# while strafing face-on, and leave the two tucked feet alone in flight.
+	local_motion.y = 0.0
+	var travel := local_motion.length()
+	if _airborne or travel <= delta * 0.01:
+		return
+	var dir := local_motion / travel
+	var half_stride := lerpf(STRIDE * 0.5, 0.42, absf(dir.x))
+	_step_phase = fposmod(_step_phase + travel / half_stride, 2.0)
+	var beat := sin(PI * _step_phase)
+	var bob := 0.059 * beat * beat
+	_body.position.y = bob
+	_crest.rotation.z += 0.145 * beat
+	for i in 2:
+		var step := fposmod(_step_phase + i, 2.0)
+		var swing := maxf(0.0, step - 1.0)
+		var lift := sin(PI * swing)
+		var reach := (0.5 - step + 2.0 * smoothstep(0.0, 1.0, swing)) * half_stride
+		var spread := (2*i - 1) * 0.105 * absf(dir.x)
+		_foot(i, dir.z * reach, 0.18 * lift - bob, -0.40 * lift, dir.x * reach + spread)
 
 
 func march(phase: float) -> void:
