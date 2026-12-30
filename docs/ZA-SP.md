@@ -23,7 +23,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 | 1-1 · [Sun Gate](ZA-SP02.md) | Spot the first **Korrel** patrol and fight through the market or east lane. Take the gallery key and follow the high bridge toward the windmill. | Find the western pearl store and eastern pearl alcove. |
 | 1-2 · [Bucket Bazaar](ZA-SP05.md) | Weave between stalls to the bucket tower. Catch paired [**Drulepuuls**](ZA-SP04.md) with the double barrel or use the pistol to deal with each charge. | Break through the cargo crates or circle behind them. Look beneath the gallery for a second pearl. |
 | 1-3 · [Kiln Steps](ZA-SP07.md) | Climb through the firing galleries or past the cooling arcade. Change direction as the **Zaandkieper** releases a ball, intercept it or duck behind a chimney. | Find the cold kiln’s shell and pearl and the second pearl behind the tile stock. |
-| 1-4 · Pennant Run | Cross the battlements. Watch a **Zaandwupper** fold its legs and sidestep its long leap. | Follow the lowest pennants to a parapet ledge. |
+| 1-4 · Pennant Run | Cross the battlements. Watch a [Zaandwupper](ZA-SP08.md) fold its legs and sidestep its long leap. | Follow the lowest pennants to a parapet ledge. |
 | 1-5 · Sandglass | Spiral down the glass to its narrow waist. Choose the exposed bridge or the Drulepuul tunnels. | Climb the inner spiral for a pearl. |
 | **2 · Underground Labyrinth** | | |
 | 2-1 · Chalk Shaft | Descend the scaffold. Knock a wall-climbing **Druul apien** off its perch before it throws. | Cross the top brace to a cache. |

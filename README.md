@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP07.1 · Moving guards**
+**Current step · ZA-SP08 · Zaandwupper on Pennant Walk**
+
+Open [pennant_trial.tscn](project/pennant_trial.tscn) in Godot 4.8 and press **F6**. Approach the guard in the red scarf. Watch its knees fold, sidestep after takeoff and turn to shoot as it lands. Take the key and pass through the gate beneath the sun.
+
+[Pennant Walk](docs/ZA-SP08.md) is a standalone Medium encounter. The full Pennant Run map and its campaign connection come next.
+
+### Moving guards
 
 [Combat movement](docs/ZA-SP07.1.md) is live in all three Sand Kingdom maps. Try following a Korrel through the crouch at Sun Gate. It now bounds across your sights as it throws. In Kiln Steps, watch where the Zaandkieper plants its feet. The next lob can come from the other side of the lane.
 
@@ -230,6 +236,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Zaandwupper](tests/zaandwupper.gd) | 21 | Moving head and body targets, attack timing, recoil, sleep, impact, shield, obstruction and walking dodges |
+| [Pennant Walk](tests/pennant_run.gd) | 1 | Two late dodges and a full Medium score with the starting pistol. [Results](docs/ZA-SP08.md) |
 | [Guard movement](tests/guard_movement.gd) | 13 | Travelling throws, braced lobs, patrol space, obstacles, pause and sleep. [Five pistol runs after the change](docs/ZA-SP07.1.md) |
 | [Kiln Steps routes](tests/kiln_steps_run.gd) | 7 | Both climbs on all three difficulties and a full Medium circuit with the starter pistol. [Results](docs/ZA-SP07.md) |
 | [Kiln Steps floor](tests/kiln_steps.gd) | 30 | Connected walking area, four flights, clearance, supplies, cold kiln, both pearls and gate |
@@ -394,7 +402,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP08.** Test the Zaandwupper in a single battlement encounter before building Pennant Run. Give its leap a clear landing target and a window to counterattack with the pistol. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP09.** Build Pennant Run for Sand Kingdom 1-4. Test both battlement routes with the starting pistol and connect the level to the island campaign. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 
