@@ -2,11 +2,17 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP20 · Mogge at Reed Quay**
+**Current step · ZA-SP21 · Reed Locks · Sunken World 3-1**
+
+Finish Ommelebommele Stien and take the third hall, or open [reed_locks_trial.tscn](project/reed_locks_trial.tscn) in Godot 4.8 and press **F6** for a fresh Medium run.
+
+At [Reed Locks](docs/ZA-SP21.md), sidestep the first Mogge and pick a bank at the fish gate. Climb the red stairs on the left for the high walk. On the right, follow the turquoise paving past the stairs and around the reed beds. Watch the Korrel when its flying partner dives. The key beneath the large wheel raises the sluice. Take the middle stairs down and run under the fish to get home.
+
+### Mogge at Reed Quay
 
 Open [mogge_trial.tscn](project/mogge_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight. Step sideways when the Mogge raises its wings and its eyes flash gold. Aim between the eyes as it kicks back. At the lock, watch the copper-crested Korrel after the first dodge. Either guard can bring the other into the fight.
 
-[Reed Quay](docs/ZA-SP20.md) is a small trial for the Sunken World. Campaign saves and the temporary 3-1 encounter are unchanged.
+[Reed Quay](docs/ZA-SP20.md) remains available as a short practice fight outside the campaign.
 
 ### Flanking at Sun Gate
 
@@ -22,7 +28,7 @@ Press **Enter** after Lantern Vault or open [stien_trial.tscn](project/stien_tri
 
 In [Ommelebommele Stien](docs/ZA-SP19.md), follow the underground rails out to the stone. Climb the copper stairs on the left or take the turquoise cut on the right. Both lead to the golden key on the far side. When the surf rises, head down the middle ramp to the gate. For treasure, look for the matching scallop below the overlook.
 
-Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Its five rooms still use temporary encounters.
+Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to a temporary encounter in 3-2.
 
 ### Lantern Vault · Underground Labyrinth 2-4
 
@@ -110,7 +116,7 @@ In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the key terrace nine metres 
 
 Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
 
-The ten full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
+The eleven full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
 
 ### Bucket Bazaar · Sand Kingdom 1-2
 
@@ -135,7 +141,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. All ten levels in the Sand Kingdom and Underground Labyrinth are full-size prototypes. The other ten realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The Sand Kingdom, Underground Labyrinth and first level of the Sunken World have eleven full-size prototypes. The other nine realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -324,6 +330,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Reed Locks routes](tests/reed_locks_routes.gd) | 7 | Both banks on all three difficulties and a complete Medium sweep with the pistol. [Results](docs/ZA-SP21.md) |
+| [Reed Locks floor](tests/reed_locks_floor.gd) | 172 | Seven flights, stacked paths, patrols, supplies, overhead shots, sluice, pause, treasure and key-only finish |
 | [Mogge](tests/mogge.gd) | 34 | Moving targets, recoil, warning, lock, cover, pause, shield, follow-up, soaking and landing |
 | [Lock patrol](tests/mogge_pair.gd) | 16 | Local calls, blocked sight, rapid headshots, crossing angles and three responses to a mixed attack |
 | [Reed Quay](tests/mogge_run.gd) | 4 | Pistol sweeps on all three difficulties and a Medium key-only run. [Results](docs/ZA-SP20.md) |
@@ -366,7 +374,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 143 | Ten maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1 and 3-1, and disk resume |
+| [Island progression](tests/island_progress.gd) | 157 | Eleven maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1 and 3-1, resume through 3-2 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 24 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
@@ -518,7 +526,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP21.** Build Reed Locks, the first full-size Sunken World level. Give the player two routes across the dry gates, a maintenance walk to discover and an open bend for the mixed patrol. Verify both pistol routes and the third hall checkpoint. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP22.** Try the Inkeldekinkeldekoria in a small standalone encounter before building Shell Breakwater. Test whether a player with a pistol can draw a turn and reach the exposed side, first alone and then with a partner defending the flank. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

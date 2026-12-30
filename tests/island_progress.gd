@@ -231,16 +231,31 @@ func _fresh_pistol(stage) -> bool:
 			and stage.drowsiness == 0.0 and stage.pistol.pack == 0 and stage.shield == 0
 
 
-func _check_sunken(label: String) -> void:
+func _check_reed_locks(label: String) -> void:
 	var stage = game.session
-	_check(game.current == 11 and stage.overlay.level_code == "3-1" and stage.overlay.difficulty == 2
-			and stage.difficulty == 2 and game.route.completed == 10 and not game.replay
-			and game.route.unlocked(3) and not game.route.unlocked(4),
+	_check(game.current == 11 and stage.get_node("Courtyard").level_id == &"reed_locks"
+			and stage.overlay.level_code == "3-1" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and stage.watch.difficulty == 2 and not game.replay
+			and game.route.completed == 10 and game.route.unlocked(3) and not game.route.unlocked(4),
 			label + " on Hard with the fourth realm locked")
-	_check(game.save.gear == null and _fresh_pistol(stage), label + " with a fresh pistol")
+	_check(game.save.gear == null and _fresh_pistol(stage) and stage.blaster.visible,
+			label + " with a fresh pistol and blaster available")
+	var skimmers: Array = stage.guards.filter(func(guard): return guard.species == "Mogge")
+	_check(not skimmers.is_empty() and is_equal_approx(skimmers[0]._hold, 0.40)
+			and is_equal_approx(skimmers[0]._nip.speed, 17.0), label + " with Hard Mogge timing")
 
 
-func _replay_mine(slot: int, title: String) -> void:
+func _check_breakwater(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 12 and stage.overlay.level_code == "3-2" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and game.route.completed == 11 and not game.replay
+			and not game.route.unlocked(4), label + " on Hard with the fourth realm locked")
+	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.slot == Pistol.BLASTER
+			and stage.pistol.water == 6 and stage.drowsiness == 50.0 and not stage.blaster.visible,
+			label + " with the Reed Locks blaster and entry limits")
+
+
+func _replay(slot: int, title: String) -> void:
 	var saved: int = game.save.generation
 	var code: String = game.session.overlay.level_code
 	await _tap(KEY_R)
@@ -251,10 +266,14 @@ func _replay_mine(slot: int, title: String) -> void:
 	_check(game.replay and stage.objective.complete and not stage.overlay.saved
 			and game.save.generation == saved, code + " replay leaves the checkpoint alone")
 	await _tap(KEY_ENTER)
+
+
+func _replay_mine(slot: int, title: String) -> void:
+	await _replay(slot, title)
 	if slot == 10:
 		return
 	await _door(3)
-	_check(game.current == 0 and game.session.player.position.z > -77.8, code + " leaves the third door shut")
+	_check(game.current == 0 and game.session.player.position.z > -77.8, title + " leaves the third door shut")
 	await _door(2)
 
 
@@ -464,10 +483,32 @@ func _run() -> void:
 	await _door(4)
 	_check(game.current == 0 and game.session.player.position.z > -77.8, "fourth hall stays shut")
 	await _door(3)
-	_check_sunken("enter the Sunken World from the third hall")
+	_check_reed_locks("enter Reed Locks from the third hall")
 	await _launch(2)
 	await _door(3)
-	_check_sunken("resume 3-1 from disk")
+	_check_reed_locks("resume Reed Locks from disk")
+	var blaster: Vector3 = game.session.blaster.global_position
+	await _place(blaster.x, blaster.z, blaster.y - 0.9)
+	_check(game.session.pistol.slot == Pistol.BLASTER, "collect the Reed Locks blaster before defeat")
+	game.session.pistol.water = 1
+	game.session.drowsiness = 100.0
+	await _tap(KEY_R)
+	_check_reed_locks("retry Reed Locks")
+	await _place(blaster.x, blaster.z, blaster.y - 0.9)
+	game.session.pistol.water = 3
+	game.session.drowsiness = 58.0
+	await _finish()
+	_check(game.session.objective.complete and game.session.overlay.saved
+			and game.session.overlay.next_level == "3-2" and game.route.completed == 11
+			and not game.route.unlocked(4), "Reed Locks saves 3-1 and offers 3-2")
+	await _replay(11, "Reed Locks")
+	await _door(4)
+	_check(game.current == 0 and game.session.player.position.z > -77.8, "3-1 leaves the fourth door shut")
+	await _door(3)
+	_check_breakwater("enter 3-2 after replay")
+	await _launch(2)
+	await _door(3)
+	_check_breakwater("resume 3-2 from disk")
 	game.free()
 	for id in ids:
 		var dir: String = Store.ROOT + id + "/"
