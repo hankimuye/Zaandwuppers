@@ -434,36 +434,6 @@ func _next_level(center: Vector2) -> void:
 	_line("R   Replay      ·      Q   Quit", center.y + 328, 16, PAPER)
 
 
-func difficulty_at(point: Vector2) -> int:
-	var offset := point - (size * 0.5 - Vector2(0, 34))
-	if difficulty < 0 or absf(offset.y) > 29 or absf(offset.x) > 272:
-		return -1
-	if absf(offset.x) > 224:
-		return wrapi(difficulty + signi(int(offset.x)), 0, 3)
-	return clampi(floori((offset.x + 219) / 146.0), 0, 2)
-
-
-func _difficulty_row(at: Vector2) -> void:
-	var modes := ["Easy", "Medium", "Hard"]
-	var font := ThemeDB.fallback_font
-	var start := at - Vector2(219, 24)
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = WELL
-	panel.set_corner_radius_all(14)
-	draw_style_box(panel, Rect2(start - Vector2(5, 5), Vector2(448, 58)))
-	for i in 3:
-		var pos := start + Vector2(146 * i, 0)
-		if i == difficulty:
-			panel.bg_color = PACK
-			draw_style_box(panel, Rect2(pos, Vector2(146, 48)))
-		draw_string(font, pos + Vector2(0, 31), modes[i], HORIZONTAL_ALIGNMENT_CENTER,
-				146, 21, INK if i == difficulty else PAPER)
-	for side in [-1, 1]:
-		var tip := at + Vector2(side * 255, 0)
-		draw_polyline([tip + Vector2(-side * 11, -11), tip, tip + Vector2(-side * 11, 11)],
-				ACCENT, 4, true)
-
-
 func _draw() -> void:
 	var center := size * 0.5
 	if not _results.is_empty():
@@ -471,14 +441,16 @@ func _draw() -> void:
 		return
 	if paused:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.82))
-		if difficulty >= 0:
+		if visual_refill:
 			_line(trial_name, center.y - 159, 16, ACCENT)
 			_line("Paused", center.y - 100, 46, PAPER)
-			_difficulty_row(center - Vector2(0, 34))
+			if difficulty >= 0:
+				_line(["Easy", "Medium", "Hard"][difficulty] + "    ·    Locked", center.y - 37, 24, PACK)
 			_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump",
-					center.y + 42, 18, PAPER)
-			_line("Left click   Fire     ·     1   Pistol     ·     2   Blaster", center.y + 76, 18, PAPER)
-			_line("Esc   Resume     ·     Q   Quit", center.y + 137, 20, ACCENT)
+					center.y + 20, 18, PAPER)
+			_line("Left click   Fire     ·     E   Use", center.y + 52, 18, PAPER)
+			var hall := "     ·     H   Courtyard" if not level_code.is_empty() else ""
+			_line("Esc   Resume" + hall + "     ·     Q   Quit", center.y + 126, 20, ACCENT)
 			return
 		_line("C O U R T Y A R D", center.y - 100, 16, ACCENT)
 		_line("Paused", center.y - 38, 48, PAPER)
@@ -532,7 +504,7 @@ func _draw() -> void:
 		_badge("Falling asleep!    ·    Find an energy drink", prompt_y, SLEEP)
 	elif not visual_refill and _remaining == 0 and _pack == 0 and not _near:
 		_badge("Find the water barrel", prompt_y, ACCENT)
-	elif hints and visual_refill:
+	elif hints and visual_refill and not _goal.is_empty():
 		_badge("Left click   Fire     ·     Esc   Controls", prompt_y, PAPER)
-	elif hints:
+	elif hints and not visual_refill:
 		_badge("Left click   Fire     ·     Dip + E   Refill     ·     Esc   Controls", prompt_y, PAPER)

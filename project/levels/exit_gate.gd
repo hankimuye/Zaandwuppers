@@ -14,10 +14,10 @@ const SECONDS := 0.85
 @export var open_label := "E X I T"
 var _slide := 0.0
 var _leaves: Array[Node3D] = []
-var _barrier := StaticBody3D.new()
+@onready var _barrier := StaticBody3D.new()
 var _paints := {}
-var _lock := Node3D.new()
-var _sign := Label3D.new()
+@onready var _lock := Node3D.new()
+@onready var _sign := Label3D.new()
 
 
 func _ready() -> void:

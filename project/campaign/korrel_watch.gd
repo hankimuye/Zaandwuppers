@@ -1,5 +1,5 @@
 extends Node3D
-## Per-encounter coordination. Only the player's trial preference survives retry.
+## Per-encounter coordination. The session supplies its fixed difficulty before the roster enters the tree.
 const Sentry := preload("res://campaign/patrolling_korrel.gd")
 enum Difficulty { EASY, MEDIUM, HARD }
 const NEAR_MISS := 1.4
@@ -9,20 +9,13 @@ const SETTINGS := [
 	{speed = 1.40, vision = 1.00, reach = 19.0, memory = 5.0, rest = 1.58},
 	{speed = 1.85, vision = 1.20, reach = 22.0, memory = 7.0, rest = 0.95},
 ]
-static var preferred := Difficulty.MEDIUM
-var difficulty := preferred
+var difficulty := Difficulty.MEDIUM
 var _guards: Array[Sentry] = []
 
 
 func _ready() -> void:
 	_guards.assign(get_children())
-	select(difficulty)
-
-
-func select(level: Difficulty) -> void:
-	preferred = level
-	difficulty = level
-	var setting: Dictionary = SETTINGS[level]
+	var setting: Dictionary = SETTINGS[difficulty]
 	for guard in _guards:
 		guard.configure(setting.speed, setting.vision, setting.reach, setting.memory, setting.rest)
 

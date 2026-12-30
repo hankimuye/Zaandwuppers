@@ -56,10 +56,9 @@ func _run() -> void:
 	_tap(KEY_ESCAPE)
 	var row := (game.overlay.size * 0.5 - Vector2(0, 34)) as Vector2
 	_click(row - Vector2(146, 0))
-	_check(game.paused and game.watch.difficulty == 0 and first.recovery_seconds > first.REST,
-			"Easy selected by mouse, with a longer rest")
-	_tap(KEY_ESCAPE)
-	# Too far to throw on Easy, but still able to see its partner near the gate.
+	_check(not game.paused and game.watch.difficulty == 1 and first.recovery_seconds == first.REST,
+			"old mouse selector resumes without changing difficulty")
+	# Too far to throw, but still able to see its partner near the gate.
 	var post: Vector3 = second.position
 	var shot_from: Vector3 = game.eyes.global_position
 	game.watch.jet(shot_from, first.splash_center())
@@ -69,16 +68,16 @@ func _run() -> void:
 	var angle := angle_difference(second.rotation.y, atan2(aim.x, aim.z))
 	_check(second.alarm_left > 0 and second.position == post and absf(angle) < 0.02
 			and not second.winding_up, "distant partner faces the shot without throwing")
-	for frame in 220:
+	for frame in 340:
 		await physics_frame
 	_check(second.alarm_left == 0 and second.position != post, "alarm fades into patrol")
 	_tap(KEY_ESCAPE)
 	_tap(KEY_RIGHT)
 	_check(game.watch.difficulty == 1 and first.recovery_seconds == first.REST,
-			"Medium restores normal recovery")
+			"pause cannot change the difficulty")
 	_tap(KEY_RIGHT)
-	_check(game.watch.difficulty == 2 and first.recovery_seconds < first.REST,
-			"Hard shortens recovery")
+	_check(game.watch.difficulty == 1 and game.overlay.difficulty == 1,
+			"repeated key cannot select Hard")
 	_tap(KEY_ESCAPE)
 	# Take opposite sides of the solid east entrance wall. The near miss should
 	# alert the exposed guard without reaching its partner in the next street.
@@ -100,7 +99,7 @@ func _run() -> void:
 		return
 	game = current_scene
 	await physics_frame
-	_check(game.watch.difficulty == 2 and game.overlay.difficulty == 2,
+	_check(game.watch.difficulty == 1 and game.overlay.difficulty == 1,
 			"retry retains selected difficulty")
 	_check(not game.guards[0].sleeping and game.guards[0].alarm_left == 0
 			and game.objective.results().kills == 0, "retry resets the encounter")

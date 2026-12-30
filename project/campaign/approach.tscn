@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://main.tscn" id="1_base"]
+[ext_resource type="Script" path="res://campaign/approach.gd" id="2_walk"]
+[ext_resource type="Script" path="res://levels/three_bridges.gd" id="3_bridges"]
+[ext_resource type="Script" path="res://levels/castle_front.gd" id="4_keep"]
+[ext_resource type="Script" path="res://levels/urk_shore.gd" id="5_urk"]
+[ext_resource type="Script" path="res://levels/realm_halls.gd" id="6_halls"]
+[ext_resource type="Script" path="res://levels/castle_door.gd" id="7_door"]
+[ext_resource type="Script" path="res://levels/target.gd" id="8_disc"]
+
+[node name="Approach" instance=ExtResource("1_base")]
+script = ExtResource("2_walk")
+play_encounter = false
+
+[node name="Courtyard" parent="." index="0"]
+script = ExtResource("3_bridges")
+level_id = &"urk_three_bridges"
+revision = 1
+
+[node name="ExitGate" parent="Courtyard" index="2"]
+position = Vector3(0, 0, -42)
+rotation = Vector3(0, 0, 0)
+script = ExtResource("7_door")
+
+[node name="Refill" parent="Practice" index="0"]
+position = Vector3(-3.3, 0, -50)
+rotation = Vector3(0, 0.24, 0)
+
+[node name="Yard" parent="Practice/Targets" index="0"]
+position = Vector3(-3, 0, -56)
+
+[node name="Gallery" parent="Practice/Targets" index="1"]
+position = Vector3(3, 0, -56)
+
+[node name="Centre" type="StaticBody3D" parent="Practice/Targets"]
+position = Vector3(0, 0, -56)
+script = ExtResource("8_disc")
+
+[node name="Player" parent="." index="5"]
+position = Vector3(0, 0.01, 36)
+
+[node name="Eyes" parent="Player" index="1"]
+far = 230.0
+rotation = Vector3(0.035, 0, 0)
+
+[node name="Overlay" parent="Canvas" index="1"]
+trial_name = "URK"
+visual_refill = true
+
+[node name="Shore" type="StaticBody3D" parent="."]
+script = ExtResource("5_urk")
+
+[node name="Castle" type="StaticBody3D" parent="."]
+script = ExtResource("4_keep")
+
+[node name="RealmHalls" type="StaticBody3D" parent="."]
+script = ExtResource("6_halls")
+
+[editable path="Courtyard"]

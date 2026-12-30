@@ -8,6 +8,7 @@ const REVISION := "courtyards-v1"
 
 var id := "a9d303d61ca100c149be4207d69c34d0"
 var store := Store.new()
+var revision := REVISION
 var route := Route.new()
 var completed: int:
 	get: return route.completed
@@ -25,7 +26,7 @@ func restore() -> String:
 	var entry: Gear
 	if result.error == "":
 		var data: Dictionary = result.payload
-		if data.size() != 4 or not data.get("campaign") is String or data.campaign != REVISION \
+		if data.size() != 4 or not data.get("campaign") is String or data.campaign != revision \
 				or not data.has("entry") or not data.get("last_level") is String:
 			return "SAVE_UNSUPPORTED"
 		for number in range(1, Route.TOTAL + 1):
@@ -57,7 +58,7 @@ func commit(slot: int, entry: Gear) -> String:
 		return "SAVE_LEVEL"
 	if (slot % Route.PER_WORLD == 0) != (entry == null):
 		return "SAVE_GEAR"
-	var payload := {"adventure_id": id, "campaign": REVISION, "last_level": Route.code(slot), "entry": null}
+	var payload := {"adventure_id": id, "campaign": revision, "last_level": Route.code(slot), "entry": null}
 	if entry:
 		# Use JSON number types so the store can compare the staged copy exactly.
 		var slots := []

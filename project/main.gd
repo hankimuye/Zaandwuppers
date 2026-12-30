@@ -49,6 +49,7 @@ var _vats: Array[Barrel] = []
 var _breaking: Array[Crate] = []
 var guards: Array[Guard] = []
 var watch: Watch
+var difficulty := Watch.Difficulty.MEDIUM
 var supplies: Node3D
 var blaster: Node3D
 var twin: Node3D
@@ -81,13 +82,17 @@ func _ready() -> void:
 	if play_encounter:
 		var encounter := encounter_scene.instantiate()
 		var roster := guard_roster.instantiate()
+		watch = roster as Watch
+		if watch:
+			watch.difficulty = difficulty
 		encounter.add_child(roster)
 		add_child(encounter)
 		guards.assign(roster.get_children())
-		watch = roster as Watch
-		if watch:
-			overlay.difficulty = watch.difficulty
+		if watch or overlay.visual_refill:
+			overlay.difficulty = difficulty
 		for guard in guards:
+			if not watch and difficulty != Watch.Difficulty.MEDIUM:
+				guard.rest_adjustment = Watch.SETTINGS[difficulty].rest - Watch.SETTINGS[Watch.Difficulty.MEDIUM].rest
 			guard.warning.connect(overlay.feedback)
 		twin = encounter.get_node_or_null("Twin")
 		launcher = encounter.get_node_or_null("Launcher")
@@ -172,12 +177,6 @@ func _retry() -> void:
 		get_tree().reload_current_scene()
 
 
-func _set_difficulty(index: int) -> void:
-	watch.select(wrapi(index, 0, Watch.SETTINGS.size()) as Watch.Difficulty)
-	overlay.difficulty = watch.difficulty
-	overlay.queue_redraw()
-
-
 func _input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
@@ -191,15 +190,8 @@ func _input(event: InputEvent) -> void:
 		_pause(not paused)
 		return
 	if paused:
-		if watch and event is InputEventKey and event.pressed and event.keycode in [KEY_LEFT, KEY_RIGHT]:
-			var step := 1 if event.keycode == KEY_RIGHT else -1
-			_set_difficulty(watch.difficulty + step)
-		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			var level := overlay.difficulty_at(event.position)
-			if watch and level >= 0:
-				_set_difficulty(level)
-			else:
-				_pause(false)
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_pause(false)
 		elif event is InputEventKey and event.pressed and event.keycode == KEY_Q:
 			get_tree().quit()
 		return

@@ -37,4 +37,4 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	var wind := clampf((_time - MARK) / Storm.WARNING, 0.0, 1.0) if winding_up else 0.0
 	_model.pose(_time, Vector3.ONE, wind, 0.0, winding_up, false)
 	if _time >= CYCLE:
-		_time -= CYCLE
+		_time -= CYCLE + rest_adjustment

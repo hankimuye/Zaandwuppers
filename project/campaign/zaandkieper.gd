@@ -28,4 +28,4 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 		if _clear(global_position + Vector3.UP, hand):
 			sand.launch(hand, player.global_position + Vector3.UP * 0.08, get_rid())
 	if _time >= CYCLE:
-		_time -= CYCLE
+		_time -= CYCLE + rest_adjustment

@@ -332,8 +332,8 @@ func _watch_demo() -> void:
 			await physics_frame
 		_press(key)
 		_check(game.paused and partner.position == post, "pause freezes patrol")
-		_check(game.overlay.difficulty == game.watch.difficulty, "show selected mode")
-	_check(game.watch.difficulty == 1, "restore Medium")
+		_check(game.overlay.difficulty == 1 and game.watch.difficulty == 1, "read-only difficulty")
+	_check(game.watch.difficulty == 1, "keep Medium")
 	for frame in 35:
 		await physics_frame
 	_press(KEY_ESCAPE)
@@ -345,22 +345,21 @@ func _watch_demo() -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var route: String = "west" if args.is_empty() else args[0]
-	if change_scene_to_file("res://sun_gate_trial.tscn") != OK:
-		quit(1)
-		return
-	await scene_changed
-	game = current_scene
-	player = game.player
-	eyes = game.eyes
+	# A fixture can choose the initial encounter before it enters the tree.
+	# The actual campaign gets that value only from the crossed bridge.
+	game = load("res://sun_gate_trial.tscn").instantiate()
 	if args.size() > 1:
 		var mode := ["easy", "medium", "hard"].find(args[1])
-		_check(mode >= 0, "unknown difficulty")
-		_press(KEY_ESCAPE)
-		if mode != 1:
-			_press(KEY_LEFT if mode == 0 else KEY_RIGHT)
-		_check(game.paused and game.watch.difficulty == mode, "select " + args[1])
-		_press(KEY_ESCAPE)
+		if mode < 0:
+			game.free()
+			quit(1)
+			return
+		game.difficulty = mode
 		print("Difficulty ", args[1])
+	root.add_child(game)
+	player = game.player
+	eyes = game.eyes
+	_check(game.watch.difficulty == game.difficulty, "initial difficulty")
 	if route == "watch":
 		await _watch_demo()
 		return

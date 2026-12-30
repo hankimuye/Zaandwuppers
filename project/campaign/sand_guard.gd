@@ -9,6 +9,7 @@ const Zones := preload("res://campaign/korrel_zones.gd")
 const Sand := preload("res://campaign/sand.gd")
 @export var notice_range := 0.0
 var species: String
+var rest_adjustment := 0.0
 var sand: Attack
 var sleeping := false
 var winding_up := false

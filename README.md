@@ -2,13 +2,20 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP02.1 · Sun Gate patrols, Sand Kingdom 1-1**
+**Current step · ZA-SP03 · Three bridges from Urk**
 
-Open [project/project.godot](project/project.godot) in Godot 4.8 stable. The project runs offline using Compatibility and Jolt. It needs no Urk 1832 installation or add-ons.
+Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The offline game starts on [Urk](project/island_run.tscn) using Compatibility and Jolt. Turn around to see the village and the lighthouse. The houses form the edge of the playable area.
 
-**Try Sun Gate.** Open [sun_gate_trial.tscn](project/sun_gate_trial.tscn) and press **F6**. Watch the two Korrels at the entrance. Fire at the nearer one and look at its partner. With room in the tank, approach the splashing barrel on the left and follow the animated pistol.
+- Take the left bridge for **Easy**, the middle for **Medium** or the broken bridge on the right for **Hard**. For the gap, run with **Shift** and jump with **Space**. A fall puts you back at the bridge entrance.
+- Landing on the castle bank locks the difficulty. Each bridge has its own checkpoint. To resume after relaunch, cross the same bridge and enter the active hall. **Esc** pauses and shows the choice.
+- Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
+- **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-Press **Esc** to choose **Easy**, **Medium** or **Hard** by clicking a name or using **← / →**. Press **Esc** again to play. The trial starts on Medium and remembers your choice through retries until you close it. See [patrols, visual refills and difficulty](docs/ZA-SP02.1.md) for details.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. Sun Gate is the first full-size level. The other 19 slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+
+### Standalone Sun Gate · Sand Kingdom 1-1
+
+Open [sun_gate_trial.tscn](project/sun_gate_trial.tscn) with **F6** for a fresh Medium run without saves. Watch the [patrol pair](docs/ZA-SP02.1.md) at the entrance. Fire at the nearer one and watch its partner.
 
 Follow the coral signs through the market or the teal signs along the east lane. Climb to the golden key under the sun and follow the bridge to the turning windmill. Drop into the starting court and walk through the gate beneath the mill. The blaster on the right is optional.
 
@@ -31,7 +38,7 @@ When the scorecard says **SAVED**, press **Q** and run the scene again. The hall
 
 For a quick comparison, take the rocket launcher in 1-1 and select **6** before leaving. In 1-2 you keep your weapons, remaining shield and waterpack. The tank has at least six units and drowsiness is capped at 50%. Keys, scores and double damage reset. Press **H** after 1-4 to see World 2 still locked. Finish 1-5, press **Enter** and watch the Underground Labyrinth open. Enter 2-1 fully awake with just a full pistol.
 
-Each world uses the same five test encounters in order — two Korrels, a Zaandkieper, the mixed pair, a Zaandskipper and the pair behind cover. They stand in for the 20 campaign levels. Finishing 4-5 leaves all four worlds available for replay. The island and final boss remain future work. **F5** still runs the original courtyard. Only the four-gateway trial uses the local campaign save.
+Each world uses the same five test encounters in order — two Korrels, a Zaandkieper, the mixed pair, a Zaandskipper and the pair behind cover. They stand in for the 20 campaign levels. Finishing 4-5 leaves all four worlds available for replay. This older trial uses the fixed-camera hall and its original checkpoint.
 
 ### Earlier trials
 
@@ -48,7 +55,7 @@ The key, scores and double damage reset either way. Press **R** after falling as
 
 Fire a couple of pistol shots and retreat to the water drop. Aim into the vat, let the nozzle dip and press **E**. The vat starts with six units. If you used two, four stay in the vat. You can switch sides while the guards are out of sight. The stairs and the key are still accessible without firing.
 
-**Compare the layouts.** Open [mixed_trial.tscn](project/mixed_trial.tscn) with **F6** for the same guards, positions and attack timing in the open yard. Both are in pistol range at spawn. In the corner trial the stone blocks starting shots in either direction. Several pickups have moved to leave the approaches clear. **F5** still starts the original two-Korrel courtyard, with the equipment and refill locations described below.
+**Compare the layouts.** Open [mixed_trial.tscn](project/mixed_trial.tscn) with **F6** for the same guards, positions and attack timing in the open yard. Both are in pistol range at spawn. In the corner trial the stone blocks starting shots in either direction. Several pickups have moved to leave the approaches clear. Open [main.tscn](project/main.tscn) with **F6** for the original two-Korrel courtyard, with the equipment and refill locations described below.
 
 **Jump onto a crate.** Pick up the water-bomb launcher ahead on the left. Face the tall wooden crate by the coral shell and stand about one metre from its front. Select **4**, aim straight down and press **Space** and **left click** together. When the water bursts, hold **W** briefly and look up to land on the crate. This jump costs four water units and reaches about 2.34 m from level ground. A splash beside the crate also wets the boards.
 
@@ -70,7 +77,7 @@ Horizontal acceleration with a movement key held falls to 64% of normal at 90% d
 
 **Face both guards.** Open [mixed_trial.tscn](project/mixed_trial.tscn) and press **F6**. A Korrel stands on the left. The Zaandkieper on the right can reach you immediately. Stop its first sandball with the starter pistol. Move forward to collect the double barrel and left towards the turquoise shell. The Korrel starts preparing a jump when you come within five metres. Watch for its pinch while the Zaandkieper winds up.
 
-Step back with both guards in view and aim between them. The two jets can put the Korrel to sleep and leave the Zaandkieper damp. One more close burst can finish the fight. Each guard counts for 50% of the kill score. You can also stay at the start and use the pistol, or take the key upstairs and leave without a fight. **F5** still starts the original two-Korrel courtyard.
+Step back with both guards in view and aim between them. The two jets can put the Korrel to sleep and leave the Zaandkieper damp. One more close burst can finish the fight. Each guard counts for 50% of the kill score. You can also stay at the start and use the pistol, or take the key upstairs and leave without a fight. Open [main.tscn](project/main.tscn) with **F6** for the original two-Korrel courtyard.
 
 **Read the bottom bar.** Water and shell protection sit on the left. The six numbered weapons are in the middle. A grey gun is still out in the courtyard. Collected guns appear in colour and a gold frame marks the one in your hand. On the right, the moon gets sleepier every 25 percentage points. Look beside it for the current objective. Hit messages and refill instructions briefly appear above the bar.
 
@@ -84,7 +91,7 @@ This trial gives you 1.8 seconds to leave a 2.25 m circle. A storm adds 35 perce
 
 **Try the Zaandkieper.** Open [zaandkieper_trial.tscn](project/zaandkieper_trial.tscn) and press **F6**. Watch the pink shell. The guard raises a sandball for 1.2 seconds, then throws it at your feet. Wait for the release and run sideways with **Shift + D**. A short step can still leave you in the splash. The next throw comes four seconds later. Tall cover blocks the splash. A lob can clear a low wall.
 
-In this trial, a direct hit or a burst within 0.85 m adds 25 points of drowsiness. The outer edge through 1.8 m adds ten. One shield pearl absorbs either hit. The timing and distances are provisional. Try the starter pistol. One body shot and two headshots add up to the five soak points needed to put the Zaandkieper to sleep. Press **R** after the win to try again. Press **F5** for the usual two Korrels and the exercises below.
+In this trial, a direct hit or a burst within 0.85 m adds 25 points of drowsiness. The outer edge through 1.8 m adds ten. One shield pearl absorbs either hit. The timing and distances are provisional. Try the starter pistol. One body shot and two headshots add up to the five soak points needed to put the Zaandkieper to sleep. Press **R** after the win to try again. Use **F6** on [main.tscn](project/main.tscn) for the usual two Korrels and the exercises below.
 
 **Try the waterpack.** Move left with **A** to collect the red rocket launcher marked **6**. Look a little further left towards the foot of the stairs. Walk over the blue backpack marked **+6**. Press **1** and fire once. The turquoise pack meter drops to five while the blue water line stays full. Press **6** and fire a rocket at the upstairs target. The last five pack units and one regular unit pay for it. You have 11 left.
 
@@ -193,6 +200,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
+| [Island progression](tests/island_progress.gd) | 21 | Locked choice, closed doors, five level exits, retry, return to court, isolated saves and resume |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 10 | Patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Measurements and commands](docs/ZA-SP02.1.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
@@ -277,7 +286,7 @@ The practice and movement checks run with the encounter disabled. The encounter 
 
 **ZA-04I.1 · Linux courtyard run.** In an input-only run at 30 fps a direct hit raised drowsiness to 25%. A short step caught the outer splash and raised it to 35%. A running dodge cleared the third burst. The turquoise shell absorbed the fourth throw and left drowsiness at 35%. A starter body shot and two headshots put the guard to sleep, leaving nine water units.
 
-**ZA-04I.1 · Manual Mac mini M1 check pending.** Check the arm movement, ball visibility, time to dodge, splash readability and frame pacing. Compare F6 with the two Korrels in F5.
+**ZA-04I.1 · Manual Mac mini M1 check pending.** Check the arm movement, ball visibility, time to dodge, splash readability and frame pacing. Compare with the two Korrels in main.tscn.
 
 **ZA-04H · Linux courtyard run.** At 30 fps, two starter hits put the first guard to sleep. After collecting the launcher, the player pressed 1 to switch to the pistol and walked over the pack. One starter headshot put the other guard to sleep and left five pack units. Dipping and pressing E restored the ordinary supply from ten to twelve. A rocket hit the gallery target for six and left eleven ordinary units and an empty pack.
 
@@ -344,7 +353,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP03.** Prototype the island opening from the Bult to the dyke. Check the castle sightline, first Korrel and sheltered refill. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP04.** Prototype the Drulepuul in one small encounter before building Bucket Bazaar (1-2). ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

@@ -1,0 +1,132 @@
+extends SceneTree
+## Place the player at boundaries for focused checks. island_walk covers the actual journey.
+const Trial := preload("res://island_run.tscn")
+const Store := preload("res://campaign/slot_store.gd")
+var game
+var ids := []
+var failures := 0
+
+
+func _initialize() -> void:
+	for i in 3:
+		var id := Crypto.new().generate_random_bytes(16).hex_encode()
+		if DirAccess.dir_exists_absolute(Store.ROOT + id):
+			quit(1)
+			return
+		ids.append(id)
+	_run.call_deferred()
+
+
+func _check(ok: bool, label: String) -> void:
+	if not ok:
+		failures += 1
+	print("PASS " if ok else "FAIL ", label)
+
+
+func _ticks(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+
+func _key(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = down
+	root.push_input(event)
+
+
+func _tap(code: Key) -> void:
+	_key(code, true)
+	_key(code, false)
+	await _ticks(4)
+
+
+func _place(x: float, z: float, y := 0.0) -> void:
+	game.session.player.position = Vector3(x, y + 0.01, z)
+	game.session.player.velocity = Vector3.ZERO
+	await _ticks(4)
+
+
+func _launch(lane: int) -> void:
+	if game:
+		game.free()
+	game = Trial.instantiate()
+	game.adventures = ids
+	root.add_child(game)
+	await _ticks(4)
+	var x := float(lane - 1) * 11
+	await _place(x, -5.5)
+	await _place(x, -6.4)
+
+
+func _door(number: int) -> void:
+	await _place(-16.5 + 11.0 * (number - 1), -77.0)
+	_key(KEY_W, true)
+	await _ticks(24)
+	_key(KEY_W, false)
+	await _ticks(3)
+
+
+func _finish() -> void:
+	var sun: bool = game.current == 1
+	await _place(0, -33 if sun else -7, 5 if sun else 3)
+	await _ticks(56)
+	await _place(0, 53.5 if sun else 9.5)
+	_key(KEY_S, true)
+	await _ticks(22)
+	_key(KEY_S, false)
+
+
+func _run() -> void:
+	await _launch(2)
+	_check(game.bridge == 2 and game.save.id == ids[2], "Hard uses its own checkpoint")
+	await _place(-11, 19)
+	await _place(-11, -6.5)
+	_check(game.bridge == 2 and game.session.bridge == 2, "crossing another bridge cannot switch modes")
+	for i in [2, 3, 4]:
+		await _door(i)
+		_check(game.current == 0 and game.session.player.position.z > -77.8, "locked door %d blocks walking" % i)
+	await _door(1)
+	_check(game.current == 1 and game.session.watch.difficulty == 2, "enter Sun Gate on Hard")
+	await _tap(KEY_ESCAPE)
+	await _tap(KEY_LEFT)
+	await _tap(KEY_ESCAPE)
+	game.session.drowsiness = 100.0
+	await _tap(KEY_R)
+	_check(game.session.watch.difficulty == 2 and game.session.drowsiness == 0, "pause and retry preserve Hard")
+	for slot in range(1, 6):
+		await _finish()
+		_check(game.session.objective.complete and game.session.overlay.saved and game.route.completed == slot
+				and game.session.difficulty == 2, "save Hard 1-%d" % slot)
+		await _tap(KEY_ENTER)
+		if slot == 4:
+			await _tap(KEY_ESCAPE)
+			await _tap(KEY_H)
+			_check(game.current == 0 and not game.route.unlocked(2), "1-4 leaves second realm locked")
+			await _door(1)
+			_check(game.current == 5, "door resumes the unfinished realm")
+	_check(game.current == 0 and game.session.guards.is_empty() and game.session.player.position.z < -42
+			and game.session.overlay.difficulty == 2, "1-5 returns to the peaceful courtyard")
+	await _door(3)
+	_check(game.current == 0, "third realm still locked")
+	await _door(2)
+	_check(game.current == 6 and game.session.difficulty == 2, "second hall leads to 2-1 on Hard")
+	await _launch(0)
+	_check(game.route.completed == 0 and game.save.id == ids[0], "Easy cannot inherit Hard progress")
+	await _door(1)
+	_check(game.current == 1 and game.session.guards[0].recovery_seconds > 2.0, "Easy configures a fresh encounter")
+	await _launch(2)
+	_check(game.route.completed == 5 and game.bridge == 2, "same bridge restores progress on relaunch")
+	await _door(2)
+	_check(game.current == 6, "restored door opens onto 2-1")
+	game.free()
+	for id in ids:
+		var dir: String = Store.ROOT + id + "/"
+		if DirAccess.dir_exists_absolute(dir):
+			for file in Store.SLOTS:
+				if FileAccess.file_exists(dir + file):
+					DirAccess.remove_absolute(dir + file)
+			DirAccess.remove_absolute(dir)
+	print("Island progression failures: ", failures)
+	quit(1 if failures else 0)

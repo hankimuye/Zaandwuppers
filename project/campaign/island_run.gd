@@ -1,0 +1,71 @@
+extends "res://campaign/realm_sequence.gd"
+## Sharing progression never implies sharing a save. A bridge opens one adventure.
+const START := preload("res://campaign/approach.tscn")
+const SUN_GATE := preload("res://sun_gate_trial.tscn")
+const Approach := preload("res://campaign/approach.gd")
+const MODES := ["Easy", "Medium", "Hard"]
+var adventures := ["ac82ca0123044db19ec48f84f9229a69", "77186ff0dd934356b26420d83aad9981",
+		"fc16f2dc1a9e483d8a6e4d8d8613fc59"]
+var bridge := -1
+
+
+func _ready() -> void:
+	_show(0)
+
+
+func _show_hall() -> void:
+	var walk: Approach = START.instantiate()
+	walk.bridge = bridge
+	walk.bridge_crossed.connect(_lock_bridge, CONNECT_ONE_SHOT)
+	walk.realm_entered.connect(_enter_realm)
+	session = walk
+	add_child(walk)
+	walk.halls.set_progress(route.completed)
+	if _new_gate:
+		walk.overlay.feedback(Route.WORLDS[_new_gate - 1] + " unlocked")
+		_new_gate = 0
+
+
+func _lock_bridge(index: int) -> void:
+	if bridge >= 0:
+		return
+	bridge = index
+	save.id = adventures[index]
+	save.revision = "three-bridges-v1-" + MODES[index].to_lower()
+	_load_bridge()
+
+
+func _load_bridge() -> void:
+	_error = save.restore()
+	if _error != "":
+		session.overlay.feedback("Checkpoint unavailable    ·    T   Retry")
+		return
+	var walk := session as Approach
+	walk.halls.set_progress(route.completed)
+	var notice: String = MODES[bridge] + "    ·    Locked"
+	if route.completed > 0 and route.completed < Route.TOTAL:
+		notice += "    ·    " + Route.code(route.completed + 1)
+	if save.recovered:
+		notice += "    ·    Recovered"
+	walk.overlay.feedback(notice)
+
+
+func _enter_realm(number: int) -> void:
+	if bridge < 0 or not route.unlocked(number) or _error != "":
+		return
+	var first := (number - 1) * Route.PER_WORLD + 1
+	# Completed doors replay the first stage. The active one resumes its next stage.
+	_change(first if route.completed >= number * Route.PER_WORLD else route.completed + 1)
+
+
+func _make_session(slot: int) -> Session:
+	var level: Session = SUN_GATE.instantiate() if slot == 1 else super(slot)
+	level.difficulty = bridge as Session.Watch.Difficulty
+	var hud := level.get_node("Canvas/Overlay")
+	hud.visual_refill = true
+	return level
+
+
+func _hall_key(key: Key) -> void:
+	if _error != "" and key == KEY_T and not session.paused:
+		_load_bridge()

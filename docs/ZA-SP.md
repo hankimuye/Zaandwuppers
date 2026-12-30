@@ -2,11 +2,11 @@
 
 **30 December 2026 · Production proposal**
 
-Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. The island opener brings the total to **21 scored levels**. The four-gateway hall connects them without a scorecard. The existing courtyard trials demonstrate mechanics and progression. They do not count towards the 21.
+Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. [Three bridges](ZA-SP03.md) connect the island to the unscored practice courtyard. The original 21-stage plan includes the island and twenty realm levels. Whether the island earns a separate scorecard remains open. Only Sun Gate currently has a full-size level prototype. The remaining trial rooms exercise progression.
 
 ## How large is a level?
 
-Apply the [scale study](ZA-SP01.md) to **each** scored level, including the island and finale. Aim for at least twice the average dry standing area of the original Quake episode levels. Count accessible floors at different heights separately. Exclude scenery, sealed space and inaccessible roofs.
+Apply the [scale study](ZA-SP01.md) to **each** scored level, including the finale. The current peaceful bridge approach is a prototype and does not meet the earlier island size target. Aim for at least twice the average dry standing area of the original Quake episode levels. Count accessible floors at different heights separately. Exclude scenery, sealed space and inaccessible roofs.
 
 Spend the space on route choices. Show a landmark early, let the player approach it from two directions and open a shorter way back. Give each district a fight, discovery or navigation decision. Record first-clear and treasure-hunt times separately. Cut empty stretches even when that means redesigning a district to meet the target.
 
@@ -14,13 +14,13 @@ Spend the space on route choices. Show a landmark early, let the player approach
 
 Bold names mark first encounters. Teach each warning in isolation before pairing threats. Every detour is optional. Names, encounters and pickup placements are working designs.
 
-Introduce recharging behind the dyke. Let the player spend water first, spot a splashing barrel in shelter, then follow the [animated refill cue](ZA-SP02.1.md). Give the player a chance to watch a lone guard before encountering the pair at Sun Gate. Keep Easy, Medium and Hard viable with the basic pistol.
+Let the player spend water at the courtyard targets, notice the splashing barrel and follow the [animated refill cue](ZA-SP02.1.md). The opening is safe and practice is optional. The bridge choice fixes difficulty for the run. Keep Easy, Medium and Hard viable with the basic pistol.
 
 | Level | Main route and encounter | Detour |
 | --- | --- | --- |
-| Island · Het Verdronken Land | Spot the sandcastle from the Bult in full daylight. Dodge a **Korrel**, refill behind the dyke and follow the lower causeway into the hall. | Follow tiny footprints under the causeway. |
+| Island · Het Verdronken Land | Face the sandcastle with the village behind you. Cross one of the three bridges and open the castle door. | Try the three targets and refill before entering a hall. |
 | **1 · Sand Kingdom** | | |
-| 1-1 · [Sun Gate](ZA-SP02.md) | Fight past Korrels in the market or east lane. Take the gallery key and follow the high bridge toward the windmill. | Find the western pearl store and eastern pearl alcove. |
+| 1-1 · [Sun Gate](ZA-SP02.md) | Spot the first **Korrel** patrol and fight through the market or east lane. Take the gallery key and follow the high bridge toward the windmill. | Find the western pearl store and eastern pearl alcove. |
 | 1-2 · Bucket Bazaar | Weave between stalls to the bucket tower. Catch paired **Drulepuul** with the double barrel. | Break through a stack of crates. |
 | 1-3 · Kiln Steps | Climb between kilns. Intercept a **Zaandkieper** sandball or duck behind a chimney. | Check the cold kiln for a shell. |
 | 1-4 · Pennant Run | Cross the battlements. Watch a **Zaandwupper** fold its legs and sidestep its long leap. | Follow the lowest pennants to a parapet ledge. |
@@ -47,7 +47,7 @@ Introduce recharging behind the dyke. Let the player spend water first, spot a s
 ## Production order and acceptance
 
 1. **Prove the scale.** Start with the standalone Sun Gate layout. [Both combat approaches, refills and the return loop](ZA-SP02.md) passed on Linux. Use the first Mac mini M1 playtest to review pacing and frame times.
-2. **Connect the opening.** Build the island, hall and Sun Gate as one playable sequence. Give production progress its own revision and save files. Preserve trial saves. Test retry, resume, replay isolation and recovery after a failed write.
+2. **Connect the opening.** The island, courtyard and Sun Gate now connect. Keep each bridge checkpoint separate from the original trial. Revisit the save revision as production maps replace placeholders. Test retry, resume, replay isolation and recovery after a failed write.
 3. **Finish one world at a time.** Build and test each new opponent separately, then integrate it at the listed debut. Keep warnings readable with sound off. Count sleeping creatures once. A butterfly can dry a damp ally but cannot wake one. Check the fifth exit and next gateway after each world.
 4. **Accept each level.** Start with just the pistol, then try carried gear. Keep a renewable refill reachable when vats run dry. Require no special jump, upgrade or perfect score. Check every optional route, all three score percentages and the objective-only finish. Keep shared geometry independent of solo placements for later arena use.
 5. **Finish the game.** Complete all 13 enemy types and Klaas Vaak, all six weapons, supplies, animation, effects, sound, menus, controls and ending. Play from a new game through final results and reload the completed campaign. Record focused Linux automation separately from manual Mac mini M1 checks of clarity, input, audio, performance and playability.

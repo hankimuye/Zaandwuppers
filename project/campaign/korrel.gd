@@ -36,4 +36,4 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 		if _clear(global_position + Vector3.UP, hand) and _clear(hand, aim):
 			sand.launch(hand, aim, get_rid())
 	if flight >= 1.0:
-		_time = REST - recovery_seconds
+		_time = REST - recovery_seconds - rest_adjustment

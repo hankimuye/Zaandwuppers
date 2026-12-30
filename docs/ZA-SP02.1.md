@@ -2,6 +2,8 @@
 
 **30 December 2026 · Sun Gate trial revision 3**
 
+The [three-bridge opening](ZA-SP03.md) supersedes the pause selector described below. Difficulty is now fixed for the run.
+
 ## What the player sees
 
 Wait at the entrance. Two Korrels walk across the path, turn at their posts and head back. Take a few steps and fire at the nearer one. Watch its partner stop, face the shot and prepare a throw. A moving player can sidestep it. Retreat behind cover and the guards eventually go back to their rounds.
