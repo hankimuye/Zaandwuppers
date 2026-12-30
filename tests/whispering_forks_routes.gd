@@ -2,36 +2,6 @@ extends "mine_run.gd"
 ## Drive the player with ordinary keys and mouse motion through a complete attempt.
 
 
-func _ambush(id: String) -> void:
-	var guard = game.get_node("Encounter/Guards/" + id)
-	var sidestep := false
-	for i in 490:
-		if guard.sleeping:
-			break
-		var target: Vector3 = guard.global_position + Vector3.UP * 0.42
-		if guard.splashable():
-			target = guard.head_center()
-		var to := target - eyes.global_position
-		var turn := Vector2(angle_difference(player.rotation.y, atan2(-to.x, -to.z)),
-				asin(to.normalized().y) - eyes.rotation.x)
-		var mouse := InputEventMouseMotion.new()
-		mouse.screen_relative = -(turn * 0.27).limit_length(0.058) / game.SENSITIVITY
-		root.push_input(mouse)
-		if not sidestep and guard.phase == guard.Phase.TUNNEL and guard._travel >= 4.5:
-			sidestep = true
-			_key(KEY_A, true)
-		elif sidestep and guard.phase == guard.Phase.STRIKE:
-			sidestep = false
-			_key(KEY_A, false)
-		if guard.splashable() and not guard.winding_up and to.length() <= 9.9 \
-				and turn.length() < 0.058 and game.pistol.ready_to_fire():
-			_click()
-		await _wait(1)
-	_key(KEY_A, false)
-	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
-	print("%.1f s  " % (ticks / 60.0), id, " water ", game.pistol.available(), " peak ", peak)
-
-
 func _entry() -> void:
 	await _ambush("Rasp")
 	await _go(0, 55)

@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://main.tscn" id="1_base"]
+[ext_resource type="Script" path="res://levels/lantern_vault.gd" id="2_vault"]
+[ext_resource type="PackedScene" path="res://campaign/lantern_vault_encounter.tscn" id="3_solo"]
+[ext_resource type="PackedScene" path="res://campaign/lantern_vault_guards.tscn" id="4_guards"]
+
+[node name="LanternVaultTrial" instance=ExtResource("1_base")]
+encounter_scene = ExtResource("3_solo")
+guard_roster = ExtResource("4_guards")
+
+[node name="Courtyard" parent="." index="0"]
+script = ExtResource("2_vault")
+level_id = &"lantern_vault"
+revision = 1
+
+[node name="Sun" parent="Courtyard" index="1"]
+rotation_degrees = Vector3(-68, -37, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 0.83
+shadow_bias = 0.057
+shadow_normal_bias = 1.5
+light_angular_distance = 0.8
+directional_shadow_max_distance = 70.0
+
+[node name="Refill" parent="Practice" index="0"]
+position = Vector3(-5, 0, 58)
+
+[node name="Yard" parent="Practice/Targets" index="0"]
+position = Vector3(6, 0, 60)
+
+[node name="Gallery" parent="Practice/Targets" index="1"]
+position = Vector3(-6, 0, 60)
+
+[node name="Player" parent="." index="5"]
+position = Vector3(0, 0.01, 57)
+
+[node name="Eyes" parent="Player" index="1"]
+rotation = Vector3(0.15, 0, 0)
+far = 210.0
+
+[node name="Overlay" parent="Canvas" index="1"]
+trial_name = "LANTERN VAULT"
+visual_refill = true
+key_hint = "Key by the\ntwin lamps"
+exit_hint = "Beneath the\ngreat lamp"

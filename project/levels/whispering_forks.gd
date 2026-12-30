@@ -25,29 +25,23 @@ func _ready() -> void:
 	_batch(_drum(0.5), _bands)
 
 
-# The limits are also the inside edges used for the wall-climber anchors.
-func _rock(x1: int, x2: int, z1: int, z2: int, h: float, tint := SHALE, base := 0.0) -> void:
-	var mid := Vector3((x1 + x2) * 0.5, base + h * 0.5, (z1 + z2) * 0.5)
-	_block(mid, Vector3(x2 - x1, h, z2 - z1), tint, true)
-
-
 func _perimeter() -> void:
 	$ExitGate.position = Vector3(25, 0, 68)
-	_rock(-56, 56, -52, 68, 0.5, FLOOR, -0.5)
-	_rock(-58, -56, -52, 38, 32)
-	_rock(56, 58, -52, 38, 32)
-	_rock(-58, 58, -54, -52, 32, CHALK)
-	_rock(-56, -37, 16, 38, 26, CHALK)
-	_rock(37, 56, 16, 38, 26, CHALK)
-	_rock(-56, -8, 38, 68, 24)
-	_rock(8, 10, 38, 68, 24)
-	_rock(38, 56, 38, 68, 24)
-	_rock(-8, 8, 64, 66, 22, CHALK)
-	_rock(10, 38, 68, 70, 20, SHALE, 3)
+	_rock_block(-56, 56, -52, 68, 0.5, FLOOR, -0.5)
+	_rock_block(-58, -56, -52, 38, 32)
+	_rock_block(56, 58, -52, 38, 32)
+	_rock_block(-58, 58, -54, -52, 32, CHALK)
+	_rock_block(-56, -37, 16, 38, 26, CHALK)
+	_rock_block(37, 56, 16, 38, 26, CHALK)
+	_rock_block(-56, -8, 38, 68, 24)
+	_rock_block(8, 10, 38, 68, 24)
+	_rock_block(38, 56, 38, 68, 24)
+	_rock_block(-8, 8, 64, 66, 22, CHALK)
+	_rock_block(10, 38, 68, 70, 20, SHALE, 3)
 	_block(Vector3(16.8, 1.5, 69), Vector3(13.6, 3, 2), SHALE, true)
 	_block(Vector3(32.2, 1.5, 69), Vector3(11.6, 3, 2), SHALE, true)
-	_rock(23, 27, 68, 70, 0.5, FLOOR, -0.5)
-	_rock(23, 27, 70, 71, 3)
+	_rock_block(23, 27, 68, 70, 0.5, FLOOR, -0.5)
+	_rock_block(23, 27, 70, 71, 3)
 	# Scalloped bands break the upper skyline of the cut.
 	for i in range(-54, 56, 4):
 		var y := 26.5 + 1.6 * cos(i * 0.27)
@@ -85,13 +79,13 @@ func _concourse() -> void:
 		_lantern(Vector3(side * 7.11, 3.6, 61))
 		_slat(Vector3(side * 7.4, 8.4, 51), Vector3(2.9, 0.52, 26), INK)
 		_slat(Vector3(side * 5.94, 8.4, 51), Vector3(0.19, 0.54, 26), BRASS)
-	_rock(-56, -31, 14, 16, 21)
-	_rock(31, 56, 14, 16, 21)
-	_rock(-17, 17, 14, 16, 11.2, CHALK)
+	_rock_block(-56, -31, 14, 16, 21)
+	_rock_block(31, 56, 14, 16, 21)
+	_rock_block(-17, 17, 14, 16, 11.2, CHALK)
 	for side in [-1, 1]:
 		var x: int = side * 24
 		var paint := RUST if side < 0 else GREEN
-		_rock(x - 7, x + 7, 14, 16, 12, SHALE, 6)
+		_rock_block(x - 7, x + 7, 14, 16, 12, SHALE, 6)
 		_gantry(x, 16.5, 0, 6.84, paint)
 		_slat(Vector3(x, 6.12, 16), Vector3(14.4, 0.43, 0.96), paint)
 		_shells.place(self, Vector3(x, 8.65, 16.13), 0.0, 2.46, side < 0)
@@ -120,9 +114,9 @@ func _concourse() -> void:
 
 func _spiral() -> void:
 	# The near flight and the rear service stair reach the same landing.
-	_rock(-39, -16, -10, 1, 14, CHALK)
-	_rock(-40, -32, -12, -10, 5.27)
-	_rock(-56, -51, -12, 1, 10)
+	_rock_block(-39, -16, -10, 1, 14, CHALK)
+	_rock_block(-40, -32, -12, -10, 5.27)
+	_rock_block(-56, -51, -12, 1, 10)
 	for x in [-36, -43, -51]:
 		_rib(x, 7.5, 0, 6.10, RUST, true)
 	_shells.place(self, Vector3(-55.93, 4.1, 7), PI/2, 2.8, true)
@@ -139,18 +133,18 @@ func _spiral() -> void:
 	for x in [-54, -34]:
 		for z in [-29, -14]:
 			_prop(Vector3(x, 0, z), 5.3)
-	_rock(-56, -50, -52, -30, 21)
-	_rock(-56, -47, -30, -12, 5.29)
-	_rock(-47, -41, -23, -12, 5.29)
+	_rock_block(-56, -50, -52, -30, 21)
+	_rock_block(-56, -47, -30, -12, 5.29)
+	_rock_block(-47, -41, -23, -12, 5.29)
 
 
 func _fan() -> void:
 	# Offset galleries force a bend before the exposed flight to the high crossing.
-	_rock(12, 17, -16, 14, 19, CHALK)
-	_rock(32, 56, -1, 14, 20)
-	_rock(17, 31, -19, -15, 17, CHALK)
-	_rock(31, 39, -32, -15, 15)
-	_rock(50, 56, -37, -15, 13)
+	_rock_block(12, 17, -16, 14, 19, CHALK)
+	_rock_block(32, 56, -1, 14, 20)
+	_rock_block(17, 31, -19, -15, 17, CHALK)
+	_rock_block(31, 39, -32, -15, 15)
+	_rock_block(50, 56, -37, -15, 13)
 	for z in [9, 2, -9]:
 		_rib(24.5, z, 0, 7.14, GREEN)
 	_shells.place(self, Vector3(24, 4.4, -14.92), 0.0, 3.1, false)
@@ -162,22 +156,22 @@ func _fan() -> void:
 	_guardrail(Vector3(48.6, 6, -37), Vector3(56, 6, -37), GREEN)
 	_steps(Vector3(32, 6, -44), Vector3.LEFT, GREEN)
 	_crate(&"Star", Vector3(51, 6, -49), 1.4)
-	_rock(36, 56, -52, -37, 5.28)
+	_rock_block(36, 56, -52, -37, 5.28)
 	_ore(27, 0, -24, GREEN)
 
 
 func _unmarked() -> void:
 	# Slip behind the west pillar. Narrow cuts join at the back of the sanctuary.
-	_rock(-18, -14, -10, 6, 16)
-	_rock(-8, -4, 1, 10, 11.25, CHALK)
-	_rock(4, 12, -9, 5, 11.25)
-	_rock(-9, 9, -24, -14, 11.25, SHALE)
-	_rock(-21, -17, -39, -14, 9.7)
-	_rock(-9, 7, -36, -31, 11.27, CHALK)
-	_rock(-31, -18, -52, -46, 19)
-	_rock(17, 21, -39, -26, 11)
-	_rock(19, 31, -51, -48, 9)
-	_rock(-5, 5, 10, 14, 5.5, SHALE, 5.69)
+	_rock_block(-18, -14, -10, 6, 16)
+	_rock_block(-8, -4, 1, 10, 11.25, CHALK)
+	_rock_block(4, 12, -9, 5, 11.25)
+	_rock_block(-9, 9, -24, -14, 11.25, SHALE)
+	_rock_block(-21, -17, -39, -14, 9.7)
+	_rock_block(-9, 7, -36, -31, 11.27, CHALK)
+	_rock_block(-31, -18, -52, -46, 19)
+	_rock_block(17, 21, -39, -26, 11)
+	_rock_block(19, 31, -51, -48, 9)
+	_rock_block(-5, 5, 10, 14, 5.5, SHALE, 5.69)
 	_face_lamps(0, 0, -52, 0, GILT)
 	_shells.place(self, Vector3(-14, 3.8, -51.94), 0, 2.8, true)
 	for x in [-16, 16]:
@@ -229,7 +223,7 @@ func _return() -> void:
 	_steps(Vector3(25, 6, 40), NORTH, GILT)
 	_deck(17, 38, 40, 50, 6, GILT)
 	_guardrail(Vector3(17, 6, 40), Vector3(17, 6, 50), GILT)
-	_rock(17, 38, 40, 50, 5.26)
+	_rock_block(17, 38, 40, 50, 5.26)
 	# Walking off the two lips is enough to drop into the exit chamber.
 	for i in 2:
 		var h := 4.0 - 2.0 * i

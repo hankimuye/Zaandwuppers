@@ -189,15 +189,33 @@ func _check_forks(label: String) -> void:
 			label + " with the rotary gun and double barrel still available")
 
 
-func _check_after_forks(label: String) -> void:
+func _check_vault(label: String) -> void:
 	var stage = game.session
-	_check(game.current == 9 and stage.overlay.level_code == "2-4" and stage.difficulty == 2
+	_check(game.current == 9 and stage.get_node("Courtyard").level_id == &"lantern_vault"
+			and stage.overlay.level_code == "2-4" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and stage.watch.difficulty == 2
 			and game.route.completed == 8 and not game.replay and not game.route.unlocked(3),
 			label + " on Hard with the third realm locked")
+	var dawn = stage.get_node("Encounter/Guards/Dawn")
+	_check(dawn.species == "Kraolesketer" and is_equal_approx(dawn._hold, 0.72)
+			and is_equal_approx(dawn._dive.speed, 18.5), label + " with Hard hover and dive timing")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.LAUNCHER)
 			and stage.pistol.owns(Pistol.ROTARY) and stage.pistol.slot == Pistol.ROTARY
-			and stage.pistol.water == 10 and stage.drowsiness == 30.0,
+			and stage.pistol.water == 10 and stage.drowsiness == 30.0 and not stage.blaster.visible,
 			label + " with Whispering Forks gear")
+	_check(not stage.pistol.owns(Pistol.ROCKET) and stage.rocket.visible and stage.twin.visible,
+			label + " with the water-rocket launcher and double barrel still available")
+
+
+func _check_after_vault(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 10 and stage.overlay.level_code == "2-5" and stage.difficulty == 2
+			and game.route.completed == 9 and not game.replay and not game.route.unlocked(3),
+			label + " on Hard with the third realm locked")
+	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.LAUNCHER)
+			and stage.pistol.owns(Pistol.ROTARY) and stage.pistol.owns(Pistol.ROCKET)
+			and stage.pistol.slot == Pistol.ROCKET and stage.pistol.water == 8
+			and stage.drowsiness == 36.0, label + " with Lantern Vault gear")
 
 
 func _replay_mine(slot: int, title: String) -> void:
@@ -385,10 +403,28 @@ func _run() -> void:
 			and game.session.overlay.next_level == "2-4" and game.route.completed == 8
 			and not game.route.unlocked(3), "Whispering Forks saves 2-3 and offers 2-4")
 	await _replay_mine(8, "Whispering Forks")
-	_check_after_forks("enter 2-4 after replay")
+	_check_vault("enter Lantern Vault after replay")
 	await _launch(2)
 	await _door(2)
-	_check_after_forks("resume 2-4 from disk")
+	_check_vault("resume Lantern Vault from disk")
+	await _place(4, 51)
+	_check(game.session.pistol.slot == Pistol.ROCKET, "collect the Lantern Vault rocket launcher before defeat")
+	game.session.pistol.water = 1
+	game.session.drowsiness = 100.0
+	await _tap(KEY_R)
+	_check_vault("retry Lantern Vault")
+	await _place(4, 51)
+	game.session.pistol.water = 8
+	game.session.drowsiness = 36.0
+	await _finish()
+	_check(game.session.objective.complete and game.session.overlay.saved
+			and game.session.overlay.next_level == "2-5" and game.route.completed == 9
+			and not game.route.unlocked(3), "Lantern Vault saves 2-4 and offers 2-5")
+	await _replay_mine(9, "Lantern Vault")
+	_check_after_vault("enter 2-5 after replay")
+	await _launch(2)
+	await _door(2)
+	_check_after_vault("resume 2-5 from disk")
 	game.free()
 	for id in ids:
 		var dir: String = Store.ROOT + id + "/"

@@ -1,0 +1,390 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/patrolling_korrel.gd" id="1_guard"]
+[ext_resource type="Script" path="res://campaign/korrel_watch.gd" id="2_watch"]
+[ext_resource type="Script" path="res://campaign/drulepuul.gd" id="3_imp"]
+[ext_resource type="Script" path="res://campaign/kiln_keeper.gd" id="4_keeper"]
+[ext_resource type="Script" path="res://campaign/zaandwupper.gd" id="5_jump"]
+[ext_resource type="Script" path="res://campaign/druul_apien.gd" id="6_ape"]
+[ext_resource type="Script" path="res://campaign/beddezeiker.gd" id="7_roll"]
+[ext_resource type="Script" path="res://campaign/oorwurm.gd" id="8_dig"]
+[ext_resource type="Script" path="res://campaign/kraolesketer.gd" id="9_moth"]
+
+[node name="Guards" type="Node3D"]
+script = ExtResource("2_watch")
+recovery_scale = 0.66
+
+[node name="Watch" type="CharacterBody3D" parent="."]
+position = Vector3(-46, 12, -30)
+script = ExtResource("7_roll")
+beat = Vector2(2, 0)
+notice_range = 11.5
+
+[node name="Bolt" type="CharacterBody3D" parent="."]
+position = Vector3(30, 6, -46)
+script = ExtResource("7_roll")
+beat = Vector2(0, 2)
+notice_range = 11.5
+
+[node name="Crank" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, -43)
+script = ExtResource("7_roll")
+beat = Vector2(0, 2)
+notice_range = 11.5
+
+[node name="Gear" type="CharacterBody3D" parent="."]
+position = Vector3(-28, 0, -10)
+script = ExtResource("7_roll")
+beat = Vector2(2, 0)
+notice_range = 11.5
+
+[node name="Rasp" type="CharacterBody3D" parent="."]
+position = Vector3(46, 0, -22)
+script = ExtResource("8_dig")
+beat = Vector2(2, 0)
+notice_range = 14.0
+
+[node name="Gravel" type="CharacterBody3D" parent="."]
+position = Vector3(26, 0, -32)
+script = ExtResource("8_dig")
+beat = Vector2(2, 0)
+notice_range = 12.0
+
+[node name="Ash" type="CharacterBody3D" parent="."]
+position = Vector3(-19, 0, -28)
+script = ExtResource("8_dig")
+beat = Vector2(2, 0)
+notice_range = 12.0
+
+[node name="Flint" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, -8)
+script = ExtResource("8_dig")
+beat = Vector2(0, 2)
+notice_range = 12.0
+
+[node name="Dawn" type="CharacterBody3D" parent="."]
+position = Vector3(0, 4.15, 45)
+script = ExtResource("9_moth")
+notice_range = 14.5
+
+[node name="Halo" type="CharacterBody3D" parent="."]
+position = Vector3(-46, 16.15, -16)
+script = ExtResource("9_moth")
+notice_range = 14.5
+
+[node name="Luna" type="CharacterBody3D" parent="."]
+position = Vector3(24, 4.15, 9)
+script = ExtResource("9_moth")
+notice_range = 14.5
+
+[node name="Dusk" type="CharacterBody3D" parent="."]
+position = Vector3(0, 10.15, -13)
+script = ExtResource("9_moth")
+notice_range = 14.5
+
+[node name="Horn" type="CharacterBody3D" parent="."]
+position = Vector3(-56.3, 6, 23)
+script = ExtResource("6_ape")
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Fire" type="CharacterBody3D" parent="."]
+position = Vector3(-45, 12, -53.3)
+script = ExtResource("6_ape")
+
+[node name="Hook" type="CharacterBody3D" parent="."]
+position = Vector3(56.3, 0, -5)
+script = ExtResource("6_ape")
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Vault" type="CharacterBody3D" parent="."]
+position = Vector3(0, 6, -53.3)
+script = ExtResource("6_ape")
+
+[node name="Crawl" type="CharacterBody3D" parent="."]
+position = Vector3(-34.3, 0, 1)
+script = ExtResource("6_ape")
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Chaff" type="CharacterBody3D" parent="."]
+position = Vector3(-45, 6, 15)
+script = ExtResource("5_jump")
+beat = Vector2(2, 0)
+
+[node name="Leap" type="CharacterBody3D" parent="."]
+position = Vector3(41, 0, -5)
+script = ExtResource("5_jump")
+beat = Vector2(0, 2)
+
+[node name="Tusk" type="CharacterBody3D" parent="."]
+position = Vector3(8, 0, 16)
+script = ExtResource("5_jump")
+beat = Vector2(0, 2)
+
+[node name="Gleam" type="CharacterBody3D" parent="."]
+position = Vector3(26, 0, -45)
+script = ExtResource("5_jump")
+beat = Vector2(2, 0)
+
+[node name="Loom" type="CharacterBody3D" parent="."]
+position = Vector3(-17, 0, 19)
+script = ExtResource("5_jump")
+beat = Vector2(2, 0)
+
+[node name="Starling" type="CharacterBody3D" parent="."]
+position = Vector3(-7, 6, -37)
+script = ExtResource("5_jump")
+beat = Vector2(0, 2)
+
+[node name="Sifter" type="CharacterBody3D" parent="."]
+position = Vector3(-39, 6, 30)
+script = ExtResource("4_keeper")
+sidestep = Vector2(0, 2)
+notice_range = 11.5
+
+[node name="Clasp" type="CharacterBody3D" parent="."]
+position = Vector3(-40, 12, -40)
+script = ExtResource("4_keeper")
+sidestep = Vector2(0, 2)
+notice_range = 11.5
+
+[node name="Lane" type="CharacterBody3D" parent="."]
+position = Vector3(24, 0, -6)
+script = ExtResource("4_keeper")
+sidestep = Vector2(2, 0)
+notice_range = 11.5
+
+[node name="Moon" type="CharacterBody3D" parent="."]
+position = Vector3(45, 6, -46)
+script = ExtResource("4_keeper")
+sidestep = Vector2(2, 0)
+notice_range = 11.5
+
+[node name="Sun" type="CharacterBody3D" parent="."]
+position = Vector3(9, 6, -39)
+script = ExtResource("4_keeper")
+sidestep = Vector2(0, 2)
+notice_range = 11.5
+
+[node name="Eave" type="CharacterBody3D" parent="."]
+position = Vector3(4, 6, -20)
+script = ExtResource("4_keeper")
+sidestep = Vector2(0, 2)
+notice_range = 11.5
+
+[node name="Lamp" type="CharacterBody3D" parent="."]
+position = Vector3(0, 6, 1)
+script = ExtResource("4_keeper")
+sidestep = Vector2(2, 0)
+notice_range = 11.5
+
+[node name="Dry" type="CharacterBody3D" parent="."]
+position = Vector3(16, 0, -43)
+script = ExtResource("4_keeper")
+sidestep = Vector2(0, 2)
+notice_range = 11.5
+
+[node name="Pitch" type="CharacterBody3D" parent="."]
+position = Vector3(-10, 0, -42)
+script = ExtResource("4_keeper")
+sidestep = Vector2(0, 2)
+notice_range = 11.5
+
+[node name="Dye" type="CharacterBody3D" parent="."]
+position = Vector3(-27, 0, 9)
+script = ExtResource("4_keeper")
+sidestep = Vector2(2, 0)
+notice_range = 11.5
+
+[node name="Fog" type="CharacterBody3D" parent="."]
+position = Vector3(9, 0, -19)
+script = ExtResource("4_keeper")
+sidestep = Vector2(2, 0)
+notice_range = 11.5
+
+[node name="Dust" type="CharacterBody3D" parent="."]
+position = Vector3(-2, 0, 32)
+script = ExtResource("1_guard")
+beat = Vector2(2, 0)
+notice_range = 9.5
+
+[node name="Drift" type="CharacterBody3D" parent="."]
+position = Vector3(-14, 0, 30)
+script = ExtResource("1_guard")
+beat = Vector2(0, 3)
+notice_range = 9.5
+squad = &"Amber"
+
+[node name="Pin" type="CharacterBody3D" parent="."]
+position = Vector3(-21, 0, 30)
+script = ExtResource("1_guard")
+beat = Vector2(0, 2)
+notice_range = 9.5
+squad = &"Amber"
+
+[node name="Sail" type="CharacterBody3D" parent="."]
+position = Vector3(-46, 6, 22)
+script = ExtResource("1_guard")
+beat = Vector2(3, 0)
+notice_range = 9.5
+
+[node name="Glint" type="CharacterBody3D" parent="."]
+position = Vector3(-40, 12, -11)
+script = ExtResource("1_guard")
+beat = Vector2(0, 2)
+notice_range = 14.0
+
+[node name="LoomPin" type="CharacterBody3D" parent="."]
+position = Vector3(-14, 6, -40)
+script = ExtResource("1_guard")
+beat = Vector2(0, 3)
+notice_range = 9.5
+
+[node name="Tray" type="CharacterBody3D" parent="."]
+position = Vector3(15, 0, 30)
+script = ExtResource("1_guard")
+beat = Vector2(0, 3)
+notice_range = 9.5
+squad = &"Silver"
+
+[node name="Lug" type="CharacterBody3D" parent="."]
+position = Vector3(23, 0, 28)
+script = ExtResource("1_guard")
+beat = Vector2(3, 0)
+notice_range = 9.5
+squad = &"Silver"
+
+[node name="Balcony" type="CharacterBody3D" parent="."]
+position = Vector3(31, 2.35, 10)
+script = ExtResource("1_guard")
+beat = Vector2(0, 2)
+notice_range = 16.0
+
+[node name="Grit" type="CharacterBody3D" parent="."]
+position = Vector3(46, 0, -13)
+script = ExtResource("1_guard")
+beat = Vector2(2, 0)
+notice_range = 9.5
+
+[node name="Seed" type="CharacterBody3D" parent="."]
+position = Vector3(37, 6, -46)
+script = ExtResource("1_guard")
+beat = Vector2(0, 3)
+notice_range = 9.5
+
+[node name="Ace" type="CharacterBody3D" parent="."]
+position = Vector3(14, 6, -46)
+script = ExtResource("1_guard")
+beat = Vector2(0, 3)
+notice_range = 9.5
+
+[node name="Lock" type="CharacterBody3D" parent="."]
+position = Vector3(-7, 0, 17)
+script = ExtResource("1_guard")
+beat = Vector2(0, 2)
+notice_range = 9.5
+
+[node name="Arch" type="CharacterBody3D" parent="."]
+position = Vector3(4, 6, -9)
+script = ExtResource("1_guard")
+beat = Vector2(0, 3)
+notice_range = 9.5
+
+[node name="Metal" type="CharacterBody3D" parent="."]
+position = Vector3(33, 0, -18)
+script = ExtResource("1_guard")
+beat = Vector2(0, 3)
+notice_range = 9.5
+
+[node name="Buckle" type="CharacterBody3D" parent="."]
+position = Vector3(-17, 0, -39)
+script = ExtResource("1_guard")
+beat = Vector2(0, 2)
+notice_range = 9.5
+
+[node name="BoltPin" type="CharacterBody3D" parent="."]
+position = Vector3(-10, 0, -28)
+script = ExtResource("1_guard")
+beat = Vector2(0, 2)
+notice_range = 9.5
+
+[node name="Shale" type="CharacterBody3D" parent="."]
+position = Vector3(-20, 0, -12)
+script = ExtResource("1_guard")
+beat = Vector2(2, 0)
+notice_range = 9.5
+
+[node name="Moss" type="CharacterBody3D" parent="."]
+position = Vector3(-29, 0, 20)
+script = ExtResource("1_guard")
+beat = Vector2(0, 2)
+notice_range = 9.5
+
+[node name="Brush" type="CharacterBody3D" parent="."]
+position = Vector3(-11, 0, -3)
+script = ExtResource("1_guard")
+beat = Vector2(0, 2)
+notice_range = 9.5
+
+[node name="Jet" type="CharacterBody3D" parent="."]
+position = Vector3(-5, 6, -30)
+script = ExtResource("1_guard")
+beat = Vector2(0, 2)
+notice_range = 9.5
+
+[node name="Grain" type="CharacterBody3D" parent="."]
+position = Vector3(3, 0, 31)
+script = ExtResource("3_imp")
+approach_seconds = 0.68
+patrol_width = 0.34
+
+[node name="Chime" type="CharacterBody3D" parent="."]
+position = Vector3(-46, 6, 31)
+script = ExtResource("3_imp")
+approach_seconds = 0.7
+patrol_width = 0.34
+
+[node name="Tine" type="CharacterBody3D" parent="."]
+position = Vector3(35, 0, -5)
+script = ExtResource("3_imp")
+approach_seconds = 0.66
+patrol_width = 0.34
+
+[node name="Lime" type="CharacterBody3D" parent="."]
+position = Vector3(-43, 12, -37)
+script = ExtResource("3_imp")
+approach_seconds = 0.78
+patrol_width = 0.34
+
+[node name="Ember" type="CharacterBody3D" parent="."]
+position = Vector3(1, 6, -41)
+script = ExtResource("3_imp")
+approach_seconds = 0.75
+patrol_width = 0.34
+
+[node name="Thread" type="CharacterBody3D" parent="."]
+position = Vector3(-12, 0, -27)
+script = ExtResource("3_imp")
+approach_seconds = 0.67
+patrol_width = 0.34
+
+[node name="Drop" type="CharacterBody3D" parent="."]
+position = Vector3(-29, 0, 4)
+script = ExtResource("3_imp")
+approach_seconds = 0.85
+patrol_width = 0.34
+
+[node name="Shard" type="CharacterBody3D" parent="."]
+position = Vector3(-24, 0, -39)
+script = ExtResource("3_imp")
+approach_seconds = 0.7
+patrol_width = 0.34
+
+[node name="Prong" type="CharacterBody3D" parent="."]
+position = Vector3(-26, 0, -39)
+script = ExtResource("3_imp")
+approach_seconds = 1.32
+patrol_width = 0.34
+
+[connection signal="splashed" from="Shard" to="Prong" method="alert_from_partner"]
+
+[connection signal="splashed" from="Prong" to="Shard" method="alert_from_partner"]

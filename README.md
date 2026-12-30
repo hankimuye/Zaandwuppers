@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP17 · Kraolesketer in the Lamp Gallery**
+**Current step · ZA-SP18 · Lantern Vault · Underground Labyrinth 2-4**
+
+Press **Enter** after Whispering Forks, or open [lantern_vault_trial.tscn](project/lantern_vault_trial.tscn) in Godot 4.8 and press **F6** for a fresh Medium run.
+
+In [Lantern Vault](docs/ZA-SP18.md), watch the moth in the first archway. As its wings fold, step across the dive and turn to catch it flying low. Follow the amber stars up the west galleries or the turquoise crescents through the east court. Both paths lead to the key between the lamps. Look for a dark lamp below the key room if you want the secret. When the great lantern opens, take the bridge beneath it and drop down to the gate.
+
+### Lamp Gallery · Kraolesketer practice
 
 Open [kraolesketer_trial.tscn](project/kraolesketer_trial.tscn) in Godot 4.8 stable and press **F6**. This standalone Medium encounter leaves your campaign saves alone.
 
@@ -107,7 +113,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The five Sand Kingdom levels and the first three Underground Labyrinth levels are full-size prototypes. The other 12 realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The five Sand Kingdom levels and the first four Underground Labyrinth levels are full-size prototypes. The other 11 realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -296,6 +302,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Lantern Vault routes](tests/lantern_vault_routes.gd) | 7 | Star and crescent on all three difficulties plus a full Medium sweep with the pistol. [Results](docs/ZA-SP18.md) |
+| [Lantern Vault floor](tests/lantern_vault_floor.gd) | 122 | Four stairways, stacked floors, moth patrols, guards, supplies, dark lamp, key, beacon, pause, exit and treasure |
 | [Kraolesketer](tests/kraolesketer.gd) | 43 | Wing and head hits, warning, dive timing, cover, repeat attack, shield, pause and landing |
 | [Lamp Gallery](tests/kraolesketer_run.gd) | 3 | Two walking dodges and full scores with the pistol on all three difficulties. [Results](docs/ZA-SP17.md) |
 | [Whispering Forks routes](tests/whispering_forks_routes.gd) | 7 | Both shell paths on Easy, Medium and Hard plus a full Medium sweep with the pistol. [Results](docs/ZA-SP16.md) |
@@ -328,7 +336,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 112 | Eight maps, retry, second gateway, fresh gear at 2-1, replay isolation and saved equipment through 2-4 |
+| [Island progression](tests/island_progress.gd) | 129 | Nine maps, retry, second gateway, fresh gear at 2-1, replay isolation and saved equipment through 2-5 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 17 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
@@ -480,7 +488,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP18.** Build Lantern Vault for Underground Labyrinth 2-4. Introduce the first moth alone, combine later dives with ranged attacks, hide the secret behind an unlit lamp and verify both pistol routes and the 2-5 checkpoint. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP19.** Build the underground route to the Ommelebommele Stien for the 2-5 finale. Test both sides of the stone with the basic pistol, the hidden cradle and the return to the courtyard with the Sunken World unlocked. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

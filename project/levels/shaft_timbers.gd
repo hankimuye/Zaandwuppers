@@ -9,6 +9,12 @@ const INK := Color("193e48")
 const AZURE := Color("54dbdc")
 
 
+# The limits are also the inside edges used for the wall-climber anchors.
+func _rock_block(x1: int, x2: int, z1: int, z2: int, h: float, tint := SHALE, base := 0.0) -> void:
+	var mid := Vector3((x1 + x2) * 0.5, base + h * 0.5, (z1 + z2) * 0.5)
+	_block(mid, Vector3(x2 - x1, h, z2 - z1), tint, true)
+
+
 func _beam(a: Vector3, b: Vector3, width: float, height: float, paint: Color) -> void:
 	var direction := b - a
 	var frame := Basis.looking_at(direction, Vector3.UP)
