@@ -9,8 +9,8 @@ var _look := Look.new()
 var recovery_seconds := REST
 
 
-func _init() -> void:
-	super("Korrel", _look, Sand.new(), SOAK_REQUIRED)
+func _init(pinch: Sand = Sand.new()) -> void:
+	super("Korrel", _look, pinch, SOAK_REQUIRED)
 
 
 func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:

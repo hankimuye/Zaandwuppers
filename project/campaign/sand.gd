@@ -2,10 +2,17 @@ extends "res://campaign/sand_attack.gd"
 ## One pinch in flight. After release it follows a ballistic arc and cannot home.
 const SPEED := 6.0
 const GRAVITY := Vector3.DOWN * 2.4
+var _speed: float
+var _hit: int
 var _gravity: Vector3
 var _velocity: Vector3
 var _remaining: float
 var _query := PhysicsRayQueryParameters3D.new()
+
+
+func _init(speed := SPEED, damage := 20) -> void:
+	_speed = speed
+	_hit = damage
 
 
 func _ready() -> void:
@@ -30,7 +37,7 @@ func _ready() -> void:
 
 
 func launch(origin: Vector3, target: Vector3, sender: RID) -> void:
-	var transit := maxf(0.1, origin.distance_to(target) / SPEED)
+	var transit := maxf(0.1, origin.distance_to(target) / _speed)
 	_start(origin, target, sender, transit, GRAVITY)
 
 
@@ -52,11 +59,15 @@ func _travel(delta: float) -> Dictionary:
 	_query.from = global_position
 	_query.to = global_position + (_velocity + 0.5 * _gravity * delta) * delta
 	_velocity += _gravity * delta
-	var hit := get_world_3d().direct_space_state.intersect_ray(_query)
+	var hit := _first_contact()
 	global_position = hit.get("position", _query.to)
 	if hit.is_empty() and _remaining <= 0.0:
 		hide()
 	return hit
+
+
+func _first_contact() -> Dictionary:
+	return get_world_3d().direct_space_state.intersect_ray(_query)
 
 
 func advance(delta: float, player: CharacterBody3D) -> int:
@@ -65,6 +76,6 @@ func advance(delta: float, player: CharacterBody3D) -> int:
 	var hit := _travel(delta)
 	if not hit.is_empty():
 		hide()
-		return 20 if hit.collider == player else 0
+		return _hit if hit.collider == player else 0
 	rotate_object_local(Vector3.BACK, delta * 10.0)
 	return 0

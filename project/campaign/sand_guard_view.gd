@@ -189,8 +189,9 @@ func pose(time: float, pose_scale: Vector3, crouch: float, leap: float, warning:
 	_feet[1].rotation.x = leap * 0.94
 	_crest.rotation.z = _idle_sway + crouch * 0.72 - leap * 0.21
 	_pinch.visible = holding
-	_sign.visible = warning
-	_sign.position.y = 2.2 - 0.48 * crouch + 0.057 * sin(time * 18.0)
+	if _sign:
+		_sign.visible = warning
+		_sign.position.y = 2.2 - 0.48 * crouch + 0.057 * sin(time * 18.0)
 
 
 func release_point() -> Vector3:

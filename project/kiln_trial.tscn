@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://main.tscn" id="1_base"]
+[ext_resource type="Script" path="res://levels/kiln_yard.gd" id="2_lane"]
+[ext_resource type="PackedScene" path="res://campaign/kiln_encounter.tscn" id="3_solo"]
+[ext_resource type="PackedScene" path="res://campaign/kiln_guards.tscn" id="4_guards"]
+
+[node name="KilnTrial" instance=ExtResource("1_base")]
+encounter_scene = ExtResource("3_solo")
+guard_roster = ExtResource("4_guards")
+
+[node name="Courtyard" parent="." index="0"]
+script = ExtResource("2_lane")
+level_id = &"kiln_yard"
+revision = 1
+
+[node name="Sun" parent="Courtyard" index="1"]
+rotation_degrees = Vector3(-41, 34, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 0.49
+light_angular_distance = 0.8
+
+[node name="Refill" parent="Practice" index="0"]
+position = Vector3(-9.5, 0, 11)
+
+[node name="Yard" parent="Practice/Targets" index="0"]
+position = Vector3(10.8, 0, 5.75)
+
+[node name="Gallery" parent="Practice/Targets" index="1"]
+position = Vector3(-10.8, 0, -10)
+
+[node name="Player" parent="." index="5"]
+position = Vector3(0, 0.01, 11)
+
+[node name="Eyes" parent="Player" index="1"]
+rotation = Vector3(-0.06, 0, 0)
+
+[node name="Overlay" parent="Canvas" index="1"]
+trial_name = "KILN YARD"
+visual_refill = true
+key_hint = "Key at the\niron arch"
+exit_hint = "Back to the\nstart gate"

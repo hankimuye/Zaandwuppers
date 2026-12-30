@@ -14,7 +14,7 @@ Spend the space on route choices. Show a landmark early, let the player approach
 
 Bold names mark first encounters. Teach each warning in isolation before pairing threats. Every detour is optional. Names, encounters and pickup placements are working designs.
 
-Let the player spend water at the courtyard targets, notice the splashing barrel and follow the [animated refill cue](ZA-SP02.1.md). The opening is safe and practice is optional. The bridge choice fixes difficulty for the run. Keep Easy, Medium and Hard viable with the basic pistol.
+Let the player spend water at the courtyard targets, notice the splashing barrel and follow the [animated refill cue](ZA-SP02.1.md). The opening is safe and practice is optional. The bridge choice fixes difficulty for the run. Keep Easy, Medium and Hard viable with the basic pistol. Mix attack speeds and power so a sidestep, a reversal and a move to cover each have a use. [Kiln Yard](ZA-SP06.md) tests this before 1-3.
 
 | Level | Main route and encounter | Detour |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 | **1 · Sand Kingdom** | | |
 | 1-1 · [Sun Gate](ZA-SP02.md) | Spot the first **Korrel** patrol and fight through the market or east lane. Take the gallery key and follow the high bridge toward the windmill. | Find the western pearl store and eastern pearl alcove. |
 | 1-2 · [Bucket Bazaar](ZA-SP05.md) | Weave between stalls to the bucket tower. Catch paired [**Drulepuuls**](ZA-SP04.md) with the double barrel or use the pistol to deal with each charge. | Break through the cargo crates or circle behind them. Look beneath the gallery for a second pearl. |
-| 1-3 · Kiln Steps | Climb between kilns. Intercept a **Zaandkieper** sandball or duck behind a chimney. | Check the cold kiln for a shell. |
+| 1-3 · Kiln Steps | Climb between kilns. Change direction as the **Zaandkieper** releases a ball, intercept it or duck behind a chimney. | Check the cold kiln for a shell. |
 | 1-4 · Pennant Run | Cross the battlements. Watch a **Zaandwupper** fold its legs and sidestep its long leap. | Follow the lowest pennants to a parapet ledge. |
 | 1-5 · Sandglass | Spiral down the glass to its narrow waist. Choose the exposed bridge or the Drulepuul tunnels. | Climb the inner spiral for a pearl. |
 | **2 · Underground Labyrinth** | | |

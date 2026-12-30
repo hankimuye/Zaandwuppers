@@ -93,10 +93,21 @@ func _eyes_of(guard) -> Vector3:
 	return guard.global_position.lerp(guard.splash_center(), 1.5)
 
 
-func _fight(id: String, delay := 12) -> void:
+func _fight(id: String, delay := 12, sidestep := false) -> void:
 	var guard = game.get_node("Encounter/Guards/" + id)
 	await _aim(guard.splash_center())
-	await _wait(delay)
+	if sidestep:
+		# In the last street, move across the flight path as the pinch leaves the hand.
+		for frame in 116:
+			if guard.sand.visible:
+				break
+			await _wait(1)
+		_key(KEY_D, true)
+		await _wait(22)
+		_key(KEY_D, false)
+		await _wait(5)
+	else:
+		await _wait(delay)
 	# Start at the chest. Aim for the eyes in the wind-up or after two hits.
 	# Conserve a half tank and use the blaster's range on the east approach.
 	var careful: bool = game.pistol.available() <= 6 or game.pistol.slot == 2
@@ -172,13 +183,13 @@ func _rear_loop() -> void:
 func _east_pearl() -> void:
 	await _go(14.5, 23)
 	await _go(15, 17)
-	await _fight("FiringLane")
+	await _fight("FiringLane", 0, true)
 	await _go(16, 25)
 	await _go(25, 25)
-	await _fight("EastStalls")
+	await _fight("EastStalls", 0, true)
 	await _go(32, 26)
 	await _go(36, 32)
-	await _fight("Pearl")
+	await _fight("Pearl", 0, true)
 	await _go(46, 37)
 	_check(game.objective.results().treasure == 2, "collect the east pearl")
 	await _go(31, 32.5)

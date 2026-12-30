@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/patrolling_korrel.gd" id="1_patrol"]
+[ext_resource type="Script" path="res://campaign/korrel_watch.gd" id="2_watch"]
+[ext_resource type="Script" path="res://campaign/kiln_keeper.gd" id="3_keeper"]
+
+[node name="Guards" type="Node3D"]
+script = ExtResource("2_watch")
+recovery_scale = 0.66
+
+[node name="Keeper" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, 4)
+script = ExtResource("3_keeper")
+notice_range = 14.0
+
+[node name="Lookout" type="CharacterBody3D" parent="."]
+position = Vector3(2.25, 0, -5)
+script = ExtResource("1_patrol")
+beat = Vector2(-4.5, 0)
+notice_range = 10.0

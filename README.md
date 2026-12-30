@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP05 · Bucket Bazaar, Sand Kingdom 1-2**
+**Current step · ZA-SP06 · Kiln Yard and enemy attack balance**
+
+Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
+
+The two full campaign maps now use a quicker, lighter Korrel pinch. The kiln thrower is being tested separately for Kiln Steps. F5 progression and checkpoints are unchanged.
+
+### Bucket Bazaar · Sand Kingdom 1-2
 
 Press **Enter** after Sun Gate in the island campaign, or open [bucket_bazaar_trial.tscn](project/bucket_bazaar_trial.tscn) with **F6** for a standalone Medium run. Follow the rust awnings or the blue-green quay to the hanging copper bucket. Take the key and use the high timber walk to return to the starting gate.
 
@@ -87,7 +93,7 @@ All six guns contribute to the same six-point trial threshold. Three pressure bl
 
 **Try the last 10% of wakefulness.** Open [mixed_trial.tscn](project/mixed_trial.tscn) and press **F6**. Walk straight to gun 3, stop and let both guards hit you twice without a shield. Two pinches and two direct sandballs take the meter from 0% to 90%. The edges soften and darken, and changing direction takes longer. Back up and run right to the mint-green can marked **20**. The meter drops to 70%, the image clears and normal control returns.
 
-Horizontal acceleration with a movement key held falls to 64% of normal at 90% drowsiness and about 42% at 99%. Releasing the keys brakes normally. Top speed, mouse aim, jumping, fire and refill timing stay the same. The crosshair and status bar stay sharp. A hit can take you straight from 80% to 100%, so a run against only Korrels can end without the warning.
+Horizontal acceleration with a movement key held falls to 64% of normal at 90% drowsiness and about 42% at 99%. Releasing the keys brakes normally. Top speed, mouse aim, jumping, fire and refill timing stay the same. The crosshair and status bar stay sharp. An original courtyard Korrel can still take you straight from 80% to 100%. Campaign patrols now add 12 points on a hit.
 
 **Face both guards.** Open [mixed_trial.tscn](project/mixed_trial.tscn) and press **F6**. A Korrel stands on the left. The Zaandkieper on the right can reach you immediately. Stop its first sandball with the starter pistol. Move forward to collect the double barrel and left towards the turquoise shell. The Korrel starts preparing a jump when you come within five metres. Watch for its pinch while the Zaandkieper winds up.
 
@@ -214,7 +220,9 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [Bazaar routes](tests/bucket_bazaar_run.gd) | 6 | Two climbs, both Hard runs, Easy west and a perfect Medium pistol circuit. [Measurements and commands](docs/ZA-SP05.md) |
+| [Attack variation](tests/attack_variation.gd) | 13 | Time to contact, power, walking, reversal, sprint, difficulty and fixed flight |
+| [Kiln Yard](tests/kiln_run.gd) | 1 | Continuous starter-pistol run through a glancing hit, reversal, cover, interception and key exit |
+| [Bazaar routes](tests/bucket_bazaar_run.gd) | 6 | Two climbs, both Hard runs, Easy west and a perfect Medium pistol circuit. [ZA-SP05 runs](docs/ZA-SP05.md) and [new pinch measurements](docs/ZA-SP06.md) |
 | [Bazaar floor and gate](tests/bucket_bazaar.gd) | 19 | Floor area, guard clearance, staircases, high walk, vault, pearls and gate |
 | [Hit reactions](tests/hit_reaction.gd) | 9 | Patrol, throwing hand, hit zones, charge, repeated hits, pause and sleep |
 | [Throw timing](tests/bazaar_tempo.gd) | 3 | Actual releases and hits at seven metres on all three settings |
@@ -223,7 +231,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
 | [Island progression](tests/island_progress.gd) | 27 | Locked choice, five exits, retry, isolated checkpoints, return to court and restored Bazaar gear and difficulty |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 17 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
-| [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Current measurements](docs/ZA-SP04.3.md) |
+| [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
 | [Campaign checkpoints](tests/campaign_save.gd) | 23 | Exact equipment, stale writes, truncated files, recovery, incompatible campaigns and invalid data |
 | [World gateways](tests/gateways.gd) | 37 | All 20 exits, pause, retry, replay, failed writes, door movement, relaunch, fallback and restored files |
@@ -373,7 +381,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP06.** Adapt the Zaandkieper to the coastal art direction and test sandball interception and cover at a single kiln for Kiln Steps (1-3). ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP07.** Build the full Kiln Steps (1-3) map around the tested encounter. Prove two climbs and a return route with the starter pistol. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

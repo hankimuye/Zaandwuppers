@@ -1,5 +1,7 @@
 extends "res://campaign/korrel.gd"
 ## A flat, authored beat between two safe posts. No pursuit across gaps or stairs.
+const FLICK_SPEED := 12.0
+const FLICK_HIT := 12
 @export var beat := Vector2.ZERO
 @export var squad: StringName
 @onready var _home := position
@@ -15,6 +17,10 @@ var _memory := 0.0
 var _outbound := true
 var _stride := 0.0
 var _turn_left := 0.0
+
+
+func _init() -> void:
+	super(Sand.new(FLICK_SPEED, FLICK_HIT))
 
 
 func set_difficulty(mode: int) -> void:

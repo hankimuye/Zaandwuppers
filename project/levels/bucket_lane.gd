@@ -3,16 +3,7 @@ extends "res://levels/market.gd"
 
 
 func _ready() -> void:
-	$ExitGate.position.z = 14
-	# Grey limestone pavers separate golden sand from the street.
-	var street := _block(Vector3(0, -0.25, 0), Vector3(24, 0.5, 28), FLOOR, true)
-	var paving := street.mesh.material as ShaderMaterial
-	paving.shader = MASONRY
-	paving.set_shader_parameter("tint", Color("ab9e88"))
-	var walls := _material(SAND) as ShaderMaterial
-	walls.shader = MASONRY
-	walls.set_shader_parameter("tint", Color("cd9960"))
-	_perimeter()
+	_paved_yard()
 	for side in [-1, 1]:
 		_chest(4.1 * side, 5)
 		for row in 3:
@@ -24,6 +15,19 @@ func _ready() -> void:
 	_batch(BoxMesh.new(), _trim)
 	_batch(_drum(0.41), _buckets)
 	_batch(_drum(0.5), _bands)
+
+
+func _paved_yard() -> void:
+	$ExitGate.position.z = 14
+	# Grey limestone pavers separate golden sand from the street.
+	var street := _block(Vector3(0, -0.25, 0), Vector3(24, 0.5, 28), FLOOR, true)
+	var paving := street.mesh.material as ShaderMaterial
+	paving.shader = MASONRY
+	paving.set_shader_parameter("tint", Color("ab9e88"))
+	var walls := _material(SAND) as ShaderMaterial
+	walls.shader = MASONRY
+	walls.set_shader_parameter("tint", Color("cd9960"))
+	_perimeter()
 
 
 func _perimeter() -> void:
