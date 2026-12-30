@@ -30,6 +30,10 @@ func _ready() -> void:
 	animate(0.0, Vector3.ONE)
 
 
+func set_veteran(enabled: bool) -> void:
+	_sand.set_shader_parameter("copper_crest", enabled)
+
+
 func _link(part: Node3D, base: Vector3, tip: Vector3, width: float) -> void:
 	var axis := tip - base
 	var x := Vector3.BACK.cross(axis).normalized()

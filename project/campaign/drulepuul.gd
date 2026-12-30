@@ -1,6 +1,5 @@
 extends "res://campaign/sand_guard.gd"
 ## Place on an enclosed, flat lane. Mirror the flank and stagger the pair's first rush.
-signal splashed(at: Vector3)
 
 const Rush := preload("res://campaign/drulepuul_rush.gd")
 const Imp := preload("res://campaign/drulepuul_view.gd")
@@ -52,10 +51,8 @@ func splash_center() -> Vector3:
 
 
 func soak(amount: int, base_hit := false) -> bool:
-	# Signal the authored partner even if the first hit puts us to sleep.
 	if not sleeping and amount > 0:
 		_alert_left = ALERT_SECONDS
-		splashed.emit(splash_center())
 	return super(amount, base_hit)
 
 

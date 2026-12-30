@@ -2,7 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP19 · Ommelebommele Stien · Underground Labyrinth 2-5**
+**Current step · ZA-SP19.1 · Reinforcements**
+
+Try [Sun Gate](project/sun_gate_trial.tscn) with **F6**. Hit the first copper-crested Korrel and watch its partner run in from the left. The first two guards each take five pistol body hits or three headshots on Medium. The barrel on the left refills the pistol. [See the alarm rules and combat results](docs/ZA-SP19.1.md).
+
+### Ommelebommele Stien · Underground Labyrinth 2-5
 
 Press **Enter** after Lantern Vault or open [stien_trial.tscn](project/stien_trial.tscn) in Godot 4.8 and press **F6** for a fresh Medium run.
 
@@ -96,7 +100,7 @@ In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the key terrace nine metres 
 
 Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
 
-The eight full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
+The ten full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
 
 ### Bucket Bazaar · Sand Kingdom 1-2
 
@@ -106,7 +110,7 @@ Press **Enter** after Sun Gate in the island campaign, or open [bucket_bazaar_tr
 
 ### The Korrel at Sun Gate
 
-Meet the [new Korrel](docs/ZA-SP04.3.md) in the Sand Kingdom through **F5**, or run [Sun Gate](project/sun_gate_trial.tscn) with **F6**. Watch for a crest of dark mussel shells, a rope sash and a raised handful of sand. The patrols here and the Drulepuuls in Bucket Lane take two pistol body hits on Easy, three on Medium and four on Hard. A direct headshot counts twice. Both standalone trials start on Medium.
+Meet the [new Korrel](docs/ZA-SP04.3.md) in the Sand Kingdom through **F5**, or run [Sun Gate](project/sun_gate_trial.tscn) with **F6**. Watch for a crest of dark mussel shells, a rope sash and a raised handful of sand. Dark-crested patrols and the Drulepuuls in Bucket Lane take two pistol body hits on Easy, three on Medium and four on Hard. A direct headshot counts twice. Both standalone trials start on Medium.
 
 ### Standalone Bucket Lane
 
@@ -125,7 +129,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
-Open [sun_gate_trial.tscn](project/sun_gate_trial.tscn) with **F6** for a fresh Medium run without saves. Watch the [patrol pair](docs/ZA-SP02.1.md) at the entrance. Fire at the nearer one and watch its partner.
+Open [sun_gate_trial.tscn](project/sun_gate_trial.tscn) with **F6** for a fresh Medium run without saves. Watch the [patrol pair](docs/ZA-SP19.1.md) at the entrance. Fire at the nearer one and watch its partner.
 
 Follow the coral signs through the market or the teal signs along the east lane. Climb to the golden key under the sun and follow the bridge to the turning windmill. Drop into the starting court and walk through the gate beneath the mill. The blaster on the right is optional.
 
@@ -310,6 +314,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Reinforcements](tests/reinforcements.gd) | 13 | Approach, return, mixed calls, pause, armour, distance, cover, height, sleep and no relay |
+| [Sun Gate pair](tests/sun_gate_pair.gd) | 2 | Body shots under overlapping fire and a rapid three-headshot finish. [Combat results](docs/ZA-SP19.1.md) |
 | [Ommelebommele Stien routes](tests/stien_routes.gd) | 7 | Both approaches on Easy, Medium and Hard plus a full Medium sweep with the pistol. [Results](docs/ZA-SP19.md) |
 | [Ommelebommele Stien floor](tests/stien_floor.gd) | 137 | Stairways, overlapping floors, grip and dive lanes, both alarms, water and treasure access, tide, pause and key-only exit |
 | [Lantern Vault routes](tests/lantern_vault_routes.gd) | 7 | Star and crescent on all three difficulties plus a full Medium sweep with the pistol. [Results](docs/ZA-SP18.md) |
@@ -347,7 +353,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
 | [Island progression](tests/island_progress.gd) | 143 | Ten maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1 and 3-1, and disk resume |
-| [Sun Gate patrols](tests/sun_gate_watch.gd) | 17 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
+| [Sun Gate patrols](tests/sun_gate_watch.gd) | 24 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
 | [Campaign checkpoints](tests/campaign_save.gd) | 23 | Exact equipment, stale writes, truncated files, recovery, incompatible campaigns and invalid data |

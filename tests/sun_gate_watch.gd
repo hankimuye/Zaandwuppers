@@ -91,14 +91,20 @@ func _run() -> void:
 	_check(first._model._meshes[&"hood"] == second._model._meshes[&"hood"]
 			and first._model._sand != second._model._sand, "shared geometry and separate sand materials")
 	_check(first.find_children("*", "Label3D", true, false).is_empty(), "no floating warning text")
-	first.soak(2)
-	_check(not first.sleeping and first._model._wet > 0.6 and second._model._wet == 0,
-			"two points dampen only the targeted Medium guard")
+	var ordinary = game.watch.get_node("WestStairs")
+	_check(first._model._sand.get_shader_parameter("copper_crest") == true
+			and ordinary._model._sand.get_shader_parameter("copper_crest") == false,
+			"only veterans wear copper crests")
+	first.soak(4)
+	_check(not first.sleeping and first._model._wet > 0.75 and second._model._wet == 0
+			and second.alarm_left == 0, "two headshots dampen the Medium veteran behind the wall")
 	first.soak(1)
 	for frame in 36:
 		await physics_frame
 	_check(first.sleeping and first._model._pool.visible and not first._model._open.visible
-			and game.objective.results().kills == 1, "the third point leaves one sleeping heap")
+			and game.objective.results().kills == 1, "the fifth point leaves one sleeping heap")
+	ordinary.soak(3)
+	_check(ordinary.sleeping, "ordinary Medium guard still takes three points")
 	_tap(KEY_R)
 	for frame in 20:
 		await process_frame
@@ -122,13 +128,14 @@ func _run() -> void:
 		current_scene = game
 		await physics_frame
 		var guard = game.guards[0]
-		guard.soak(2)
-		if mode == 0:
-			_check(guard.sleeping, "Easy preserves the single pistol headshot")
-		else:
-			guard.soak(1)
-			_check(not guard.sleeping, "a head and body hit leave a Hard patrol active")
-			guard.soak(1)
-			_check(guard.sleeping, "the fourth point puts the Hard patrol to sleep")
+		var normal = game.watch.get_node("WestStairs")
+		normal.soak(1 if mode == 0 else 3)
+		_check(not normal.sleeping, "ordinary patrol survives one point short on mode %d" % mode)
+		normal.soak(1)
+		_check(normal.sleeping, "ordinary patrol keeps its threshold on mode %d" % mode)
+		guard.soak(2 if mode == 0 else 5)
+		_check(not guard.sleeping, "veteran stays active one point short on mode %d" % mode)
+		guard.soak(1)
+		_check(guard.sleeping, "veteran sleeps at three on Easy and six on Hard")
 	print("Watch ", checks - failures, "/", checks)
 	quit(1 if failures else 0)

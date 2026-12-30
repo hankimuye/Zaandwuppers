@@ -1,9 +1,12 @@
 extends "res://campaign/korrel.gd"
-## A flat, authored beat between two safe posts. No pursuit across gaps or stairs.
+## A flat beat and a short response to nearby impacts. No pursuit across gaps or stairs.
 const Lane := preload("res://campaign/guard_lane.gd")
 const TAKEOFF := REST + WARNING
 const FLICK_SPEED := 12.0
 const FLICK_HIT := 12
+const VETERAN_SOAK := [3, 5, 6]
+const RUN_SPEED := 4.8
+@export var veteran := false
 @export var beat := Vector2.ZERO
 @export var squad: StringName
 @onready var _lane := Lane.new(global_position, beat)
@@ -18,6 +21,7 @@ var _memory := 0.0
 var _jump_velocity := Vector3.ZERO
 var _stride := 0.0
 var _turn_left := 0.0
+var _answered := false
 
 
 func _init() -> void:
@@ -25,7 +29,8 @@ func _init() -> void:
 
 
 func set_difficulty(mode: int) -> void:
-	_soak_required = LIGHT_GUARD_SOAK[mode]
+	_soak_required = VETERAN_SOAK[mode] if veteran else LIGHT_GUARD_SOAK[mode]
+	_look.set_veteran(veteran)
 
 
 func configure(speed: float, vision: float, reach: float, memory: float, rest: float) -> void:
@@ -47,11 +52,23 @@ func alert(origin: Vector3) -> void:
 		alarm_left = _memory
 
 
+func assist(at: Vector3) -> void:
+	if sleeping:
+		return
+	alert(at)
+	# Repeated jets refresh awareness, never extend the run or redirect a leap.
+	if not _answered and _time <= TAKEOFF:
+		_lane.assist(global_position, at)
+		_answered = true
+
+
 func advance(delta: float, player: CharacterBody3D) -> void:
 	if sleeping:
 		super(delta, player)
 		return
 	alarm_left = maxf(0.0, alarm_left - delta)
+	if alarm_left == 0.0:
+		_answered = false
 	notice_range = _alarm_sight if alarm_left > 0 else _sight
 	var target := player.global_position
 	# Finish an existing throw normally. Korrel checks cover again at release.
@@ -66,7 +83,7 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 	_time = minf(_time + delta, REST - 0.2)
 	_zones.scale = Vector3.ONE
 	# A distant partner still turns toward the shot. It cannot track through cover.
-	if alarm_left > _memory - 0.85:
+	if not _lane.assisting() and alarm_left > _memory - 0.85:
 		var heading := _shot_origin - global_position
 		rotation.y = rotate_toward(rotation.y, atan2(heading.x, heading.z), 6.5 * delta)
 	elif _patrol(delta):
@@ -79,7 +96,7 @@ func _reposition(delta: float) -> Vector3:
 	_turn_left = 0.0
 	# Keep moving while gathering sand. Plant both feet for the deep crouch.
 	if _time < REST + WARNING * 0.42:
-		return _lane.walk(self, (_patrol_speed + 0.85) * delta)
+		return _lane.walk(self, (RUN_SPEED if _lane.assisting() else _patrol_speed + 0.85) * delta)
 	if _time + delta <= TAKEOFF:
 		return Vector3.ZERO
 	if _time <= TAKEOFF:
@@ -103,7 +120,7 @@ func _patrol(delta: float) -> bool:
 	_turn_left = maxf(0.0, _turn_left - delta)
 	if _turn_left > 0.0 or absf(angle_difference(rotation.y, heading)) > 0.15:
 		return false
-	var walked := _lane.walk(self, _patrol_speed * delta).length()
+	var walked := _lane.walk(self, (RUN_SPEED if _lane.assisting() else _patrol_speed) * delta).length()
 	if walked > 0.0001:
 		_stride = fposmod(_stride + TAU * walked / Look.STRIDE, TAU)
 		return true

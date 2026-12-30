@@ -256,6 +256,7 @@ notice_range = 9.5
 [node name="Drift" type="CharacterBody3D" parent="."]
 position = Vector3(-14, 0, 20)
 script = ExtResource("1_guard")
+veteran = true
 beat = Vector2(0, 2)
 notice_range = 9.5
 squad = &"Copper"
@@ -294,6 +295,7 @@ notice_range = 9.5
 [node name="Tray" type="CharacterBody3D" parent="."]
 position = Vector3(14, 0, 20)
 script = ExtResource("1_guard")
+veteran = true
 beat = Vector2(0, 2)
 notice_range = 9.5
 squad = &"Foam"

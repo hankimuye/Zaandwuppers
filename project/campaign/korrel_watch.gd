@@ -1,8 +1,12 @@
 extends Node3D
 ## Per-encounter coordination. The session supplies its fixed difficulty before the roster enters the tree.
+const Guard := preload("res://campaign/sand_guard.gd")
+const Crab := preload("res://campaign/drulepuul.gd")
 const Sentry := preload("res://campaign/patrolling_korrel.gd")
 enum Difficulty { EASY, MEDIUM, HARD }
 const NEAR_MISS := 1.4
+const LOCAL_RANGE := 10.0
+const HEIGHT_TOLERANCE := 1.25  # Allow a Korrel at the top of a jump.
 const CALL_RANGE := 18.0
 const SETTINGS := [
 	{speed = 1.05, vision = 0.80, reach = 17.0, memory = 3.0, rest = 2.25},
@@ -12,17 +16,39 @@ const SETTINGS := [
 @export_range(0.4, 1.0) var recovery_scale := 1.0
 var difficulty := Difficulty.MEDIUM
 var _guards: Array[Sentry] = []
+var _crabs: Array[Crab] = []
 
 
 func _ready() -> void:
 	# Mixed rosters can also contain charging guards with their own pairing.
 	for child in get_children():
+		if child is Guard:
+			child.splashed.connect(_call.bind(child))
 		if child is Sentry:
 			_guards.append(child)
+		elif child is Crab:
+			_crabs.append(child)
 	var setting: Dictionary = SETTINGS[difficulty]
 	var rest: float = setting.rest * (1.0 if difficulty == Difficulty.EASY else recovery_scale)
 	for guard in _guards:
 		guard.configure(setting.speed, setting.vision, setting.reach, setting.memory, rest)
+
+
+# Only genuine impacts send help. Receiving an alarm never broadcasts another one.
+# Use the caller's position at impact, even if the player has already taken cover.
+func _call(at: Vector3, caller: Guard) -> void:
+	for guard in _guards:
+		if guard == caller or guard.sleeping or absf(guard.position.y - caller.position.y) > HEIGHT_TOLERANCE:
+			continue
+		var paired: bool = caller is Sentry and not guard.squad.is_empty() and caller.squad == guard.squad
+		var reach := CALL_RANGE if paired else LOCAL_RANGE
+		if guard.global_position.distance_to(caller.global_position) <= reach and guard.sees(at):
+			guard.assist(at)
+	# Crab pairs are already wired to one another in the authored scenes.
+	if not caller is Crab:
+		for crab in _crabs:
+			if absf(crab.position.y - caller.position.y) <= HEIGHT_TOLERANCE:
+				crab.alert_from_partner(at)
 
 
 # Use only paid, resolved jet paths. The first solid ends the trace.
@@ -40,6 +66,8 @@ func jet(start: Vector3, end: Vector3) -> void:
 			continue
 		for other in _guards:
 			if other == guard or other.sleeping or other.squad != guard.squad:
+				continue
+			if absf(other.position.y - guard.position.y) > HEIGHT_TOLERANCE:
 				continue
 			if other.global_position.distance_to(guard.global_position) <= CALL_RANGE \
 					and other.sees(guard.global_position + Vector3.UP):

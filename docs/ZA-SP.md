@@ -10,6 +10,8 @@ Apply the [scale study](ZA-SP01.md) to **each** scored level, including the fina
 
 Spend the space on route choices. Show a landmark early, let the player approach it from two directions and open a shorter way back. Give each district a fight, discovery or navigation decision. Record first-clear and treasure-hunt times separately. Cut empty stretches even when that means redesigning a district to meet the target.
 
+[Reinforcements](ZA-SP19.1.md) apply across the ten full-size levels. A nearby Korrel can run towards a fight and a Drulepuul can join from its charging lane. Sun Gate and Ommelebommele Stien also have tougher copper-crested Korrels. Preserve sight of the approaching helper and a way to disengage when placing future pairs.
+
 ## Proposed route
 
 Bold names mark first encounters. Teach each warning in isolation before pairing threats. Every detour is optional. Names, encounters and pickup placements are working designs.

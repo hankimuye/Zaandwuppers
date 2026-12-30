@@ -2,6 +2,7 @@
 extends CharacterBody3D
 ## Shared water hit zones, soaking and sleep. Each guard owns its attack.
 signal warning(message: String)
+signal splashed(at: Vector3)
 
 const LIGHT_GUARD_SOAK := [2, 3, 4]  # Easy, Medium, Hard
 const Model := preload("res://campaign/sand_guard_view.gd")
@@ -65,6 +66,8 @@ func splashable() -> bool:
 func soak(amount: int, base_hit := false) -> bool:
 	if not splashable() or amount <= 0:
 		return false
+	# A hit can be heard even on armour or on the final point of soak.
+	splashed.emit(splash_center())
 	if armoured:
 		_model.glance()
 		return false

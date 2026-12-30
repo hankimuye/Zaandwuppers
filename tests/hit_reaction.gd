@@ -55,7 +55,7 @@ func _run() -> void:
 	view.advance_hit(0.07)
 	_check(view.release_point() == origin and guard._zones.global_transform == zones,
 			"recoil leaves release point and hit zones unchanged")
-	guard.soak(1)
+	guard.soak(3)
 	await _wait(32)
 	_check(guard.sleeping and view._pool.visible and not view._open.visible
 			and view._head.transform.is_equal_approx(Transform3D.IDENTITY),

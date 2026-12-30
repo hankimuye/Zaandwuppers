@@ -2,6 +2,7 @@ shader_type spatial;
 // UV2 carries finish and exposure on each piece. Local detail moves with the joint.
 uniform float wet : hint_range(0.0, 1.0) = 0.0;
 uniform float brace : hint_range(0.0, 1.0) = 0.0;
+uniform bool copper_crest = false;
 varying vec3 pos;
 
 void vertex() {
@@ -53,6 +54,9 @@ void fragment() {
 		vec3 blue = mix(vec3(0.095,0.078,0.089), vec3(0.32,0.32,0.368), dune(pos * 38.0));
 		if (UV2.x > 6.5) {
 			blue += vec3(0.05,0.09,0.115);
+			if (copper_crest) {
+				blue = vec3(0.52,0.042,0.012) + blue * vec3(0.99,0.25,0.13);
+			}
 		}
 		ALBEDO = mix(blue + ridge, vec3(0.69,0.51,0.33), lip) * light;
 		METALLIC = 0.28;
