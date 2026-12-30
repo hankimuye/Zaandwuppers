@@ -1,14 +1,19 @@
 extends "res://campaign/korrel.gd"
 ## A flat beat and a short response to nearby impacts. No pursuit across gaps or stairs.
+const Korrel := preload("res://campaign/korrel.gd")
 const Lane := preload("res://campaign/guard_lane.gd")
 const TAKEOFF := REST + WARNING
 const FLICK_SPEED := 12.0
 const FLICK_HIT := 12
 const VETERAN_SOAK := [3, 5, 6]
 const RUN_SPEED := 4.8
+const MAX_WAIT := 1.25
+const MAX_ALIGNMENT := cos(deg_to_rad(12.0))
 @export var veteran := false
 @export var beat := Vector2.ZERO
 @export var squad: StringName
+## Optional firing posts in roster-local XZ, used only when helping a squadmate.
+@export var flank_posts: PackedVector2Array
 @onready var _lane := Lane.new(global_position, beat)
 @onready var _normal_range := notice_range
 
@@ -22,6 +27,8 @@ var _jump_velocity := Vector3.ZERO
 var _stride := 0.0
 var _turn_left := 0.0
 var _answered := false
+var _leader: Korrel
+var _wait_left := 0.0
 
 
 func _init() -> void:
@@ -52,14 +59,65 @@ func alert(origin: Vector3) -> void:
 		alarm_left = _memory
 
 
-func assist(at: Vector3) -> void:
+func assist(at: Vector3, partner: Korrel = null) -> void:
 	if sleeping:
 		return
 	alert(at)
 	# Repeated jets refresh awareness, never extend the run or redirect a leap.
 	if not _answered and _time <= TAKEOFF:
-		_lane.assist(global_position, at)
 		_answered = true
+		if partner and not flank_posts.is_empty() and _time < REST and not _lane.assisting():
+			_leader = partner
+			_wait_left = 0.0
+		else:
+			_lane.assist(global_position, at)
+
+
+# Prefer the largest angle between the two throws as seen by the player.
+# Choose once from visible information, before starting the run.
+func _flank(target: Vector3) -> bool:
+	var from_player := (_leader.global_position - target).slide(Vector3.UP).normalized()
+	var best := 1.0
+	var chosen := Vector3.ZERO
+	for point in flank_posts:
+		var post := get_parent_node_3d().to_global(Vector3(point.x, _floor, point.y))
+		var offset := (post - target).slide(Vector3.UP)
+		var alignment := from_player.dot(offset.normalized())
+		if alignment >= best or alignment > MAX_ALIGNMENT:
+			continue
+		if offset.length() < Lane.SEPARATION or offset.length() > notice_range:
+			continue
+		if post.distance_to(_leader.global_position) < Lane.SEPARATION:
+			continue
+		if _clear(post + Vector3.UP, target + Vector3.UP * 1.16) and _lane.can_reach(self, post):
+			best = alignment
+			chosen = post
+	if best == 1.0:
+		return false
+	_lane.take_post(global_position, chosen)
+	return true
+
+
+func _coordinate(delta: float, target: Vector3, seen: bool) -> void:
+	if _wait_left == 0.0:
+		if not seen or not _flank(target):
+			_lane.assist(global_position, _shot_origin)
+			_leader = null
+			return
+		_wait_left = MAX_WAIT + maxf(0.0, REST - _time)
+	# Preserve normal recovery, then yield the opening throw for at most MAX_WAIT.
+	_wait_left -= delta
+	if not _lane.assisting() or _wait_left <= 0.0 or _leader.sleeping:
+		_leader = null
+		return
+	# A post may briefly hide the player on the way. Keep the original route
+	# and countdown, but do not aim until the player comes back into view.
+	if not seen:
+		return
+	if not _leader.preparing_throw(target):
+		_leader = null
+		return
+	_time = minf(_time, REST - delta * 2.0)
 
 
 func advance(delta: float, player: CharacterBody3D) -> void:
@@ -72,8 +130,11 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 	notice_range = _alarm_sight if alarm_left > 0 else _sight
 	var target := player.global_position
 	# Finish an existing throw normally. Korrel checks cover again at release.
-	if _time >= REST or (global_position.distance_to(target) <= notice_range
-			and sees(target + Vector3.UP * 1.16)):
+	var near := global_position.distance_to(target) <= notice_range
+	var seen := (near or _leader != null) and _time < REST and sees(target + Vector3.UP * 1.16)
+	if _leader:
+		_coordinate(delta, target, seen)
+	if _time >= REST or (near and seen):
 		var movement := _reposition(delta)
 		super(delta, player)
 		_look.combat_step(global_basis.inverse() * movement, delta)

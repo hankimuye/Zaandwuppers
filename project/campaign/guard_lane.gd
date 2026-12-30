@@ -1,12 +1,14 @@
 extends RefCounted
 ## Patrol and combat share the same two posts on one storey.
 const MAX_RUN := 4.5
+const MAX_FLANK := 10.0
 const SEPARATION := 3.0
 var _start: Vector3
 var _end: Vector3
 var _outbound := true
 # Temporary relief run. Retrace the same line before resuming the two original posts.
 var _detour: Array[Vector3] = []
+var _hold_post := false
 var _support := PhysicsRayQueryParameters3D.new()
 
 
@@ -23,6 +25,24 @@ func assist(at: Vector3, caller: Vector3) -> void:
 	_detour = [at, at + offset.limit_length(minf(MAX_RUN, offset.length() - SEPARATION))]
 
 
+# Check the whole approach once when choosing a firing post. A later obstruction
+# can still cut the run short in sweep(), just like an ordinary relief run.
+func can_reach(actor: CharacterBody3D, post: Vector3) -> bool:
+	var motion := post - actor.global_position
+	if motion.length() > MAX_FLANK or actor.test_move(actor.global_transform, motion):
+		return false
+	var steps := maxi(1, ceili(motion.length() / 0.4))
+	for i in range(1, steps + 1):
+		if not supported(actor, motion * (float(i) / steps), 0.0):
+			return false
+	return true
+
+
+func take_post(at: Vector3, post: Vector3) -> void:
+	_detour = [at, post]
+	_hold_post = true
+
+
 func assisting() -> bool:
 	return not _detour.is_empty()
 
@@ -34,6 +54,7 @@ func toward(at: Vector3) -> Vector3:
 
 
 func turn() -> void:
+	_hold_post = false
 	if assisting():
 		_detour.pop_back()
 		return
@@ -42,6 +63,7 @@ func turn() -> void:
 
 # At takeoff aim for the farther post. Do not reverse in midair.
 func launch(at: Vector3, distance: float) -> Vector3:
+	_hold_post = false
 	if not assisting():
 		_outbound = at.distance_squared_to(_end) > at.distance_squared_to(_start)
 	return toward(at).limit_length(distance)
@@ -50,7 +72,8 @@ func launch(at: Vector3, distance: float) -> Vector3:
 func walk(actor: CharacterBody3D, distance: float) -> Vector3:
 	var offset := toward(actor.global_position)
 	if offset.length() < 0.025:
-		turn()
+		if not _hold_post:
+			turn()
 		return Vector3.ZERO
 	var requested := offset.limit_length(distance)
 	var moved := sweep(actor, requested)

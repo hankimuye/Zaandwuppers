@@ -13,6 +13,13 @@ func _init(pinch: Sand = Sand.new()) -> void:
 	super("Korrel", _look, pinch, SOAK_REQUIRED)
 
 
+# A supporting guard can start its own warning once this one leaps or loses its shot.
+func preparing_throw(target: Vector3) -> bool:
+	return _time < REST + WARNING and not sand.visible \
+			and (_time >= REST or notice_range <= 0.0 or global_position.distance_to(target) <= notice_range) \
+			and _clear(global_position + Vector3.UP, target + Vector3.UP * 1.16)
+
+
 func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	var aim := player.global_position + Vector3.UP * 1.16
 	var before := _time

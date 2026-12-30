@@ -219,10 +219,12 @@ func _watch_demo() -> void:
 	await _aim(first.splash_center())
 	_check(not first.winding_up and not partner.winding_up and throws == 0,
 			"patrol before the shot")
+	var post_before: Vector3 = partner.position
 	_click()
 	await _wait(20)
-	_check(first.alarm_left > 0 and partner.alarm_left > 0 and partner.winding_up,
-			"partner reacts outside its usual reach")
+	_check(first.alarm_left > 0 and partner.alarm_left > 0 and not partner.winding_up
+			and partner.position.distance_to(post_before) > 1.0,
+			"partner takes a flank outside its usual reach while the first guard prepares")
 	_check(game.get_node("Encounter/Guards/WestYard").alarm_left == 0, "local alarm only")
 	_check(not first.sleeping, "the first pistol hit leaves the guard active")
 	await _aim(_eyes_of(first))

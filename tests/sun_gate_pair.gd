@@ -44,6 +44,15 @@ func _precision(front, rear) -> void:
 	quit(1 if failed else 0)
 
 
+func _release(guard, look_at) -> int:
+	for i in 120:
+		if guard.sand.visible:
+			return ticks
+		await _track(look_at, 1)
+	_check(false, "throw from " + guard.name)
+	return ticks
+
+
 func _run() -> void:
 	game = load("res://sun_gate_trial.tscn").instantiate()
 	root.add_child(game)
@@ -63,19 +72,36 @@ func _run() -> void:
 	_check(rear.alarm_left > 0 and rear._soak == 0, "paid hit summons an untouched partner")
 	await _track(front, 39)
 	await _body(front)
-	await _track(front, 58)
-	_check(rear.position.z - post.z > 2.8 and rear.sand.visible and front.sand.visible,
-			"second guard leaves its beat and both attack together")
+	var first := await _release(front, front)
+	_check(rear.position.z - post.z > 3.5 and not rear.sand.visible,
+			"the helper moves out while the first guard throws")
+	await _track(front, 5)
 	_key(KEY_D, true)
-	await _track(front, 26)
+	await _track(front, 24)
 	_key(KEY_D, false)
 	await _track(front, 9)
 	await _body(front)
-	await _track(front, 28)
+	var second := await _release(rear, front)
+	_check(second - first >= 42 and second - first <= 76 and peak == 0,
+			"the follow-up comes after the sidestep")
+	var stop := "stop" in OS.get_cmdline_user_args()
+	await _track(front, 8)
+	if not stop:
+		_key(KEY_A, true)
+	await _track(front, 24)
+	_key(KEY_A, false)
+	await _track(front, 9)
 	await _body(front)
-	await _track(front, 26)
+	await _track(front, 33)
 	await _body(front)
 	_check(front.sleeping and not rear.sleeping, "five body hits on the first veteran")
+	print("Volley  ", second - first, " ticks apart, peak ", peak, " stop ", stop)
+	_check(peak == (12 if stop else 0), "the second pinch punishes stopping after one dodge")
+	if stop:
+		await _track(rear, 36)
+		print("RESULT stop ", ticks, " ticks, ", fired, " shots, enemy throws ", throws, ", peak ", peak)
+		quit(1 if failed else 0)
+		return
 	await _track(rear, 39)
 	_key(KEY_W, true)
 	await _track(rear, 178)
@@ -83,7 +109,11 @@ func _run() -> void:
 	await _track(rear, 12)
 	for i in 5:
 		await _body(rear)
+		if i == 3:
+			_key(KEY_D, true)
 		await _track(rear, 27)
+		if i == 3:
+			_key(KEY_D, false)
 	await _wait(46)
 	_check(rear.sleeping and game.pistol.water == 2 and game.objective.results().kills == 2,
 			"two veterans cost ten of twelve water")

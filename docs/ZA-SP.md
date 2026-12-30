@@ -12,6 +12,8 @@ Spend the space on route choices. Show a landmark early, let the player approach
 
 [Reinforcements](ZA-SP19.1.md) apply across the ten full-size levels. A nearby Korrel can run towards a fight and a Drulepuul can join from its charging lane. Sun Gate and Ommelebommele Stien also have tougher copper-crested Korrels. Preserve sight of the approaching helper and a way to disengage when placing future pairs.
 
+[Coordinated flanking](ZA-SP19.2.md) is active for two Sun Gate pairs. Test each new firing position from both sides of cover before using it elsewhere. Preserve a way to dodge the follow-up, even with the starter pistol.
+
 ## Proposed route
 
 Bold names mark first encounters. Teach each warning in isolation before pairing threats. Every detour is optional. Names, encounters and pickup placements are working designs.

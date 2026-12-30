@@ -2,7 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP19.1 · Reinforcements**
+**Current step · ZA-SP19.2 · Flanking at Sun Gate**
+
+Fire at the nearer Korrel, dodge its throw, then watch the other guard's hand before stopping. At the west market the second Korrel can change sides depending on where you stand between the counters. [Flanking rules and pistol results](docs/ZA-SP19.2.md).
+
+### Reinforcements
 
 Try [Sun Gate](project/sun_gate_trial.tscn) with **F6**. Hit the first copper-crested Korrel and watch its partner run in from the left. The first two guards each take five pistol body hits or three headshots on Medium. The barrel on the left refills the pistol. [See the alarm rules and combat results](docs/ZA-SP19.1.md).
 
@@ -315,7 +319,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | Checks | Passed | Scope |
 | --- | ---: | --- |
 | [Reinforcements](tests/reinforcements.gd) | 13 | Approach, return, mixed calls, pause, armour, distance, cover, height, sleep and no relay |
-| [Sun Gate pair](tests/sun_gate_pair.gd) | 2 | Body shots under overlapping fire and a rapid three-headshot finish. [Combat results](docs/ZA-SP19.1.md) |
+| [Market flanks](tests/flank_posts.gd) | 24 | Two angles, blocked approaches, screened firing positions, timing, pause and return |
+| [Sun Gate pair](tests/sun_gate_pair.gd) | 3 | One dodge, a reversal and rapid headshots. [Combat results](docs/ZA-SP19.2.md) |
 | [Ommelebommele Stien routes](tests/stien_routes.gd) | 7 | Both approaches on Easy, Medium and Hard plus a full Medium sweep with the pistol. [Results](docs/ZA-SP19.md) |
 | [Ommelebommele Stien floor](tests/stien_floor.gd) | 137 | Stairways, overlapping floors, grip and dive lanes, both alarms, water and treasure access, tide, pause and key-only exit |
 | [Lantern Vault routes](tests/lantern_vault_routes.gd) | 7 | Star and crescent on all three difficulties plus a full Medium sweep with the pistol. [Results](docs/ZA-SP18.md) |

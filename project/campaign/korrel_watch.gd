@@ -43,7 +43,7 @@ func _call(at: Vector3, caller: Guard) -> void:
 		var paired: bool = caller is Sentry and not guard.squad.is_empty() and caller.squad == guard.squad
 		var reach := CALL_RANGE if paired else LOCAL_RANGE
 		if guard.global_position.distance_to(caller.global_position) <= reach and guard.sees(at):
-			guard.assist(at)
+			guard.assist(at, caller if paired else null)
 	# Crab pairs are already wired to one another in the authored scenes.
 	if not caller is Crab:
 		for crab in _crabs:

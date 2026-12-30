@@ -19,6 +19,7 @@ position = Vector3(-4.5, 0, 28.5)
 script = ExtResource("1_guard")
 veteran = true
 beat = Vector2(-2.5, 0)
+flank_posts = PackedVector2Array(-4.27, 37.95, -5.78, 33)
 squad = &"Gate"
 notice_range = 10.0
 
@@ -93,6 +94,7 @@ notice_range = 9.0
 position = Vector3(-24, 0, 3)
 script = ExtResource("1_guard")
 beat = Vector2(0, 3.2)
+flank_posts = PackedVector2Array(-19.5, 10, -29.5, 10)
 squad = &"Market"
 notice_range = 10.0
 
