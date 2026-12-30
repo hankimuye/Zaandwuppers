@@ -1,8 +1,7 @@
-extends "res://campaign/korrel_view.gd"
+extends "res://campaign/sand_guard_view.gd"
 ## Concept A. +Z faces the player. The large pincer is on the viewer's right.
 const Bucket := preload("res://campaign/drulepuul_bucket.gd")
 const Sculpt := preload("res://campaign/drulepuul_sculpt.gd")
-const FINISH := preload("res://campaign/drulepuul_surface.gdshader")
 const REST := Vector3(0, 0.626, 0.052)
 var _pail := Bucket.new()
 var _enamel := Color.TRANSPARENT
@@ -10,19 +9,11 @@ var _claws: Array[Node3D] = []
 var _jaws: Array[Node3D] = []
 var _forearms: Array[Node3D] = []
 var _shins: Array[Node3D] = []
-var _meshes: Dictionary
-var _last_pose: Dictionary[Node3D, Transform3D] = {}
 
 
 func _ready() -> void:
-	_sand.shader = FINISH
-	_meshes = Sculpt.new().meshes()
-	add_child(_body)
+	_assemble(Sculpt.new().meshes())
 	_piece(_body, &"head")
-	_body.add_child(_open)
-	_piece(_open, &"eyes")
-	_body.add_child(_closed)
-	_body.add_child(_crest)
 	_crest.position = REST
 	_crest.add_child(_pail)
 	for i in 2:
@@ -38,17 +29,7 @@ func _ready() -> void:
 	for i in 6:
 		_feet.append(_piece(self, &"arm"))
 		_shins.append(_piece(self, &"shin"))
-	add_child(_pool)
-	_pool.hide()
 	_blob(_pool, Vector3(0, 0.011, 0), Vector3(1.37, 0.015, 1.17), Color("58696a"))
-
-
-func _piece(parent: Node3D, id: StringName) -> MeshInstance3D:
-	var part := MeshInstance3D.new()
-	part.mesh = _meshes[id]
-	part.material_override = _sand
-	parent.add_child(part)
-	return part
 
 
 func _bone(part: Node3D, base: Vector3, tip: Vector3, length: float, width := 1.0) -> void:
@@ -138,9 +119,5 @@ func settle(time: float) -> void:
 	_crest.rotation = Vector3(-0.12 + 0.39 * t, 0, 0.095 + t * 0.26)
 	_pincers(time, 0.0, 0.0, 0.0, 0.0, t)
 	_walk(Vector3.ZERO, 0.0, false, 0.0, t)
-	if t < 1.0:
-		for piece in _last_pose:
-			piece.transform = _last_pose[piece].interpolate_with(piece.transform, t)
-	elif not _last_pose.is_empty():
-		_last_pose.clear()
+	_fold_from_pose(t)
 	_pool.visible = time > 0.09

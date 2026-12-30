@@ -5,7 +5,6 @@ signal splashed(at: Vector3)
 const Rush := preload("res://campaign/drulepuul_rush.gd")
 const Imp := preload("res://campaign/drulepuul_view.gd")
 const Shell := preload("res://campaign/drulepuul_zones.gd")
-const SOAK_REQUIRED := 2
 const CHARGE_RANGE := 5.65
 const RECOVERY := 1.60
 const SCUTTLE := 2.4
@@ -31,8 +30,12 @@ var _last := Vector3.ZERO
 
 
 func _init() -> void:
-	super("Drulepuul", _imp, _rush, SOAK_REQUIRED, Shell.new())
+	super("Drulepuul", _imp, _rush, LIGHT_GUARD_SOAK[1], Shell.new())
 	notice_range = 6.8
+
+
+func set_difficulty(mode: int) -> void:
+	_soak_required = LIGHT_GUARD_SOAK[mode]
 
 
 func _ready() -> void:

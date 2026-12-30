@@ -1,4 +1,4 @@
-extends "res://campaign/korrel_view.gd"
+extends "res://campaign/sand_guard_view.gd"
 ## A broad, floating sand spirit. The two spiral ridges tighten as it charges.
 const BUILD := Vector3(1.24, 1.10, 1.22)
 var _funnel := Node3D.new()

@@ -88,14 +88,23 @@ func _go(x: float, z: float, pitch := -0.045) -> void:
 	_check(gap.length() < 0.65 or game.objective.complete, "reach %.1f,%.1f" % [x, z])
 
 
+# Estimate the eye line from the visible crouch and jump, without querying hit zones.
+func _eyes_of(guard) -> Vector3:
+	return guard.global_position.lerp(guard.splash_center(), 1.5)
+
+
 func _fight(id: String, delay := 12) -> void:
 	var guard = game.get_node("Encounter/Guards/" + id)
 	await _aim(guard.splash_center())
 	await _wait(delay)
-	for i in 3:
+	# Start at the chest. Aim for the eyes in the wind-up or after two hits.
+	# Conserve a half tank and use the blaster's range on the east approach.
+	var careful: bool = game.pistol.available() <= 6 or game.pistol.slot == 2
+	for i in 5:
 		if guard.sleeping:
 			break
-		await _aim(guard.splash_center())
+		var high: bool = careful or i >= 2 or (i == 1 and guard.winding_up)
+		await _aim(_eyes_of(guard) if high else guard.splash_center())
 		_click()
 		await _wait(22)
 	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
@@ -255,6 +264,9 @@ func _combat(route: String) -> void:
 	_check(game.shield == 0 and peak == 0, "absorb the opening throw")
 	if full:
 		await _open_crate()
+	# Top off the pistol at the gate before committing to either staircase.
+	await _go(-2.34, 41.1)
+	await _refill(game.station)
 	if route == "east":
 		await _east()
 	else:
@@ -303,10 +315,11 @@ func _watch_demo() -> void:
 	_check(first.alarm_left > 0 and partner.alarm_left > 0 and partner.winding_up,
 			"partner reacts outside its usual reach")
 	_check(game.get_node("Encounter/Guards/WestYard").alarm_left == 0, "local alarm only")
-	await _aim(first.splash_center())
+	_check(not first.sleeping, "the first pistol hit leaves the guard active")
+	await _aim(_eyes_of(first))
 	_click()
 	await _wait(26)
-	_check(first.sleeping and game.pistol.water == 10, "two starter hits")
+	_check(first.sleeping and game.pistol.water == 10, "body and head finish the Medium guard")
 	await _aim(partner.splash_center())
 	await _wait(84)
 	_check(partner.sand.visible, "partner actually throws")

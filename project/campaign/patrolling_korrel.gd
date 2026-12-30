@@ -17,6 +17,10 @@ var _stride := 0.0
 var _turn_left := 0.0
 
 
+func set_difficulty(mode: int) -> void:
+	_soak_required = LIGHT_GUARD_SOAK[mode]
+
+
 func configure(speed: float, vision: float, reach: float, memory: float, rest: float) -> void:
 	_patrol_speed = speed
 	_sight = _normal_range * vision
@@ -51,28 +55,29 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 	# Keep the rest clock running, but don't start a warning while looking away.
 	_time = minf(_time + delta, REST - 0.2)
 	_zones.scale = Vector3.ONE
-	_model.pose(_time, Vector3.ONE, 0.0, 0.0, false, false)
 	# A distant partner still turns toward the shot. It cannot track through cover.
 	if alarm_left > _memory - 0.85:
 		var heading := _shot_origin - global_position
 		rotation.y = rotate_toward(rotation.y, atan2(heading.x, heading.z), 6.5 * delta)
+	elif _patrol(delta):
+		_look.march(_stride)
 		return
-	_patrol(delta)
+	_look.animate(_time, Vector3.ONE)
 
 
-func _patrol(delta: float) -> void:
+func _patrol(delta: float) -> bool:
 	var end := _far if _outbound else _home
 	var toward := end - position
 	toward.y = 0
 	if toward.length() < 0.025:
 		_outbound = not _outbound
 		_turn_left = 0.45
-		return
+		return false
 	var heading := atan2(toward.x, toward.z)
 	rotation.y = rotate_toward(rotation.y, heading, 6.5 * delta)
 	_turn_left = maxf(0.0, _turn_left - delta)
 	if _turn_left > 0.0 or absf(angle_difference(rotation.y, heading)) > 0.15:
-		return
+		return false
 	var previous := position
 	# Sweep the actual capsule. A player standing in the lane can turn the guard back.
 	var hit := move_and_collide(toward.limit_length(_patrol_speed * delta))
@@ -81,5 +86,6 @@ func _patrol(delta: float) -> void:
 		_outbound = not _outbound
 		_turn_left = 0.45
 	if walked > 0.0001:
-		_stride = fposmod(_stride + TAU * walked / Model.STRIDE, TAU)
-		_model.march(_stride, 1.0)
+		_stride = fposmod(_stride + TAU * walked / Look.STRIDE, TAU)
+		return true
+	return false

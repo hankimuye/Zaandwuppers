@@ -42,20 +42,41 @@ void fragment() {
 		ALBEDO = sand * light * mix(1.0, 0.50, wet);
 		ROUGHNESS = mix(0.93, 0.39, wet);
 		NORMAL = normalize(NORMAL + near * 0.21 * vec3(grit-0.5, flecks-0.5, crust-0.5));
-	} else if (UV2.x < 1.5) {
+	} else if (UV2.x < 1.5 || UV2.x > 6.5) {
 		float band = UV.x + 0.09 * UV.y * UV.y;
 		float ridge = sin(band * 64.0 + 3.0 * grit * near) * 0.032;
 		float lip = smoothstep(0.78, 0.94, band);
+		if (UV2.x > 6.5) {
+			// The exposed edge follows each long shell from the hinge to the tip.
+			lip = max(lip, smoothstep(0.89, 1.0, abs(UV.y) + 0.064 * grit));
+		}
 		vec3 blue = mix(vec3(0.095,0.078,0.089), vec3(0.32,0.32,0.368), dune(pos * 38.0));
+		if (UV2.x > 6.5) {
+			blue += vec3(0.05,0.09,0.115);
+		}
 		ALBEDO = mix(blue + ridge, vec3(0.69,0.51,0.33), lip) * light;
 		METALLIC = 0.28;
 		ROUGHNESS = 0.24 + 0.13 * grit;
 	} else if (UV2.x < 2.5) {
 		ALBEDO = vec3(0.082,0.043,0.024) * light;
 		ROUGHNESS = 0.82;
-	} else {
+	} else if (UV2.x < 3.5) {
 		ALBEDO = vec3(0.73, 0.39, 0.02);
 		EMISSION = vec3(1.0, 0.54, 0.025) * light * (0.75 + 1.25 * brace);
 		ROUGHNESS = 0.28;
+	} else if (UV2.x < 4.5) {
+		// Three twisted strands with darker fibres at contact.
+		float fibre = dune(pos * 154.0);
+		ALBEDO = mix(vec3(0.27,0.137,0.05), vec3(0.94,0.7,0.36), fibre) * light * (1.0 - 0.32 * wet);
+		ROUGHNESS = 0.89;
+	} else if (UV2.x < 5.5) {
+		float salt = smoothstep(0.38, 0.59, dune(pos * 19.0) + (grit - 0.5) * 0.22 * near);
+		ALBEDO = mix(vec3(0.18,0.41,0.375), vec3(0.93,0.587,0.26), salt) * light;
+		METALLIC = 0.52;
+		ROUGHNESS = 0.41;
+	} else {
+		ALBEDO = mix(vec3(0.71,0.252,0.06), vec3(1.0,0.65,0.17), grit);
+		EMISSION = vec3(0.5,0.126,0.01);
+		ROUGHNESS = 0.85;
 	}
 }

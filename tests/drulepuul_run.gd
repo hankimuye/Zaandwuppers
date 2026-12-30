@@ -98,11 +98,14 @@ func _scout(scout) -> void:
 	_check(scout._recover > 0 and game.drowsiness == 0, "evade the rush")
 	await _aim(scout.position + Vector3.UP * 0.22)
 	_click()
-	await _wait(19)
+	await _wait(16)
 	_check(scout._soak == 1 and not scout.sleeping, "one body hit")
 	_click()
-	await _wait(43)
-	_check(scout.sleeping and game.pistol.water == 10, "second body hit puts scout to sleep")
+	await _wait(16)
+	_check(scout._soak == 2 and not scout.sleeping, "two body hits leave the scout awake")
+	_click()
+	await _wait(30)
+	_check(scout.sleeping and game.pistol.water == 9, "third body hit puts scout to sleep")
 
 
 func _warning(guard) -> void:
@@ -112,10 +115,14 @@ func _warning(guard) -> void:
 		await _wait(1)
 	_check(guard.winding_up, "charge warning")
 	await _aim(guard.position + Vector3.UP * 0.89)
-	await _wait(12)
+	await _wait(3)
 	_click()
-	await _wait(18)
-	_check(guard.sleeping and not guard.sand.visible, "bucket hit cancels the charge")
+	await _wait(15)
+	_check(guard._soak == 2 and guard.sand.visible, "a bucket hit alone leaves the charge active")
+	await _aim(guard.position + Vector3.UP * 0.25)
+	_click()
+	await _wait(5)
+	_check(guard.sleeping and guard._soak == 3 and not guard.sand.visible, "body follow-up cancels the charge")
 
 
 func _pair(route: String) -> void:
@@ -129,21 +136,28 @@ func _pair(route: String) -> void:
 		_check(right._engaged == 0, "partner is on patrol outside normal sight")
 		_click()
 		await _wait(23)
-		_check(left.sleeping and right._alert_left > 0, "partner reacts to a distant hit")
+		_check(not left.sleeping and left._soak == 2 and right._alert_left > 0,
+				"partner reacts to a distant hit before the first guard sleeps")
+		await _aim(left.position + Vector3.UP * 0.89)
+		_click()
+		await _wait(6)
+		_check(left.sleeping, "second bucket shot puts the first guard to sleep")
 		await _aim(right.position + Vector3.UP * 0.6)
 		await _warning(right)
 	else:
 		await _go(0, -1.2, -0.11)
 		await _go(0, -3.1, -0.18)
 		if twin:
-			await _aim((left.splash_center() + right.splash_center()) * 0.5 + Vector3.UP * 0.1)
+			await _aim((left.splash_center() + right.splash_center()) * 0.5 + Vector3.UP * 0.31)
 			_click()
 			await _wait(38)
-			_check(game.pistol.water == 7, "one double-barrel shot")
+			_check(game.pistol.water == 6 and left._soak == 4 and right._soak == 4,
+					"one double-barrel shot hits both buckets")
 		else:
 			await _warning(left)
 			await _warning(right)
-	_check(left.sleeping and right.sleeping, "both asleep")
+	_check(left.sleeping and right.sleeping and game.pistol.water == (6 if twin else 5),
+			"both asleep on budget")
 	await _wait(37)
 
 

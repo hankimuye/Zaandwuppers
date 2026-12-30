@@ -3,7 +3,8 @@ extends CharacterBody3D
 ## Shared water hit zones, soaking and sleep. Each guard owns its attack.
 signal warning(message: String)
 
-const Model := preload("res://campaign/korrel_view.gd")
+const LIGHT_GUARD_SOAK := [2, 3, 4]  # Easy, Medium, Hard
+const Model := preload("res://campaign/sand_guard_view.gd")
 const Attack := preload("res://campaign/sand_attack.gd")
 const Zones := preload("res://campaign/korrel_zones.gd")
 const Sand := preload("res://campaign/sand.gd")
@@ -43,6 +44,11 @@ func _ready() -> void:
 	add_child(_collider)
 	add_child(_zones)
 	add_child(_model)
+
+
+# Applied once at encounter creation. Heavy guards keep their authored thresholds.
+func set_difficulty(_mode: int) -> void:
+	pass
 
 
 func splash_center() -> Vector3:

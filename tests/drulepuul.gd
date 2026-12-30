@@ -44,6 +44,18 @@ func _start(mode: int) -> void:
 	await _wait(46)
 
 
+func _shoot(guard: Node3D, height: float, wait_ticks := 15) -> void:
+	var aim: Vector3 = guard.global_position + Vector3.UP * height - game.eyes.global_position
+	game.player.rotation.y = atan2(-aim.x, -aim.z)
+	game.eyes.rotation.x = asin(aim.normalized().y)
+	var shot := InputEventMouseButton.new()
+	shot.button_index = MOUSE_BUTTON_LEFT
+	for down in [true, false]:
+		shot.pressed = down
+		root.push_input(shot)
+	await _wait(wait_ticks)
+
+
 func _trace(x: float, y: float) -> int:
 	var ray := PhysicsRayQueryParameters3D.create(
 			scout.to_global(Vector3(x, y, 1.4)), scout.to_global(Vector3(x, y, -0.8)), 4)
@@ -98,6 +110,15 @@ func _run() -> void:
 	_check(game.drowsiness == 15 and scout._recover == 0 and game.overlay.difficulty == 2,
 			"Hard shortens recovery without changing damage")
 
+	await _start(2)
+	await _shoot(scout, 0.89)
+	await _shoot(scout, 0.25)
+	_check(scout.winding_up and scout._soak == 3 and not scout.sleeping,
+			"Hard survives a bucket hit and a body hit")
+	await _shoot(scout, 0.25)
+	_check(scout.sleeping and scout._soak == 4 and game.pistol.water == 9,
+			"four points put a Hard scout to sleep")
+
 	await _start(1)
 	var midway: Vector3 = scout.position.lerp(game.player.position, 0.5)
 	midway.y = 0
@@ -112,7 +133,7 @@ func _run() -> void:
 	await _wait(55)
 	_check(scout.sand.rushing and game.drowsiness == 0, "rush has travel time")
 	var moving: Vector3 = scout._model.hand.position
-	scout.soak(2)
+	scout.soak(3)
 	await _wait(1)
 	_check(scout._model.hand.position.distance_to(moving) < 0.01,
 			"soaking mid-rush folds the claw from its current pose")
@@ -127,8 +148,8 @@ func _run() -> void:
 	_check(current_scene and current_scene != game and not current_scene.guards[0].sleeping
 			and current_scene.objective.results().kills == 0, "retry resets enemies and score")
 
-	# Shoot from beyond their passive sight range with the starting pistol.
-	await _start(1)
+	# On Easy one accurate shot still alerts the partner even as the first guard sleeps.
+	await _start(0)
 	scout.soak(2)
 	game.player.position = Vector3(0, 0.01, -0.6)
 	await _wait(4)
@@ -136,17 +157,9 @@ func _run() -> void:
 	var right = game.guards[2]
 	_check(left._alert_left == 0 and right._alert_left == 0 and right._engaged == 0,
 			"the scout does not wake the far pair")
-	var aim: Vector3 = left.position + Vector3.UP * 0.89 - game.eyes.global_position
-	game.player.rotation.y = atan2(-aim.x, -aim.z)
-	game.eyes.rotation.x = asin(aim.normalized().y)
-	var shot := InputEventMouseButton.new()
-	shot.button_index = MOUSE_BUTTON_LEFT
-	for down in [true, false]:
-		shot.pressed = down
-		root.push_input(shot)
-	await _wait(3)
-	_check(left.sleeping and right._alert_left > 0 and right._engaged > 0,
-			"one bucket shot alerts the other guard outside normal sight")
+	await _shoot(left, 0.89, 3)
+	_check(left.sleeping and left._soak == 2 and right._alert_left > 0 and right._engaged > 0,
+			"one Easy bucket hit soaks the guard and alerts its distant partner")
 	for i in 150:
 		if right.winding_up:
 			break

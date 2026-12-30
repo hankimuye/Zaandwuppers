@@ -91,6 +91,7 @@ func _ready() -> void:
 		if watch or overlay.visual_refill:
 			overlay.difficulty = difficulty
 		for guard in guards:
+			guard.set_difficulty(difficulty)
 			if not watch and difficulty != Watch.Difficulty.MEDIUM:
 				guard.rest_adjustment = Watch.SETTINGS[difficulty].rest - Watch.SETTINGS[Watch.Difficulty.MEDIUM].rest
 			guard.warning.connect(overlay.feedback)

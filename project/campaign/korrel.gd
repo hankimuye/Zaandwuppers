@@ -1,14 +1,16 @@
 extends "res://campaign/sand_guard.gd"
+const Look := preload("res://campaign/korrel_view.gd")
 const WARNING := 0.94
 const HOP := 0.84
 const RELEASE := 0.34
 const REST := 1.58
 const SOAK_REQUIRED := 2
+var _look := Look.new()
 var recovery_seconds := REST
 
 
 func _init() -> void:
-	super("Korrel", Model.new(), Sand.new(), SOAK_REQUIRED)
+	super("Korrel", _look, Sand.new(), SOAK_REQUIRED)
 
 
 func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
@@ -30,7 +32,7 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	var release_time := REST + WARNING + RELEASE
 	var pose_scale := Vector3(1.0 + crouch * 0.16, 1.0 - crouch * 0.33 + sin(_time * 5.5) * 0.023, 1.0)
 	_zones.scale = pose_scale
-	_model.pose(_time, pose_scale, crouch, leap, winding_up, _time >= REST and _time < release_time)
+	_look.animate(_time, pose_scale, crouch, wind, flight, RELEASE / HOP)
 	if before < release_time and _time >= release_time:
 		var hand := _model.release_point()
 		if _clear(global_position + Vector3.UP, hand) and _clear(hand, aim):

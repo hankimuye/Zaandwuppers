@@ -154,8 +154,6 @@ func soak_feedback(heads: int, bodies: int, report: GuardHits, multiplier: int,
 	var result := report.summary()
 	if interrupted:
 		result = "Storm stopped!"
-	elif report.soaked.is_empty() and report.damp == ["Korrel"]:
-		result = "Korrel    ·    One more splash"
 	feedback(zone + "    ·    " + result)
 	_hit_tint = ACCENT if heads > 0 or base_hit else Color("72edff")
 

@@ -2,6 +2,7 @@ extends SceneTree
 ## Focused positioning and input checks, separate from the continuous gameplay routes.
 var game
 var failures := 0
+var checks := 0
 
 
 func _initialize() -> void:
@@ -9,6 +10,7 @@ func _initialize() -> void:
 
 
 func _check(condition: bool, label: String) -> void:
+	checks += 1
 	if not condition:
 		failures += 1
 	print("PASS " if condition else "FAIL ", label)
@@ -86,8 +88,17 @@ func _run() -> void:
 	await physics_frame
 	game.watch.jet(Vector3(3, 0.8, 43), Vector3(3, 0.8, 38))
 	_check(first.alarm_left > 0 and second.alarm_left == 0, "a wall blocks the shared alert")
+	_check(first._model._meshes[&"hood"] == second._model._meshes[&"hood"]
+			and first._model._sand != second._model._sand, "shared geometry and separate sand materials")
+	_check(first.find_children("*", "Label3D", true, false).is_empty(), "no floating warning text")
 	first.soak(2)
-	await physics_frame
+	_check(not first.sleeping and first._model._wet > 0.6 and second._model._wet == 0,
+			"two points dampen only the targeted Medium guard")
+	first.soak(1)
+	for frame in 36:
+		await physics_frame
+	_check(first.sleeping and first._model._pool.visible and not first._model._open.visible
+			and game.objective.results().kills == 1, "the third point leaves one sleeping heap")
 	_tap(KEY_R)
 	for frame in 20:
 		await process_frame
@@ -103,5 +114,21 @@ func _run() -> void:
 			"retry retains selected difficulty")
 	_check(not game.guards[0].sleeping and game.guards[0].alarm_left == 0
 			and game.objective.results().kills == 0, "retry resets the encounter")
-	print("Watch failures: ", failures)
+	for mode in [0, 2]:
+		current_scene.free()
+		game = load("res://sun_gate_trial.tscn").instantiate()
+		game.difficulty = mode
+		root.add_child(game)
+		current_scene = game
+		await physics_frame
+		var guard = game.guards[0]
+		guard.soak(2)
+		if mode == 0:
+			_check(guard.sleeping, "Easy preserves the single pistol headshot")
+		else:
+			guard.soak(1)
+			_check(not guard.sleeping, "a head and body hit leave a Hard patrol active")
+			guard.soak(1)
+			_check(guard.sleeping, "the fourth point puts the Hard patrol to sleep")
+	print("Watch ", checks - failures, "/", checks)
 	quit(1 if failures else 0)

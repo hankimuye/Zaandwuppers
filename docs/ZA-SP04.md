@@ -1,14 +1,14 @@
 # ZA-SP04 · Meet the Drulepuul
 
-**30 December 2026 · ZA-SP04.2 · Standalone combat prototype, street revision 2**
+**30 December 2026 · ZA-SP04.3 · Standalone combat prototype, street revision 2**
 
 Open [drulepuul_trial.tscn](../project/drulepuul_trial.tscn) in Godot 4.8 and press **F6**. Bucket Lane is a 24 × 28 m test street for the fourth playable enemy type. **F5** still starts on Urk. The 1-2 campaign slot keeps its earlier placeholder. This trial runs on Medium and never reads or writes a campaign checkpoint.
 
 ## How the encounter plays
 
-The Drulepuul scuttles sideways under a battered bucket. When it plants its feet, raises both pincers and draws back, its direction is fixed. Sidestep. It rushes past and staggers, exposing its back. Two pistol hits to the body or one to the head put it to sleep. Aim for the sand or the bucket. Shots through the claws miss.
+The Drulepuul scuttles sideways under a battered bucket. When it plants its feet, raises both pincers and draws back, its direction is fixed. Sidestep. It rushes past and staggers, exposing its back. In the Medium trial, use three pistol hits to the body or a bucket shot and a body hit. A single bucket hit leaves the charge active. [ZA-SP04.3](ZA-SP04.3.md) sets the threshold to two on Easy, three on Medium and four on Hard. Aim for the sand or the bucket. Shots through the claws miss.
 
-The green-patinated scout introduces the move alone. The rust-red and slate-blue pair swing out in opposite directions. The red one commits first. Try firing at one bucket while they are still on patrol. Its partner can spot the splash and come after you, even if that first shot put the other one to sleep. Alternatively, take the double barrel on the right and aim between them before they spread out.
+The green-patinated scout introduces the move alone. The rust-red and slate-blue pair swing out in opposite directions. The red one commits first. Try firing at one bucket while they are still on patrol. Its partner can spot the splash and come after you, even on Easy when that first shot can put the other one to sleep. Alternatively, take the double barrel on the right and aim between the two buckets before they spread out.
 
 Pick up the key under the stack of buckets, then go back through the starting gate. The west pearl is behind breakable crates with a gap around the side. The other pearl sits at the opposite stall. All three opponents and both detours are optional. The barrel by the entrance is renewable.
 
@@ -41,17 +41,17 @@ The [guard](../project/campaign/drulepuul.gd) and [rush](../project/campaign/dru
 
 ## Automated Linux verification
 
-Godot 4.8 stable `6b1d9928d`, Jolt, 60 physics ticks per second. [Staged checks](../tests/drulepuul.gd) passed 23/23, covering shared geometry with independent materials, the brim and belly hit zones, clear space below and beside the body, the transition from rush to sleep, the pincer lift, absence of charge graphics and text, pause, real contact, shield absorption, recovery across difficulties, cover before and during the rush, sleep, retry, a distant one-shot alert, separation by a wall and expiry after retreat.
+Godot 4.8 stable `6b1d9928d`, Jolt, 60 physics ticks per second. [Staged checks](../tests/drulepuul.gd) passed 25/25, covering shared geometry with independent materials, the brim and belly hit zones, clear space below and beside the body, the transition from rush to sleep, the pincer lift, absence of charge graphics and text, pause, real contact, shield absorption, recovery across difficulties, cover before and during the rush, sleep, retry, a distant Easy one-shot alert, a Hard four-point finish, separation by a wall and expiry after retreat.
 
-[Continuous runs](../tests/drulepuul_run.gd) used keyboard and mouse events from spawn to exit. Each run sidestepped the scout, landed two pistol body shots, collected both pearls and the key, and returned through the gate. Each scored 3/3 opponents, 1/1 secret and 2/2 treasure with zero drowsiness and no refill.
+[Continuous runs](../tests/drulepuul_run.gd) used keyboard and mouse events from spawn to exit. Each run sidestepped the scout, landed three pistol body shots, collected both pearls and the key, and returned through the gate. Each scored 3/3 opponents, 1/1 secret and 2/2 treasure with zero drowsiness and no refill.
 
 | Medium route | Pair | Water left | Exit time |
 | --- | --- | ---: | ---: |
-| pistol | Shoot each bucket during its warning | 8/12 | 25.5 s |
-| alert | Hit the red bucket from outside normal sight, then interrupt the slate-blue partner | 8/12 | 24.9 s |
-| twin | Hit both with one double-barrel shot | 7/12 | 24.4 s |
+| pistol | Hit the bucket and then the body during each warning | 5/12 | 25.4 s |
+| alert | Hit the red bucket twice from outside normal sight, then interrupt its partner | 5/12 | 24.9 s |
+| twin | Hit both buckets with one double-barrel shot | 6/12 | 24.4 s |
 
-The double barrel saves a trigger pull at the cost of one extra water unit compared with perfect pistol aim. The two guards give a brief opening for that shot. Keep a clear approach in the full market so a player can see the pair before it separates. Scripted timings do not measure first-time player difficulty.
+An accurate split shot now saves three trigger pulls and one water unit against the pair. One stream to each body leaves both awake. The two guards give a brief opening for that shot. Keep a clear approach in the full market so a player can see the pair before it separates. Scripted timings do not measure first-time player difficulty.
 
 Run from the repository root.
 

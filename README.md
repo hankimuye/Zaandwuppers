@@ -2,7 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP04.2 · Drulepuul concept A in Bucket Lane**
+**Current step · ZA-SP04.3 · The Korrel at Sun Gate**
+
+Meet the [new Korrel](docs/ZA-SP04.3.md) in the Sand Kingdom through **F5**, or run [Sun Gate](project/sun_gate_trial.tscn) with **F6**. Watch for a crest of dark mussel shells, a rope sash and a raised handful of sand. The patrols here and the Drulepuuls in Bucket Lane take two pistol body hits on Easy, three on Medium and four on Hard. A direct headshot counts twice. Both standalone trials start on Medium.
+
+### Standalone Bucket Lane
 
 Open [drulepuul_trial.tscn](project/drulepuul_trial.tscn) in Godot 4.8 and press **F6** for [Bucket Lane](docs/ZA-SP04.md). Look for the low copper bucket and one oversized claw edged with mussel shells. Watch the crab plant its feet, open its pincers and lift them as its eyes brighten. Sidestep as it draws back, then shoot while it staggers. Try hitting the rust-red bucket from a distance and watch the guard in the slate-blue one. On a second run, take the double barrel on the right and catch both together. The key beneath the bucket tower opens the starting gate.
 
@@ -107,7 +111,7 @@ In this trial, a direct hit or a burst within 0.85 m adds 25 points of drowsines
 
 **Try the water-bomb launcher.** Walk diagonally left to the purple gun marked **4** in front of the barrel. Stop when you pick it up. Aim at the floor between the Korrels’ feet and click once. Watch the blue bomb arc into the courtyard. A well-placed splash puts both guards to sleep. Turn to the red target on the right and try a second shot. Dip the muzzle in the barrel and press **E** to refill.
 
-**Compare two pistol shots from the start.** Aim the starter pistol at the left Korrel’s belly. A blue cross and a message confirm the body hit. A second hit puts it to sleep. Now aim at the right Korrel’s eyes. A gold cross marks the headshot. One squirt is enough. Press **R** to try again.
+**Compare two pistol shots in the original courtyard.** These stationary test guards keep their two-point threshold. Aim the starter pistol at the left Korrel’s belly. A blue cross and a message confirm the body hit. A second hit puts it to sleep. Now aim at the right Korrel’s eyes. A gold cross marks the headshot. One squirt is enough. Press **R** to try again.
 
 **Try the double barrel.** Walk straight ahead to the floating gun marked **3**. Stop when you pick it up. Aim between the two Korrels at belly height and click once. Both can fall asleep in a single burst. The guard on the right starts preparing a throw when you approach within five metres.
 
@@ -115,7 +119,7 @@ In this trial, a direct hit or a burst within 0.85 m adds 25 points of drowsines
 
 The results screen shows **kills, secrets found and treasure found** as counts and percentages. Each soaked Korrel counts once, so one of the two gives a 50% kill score. Explore below the gallery for one secret and two treasure pearls. The key and equipment never count as treasure. All three scores are optional. Press **R** for a fresh attempt or **Q** to quit. This standalone trial has no campaign save or world unlocks yet.
 
-**Watch the tuft of grass.** When the Korrel crouches and an exclamation mark appears, get ready to move. Wait for it to throw, then sidestep or take cover. The head and body move with the crouch and jump. Water passes through the tuft and warning sign. A pistol body hit darkens the sand, but the Korrel can still attack until it falls asleep.
+**Watch the shell crest.** When the Korrel crouches and raises sand, get ready to move. Wait for it to throw, then sidestep or take cover. The head and body move with the crouch and jump. Water passes through the tips of the crest. A pistol body hit darkens the sand, but the Korrel can still attack until it falls asleep.
 
 The **blue line** shows water remaining. The **purple moon** shows drowsiness. An unprotected Korrel hit adds 20 percentage points. At 100% you fall asleep. Time alone never makes you sleepy.
 
@@ -134,7 +138,7 @@ All guns share 12 refillable units. A fresh pack adds six. The last two columns 
 | 5 · Rotary water gun | 1 | 2 | 1 | 14 m | 12 | 18 |
 | 6 · Water-rocket launcher | 6 direct | 6 direct | 6 | 45 m | 2 | 3 |
 
-**Why change the pressure blaster?** It could deliver ten body soak points per second at 20 m. A third of a second between shots brings that down to six, while a single body hit still puts a Korrel to sleep. The rotary gun leads sustained fire at 7.5 points per second. These rates assume perfect timing and aim, without refilling. Against a single Korrel, a starter headshot saves a unit compared with the blaster. Against two close Korrels, a well-aimed double barrel can save another unit compared with two blaster shots.
+**Why change the pressure blaster?** It could deliver ten body soak points per second at 20 m. A third of a second between shots brings that down to six, while a single body hit still puts a stationary courtyard Korrel to sleep. The rotary gun leads sustained fire at 7.5 points per second. These rates assume perfect timing and aim, without refilling. Against a single courtyard Korrel, a starter headshot saves a unit compared with the blaster. Against two close Korrels, a well-aimed double barrel can save another unit compared with two blaster shots.
 
 The rocket launcher fires twice on the ordinary supply. Its two blue bands show the water left. Each click launches one rocket at 18 m/s. It flies straight for up to 2.5 seconds, so lead a moving target. An impact delivers six points on a direct hit or within 1.35 m, three out to 2.70 m and one out to 3.60 m. Use rockets in open spaces. Choose the water bomb to lob over low walls.
 
@@ -204,12 +208,12 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [Drulepuul](tests/drulepuul.gd) | 23 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
+| [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
 | [Island progression](tests/island_progress.gd) | 21 | Locked choice, closed doors, five level exits, retry, return to court, isolated saves and resume |
-| [Sun Gate patrols](tests/sun_gate_watch.gd) | 10 | Patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
-| [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Measurements and commands](docs/ZA-SP02.1.md) |
+| [Sun Gate patrols](tests/sun_gate_watch.gd) | 17 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
+| [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Current measurements](docs/ZA-SP04.3.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
 | [Campaign checkpoints](tests/campaign_save.gd) | 23 | Exact equipment, stale writes, truncated files, recovery, incompatible campaigns and invalid data |
 | [World gateways](tests/gateways.gd) | 37 | All 20 exits, pause, retry, replay, failed writes, door movement, relaunch, fallback and restored files |

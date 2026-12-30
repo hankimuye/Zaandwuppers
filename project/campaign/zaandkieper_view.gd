@@ -1,4 +1,4 @@
-extends "res://campaign/korrel_view.gd"
+extends "res://campaign/sand_guard_view.gd"
 ## The shell tilts toward the throwing hand. Feet stay planted through the lob.
 const TILT := -0.23
 

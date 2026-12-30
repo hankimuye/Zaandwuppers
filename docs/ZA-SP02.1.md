@@ -2,7 +2,7 @@
 
 **30 December 2026 · Sun Gate trial revision 3**
 
-The [three-bridge opening](ZA-SP03.md) supersedes the pause selector described below. Difficulty is now fixed for the run.
+The [three-bridge opening](ZA-SP03.md) supersedes the pause selector described below. Difficulty is now fixed for the run. [ZA-SP04.3](ZA-SP04.3.md) supersedes the original Korrel appearance, soak thresholds, supply route and measurements below.
 
 ## What the player sees
 
