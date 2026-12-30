@@ -7,10 +7,9 @@ const Targets := preload("res://campaign/beddezeiker_zones.gd")
 const APPROACH := 0.62
 const REACH := 10.5
 const WINDUP := 0.95
-const TIP := 0.38
-const EXPOSED := 2.10
-const RIGHT := 0.40
-const UNFOLD := 0.46
+const TIP := 0.30
+const RIGHT := 0.30
+const UNFOLD := 0.30
 enum Phase { PROWL, CURL, ROLL, TOPPLE, BELLY, RIGHTING, UNFOLDING }
 
 @export var beat := Vector2(3.0, 0)
@@ -21,6 +20,7 @@ var _look := Louse.new()
 var _roll := Roll.new()
 var _targets := Targets.new()
 var _age := 0.0
+var _exposure := 1.05
 var _stride := 0.0
 var _side := 1.0
 var _mark := Vector3.ZERO
@@ -36,6 +36,7 @@ func _init() -> void:
 
 func set_difficulty(mode: int) -> void:
 	_soak_required = [6, 8, 10][mode]
+	_exposure = [1.40, 1.05, 0.80][mode]
 
 
 func _ready() -> void:
@@ -63,8 +64,9 @@ func splash_center() -> Vector3:
 func _pose() -> void:
 	rotation.y = atan2(_heading.x, _heading.z)
 	_look.animate(_time, _stride, _curl, _spin, _opening)
-	var exposed := _opening >= 0.80
-	armoured = _curl >= 0.52 and not exposed
+	# Impacts never pierce a rolling shell, regardless of animation pose.
+	var exposed := phase == Phase.BELLY
+	armoured = phase == Phase.ROLL or (_curl >= 0.52 and not exposed)
 	_targets.follow(_look.head_pose(), _look.belly_pose(), armoured, exposed)
 
 
@@ -94,7 +96,7 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 			if _age >= TIP:
 				_enter(Phase.BELLY)
 		Phase.BELLY:
-			if _age >= EXPOSED + rest_adjustment * 0.5:
+			if _age >= _exposure:
 				_enter(Phase.RIGHTING)
 		Phase.RIGHTING:
 			var rise := smoothstep(0.0, RIGHT, _age)

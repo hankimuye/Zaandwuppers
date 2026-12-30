@@ -2,9 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP13 · Beddezeiker in the Drum House**
+**Current step · ZA-SP14 · Rattleworks · Underground Labyrinth 2-2**
 
-Open [beddezeiker_trial.tscn](project/beddezeiker_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium encounter. The [Beddezeiker](docs/ZA-SP13.md) folds its legs behind nine overlapping plates. When the plates close, step sideways. The rolling shell sheds water and carries on past you. Turn to catch the exposed belly while the legs are kicking.
+Press **Enter** after Chalk Shaft in the island campaign. For a standalone Medium pistol start, open [rattleworks_trial.tscn](project/rattleworks_trial.tscn) in Godot 4.8 and press **F6**.
+
+In [Rattleworks](docs/ZA-SP14.md), take the shell and watch the first Beddezeiker fold its legs. Step aside, turn and spray the belly while the legs kick. Miss that short opening and it rolls at you again. The rust stairs on the left and the green stairs on the right both lead to the key under the crown gear. Once the drums start turning, run down between them. Follow the branching tracks to the green arch.
+
+### Beddezeiker · Drum House practice
+
+Open [beddezeiker_trial.tscn](project/beddezeiker_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium encounter. The [Beddezeiker](docs/ZA-SP14.md#the-second-charge) folds its legs behind nine overlapping plates. When the plates close, step sideways. The rolling shell sheds water and carries on past you. Turn to catch the exposed belly while the legs are kicking.
 
 Look beneath the sorting drums for the key. Search behind the ore hopper for the secret. The gate is behind the starting point. This practice room leaves campaign progress alone.
 
@@ -54,7 +60,7 @@ In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the key terrace nine metres 
 
 Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
 
-The six full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
+The seven full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
 
 ### Bucket Bazaar · Sand Kingdom 1-2
 
@@ -79,7 +85,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The five Sand Kingdom levels and the first Underground Labyrinth level are full-size prototypes. The other 14 realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The five Sand Kingdom levels and the first two Underground Labyrinth levels are full-size prototypes. The other 13 realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -268,8 +274,10 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [Beddezeiker](tests/beddezeiker.gd) | 31 | Moving hit zones, aim lock, shell, contact, cover, pause, recovery and sleep |
-| [Drum House](tests/beddezeiker_run.gd) | 3 | Pistol runs on Easy, Medium and Hard with a walking dodge and all finds. [Results](docs/ZA-SP13.md) |
+| [Rattleworks routes](tests/rattleworks_routes.gd) | 7 | Both climbs with the pistol on all three difficulties and a complete Medium sweep. [Results](docs/ZA-SP14.md) |
+| [Rattleworks floor](tests/rattleworks_floor.gd) | 113 | Walkable area, stairways, alerts, roll lanes, refills, split drum, key, drive and exit |
+| [Beddezeiker](tests/beddezeiker.gd) | 36 | Moving hit zones, aim lock, shell, contact, cover, pause, recovery and sleep |
+| [Drum House](tests/beddezeiker_run.gd) | 3 | Pistol runs on Easy, Medium and Hard with two dodges and all finds. [Results](docs/ZA-SP14.md#the-second-charge) |
 | [Chalk Shaft routes](tests/chalk_shaft_routes.gd) | 7 | Both descents with the pistol on Easy, Medium and Hard plus a full Medium sweep. [Results](docs/ZA-SP12.md) |
 | [Chalk Shaft floor](tests/chalk_shaft_floor.gd) | 98 | Four heights, six flights, wall grips, alerts, supplies, gate, hoist and optional finds |
 | [Druul apien](tests/druul_apien.gd) | 22 | Wall support, moving targets, shadow, paired throws, cover, knockdown, recovery and soak on each difficulty |
@@ -292,7 +300,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 78 | Six maps, retry, second gateway, fresh gear at 2-1, replay isolation and saved equipment at 2-2 |
+| [Island progression](tests/island_progress.gd) | 95 | Seven maps, retry, second gateway, fresh gear at 2-1, replay isolation and saved equipment through 2-3 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 17 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
@@ -444,7 +452,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP14.** Build Rattleworks for Underground Labyrinth 2-2. Give the first Beddezeiker a level sorting floor and two clear escape lanes. Prove the pistol routes, split-drum secret and checkpoint from Chalk Shaft. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP15.** Test the Oorwurm in a short tunnel before building Whispering Forks. Make its approaching furrow visible in time to sidestep, then let the player soak it as it emerges. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

@@ -2,6 +2,8 @@
 
 **30 December 2026 · Standalone encounter for Underground Labyrinth 2-2**
 
+> [ZA-SP14](ZA-SP14.md#the-second-charge) has since shortened recovery and added the second charge to the practice run. The figures below describe the original trial.
+
 Open [beddezeiker_trial.tscn](../project/beddezeiker_trial.tscn) and press **F6**. The Drum House starts on Medium with twelve units of water, one pistol and one armoured woodlouse. The island campaign still has six full-size realm prototypes. The checkpoint after Chalk Shaft still leads to the temporary 2-2 encounter.
 
 ## Playing the encounter

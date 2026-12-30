@@ -179,11 +179,10 @@ func doze() -> void:
 
 func settle(time: float) -> void:
 	var rest := smoothstep(0.0, 0.55, time)
-	var roll := PI - 0.18 if _opening > 0.5 else 0.0
-	var lift := 0.548 if _opening > 0.5 else 0.415
+	# Sleep shell-up, visibly different from the brief kicking recovery.
 	_sand.set_shader_parameter("wet", lerpf(_wet, 1.0, rest))
-	_body.position = Vector3(0, lift + 0.012 * sin(time * 3.4), 0)
-	_body.rotation = Vector3(roll, 0, 0.12)
+	_body.position = Vector3(0, 0.415 + 0.012 * sin(time * 3.4), 0)
+	_body.rotation = Vector3(0, 0, 0.12)
 	_mask.show()
 	_soft.show()
 	_soft.scale = Vector3.ONE

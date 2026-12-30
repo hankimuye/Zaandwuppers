@@ -100,10 +100,10 @@ func _contact() -> void:
 	game._pause(false)
 	await _step(12)
 	_check(actor._roll.travel - travel > 2.4, "late roll faster than the start")
-	await _step(32)
+	await _until(Phase.RIGHTING, 34)
 	_check(game.drowsiness == 32 and actor._roll.struck and actor.phase == Phase.RIGHTING,
 			"one direct impact costs 32 and skips the exposed pause")
-	await _step(46)
+	await _until(Phase.PROWL, 42)
 	_check(game.drowsiness == 32 and actor.phase == Phase.PROWL and not actor.armoured,
 			"right way up without a second contact penalty")
 	await _start()
@@ -131,14 +131,26 @@ func _dodge() -> void:
 			"miss runs past the marked position without radial damage")
 	_check(not actor.armoured and _trace(game.eyes.global_position, actor.belly_center()) == Zone.BELLY,
 			"belly faces the player after the miss")
-	var vulnerable := await _until(Phase.RIGHTING, 144)
-	_check(vulnerable >= 125 and vulnerable <= 128 and actor.position == end, "2.1 s on its back")
-	await _step(57)
+	actor.soak(2)
+	var vulnerable := await _until(Phase.RIGHTING, 90)
+	_check(vulnerable in [63, 64] and actor.position == end, "1.05 s on its back even after a hit")
+	await _step(40)
 	_check(actor.phase == Phase.PROWL and not actor.armoured
 			and _trace(end + Vector3.UP * 3.0, actor.splash_center()) == Zone.BODY,
 			"belly target closes before resuming the chase")
-	await _until(Phase.ROLL, 130)
-	_check(actor.phase == Phase.ROLL and actor._roll.direction.dot(line) < 0.0, "turn for a second roll")
+	var next := await _until(Phase.ROLL, 105)
+	_check(next >= 0 and next + 40 <= 136 and actor._roll.direction.dot(line) < 0.0,
+			"turn and charge again within 2.27 s of the opening closing")
+	var protected := true
+	for i in 70:
+		if actor.phase != Phase.ROLL:
+			break
+		protected = protected and actor.armoured
+		actor.soak(100, true)
+		await _step()
+	_check(protected and actor._soak == 2 and not actor.sleeping,
+			"invulnerable throughout the second roll without losing earlier soak")
+	_check(game.drowsiness == 32, "second roll hits a player who stops dodging")
 
 
 func _terrain() -> void:
@@ -184,6 +196,13 @@ func _run() -> void:
 	await _terrain()
 	for mode in 3:
 		await _start(mode)
+		await _until(Phase.CURL, 65)
+		game.player.position.x = 2.6
+		var arrival := await _until(Phase.BELLY, 160)
+		var window := await _until(Phase.RIGHTING, 100)
+		var target: int = [84, 63, 48][mode]
+		_check(arrival > 0 and window in [target, target + 1], "opening on mode %d lasts %d ticks" % [mode, window])
+		await _until(Phase.PROWL, 42)
 		actor.soak(5 + 2 * mode)
 		_check(not actor.sleeping, "survive one below the threshold on mode %d" % mode)
 		actor.soak(1)
