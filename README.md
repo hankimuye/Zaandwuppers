@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP23 · Shell Breakwater · Sunken World 3-2**
+**Current step · ZA-SP24 · Ouwe logger at Bell Yard**
+
+Open [bell_yard_trial.tscn](project/bell_yard_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight. The Ouwe logger raises two bronze bells and marks the paving. Move outside the ring or jump the crest as the bells come down. When his eyes turn blue, aim for his lowered face. In the next court, watch the Korrel on his flank.
+
+Take the key under the great bell and return to the entry gate. [Bell Yard](docs/ZA-SP24.md) is a practice encounter. The campaign still has twelve full-size realm maps.
+
+### Shell Breakwater · Sunken World 3-2
 
 Press **Enter** after Reed Locks or open [shell_breakwater_trial.tscn](project/shell_breakwater_trial.tscn) in Godot 4.8 and press **F6** for a separate Medium run.
 
@@ -342,6 +348,9 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Ouwe logger](tests/logger.gd) | 50 | Fixed aim, timing, jumping, shields, pause, breakable cover, repeat slams and cooperation |
+| [Bell armour](tests/logger_water.gd) | 21 | Moving cuffs, head and body hits, recoil, twin jets, boost, bombs, rockets and sleep |
+| [Bell Yard](tests/logger_run.gd) | 6 | Full pistol runs on all three difficulties, reversed target order on Hard, a short sidestep and a key-only escape. [Results](docs/ZA-SP24.md) |
 | [Shell Breakwater routes](tests/shell_breakwater_routes.gd) | 9 | Both routes on all three difficulties, a complete Medium sweep and two no-fire sprints to the bend. [Results](docs/ZA-SP23.md) |
 | [Shell Breakwater floor](tests/shell_breakwater_floor.gd) | 166 | Seven flights, stacked floors, supplies, eight flank positions, six mixed patrols, bridge, pearl, pause and exit |
 | [Inkeldekinkeldekoria](tests/inkel.gd) | 47 | Sidestep, locked heading, contact, recovery turn, pause, shield, cover, sleep and local cooperation |
@@ -543,7 +552,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP24.** Prototype the Ouwe logger for Bell Foundry in a small standalone encounter. Test a slow approach, a clearly signalled slam, a short recovery and one supporting guard. Check the pistol on all three difficulties. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP25.** Build Bell Foundry, Sunken World 3-3. Circle the casting pits, climb into the great bell and face an Ouwe logger with support. Test both routes with the pistol and verify the campaign handoff from Shell Breakwater through to 3-4. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/korrel_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://campaign/ouwe_logger.gd" id="logger"]
+[ext_resource type="Script" path="res://campaign/patrolling_korrel.gd" id="korrel"]
+
+[node name="Guards" type="Node3D"]
+script = ExtResource("watch")
+
+[node name="Smith" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, 6)
+script = ExtResource("logger")
+notice_range = 12.5
+
+[node name="Founder" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(0, 0, -13)
+script = ExtResource("logger")
+notice_range = 11.0
+beat = Vector2(-2, 0)
+partner = NodePath("../Ringer")
+
+[node name="Ringer" type="CharacterBody3D" parent="."]
+position = Vector3(5, 0, -15)
+script = ExtResource("korrel")
+notice_range = 11.5
+beat = Vector2(1.5, 2)
+veteran = true
