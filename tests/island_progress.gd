@@ -207,9 +207,11 @@ func _check_vault(label: String) -> void:
 			label + " with the water-rocket launcher and double barrel still available")
 
 
-func _check_after_vault(label: String) -> void:
+func _check_stien(label: String) -> void:
 	var stage = game.session
-	_check(game.current == 10 and stage.overlay.level_code == "2-5" and stage.difficulty == 2
+	_check(game.current == 10 and stage.get_node("Courtyard").level_id == &"stien"
+			and stage.overlay.level_code == "2-5" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and stage.watch.difficulty == 2
 			and game.route.completed == 9 and not game.replay and not game.route.unlocked(3),
 			label + " on Hard with the third realm locked")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.LAUNCHER)
@@ -218,26 +220,39 @@ func _check_after_vault(label: String) -> void:
 			and stage.drowsiness == 36.0, label + " with Lantern Vault gear")
 
 
+func _fresh_pistol(stage) -> bool:
+	for weapon: int in Pistol.WEAPONS:
+		if stage.pistol.owns(weapon) != (weapon == Pistol.STARTER):
+			return false
+	for pickup in stage._weapon_pickups:
+		if not pickup.visible:
+			return false
+	return stage.pistol.slot == Pistol.STARTER and stage.pistol.water == Pistol.CAPACITY \
+			and stage.drowsiness == 0.0 and stage.pistol.pack == 0 and stage.shield == 0
+
+
+func _check_sunken(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 11 and stage.overlay.level_code == "3-1" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and game.route.completed == 10 and not game.replay
+			and game.route.unlocked(3) and not game.route.unlocked(4),
+			label + " on Hard with the fourth realm locked")
+	_check(game.save.gear == null and _fresh_pistol(stage), label + " with a fresh pistol")
+
+
 func _replay_mine(slot: int, title: String) -> void:
 	var saved: int = game.save.generation
 	var code: String = game.session.overlay.level_code
 	await _tap(KEY_R)
 	var stage = game.session
-	var fresh := true
-	for weapon: int in Pistol.WEAPONS:
-		if stage.pistol.owns(weapon) != (weapon == Pistol.STARTER):
-			fresh = false
-	for pickup in stage._weapon_pickups:
-		if not pickup.visible:
-			fresh = false
-	_check(game.replay and game.current == slot and stage.difficulty == 2 and fresh
-			and stage.pistol.slot == Pistol.STARTER and stage.pistol.water == Pistol.CAPACITY
-			and stage.drowsiness == 0.0 and stage.pistol.pack == 0 and stage.shield == 0,
+	_check(game.replay and game.current == slot and stage.difficulty == 2 and _fresh_pistol(stage),
 			"replay " + title + " with fresh gear on the original difficulty")
 	await _finish()
 	_check(game.replay and stage.objective.complete and not stage.overlay.saved
 			and game.save.generation == saved, code + " replay leaves the checkpoint alone")
 	await _tap(KEY_ENTER)
+	if slot == 10:
+		return
 	await _door(3)
 	_check(game.current == 0 and game.session.player.position.z > -77.8, code + " leaves the third door shut")
 	await _door(2)
@@ -421,10 +436,38 @@ func _run() -> void:
 			and game.session.overlay.next_level == "2-5" and game.route.completed == 9
 			and not game.route.unlocked(3), "Lantern Vault saves 2-4 and offers 2-5")
 	await _replay_mine(9, "Lantern Vault")
-	_check_after_vault("enter 2-5 after replay")
+	_check_stien("enter Ommelebommele Stien after replay")
+	await _tap(KEY_ESCAPE)
+	_check(game.session.paused and game.session.overlay.difficulty == 2, "pause 2-5 on Hard")
+	await _tap(KEY_H)
+	await _door(3)
+	_check(game.current == 0 and not game.route.unlocked(3)
+			and game.session.player.position.z > -77.8, "leaving 2-5 unfinished keeps the third door shut")
 	await _launch(2)
 	await _door(2)
-	_check_after_vault("resume 2-5 from disk")
+	_check_stien("resume Ommelebommele Stien from disk")
+	game.session.pistol.water = 1
+	game.session.drowsiness = 100.0
+	await _tap(KEY_R)
+	_check_stien("retry Ommelebommele Stien")
+	await _finish()
+	_check(game.session.objective.complete and game.session.overlay.saved and game.route.completed == 10
+			and game.session.overlay.gateway_news == "Sunken World unlocked" and game.save.gear == null,
+			"Ommelebommele Stien saves 2-5 at the world boundary")
+	var stien_score: Dictionary = game.session.objective.results()
+	_check(stien_score.kills == 0 and stien_score.secrets == 0 and stien_score.treasure == 0
+			and game.route.unlocked(3) and not game.route.unlocked(4),
+			"the fifth Underground Labyrinth exit alone opens the Sunken World")
+	await _replay_mine(10, "Ommelebommele Stien")
+	_check(game.current == 0 and game.session.guards.is_empty() and game.session.player.position.z < -42
+			and game.session.overlay.difficulty == 2, "2-5 returns to the peaceful courtyard")
+	await _door(4)
+	_check(game.current == 0 and game.session.player.position.z > -77.8, "fourth hall stays shut")
+	await _door(3)
+	_check_sunken("enter the Sunken World from the third hall")
+	await _launch(2)
+	await _door(3)
+	_check_sunken("resume 3-1 from disk")
 	game.free()
 	for id in ids:
 		var dir: String = Store.ROOT + id + "/"

@@ -104,3 +104,30 @@ func _ambush(id: String) -> void:
 	_key(KEY_A, false)
 	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
 	print("%.1f s  " % (ticks / 60.0), id, " water ", game.pistol.available(), " peak ", peak)
+
+
+func _moth(id: String, wait_for_dive := false) -> void:
+	var guard = game.get_node("Encounter/Guards/" + id)
+	var dodged := false
+	var shots := 0
+	for i in 530:
+		if guard.sleeping:
+			break
+		var to: Vector3 = guard.head_center() - eyes.global_position
+		var change := Vector2(angle_difference(player.rotation.y, atan2(-to.x, -to.z)),
+				asin(to.normalized().y) - eyes.rotation.x)
+		var mouse := InputEventMouseMotion.new()
+		mouse.screen_relative = -(change * 0.34).limit_length(0.10) / game.SENSITIVITY
+		root.push_input(mouse)
+		if not dodged and guard.phase == guard.Phase.DIVE:
+			_key(KEY_A, true)
+			await _wait(22)
+			_key(KEY_A, false)
+			dodged = true
+		elif (not wait_for_dive or shots < 2 or dodged) and guard.phase in [guard.Phase.HOVER, guard.Phase.FLARE] \
+				and change.length() < 0.055 and to.length() < 9.85 and game.pistol.ready_to_fire():
+			_click()
+			shots += 1
+		await _wait(1)
+	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
+	print("%.1f s  " % (ticks / 60.0), id, " water ", game.pistol.available(), " peak ", peak)

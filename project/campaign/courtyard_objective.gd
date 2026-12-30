@@ -1,6 +1,7 @@
 extends Node3D
 ## The demo level is one attempt, with a required key and independent optional finds.
 const Gate := preload("res://levels/exit_gate.gd")
+@export var secret_name := "The storeroom"
 @onready var _key := $GalleryKey
 @onready var _room: CollisionShape3D = $Storeroom/Bounds
 @onready var _treasures := $Treasures.get_children()
@@ -47,7 +48,7 @@ func advance(delta: float, previous: Vector3, feet: Vector3, gate: Gate) -> Stri
 		var half: Vector3 = _room.shape.size * 0.5
 		if AABB(-half, half * 2).has_point(_room.to_local(center)):
 			_discovered = true
-			message = "Secret found!    ·    The storeroom"
+			message = "Secret found!    ·    " + secret_name
 	for pearl in _treasures:
 		if _collected.has(pearl.name):
 			continue
