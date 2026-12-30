@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/druul_apien.gd" id="1_apien"]
+
+[node name="Guards" type="Node3D"]
+
+[node name="Climber" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, -3.3)
+script = ExtResource("1_apien")

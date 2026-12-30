@@ -26,7 +26,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 | 1-4 · [Pennant Run](ZA-SP09.md) | Cross the blue battlements or climb beyond the striped arcade. Watch a [Zaandwupper](ZA-SP08.md) fold its legs and sidestep its long leap. | Follow the low pennants to a parapet ledge. Search the stores beneath the mast for a second pearl. |
 | 1-5 · [Sandglass](ZA-SP10.md) | Descend to the waist. Choose the exposed bridge or the Drulepuul tunnels, take the key and return beneath the starting gallery. | Climb the inner spiral and search the vault below the tunnels. |
 | **2 · Underground Labyrinth** | | |
-| 2-1 · Chalk Shaft | Descend the scaffold. Knock a wall-climbing **Druul apien** off its perch before it throws. | Cross the top brace to a cache. |
+| 2-1 · Chalk Shaft | Descend the scaffold. Knock a wall-climbing **[Druul apien](ZA-SP11.md)** off its perch before it throws. | Cross the top brace to a cache. |
 | 2-2 · Rattleworks | Climb the sorting ramps. Let a curled **Beddezeiker** roll past, then soak its belly. | Look inside a split sorting drum. |
 | 2-3 · Whispering Forks | Follow shell signs through branching tunnels. Step across the approaching furrow of an **Oorwurm**. | Take the unmarked third fork. |
 | 2-4 · Lantern Vault | Cross lamp galleries. Aim while a **Kraolesketer** hovers before its dive. | Search behind the unlit lamp. |

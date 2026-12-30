@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP10 · Sandglass · Sand Kingdom 1-5**
+**Current step · ZA-SP11 · Druul apien in the Chalk Gallery**
+
+Open [druul_apien_trial.tscn](project/druul_apien_trial.tscn) in Godot 4.8 and press **F6**. This standalone Medium encounter starts with a water pistol and leaves campaign progress alone.
+
+The [Druul apien](docs/ZA-SP11.md) scampers up the chalk wall. Watch for the raised handful of sand. Dodge twice or take cover under the timber roof on the right. Move within pistol range and land a headshot as it raises its hand to bring it down. Pick up the key at the foot of the wall and head back through the entry gate.
+
+### Sandglass · Sand Kingdom 1-5
 
 Press **Enter** after Pennant Run to play the Sand Kingdom finale. Open [sandglass_trial.tscn](project/sandglass_trial.tscn) with **F6** for a fresh Medium run without saves. The water-rocket launcher sits to your right on the upper gallery.
 
@@ -250,6 +256,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Druul apien](tests/druul_apien.gd) | 22 | Wall support, moving targets, shadow, paired throws, cover, knockdown, recovery and soak on each difficulty |
+| [Chalk Gallery](tests/apien_run.gd) | 1 | Full Medium pistol run with two walking dodges, a knockdown and all finds. [Results](docs/ZA-SP11.md) |
 | [Sandglass routes](tests/sandglass_routes.gd) | 7 | Both routes with the starter pistol on all three difficulties and a full Medium circuit. [Results](docs/ZA-SP10.md) |
 | [Sandglass floor](tests/sandglass_floor.gd) | 55 | Connected storeys, stairs, patrol alerts, supplies, spiral, vault and gate |
 | [Pennant Run routes](tests/pennant_routes.gd) | 7 | Both climbs with the pistol on all three difficulties and a full Medium sweep. [Results](docs/ZA-SP09.md) |
@@ -420,7 +428,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP11.** Prototype the wall-climbing Druul apien in a small underground shaft. Test its overhead warning, throws, hit zones and fall before building Chalk Shaft. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP12.** Build Chalk Shaft for 2-1. Introduce the climber on an open landing before mixing it with ground patrols. Verify the scaffold descent, upper cache and second-hall checkpoint. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 
