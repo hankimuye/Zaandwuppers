@@ -1,6 +1,6 @@
 # ZA-SP04 · Meet the Drulepuul
 
-**30 December 2026 · ZA-SP04.1 · Standalone combat prototype, revision 2**
+**30 December 2026 · ZA-SP04.2 · Standalone combat prototype, street revision 2**
 
 Open [drulepuul_trial.tscn](../project/drulepuul_trial.tscn) in Godot 4.8 and press **F6**. Bucket Lane is a 24 × 28 m test street for the fourth playable enemy type. **F5** still starts on Urk. The 1-2 campaign slot keeps its earlier placeholder. This trial runs on Medium and never reads or writes a campaign checkpoint.
 
@@ -18,6 +18,14 @@ Start with a working market inside a sunlit sand fort. A crane and a banded rese
 
 The bridges, entrance hall, Sun Gate and the common exit now use the broken deck, doorway shapes, stair colours and moving windmill as landmarks. The drowsiness moon wanes as the meter fills. The refill demonstration still tips the held weapon into the barrel. A moving drop gives way to **E** on real contact. The starter and double barrel keep visible blue water with darker fittings. The other enemy models and environments still have their earlier art.
 
+## ZA-SP04.2 · Concept A in play
+
+All three guards now use the low, broad shape of design A. A dented copper bucket sits over recessed amber eyes. Mussel shells overlap on the legs and on the back of the large claw. The coastal market, its lighting and its layout are unchanged.
+
+Watch the two sets of three feet alternate as the scout sidesteps. It spreads its legs to brace, opens the large pincer above the brim and draws back. Its eyes brighten for the same 0.95-second warning. Water darkens the grains. When soaked, the guard folds its legs and claws from its current pose, even halfway through a rush.
+
+The bucket flares wider than the previous head target. A direct shot to the brim or eyes earns the head bonus. A shot below the belly passes through the gap between the legs. The fixed zones approximate the core of the moving creature, so the tips of the tilted brim can extend beyond the target. The pincers and legs do not block a shot. The reach, damage, alert rules and recovery times are unchanged.
+
 ## Provisional tuning
 
 | Rule | Value |
@@ -33,7 +41,7 @@ The [guard](../project/campaign/drulepuul.gd) and [rush](../project/campaign/dru
 
 ## Automated Linux verification
 
-Godot 4.8 stable `6b1d9928d`, Jolt, 60 physics ticks per second. [Staged checks](../tests/drulepuul.gd) passed 19/19, covering the pincer lift, absence of charge graphics and text, pause, real contact, shield absorption, recovery across difficulties, cover before and during the rush, sleep, retry, a distant one-shot alert, separation by a wall and expiry after retreat.
+Godot 4.8 stable `6b1d9928d`, Jolt, 60 physics ticks per second. [Staged checks](../tests/drulepuul.gd) passed 23/23, covering shared geometry with independent materials, the brim and belly hit zones, clear space below and beside the body, the transition from rush to sleep, the pincer lift, absence of charge graphics and text, pause, real contact, shield absorption, recovery across difficulties, cover before and during the rush, sleep, retry, a distant one-shot alert, separation by a wall and expiry after retreat.
 
 [Continuous runs](../tests/drulepuul_run.gd) used keyboard and mouse events from spawn to exit. Each run sidestepped the scout, landed two pistol body shots, collected both pearls and the key, and returned through the gate. Each scored 3/3 opponents, 1/1 secret and 2/2 treasure with zero drowsiness and no refill.
 
@@ -54,9 +62,9 @@ godot --headless --path project --fixed-fps 24 --script ../tests/drulepuul_run.g
 godot --headless --path project --fixed-fps 24 --script ../tests/drulepuul_run.gd -- twin
 ```
 
-The Hard crossing check recovered from a missed jump, fired at all three targets, refilled from 9 to 12 and reached Sun Gate on Hard. The west route in Sun Gate finished in 55.6 seconds. The 21 island progression checks and 11 status bar checks passed. The corner trial launched. The rendered views were inspected at both refill stages and across the five moon phases.
+Earlier ZA-SP04.1 checks covered the rest of the game. The Hard crossing check recovered from a missed jump, fired at all three targets, refilled from 9 to 12 and reached Sun Gate on Hard. The west route in Sun Gate finished in 55.6 seconds. The 21 island progression checks and 11 status bar checks passed. The corner trial launched. The rendered views were inspected at both refill stages and across the five moon phases.
 
-The silent ZA-SP04.1 clip shows the scout and the paired encounter. Godot Compatibility rendered the capture on Linux with software OpenGL, reduced shadows and MSAA off at 1280 × 720, 24 fps. The project retains its normal display settings. Scripted routes establish that the crossings still work. A first-time player will need to judge the new landmarks and attack cues.
+The ZA-SP04.2 close-up uses a staged low camera in Bucket Lane. The separate silent first-person recording uses keyboard and mouse events with the normal game camera, HUD, lighting and project graphics settings. It shows a dodge, a body hit, a bucket hit and two double-barrel interceptions on the way to the key. The full return routes were checked separately above. Godot Compatibility rendered the movie offline at 1280 × 720 and 24 fps on Linux software OpenGL. This capture rate gives no estimate of Mac performance.
 
 **Manual Mac mini M1 verification pending.** Check whether the routes are easy to read, whether the first sidestep is understandable without instructions, whether the two warnings remain distinct, how forgiving the split shot feels and how smoothly the market runs.
 

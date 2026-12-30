@@ -13,7 +13,7 @@ const ALERT_SECONDS := 4.0
 const ALERT_RANGE := 10.5
 const PARTNER_RANGE := 6.0
 
-@export var bucket := Color("1d605e")
+@export var bucket := Color("39857a")
 @export var flank_left := false
 @export_range(0.0, 2.5) var approach_seconds := 0.60
 @export_range(0.0, 2.0) var patrol_width := 0.5
@@ -41,7 +41,7 @@ func _ready() -> void:
 	_shape.height = 1.12
 	_collider.position.y = 0.56
 	_last = position
-	_imp.animate(0.0, 0.0, false, 0.0, false, 0.0, bucket)
+	_imp.animate(0.0, 0.0, Vector3.ZERO, 0.0, false, 0.0, bucket)
 
 
 func splash_center() -> Vector3:
@@ -79,10 +79,10 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	else:
 		_track(delta, player, offset)
 	winding_up = _charging and not _rush.rushing
-	var distance := position.distance_to(_last)
-	_stride = fposmod(_stride + TAU * distance / 0.83, TAU)
+	var travel := basis.inverse() * (position - _last)
+	_stride = fposmod(_stride + TAU * travel.length() / 0.71, TAU)
 	_last = position
-	_imp.animate(_time, _stride, distance > 0.0001, _rush.wind if winding_up else 0.0,
+	_imp.animate(_time, _stride, travel, _rush.wind if winding_up else 0.0,
 			_charging and _rush.rushing, dazed, bucket)
 
 

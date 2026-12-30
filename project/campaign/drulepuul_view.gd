@@ -1,207 +1,146 @@
 extends "res://campaign/korrel_view.gd"
-## A sand crab shelters in a salvaged bucket. Local +Z faces the player.
-const IRON := Color("26313a")
-const BRASS := Color("c08e51")
-const SHELL := Color("af4e29")
-const RIDGE := Color("d37d40")
-const TIP := Color("55322b")
-const JOINT := Color("603523")
-const EYE := Color("ffb332")
-
-var _pail := ShaderMaterial.new()
+## Concept A. +Z faces the player. The large pincer is on the viewer's right.
+const Bucket := preload("res://campaign/drulepuul_bucket.gd")
+const Sculpt := preload("res://campaign/drulepuul_sculpt.gd")
+const FINISH := preload("res://campaign/drulepuul_surface.gdshader")
+const REST := Vector3(0, 0.626, 0.052)
+var _pail := Bucket.new()
 var _enamel := Color.TRANSPARENT
-var _eyes := StandardMaterial3D.new()
 var _claws: Array[Node3D] = []
-var _thumbs: Array[Node3D] = []
+var _jaws: Array[Node3D] = []
+var _forearms: Array[Node3D] = []
 var _shins: Array[Node3D] = []
+var _meshes: Dictionary
+var _last_pose: Dictionary[Node3D, Transform3D] = {}
 
 
 func _ready() -> void:
-	_sand.shader = preload("res://campaign/grains.gdshader")
-	_palette[GRAIN] = _sand
-	_sphere.radial_segments = 16
-	_sphere.rings = 8
+	_sand.shader = FINISH
+	_meshes = Sculpt.new().meshes()
 	add_child(_body)
+	_piece(_body, &"head")
 	_body.add_child(_open)
+	_piece(_open, &"eyes")
 	_body.add_child(_closed)
 	_body.add_child(_crest)
-	_closed.hide()
-	_blob(_body, Vector3(0, 0.435, 0), Vector3(1.0, 0.77, 0.86))
-	_face()
-	_limbs()
-	_bucket()
+	_crest.position = REST
+	_crest.add_child(_pail)
+	for i in 2:
+		_arms.append(_piece(self, &"arm"))
+		_forearms.append(_piece(self, &"arm"))
+		var claw := hand if i == 1 else Node3D.new()
+		add_child(claw)
+		_claws.append(claw)
+		_piece(claw, &"claw")
+		var jaw := _piece(claw, &"jaw")
+		jaw.position = Vector3(0, 0.091, 0.232)
+		_jaws.append(jaw)
+	for i in 6:
+		_feet.append(_piece(self, &"arm"))
+		_shins.append(_piece(self, &"shin"))
 	add_child(_pool)
 	_pool.hide()
-	_blob(_pool, Vector3(0, 0.011, 0), Vector3(1.34, 0.018, 1.04), Color("365c62"))
-	animate(0, 0, false, 0, false, 0, Color("1d605e"))
+	_blob(_pool, Vector3(0, 0.011, 0), Vector3(1.37, 0.015, 1.17), Color("58696a"))
 
 
-func _face() -> void:
-	_eyes.albedo_color = EYE
-	_eyes.emission_enabled = true
-	_eyes.emission = EYE
-	_palette[EYE] = _eyes
-	for side in [-1.0, 1.0]:
-		var eye := Vector3(side * 0.158, 0.641, 0.353)
-		var slant: float = side * 0.23
-		_blob(_body, eye, Vector3(0.30, 0.171, 0.165), IRON).rotation.z = slant
-		_blob(_open, eye + Vector3(0, 0, 0.063), Vector3(0.197, 0.073, 0.068), EYE).rotation.z = slant
-		_blob(_open, eye + Vector3(0, 0, 0.10), Vector3(0.034, 0.076, 0.026), JOINT)
-		_blob(_closed, eye + Vector3(0, -0.012, 0.073), Vector3(0.20, 0.021, 0.034), BRASS)
-		# Ridge above the eye and two interlocking plates below it.
-		_blob(_body, eye + Vector3(0, 0.078, 0), Vector3(0.34, 0.10, 0.17)).rotation.z = slant
-		_blob(_body, Vector3(side * 0.166, 0.423, 0.372),
-				Vector3(0.285, 0.124, 0.126), SHELL).rotation.z = side * 0.60
-		_blob(_body, Vector3(side * 0.202, 0.355, 0.323),
-				Vector3(0.271, 0.096, 0.147), RIDGE).rotation.z = side * 0.58
-
-
-# Tapered pieces meet at hinge points. The shorter moving jaw pivots independently.
-func _segment(parent: Node3D, a: Vector3, b: Vector3, start: float, end: float, tint: Color) -> void:
-	var mesh := CylinderMesh.new()
-	mesh.radial_segments = 8
-	mesh.rings = 0
-	mesh.bottom_radius = start
-	mesh.top_radius = end
-	mesh.height = a.distance_to(b)
+func _piece(parent: Node3D, id: StringName) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.material_override = _palette[tint]
-	part.position = (a + b) / 2
-	part.basis = Basis(Quaternion(Vector3.UP, a.direction_to(b)))
+	part.mesh = _meshes[id]
+	part.material_override = _sand
 	parent.add_child(part)
+	return part
 
 
-func _limbs() -> void:
-	for side in [-1.0, 1.0]:
-		for index in 3:
-			var leg := Node3D.new()
-			add_child(leg)
-			_feet.append(leg)
-			leg.position = Vector3(side * 0.32, 0.241, (index - 1) * 0.22)
-			var shin := Node3D.new()
-			leg.add_child(shin)
-			_shins.append(shin)
-			shin.position = Vector3(side * 0.236, 0.096, 0)
-			_blob(leg, shin.position, Vector3(0.143, 0.146, 0.147), JOINT)
-			_segment(leg, Vector3.ZERO, shin.position, 0.081, 0.057, SHELL)
-			var ankle := Vector3(side * 0.097, -0.186, 0.016)
-			_blob(shin, ankle, Vector3(0.129, 0.13, 0.121), TIP)
-			_segment(shin, Vector3.ZERO, ankle, 0.082, 0.063, RIDGE)
-			_segment(shin, ankle, Vector3(side * 0.137, -0.34, 0.05), 0.065, 0.009, TIP)
-
-		var arm := Node3D.new()
-		_body.add_child(arm)
-		_arms.append(arm)
-		arm.position = Vector3(side * 0.36, 0.36, 0.126)
-		var claw := hand if side > 0 else Node3D.new()
-		arm.add_child(claw)
-		_claws.append(claw)
-		claw.position = Vector3(side * 0.35, 0.116, 0.235)
-		_segment(arm, Vector3.ZERO, claw.position, 0.108, 0.077, JOINT)
-		claw.scale = Vector3.ONE * (1.12 if side > 0 else 0.94)
-		_blob(claw, Vector3.ZERO, Vector3(0.391, 0.32, 0.302), SHELL)
-		_blob(claw, Vector3(side * 0.11, 0.031, 0.034), Vector3(0.184, 0.33, 0.269), RIDGE)
-		var bend := Vector3(side * 0.146, 0.234, 0.019)
-		_segment(claw, Vector3(side * 0.083, 0.06, 0), bend, 0.121, 0.073, RIDGE)
-		_segment(claw, bend, Vector3(side * 0.039, 0.397, 0.06), 0.078, 0.006, TIP)
-		var thumb := Node3D.new()
-		claw.add_child(thumb)
-		_thumbs.append(thumb)
-		thumb.position = Vector3(-side * 0.098, 0.076, 0.015)
-		var knuckle := Vector3(-side * 0.026, 0.141, 0.04)
-		_segment(thumb, Vector3.ZERO, knuckle, 0.089, 0.064, SHELL)
-		_segment(thumb, knuckle, Vector3(side * 0.08, 0.276, 0.058), 0.066, 0.007, TIP)
+func _bone(part: Node3D, base: Vector3, tip: Vector3, length: float, width := 1.0) -> void:
+	var axis := tip - base
+	var z := axis.normalized()
+	var x := Vector3.UP.cross(z).normalized()
+	var y := z.cross(x)
+	part.transform = Transform3D(Basis(x * width, y * width, axis / length), base)
 
 
-func _band(y: float, height: float, bottom: float, top: float, paint: Material) -> void:
-	var shape := CylinderMesh.new()
-	shape.radial_segments = 24
-	shape.top_radius = top
-	shape.bottom_radius = bottom
-	shape.height = height
-	shape.material = paint
-	var ring := MeshInstance3D.new()
-	ring.mesh = shape
-	ring.position.y = y
-	_crest.add_child(ring)
+# The shell rocks above the joints. Two alternating tripods lift clear of the floor.
+func _walk(swing: Vector3, stride: float, walking: bool, brace: float, rest: float) -> void:
+	for i in 6:
+		var side := -1.0 if i < 3 else 1.0
+		var row := float(i % 3 - 1)
+		var hip := _body.transform * Vector3(side * 0.35, 0.397, row * 0.194 - 0.068)
+		var phase := stride + PI * (i % 2)
+		var lift := maxf(0, sin(phase)) if walking else 0.0
+		var toe := Vector3(side * (1.114 - absf(row)*0.122 - row*0.08), 0.002, row * 0.651 - 0.082)
+		toe.x += side * (0.073 * brace - 0.25 * rest)
+		toe += swing * (-cos(phase) * 0.165)
+		toe.y += lift * 0.113
+		var knee := hip.lerp(toe, 0.539)
+		knee.y = 0.565 - row * 0.094 + 0.075 * lift - 0.074 * brace - 0.287 * rest
+		_bone(_feet[i], hip, knee, 0.315)
+		_bone(_shins[i], knee, toe, 0.502)
 
 
-func _bucket() -> void:
-	_crest.position = Vector3(0, 0.767, -0.024)
-	_pail.shader = preload("res://campaign/bucket_enamel.gdshader")
-	_palette[BRASS].metallic = 0.32
-	_palette[BRASS].roughness = 0.43
-	_band(0.18, 0.36, 0.406, 0.318, _pail)
-	_band(0, 0.077, 0.463, 0.415, _palette[IRON])
-	_band(0.035, 0.02, 0.433, 0.424, _palette[BRASS])
-	_band(0.324, 0.036, 0.341, 0.336, _palette[IRON])
-	_band(0.363, 0.032, 0.339, 0.334, _palette[BRASS])
-	_band(0.38, 0.009, 0.303, 0.295, _palette[IRON])
-	for i in 10:
-		var a := (i + 0.5) * TAU / 10
-		_blob(_crest, Vector3(sin(a) * 0.39, 0.084, cos(a) * 0.39),
-				Vector3.ONE * 0.045, BRASS)
-	for side in [-1.0, 1.0]:
-		_blob(_crest, Vector3(side * 0.387, 0.14, 0), Vector3(0.11, 0.135, 0.135), IRON)
-		_blob(_crest, Vector3(side * 0.43, 0.14, 0), Vector3.ONE * 0.077, BRASS)
+func _pincers(time: float, brace: float, draw: float, dash: float, dazed: float, rest: float) -> void:
+	for i in 2:
+		var big := i == 1
+		var side := 1.0 if big else -1.0
+		var size := 1.08 if big else 0.58
+		var wobble := sin(time * 4.3 + i * 2.5) * (1.0 - rest)
+		var reach := brace * (1.0 if big else 0.73)
+		var base := Vector3(side * 0.304, 0.467, 0.209)
+		var wrist := Vector3(side * (0.621 if big else 0.493), 0.407 if big else 0.324, 0.633)
+		wrist.x += side * (0.275 * reach - 0.109 * dash + 0.058 * dazed)
+		wrist.z += 0.028 * wobble - 0.212 * reach - 0.08 * draw + 0.184 * dash
+		wrist.y += (0.028 * wobble + 0.526 * reach + 0.064 * draw - 0.079 * dash - 0.12 * dazed)
+		wrist.y = lerpf(wrist.y, 0.204 * size, rest)
+		var elbow := base.lerp(wrist, 0.47)
+		elbow += Vector3(side * (0.109 + 0.079 * reach), -0.047, -0.14 + 0.145 * reach)
+		_bone(_arms[i], _body.transform * base, elbow, 0.315, 1.18)
+		_bone(_forearms[i], elbow, wrist, 0.315, 1.28 if big else 1.0)
+		var claw := _claws[i]
+		claw.position = wrist
+		claw.scale = Vector3.ONE * size
+		claw.rotation = Vector3(lerpf(0.356 - 0.535 * reach - 0.241 * dash - 0.185 * dazed, 0.0, rest),
+				-side * (0.837 + 0.06 * wobble + 0.51 * reach - 0.535 * dash - 0.27 * rest),
+				side * (0.608 - 0.52 * reach + 0.3 * dazed))
+		_jaws[i].rotation.x = lerpf(-0.134 - 0.38 * reach + 0.15 * dash + 0.05*wobble, 0.092, rest)
 
 
-func animate(time: float, stride: float, moving: bool, wind: float, rushing: bool,
+func animate(time: float, stride: float, travel: Vector3, wind: float, rushing: bool,
 		dazed: float, paint: Color) -> void:
 	if _enamel != paint:
 		_enamel = paint
-		_pail.set_shader_parameter("enamel", paint)
-	# Raise both pincers early, hold them apart and draw back just before release.
-	var brace := smoothstep(0.0, 0.48, wind)
-	var draw := smoothstep(0.52, 0.96, wind)
+		_pail.set_patina(paint)
+	var brace := smoothstep(0.0, 0.52, wind)
+	var draw := smoothstep(0.54, 0.96, wind)
 	var dash := 1.0 if rushing else 0.0
-	var sway := sin(stride) if moving else 0.0
+	var walking := travel.length_squared() > 0.00000001
+	var sway := sin(stride) if walking else 0.0
 	var wobble := sin(16 * time) * dazed
-	var recoil := smoothstep(0.82, 1.0, dazed)
-	var lift := sin(time * 4.9) * 0.009 + absf(sway) * 0.022
-	_eyes.emission_energy_multiplier = 0.18 + 1.35 * brace
-	_body.position = Vector3(0, lift - 0.058 * brace, -0.10 * draw + 0.075 * dash)
-	_body.rotation.z = -0.032 * sway + 0.11 * wobble
-	_crest.rotation = Vector3(-0.135 + 0.08 * draw + 0.16 * dash - 0.22 * recoil, 0,
-			0.055 + 0.066 * sway - 0.23 * wobble)
-	for i in 2:
-		var side := float(2 * i - 1)
-		_arms[i].position.y = 0.32 + 0.36 * brace - 0.13 * dazed
-		_arms[i].rotation = Vector3(0, side * (0.86 * recoil - 0.61 * dash),
-				side * (-0.11 + 0.086 * sin(time * 5 + i) + 0.65 * brace - 0.30 * dazed))
-		_claws[i].rotation.z = side * (0.41 - 1.26 * brace + 0.40 * dash)
-		_thumbs[i].rotation.z = side * (0.08 + 0.42 * brace + 0.13 * sin(12 * time))
-	for i in 6:
-		var side := -1.0 if i < 3 else 1.0
-		var step := stride + (i % 2) * PI
-		var swing := sin(step) if moving else 0.0
-		var raise := maxf(0, swing)
-		_feet[i].rotation.y = side * (0.56 * (1 - i % 3) + 0.34 * swing)
-		_feet[i].rotation.z = side * (0.27 * raise - 0.12 * brace)
-		_shins[i].rotation.z = side * (0.33 * raise + 0.28 * brace)
+	_sand.set_shader_parameter("brace", brace)
+	_body.position = Vector3(0, sin(4.5*time)*0.008 + absf(sway)*0.017 - 0.047*brace, -0.065*draw + 0.061*dash)
+	_body.rotation.z = -0.025 * sway + 0.093 * wobble
+	_crest.rotation = Vector3(-0.072 - 0.075 * brace + 0.09 * dash, -0.06,
+			0.102 + 0.042 * sway - 0.175 * wobble)
+	_pincers(time, brace, draw, dash, dazed, 0.0)
+	_walk(travel.normalized() if walking else Vector3.ZERO, stride, walking, brace, 0.0)
 
 
 func doze() -> void:
 	_open.hide()
-	_closed.show()
+	# Fold from the actual pose, even when soaked in the middle of a charge.
+	for piece in [_body, _crest] + _claws + _jaws + _arms + _forearms + _feet + _shins:
+		_last_pose[piece] = piece.transform
 
 
 func settle(time: float) -> void:
 	var t := smoothstep(0.0, 0.42, time)
-	var breathe := sin(3.4 * time)
 	_sand.set_shader_parameter("wet", lerpf(_wet, 1.0, t))
-	_body.scale = Vector3.ONE.lerp(Vector3(1.08, 0.57 + 0.016 * breathe, 1.07), t)
-	_body.position = Vector3.ZERO
+	_body.position = Vector3(0, t * (-0.265 + 0.012 * sin(time * 3.1)), 0)
 	_body.rotation.z = 0
-	_crest.rotation = Vector3(-0.12 + 0.39 * t, 0, 0.055 + t * 0.26)
-	for i in 2:
-		var side := float(2 * i - 1)
-		_arms[i].position.y = 0.36
-		_arms[i].rotation = Vector3(0, 0, -side * 0.44 * t)
-		_claws[i].rotation.z = side * 1.27 * t
-		_thumbs[i].rotation.z = 0
-	for leg in _feet:
-		leg.scale.y = 1.0 - 0.58 * t
-		leg.position.y = 0.241 * leg.scale.y
+	_crest.rotation = Vector3(-0.12 + 0.39 * t, 0, 0.095 + t * 0.26)
+	_pincers(time, 0.0, 0.0, 0.0, 0.0, t)
+	_walk(Vector3.ZERO, 0.0, false, 0.0, t)
+	if t < 1.0:
+		for piece in _last_pose:
+			piece.transform = _last_pose[piece].interpolate_with(piece.transform, t)
+	elif not _last_pose.is_empty():
+		_last_pose.clear()
 	_pool.visible = time > 0.09

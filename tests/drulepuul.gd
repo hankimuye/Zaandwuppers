@@ -44,10 +44,27 @@ func _start(mode: int) -> void:
 	await _wait(46)
 
 
+func _trace(x: float, y: float) -> int:
+	var ray := PhysicsRayQueryParameters3D.create(
+			scout.to_global(Vector3(x, y, 1.4)), scout.to_global(Vector3(x, y, -0.8)), 4)
+	ray.collide_with_bodies = false
+	ray.collide_with_areas = true
+	var hit := root.world_3d.direct_space_state.intersect_ray(ray)
+	return scout._zones.zone(hit.shape) if hit.get("collider") == scout._zones else -1
+
+
 func _run() -> void:
 	await _start(1)
 	_check(scout.winding_up and scout.sand.visible and game.drowsiness == 0,
 			"scout winds up before contact")
+	var claw_mesh: MeshInstance3D = scout._model.hand.get_child(0)
+	var other: MeshInstance3D = game.guards[1]._model.hand.get_child(0)
+	_check(claw_mesh.mesh == other.mesh and claw_mesh.material_override != other.material_override,
+			"guards share the sculpt but keep independent wetness and warning colours")
+	_check(_trace(0, 0.42) == scout._zones.Zone.BODY and _trace(0.52, 0.66) == scout._zones.Zone.HEAD,
+			"belly and flared bucket brim have distinct hit zones")
+	_check(_trace(0, 0.16) == -1 and _trace(0.79, 0.44) == -1,
+			"water passes underneath the shell and outside it through the limbs")
 	var before: Vector3 = scout.position
 	var wind: float = scout.sand.wind
 	var claw: Vector3 = scout._model.hand.global_position
@@ -94,8 +111,12 @@ func _run() -> void:
 	await _start(1)
 	await _wait(55)
 	_check(scout.sand.rushing and game.drowsiness == 0, "rush has travel time")
+	var moving: Vector3 = scout._model.hand.position
 	scout.soak(2)
-	await _wait(70)
+	await _wait(1)
+	_check(scout._model.hand.position.distance_to(moving) < 0.01,
+			"soaking mid-rush folds the claw from its current pose")
+	await _wait(69)
 	_check(scout.sleeping and not scout.sand.visible and game.drowsiness == 0
 			and game.objective.results().kills == 1, "sleep cancels a moving rush and scores once")
 	_tap(KEY_R)

@@ -2,9 +2,9 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP04.1 · Reading the Drulepuul**
+**Current step · ZA-SP04.2 · Drulepuul concept A in Bucket Lane**
 
-Open [drulepuul_trial.tscn](project/drulepuul_trial.tscn) in Godot 4.8 and press **F6** for [Bucket Lane](docs/ZA-SP04.md). Watch the crab plant its feet and lift both pincers. Sidestep as it draws back, then shoot while it staggers. Try hitting the rust-red bucket from a distance and watch the guard in the slate-blue one. On a second run, take the double barrel on the right and catch both together. The key beneath the bucket tower opens the starting gate.
+Open [drulepuul_trial.tscn](project/drulepuul_trial.tscn) in Godot 4.8 and press **F6** for [Bucket Lane](docs/ZA-SP04.md). Look for the low copper bucket and one oversized claw edged with mussel shells. Watch the crab plant its feet, open its pincers and lift them as its eyes brighten. Sidestep as it draws back, then shoot while it staggers. Try hitting the rust-red bucket from a distance and watch the guard in the slate-blue one. On a second run, take the double barrel on the right and catch both together. The key beneath the bucket tower opens the starting gate.
 
 ### Campaign · Three bridges from Urk
 
@@ -204,7 +204,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [Drulepuul](tests/drulepuul.gd) | 19 | Animated warning, pause, collision, shield, recovery, cover, partner reaction and retry |
+| [Drulepuul](tests/drulepuul.gd) | 23 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
 | [Island progression](tests/island_progress.gd) | 21 | Locked choice, closed doors, five level exits, retry, return to court, isolated saves and resume |
