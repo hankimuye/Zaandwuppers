@@ -72,6 +72,21 @@ func deflect() -> void:
 	_model.glance()
 
 
+func can_dry() -> bool:
+	return not sleeping and _soak > 0 and _soak < _soak_required
+
+
+# Only an awake guard can lose soak. Drying is silent and leaves the guard's
+# animation, collision and score alone.
+func dry(amount: int) -> int:
+	if not can_dry() or amount <= 0:
+		return 0
+	var removed := mini(_soak, amount)
+	_soak -= removed
+	_model.set_wetness(float(_soak) / _soak_required)
+	return removed
+
+
 ## Returns true when a base hit interrupted a pending attack.
 func soak(amount: int, base_hit := false) -> bool:
 	if not splashable() or amount <= 0:

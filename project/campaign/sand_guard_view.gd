@@ -203,9 +203,13 @@ func glance() -> void:
 	pass
 
 
-func dampen(fraction: float, amount: int) -> void:
+func set_wetness(fraction: float) -> void:
 	_wet = fraction
 	_sand.set_shader_parameter("wet", _wet)
+
+
+func dampen(fraction: float, amount: int) -> void:
+	set_wetness(fraction)
 	_hit_from = _head.transform
 	_hit_phase = 0.0
 	_hit_side *= -1.0

@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://main.tscn" id="1_base"]
+[ext_resource type="Script" path="res://levels/moon_court.gd" id="2_yard"]
+[ext_resource type="PackedScene" path="res://campaign/moon_court_encounter.tscn" id="3_solo"]
+[ext_resource type="PackedScene" path="res://campaign/moon_court_guards.tscn" id="4_guards"]
+[ext_resource type="Shader" path="res://levels/moon_sky.gdshader" id="5_night"]
+
+[sub_resource type="ShaderMaterial" id="Stars"]
+shader = ExtResource("5_night")
+
+[sub_resource type="Sky" id="ClearNight"]
+sky_material = SubResource("Stars")
+
+[sub_resource type="Environment" id="Moonlight"]
+background_mode = 2
+sky = SubResource("ClearNight")
+ambient_light_source = 2
+ambient_light_color = Color(0.6745, 0.7216, 1, 1)
+ambient_light_energy = 0.58
+reflected_light_source = 1
+
+[node name="PinnevoegelTrial" instance=ExtResource("1_base")]
+encounter_scene = ExtResource("3_solo")
+guard_roster = ExtResource("4_guards")
+
+[node name="Courtyard" parent="." index="0"]
+script = ExtResource("2_yard")
+level_id = &"moon_court"
+revision = 1
+
+[node name="Sun" parent="Courtyard" index="1"]
+rotation_degrees = Vector3(-48, -34, 0)
+light_color = Color(0.85, 0.88, 1, 1)
+light_energy = 0.67
+shadow_bias = 0.065
+shadow_normal_bias = 1.65
+directional_shadow_max_distance = 66.0
+
+[node name="Refill" parent="Practice" index="0"]
+position = Vector3(-5, 0, 17)
+
+[node name="Yard" parent="Practice/Targets" index="0"]
+position = Vector3(8, 0, 18.5)
+
+[node name="Gallery" parent="Practice/Targets" index="1"]
+position = Vector3(-8, 0, 18.5)
+
+[node name="Player" parent="." index="5"]
+position = Vector3(0, 0.01, 17)
+
+[node name="Eyes" parent="Player" index="1"]
+environment = SubResource("Moonlight")
+rotation = Vector3(0.06, 0, 0)
+far = 310.0
+
+[node name="Overlay" parent="Canvas" index="1"]
+trial_name = "MOON COURT"
+visual_refill = true
+key_hint = "Under the\ncrescent"
+exit_hint = "Back to the\nentry gate"

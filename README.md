@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP27 · Crown Reef · Sunken World 3-5**
+**Current step · ZA-SP28 · Pinnevoegel at Moon Court**
+
+Open [pinnevoegel_trial.tscn](project/pinnevoegel_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight with the water pistol. [Moon Court](docs/ZA-SP28.md) is a practice ground for the Kingdom of Dreams. Campaign level 4-1 still uses its temporary encounter.
+
+Splash a Korrel and watch the butterfly’s wings. Turquoise crescents mean it’s fanning the Korrel dry. Hit a wing before the last beat and aim for the face as the butterfly falters. Amber crescents warn of a sand attack. Take the key beneath the moon and return to the entry gate.
+
+### Crown Reef · Sunken World 3-5
 
 Press **Enter** after Funnel Court to bring your gear. For a separate Medium run with a fresh pistol, open [crown_reef_trial.tscn](project/crown_reef_trial.tscn) in Godot 4.8 and press **F6**.
 
@@ -368,6 +374,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Pinnevoegel](tests/pinnevoegel.gd) | 51 | Paired alarms, drying, interruption, moving wing hits, countershots, sleep and scoring |
+| [Moon Court](tests/pinnevoegel_run.gd) | 4 | Pistol runs on all three difficulties and a Medium key-only escape. [Results](docs/ZA-SP28.md) |
 | [Ouwe logger](tests/logger.gd) | 53 | Hind foot placement, fixed aim, timing, jumping, shields, pause, breakable cover, repeat slams and cooperation |
 | [Crown Reef routes](tests/crown_reef_routes.gd) | 8 | Both pistol climbs on all three difficulties, the hidden vault and a full Medium sweep. [Results](docs/ZA-SP27.md) |
 | [Crown Reef floor](tests/crown_reef_floor.gd) | 190 | Eight stairs, 70 pistol sightlines, supplies, alarms, crown, causeway, pause, two pearls, vault and key-only exit |
@@ -578,7 +586,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP28.** Test the Pinnevoegel separately before building Quilt Gardens. Give the player time to interrupt its wingbeats as it dries a damp ally. A sleeping guard stays asleep. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP29.** Build Quilt Gardens, the first full-size Kingdom of Dreams level. Test both approaches to the key, the loose-seam secret and the handoff to 4-2. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

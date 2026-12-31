@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://campaign/korrel_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://campaign/pinnevoegel.gd" id="butterfly"]
+[ext_resource type="Script" path="res://campaign/patrolling_korrel.gd" id="korrel"]
+
+[node name="Guards" type="Node3D"]
+script = ExtResource("watch")
+
+[node name="Weaver" type="CharacterBody3D" parent="."]
+position = Vector3(-1.6, 0, 6)
+script = ExtResource("korrel")
+notice_range = 9.5
+beat = Vector2(-2, 1)
+veteran = true
+
+[node name="Loom" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(2.6, 2.4, 6)
+script = ExtResource("butterfly")
+notice_range = 9.5
+partner = NodePath("../Weaver")
+
+[node name="Spinner" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, -13)
+script = ExtResource("korrel")
+notice_range = 11.0
+beat = Vector2(1.7, 1.4)
+veteran = true
+
+[node name="Satin" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(-3, 2.5, -13)
+script = ExtResource("butterfly")
+notice_range = 10.0
+partner = NodePath("../Spinner")
+
+[node name="Needle" type="CharacterBody3D" parent="."]
+position = Vector3(5, 0, -15)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(2, 2)
