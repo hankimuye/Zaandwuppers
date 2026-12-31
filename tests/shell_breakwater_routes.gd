@@ -1,49 +1,6 @@
-extends "mine_run.gd"
+extends "sunken_run.gd"
 ## Play with the starting pistol. Target choice is scripted. Only keyboard
 ## and mouse events move the player, fire, refill or collect the key.
-
-
-func _shell(id: String, side := KEY_A) -> void:
-	var crab = game.get_node("Encounter/Guards/" + id)
-	await _aim(crab.shell_center())
-	for i in 550:
-		if crab.sleeping:
-			break
-		if crab.winding_up:
-			_key(side, true)
-			await _follow(crab, 39)
-			_key(side, false)
-			# One dodge per flash. On Easy the warning outlasts the step.
-			for frame in 15:
-				if not crab.winding_up:
-					break
-				await _follow(crab, 1)
-			side = KEY_D if side == KEY_A else KEY_A
-		var to: Vector3 = crab.head_center() - eyes.global_position
-		var flank: bool = crab.global_basis.z.dot(-to.normalized()) < 0.53
-		if (crab._opening > 0.65 or flank) and to.length() < 9.9 \
-				and -eyes.global_basis.z.dot(to.normalized()) > 0.999 and game.pistol.ready_to_fire():
-			_click()
-		await _follow(crab, 1)
-	_check(crab.sleeping, "soak " + id + " at " + str(crab.position) + " soak " + str(crab._soak))
-	print("%.1f s  " % (ticks / 60.0), id, " water ", game.pistol.available(),
-			" drowsy ", game.drowsiness, " attacks ", throws, " at ", player.position)
-
-
-func _gnat(id: String) -> void:
-	var guard = game.get_node("Encounter/Guards/" + id)
-	await _aim(guard.head_center())
-	for i in 8:
-		if guard.sleeping:
-			break
-		_click()
-		await _follow(guard, 14)
-	_check(guard.sleeping, "soak " + id)
-
-
-func _fill(id: String, x: float, z: float) -> void:
-	await _go(x, z)
-	await _vat(id)
 
 
 func _entry() -> void:

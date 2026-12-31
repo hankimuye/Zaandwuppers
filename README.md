@@ -2,7 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP26 · Funnel Court · Sunken World 3-4**
+**Current step · ZA-SP27 · Crown Reef · Sunken World 3-5**
+
+Press **Enter** after Funnel Court to bring your gear. For a separate Medium run with a fresh pistol, open [crown_reef_trial.tscn](project/crown_reef_trial.tscn) in Godot 4.8 and press **F6**.
+
+At [Crown Reef](docs/ZA-SP27.md), follow the red stairs up the terraces or dodge shell bearers along the turquoise passage. Watch for the Korrel beside the Ouwe logger at the crown. Take the key, look behind the arch for a stair into the vault, then follow the gold bands down to the rising causeway. The exit lies across the lagoon.
+
+In the island campaign, finishing 3-5 opens the fourth hall. Press **Enter** to return to the courtyard. The Kingdom of Dreams starts with a fresh pistol at the difficulty chosen on the island. Its five levels still use temporary encounters.
+
+### Funnel Court · Sunken World 3-4
 
 Press **Enter** after Bell Foundry to continue with your gear. For a separate Medium run with a fresh pistol, open [funnel_court_trial.tscn](project/funnel_court_trial.tscn) in Godot 4.8 and press **F6**.
 
@@ -58,7 +66,7 @@ Press **Enter** after Lantern Vault or open [stien_trial.tscn](project/stien_tri
 
 In [Ommelebommele Stien](docs/ZA-SP19.md), follow the underground rails out to the stone. Climb the copper stairs on the left or take the turquoise cut on the right. Both lead to the golden key on the far side. When the surf rises, head down the middle ramp to the gate. For treasure, look for the matching scallop below the overlook.
 
-Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to Shell Breakwater, Bell Foundry and Funnel Court. The next temporary encounter is 3-5.
+Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to Shell Breakwater, Bell Foundry, Funnel Court and Crown Reef. The fifth exit opens the fourth hall. The next temporary encounter is 4-1.
 
 ### Lantern Vault · Underground Labyrinth 2-4
 
@@ -146,7 +154,7 @@ In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the key terrace nine metres 
 
 Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
 
-The fourteen full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
+The fifteen full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
 
 ### Bucket Bazaar · Sand Kingdom 1-2
 
@@ -171,7 +179,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The Sand Kingdom, Underground Labyrinth and first four levels of the Sunken World have fourteen full-size prototypes. The other six realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The Sand Kingdom, Underground Labyrinth and Sunken World have fifteen full-size prototypes. The other five realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -361,6 +369,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | Checks | Passed | Scope |
 | --- | ---: | --- |
 | [Ouwe logger](tests/logger.gd) | 53 | Hind foot placement, fixed aim, timing, jumping, shields, pause, breakable cover, repeat slams and cooperation |
+| [Crown Reef routes](tests/crown_reef_routes.gd) | 8 | Both pistol climbs on all three difficulties, the hidden vault and a full Medium sweep. [Results](docs/ZA-SP27.md) |
+| [Crown Reef floor](tests/crown_reef_floor.gd) | 190 | Eight stairs, 70 pistol sightlines, supplies, alarms, crown, causeway, pause, two pearls, vault and key-only exit |
 | [Funnel Court routes](tests/funnel_court_routes.gd) | 11 | Ten pistol finishes including both main paths on all three difficulties and a full Medium sweep, plus dodging and interrupting the opening storms. [Results](docs/ZA-SP26.md) |
 | [Funnel Court floor](tests/funnel_court_floor.gd) | 186 | Five flights, pistol access to all 71 guards, alarm pairs, supplies, sluice, rotor, pause, two pearls, hidden waterpack and key-only exit |
 | [Bell Foundry routes](tests/bell_foundry_routes.gd) | 8 | Both pistol routes on all three difficulties, the climb inside the bell and a full Medium sweep. [Results](docs/ZA-SP25.md) |
@@ -416,7 +426,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 208 | Fourteen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1 and 3-1, resume through 3-5 |
+| [Island progression](tests/island_progress.gd) | 227 | Fifteen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1, 3-1 and 4-1, resume through 4-1 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 24 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
@@ -568,7 +578,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP27.** Build Crown Reef, Sunken World 3-5. Give players a choice between the exposed terraces and a narrow passage guarded by shell bearers. Check both routes with the pistol and verify that the fifth exit opens the fourth hall. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP28.** Test the Pinnevoegel separately before building Quilt Gardens. Give the player time to interrupt its wingbeats as it dries a damp ally. A sleeping guard stays asleep. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 

@@ -1,50 +1,6 @@
-extends "mine_run.gd"
+extends "sunken_run.gd"
 ## Exercise the same player input as the standalone trial. Keep the starter
 ## pistol and jump the wave to stay within reach of the lowered head.
-const Heavy := preload("res://campaign/ouwe_logger.gd")
-const Phase := Heavy.Phase
-
-
-func _slam(id: String) -> void:
-	var guard: Heavy = game.watch.get_node(id)
-	var jumped := false
-	var help := guard.partner
-	await _aim(guard.head_center())
-	for i in 1200:
-		if guard.sleeping:
-			break
-		if guard.phase == Phase.STRIKE and not jumped:
-			jumped = true
-			_key(KEY_SPACE, true)
-			_key(KEY_SPACE, false)
-		if guard.phase == Phase.REST:
-			jumped = false
-			if help and not help.sleeping:
-				await _duel(help.name, 0)
-			elif game.pistol.ready_to_fire():
-				var to := guard.head_center() - eyes.global_position
-				if -eyes.global_basis.z.dot(to.normalized()) > 0.999 and to.length() < 9.95:
-					_click()
-		await _follow(guard, 1)
-	_check(guard.sleeping, "soak %s at %s, soak %s" % [id, guard.position, guard._soak])
-	print("%.1f s  " % (ticks / 60.0), id, " water ", game.pistol.available(),
-			" drowsy ", game.drowsiness, " attacks ", throws, " at ", player.position)
-
-
-func _gnat(id: String) -> void:
-	var guard = game.watch.get_node(id)
-	await _aim(guard.head_center())
-	for i in 8:
-		if guard.sleeping:
-			break
-		_click()
-		await _follow(guard, 14)
-	_check(guard.sleeping, "soak " + id)
-
-
-func _fill(id: String, x: float, z: float) -> void:
-	await _go(x, z)
-	await _vat(id)
 
 
 func _secret() -> void:

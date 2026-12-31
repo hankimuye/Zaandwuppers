@@ -297,14 +297,30 @@ func _check_funnel(label: String) -> void:
 
 func _check_reef(label: String) -> void:
 	var stage = game.session
-	_check(game.current == 15 and stage.overlay.level_code == "3-5" and stage.overlay.difficulty == 2
-			and stage.difficulty == 2 and game.route.completed == 14 and not game.replay
-			and not game.route.unlocked(4), label + " on Hard with the fourth realm locked")
+	_check(game.current == 15 and stage.get_node("Courtyard").level_id == &"crown_reef"
+			and stage.overlay.level_code == "3-5" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and stage.watch.difficulty == 2 and not game.replay
+			and game.route.completed == 14 and not game.route.unlocked(4),
+			label + " on Hard with the fourth realm locked")
+	var bearers: Array = stage.guards.filter(func(guard): return guard.species == "Inkeldekinkeldekoria")
+	var skippers: Array = stage.guards.filter(func(guard): return guard.species == "Zaandskipper")
+	_check(not bearers.is_empty() and is_equal_approx(bearers[0]._exposure, 0.72)
+			and not skippers.is_empty() and skippers[0].rest_adjustment < 0,
+			label + " with Hard shell exposure and storm recovery")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
 			and stage.pistol.owns(Pistol.LAUNCHER) and stage.pistol.owns(Pistol.ROTARY)
 			and stage.pistol.slot == Pistol.ROTARY and not stage.rotary.visible
 			and stage.pistol.water == 6 and stage.drowsiness == 50.0,
 			label + " with the Funnel Court rotary and entry limits")
+	_check(not stage.pistol.owns(Pistol.ROCKET) and stage.rocket.visible, label + " with the rocket available")
+
+
+func _check_dreams(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 16 and stage.overlay.level_code == "4-1" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and game.bridge == 2 and not game.replay
+			and game.route.completed == 15 and game.route.unlocked(4), label + " on Hard")
+	_check(game.save.gear == null and _fresh_pistol(stage), label + " with a fresh pistol")
 
 
 func _replay(slot: int, title: String) -> void:
@@ -623,10 +639,38 @@ func _run() -> void:
 	await _door(4)
 	_check(game.current == 0 and game.session.player.position.z > -77.8, "3-4 leaves the fourth door shut")
 	await _door(3)
-	_check_reef("enter 3-5 after replay")
+	_check_reef("enter Crown Reef after replay")
+	await _tap(KEY_ESCAPE)
+	await _tap(KEY_H)
+	await _door(4)
+	_check(game.current == 0 and not game.route.unlocked(4) and game.session.player.position.z > -77.8,
+			"leaving Crown Reef unfinished keeps the fourth door shut")
 	await _launch(2)
 	await _door(3)
-	_check_reef("resume 3-5 from disk")
+	_check_reef("resume Crown Reef from disk")
+	var rocket: Vector3 = game.session.rocket.global_position
+	await _place(rocket.x, rocket.z, rocket.y - 0.9)
+	_check(game.session.pistol.slot == Pistol.ROCKET, "collect the Crown Reef rocket before defeat")
+	game.session.pistol.water = 1
+	game.session.drowsiness = 100.0
+	await _tap(KEY_R)
+	_check_reef("retry Crown Reef")
+	await _place(rocket.x, rocket.z, rocket.y - 0.9)
+	await _finish()
+	_check(game.session.objective.complete and game.session.overlay.saved and game.route.completed == 15
+			and game.session.overlay.gateway_news == "Kingdom of Dreams unlocked" and game.save.gear == null,
+			"Crown Reef saves 3-5 at the world boundary")
+	var reef_score: Dictionary = game.session.objective.results()
+	_check(reef_score.kills == 0 and reef_score.secrets == 0 and reef_score.treasure == 0
+			and game.route.unlocked(4), "the fifth Sunken World exit alone opens the Kingdom of Dreams")
+	await _replay(15, "Crown Reef")
+	_check(game.current == 0 and game.session.guards.is_empty() and game.session.player.position.z < -42
+			and game.session.overlay.difficulty == 2, "3-5 returns to the peaceful courtyard")
+	await _door(4)
+	_check_dreams("enter the Kingdom of Dreams from the fourth hall")
+	await _launch(2)
+	await _door(4)
+	_check_dreams("resume 4-1 from disk")
 	game.free()
 	for id in ids:
 		var dir: String = Store.ROOT + id + "/"
