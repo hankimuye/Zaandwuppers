@@ -280,13 +280,31 @@ func _check_foundry(label: String) -> void:
 
 func _check_funnel(label: String) -> void:
 	var stage = game.session
-	_check(game.current == 14 and stage.overlay.level_code == "3-4" and stage.overlay.difficulty == 2
-			and stage.difficulty == 2 and game.route.completed == 13 and not game.replay
-			and not game.route.unlocked(4), label + " on Hard with the fourth realm locked")
+	_check(game.current == 14 and stage.get_node("Courtyard").level_id == &"funnel_court"
+			and stage.overlay.level_code == "3-4" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and stage.watch.difficulty == 2 and not game.replay
+			and game.route.completed == 13 and not game.route.unlocked(4),
+			label + " on Hard with the fourth realm locked")
+	var skippers: Array = stage.guards.filter(func(guard): return guard.species == "Zaandskipper")
+	_check(not skippers.is_empty() and skippers[0].rest_adjustment < 0,
+			label + " with shorter Hard storm recovery")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
 			and stage.pistol.owns(Pistol.LAUNCHER) and stage.pistol.slot == Pistol.LAUNCHER
 			and not stage.blaster.visible and not stage.twin.visible and not stage.launcher.visible
 			and stage.pistol.water == 9 and stage.drowsiness == 32.0, label + " with Bell Foundry gear")
+	_check(not stage.pistol.owns(Pistol.ROTARY) and stage.rotary.visible, label + " with the rotary available")
+
+
+func _check_reef(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 15 and stage.overlay.level_code == "3-5" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and game.route.completed == 14 and not game.replay
+			and not game.route.unlocked(4), label + " on Hard with the fourth realm locked")
+	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
+			and stage.pistol.owns(Pistol.LAUNCHER) and stage.pistol.owns(Pistol.ROTARY)
+			and stage.pistol.slot == Pistol.ROTARY and not stage.rotary.visible
+			and stage.pistol.water == 6 and stage.drowsiness == 50.0,
+			label + " with the Funnel Court rotary and entry limits")
 
 
 func _replay(slot: int, title: String) -> void:
@@ -583,10 +601,32 @@ func _run() -> void:
 	await _door(4)
 	_check(game.current == 0 and game.session.player.position.z > -77.8, "3-3 leaves the fourth door shut")
 	await _door(3)
-	_check_funnel("enter 3-4 after replay")
+	_check_funnel("enter Funnel Court after replay")
 	await _launch(2)
 	await _door(3)
-	_check_funnel("resume 3-4 from disk")
+	_check_funnel("resume Funnel Court from disk")
+	var rotary: Vector3 = game.session.rotary.global_position
+	await _place(rotary.x, rotary.z, rotary.y - 0.9)
+	_check(game.session.pistol.slot == Pistol.ROTARY, "collect the Funnel Court rotary before defeat")
+	game.session.pistol.water = 1
+	game.session.drowsiness = 100.0
+	await _tap(KEY_R)
+	_check_funnel("retry Funnel Court")
+	await _place(rotary.x, rotary.z, rotary.y - 0.9)
+	game.session.pistol.water = 3
+	game.session.drowsiness = 58.0
+	await _finish()
+	_check(game.session.objective.complete and game.session.overlay.saved
+			and game.session.overlay.next_level == "3-5" and game.route.completed == 14
+			and not game.route.unlocked(4), "Funnel Court saves 3-4 and offers 3-5")
+	await _replay(14, "Funnel Court")
+	await _door(4)
+	_check(game.current == 0 and game.session.player.position.z > -77.8, "3-4 leaves the fourth door shut")
+	await _door(3)
+	_check_reef("enter 3-5 after replay")
+	await _launch(2)
+	await _door(3)
+	_check_reef("resume 3-5 from disk")
 	game.free()
 	for id in ids:
 		var dir: String = Store.ROOT + id + "/"
