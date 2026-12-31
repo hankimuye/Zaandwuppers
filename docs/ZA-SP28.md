@@ -49,9 +49,17 @@ godot --headless --path project --disable-render-loop --single-threaded-scene --
 godot --headless --path project --disable-render-loop --single-threaded-scene --fixed-fps 30 --script ../tests/pinnevoegel_run.gd -- medium key
 ```
 
+## ZA-SP28.1 · Moon Court lighting
+
+The crescent is the main landmark. A [golden halo](../project/levels/moon_halo.gdshader) follows both arcs, using the same tip angle as the sculpted moon. The [court](../project/levels/moon_court.gd) places smaller gold halos on the star jewels and windows, with a soft rose light in each lotus. These share [one material](../project/levels/dream_glow.gdshader) and one MultiMesh. Both effects respect depth, so a guard or wall in front of a light stays in silhouette. Exposure, the clear night sky, enemy signals and the HUD are unchanged.
+
+In the Kingdom of Dreams, reserve the strongest glow for landmarks. Keep the smaller pools of colour near glass and flowers so players can pick out the wing signals in a fight.
+
+Compared 16 matching views with and without the halos on Linux using Godot 4.8 Compatibility and Mesa llvmpipe. These include the crescent head-on and at an angle, the alcove, the gate, windows at close range and both butterfly signals. The effect added one draw call for the small halos and one when the moon was in view. The Medium pistol run produced the same event log and results as ZA-SP28.
+
 ## Manual Mac mini M1 checks pending
 
-Check whether the first rescue makes sense without instructions, whether the stretch from Korrel to butterfly is comfortable with a mouse, and whether the two wing signals remain distinct at a distance against the moon. Measure frame times during flight, water impacts and simultaneous throws. Automated runs do not establish human difficulty.
+Check whether the first rescue makes sense without instructions, whether the stretch from Korrel to butterfly is comfortable with a mouse, and whether the two wing signals remain distinct at a distance against the moon. Check the brightness on the Mac display and measure frame times near the crescent during flight, water impacts and simultaneous throws. Automated runs do not establish human difficulty.
 
 ## Next round
 

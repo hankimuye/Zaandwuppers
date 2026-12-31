@@ -2,9 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP28 · Pinnevoegel at Moon Court**
+**Current step · ZA-SP28.1 · Moon Court lighting**
 
 Open [pinnevoegel_trial.tscn](project/pinnevoegel_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight with the water pistol. [Moon Court](docs/ZA-SP28.md) is a practice ground for the Kingdom of Dreams. Campaign level 4-1 still uses its temporary encounter.
+
+The crescent, star jewels and observatory windows now cast a soft golden glow. Look for rose-coloured light among the lotuses along the garden rail.
 
 Splash a Korrel and watch the butterfly’s wings. Turquoise crescents mean it’s fanning the Korrel dry. Hit a wing before the last beat and aim for the face as the butterfly falters. Amber crescents warn of a sand attack. Take the key beneath the moon and return to the entry gate.
 

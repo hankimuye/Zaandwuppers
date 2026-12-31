@@ -6,8 +6,10 @@ const DUSK := Color("242349")
 const BLUE_TILE := Color("2a767f")
 const HONEY := Color("ffbf64")
 const IVY := Color("16655b")
+const TIP_ANGLE := 1.13
 var _leaf_vertices := 0
 var _glass := []
+var _halos := []
 
 
 func _ready() -> void:
@@ -37,6 +39,18 @@ func _ready() -> void:
 	var glass := BoxMesh.new()
 	_batch(glass, _glass)
 	glass.material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var veil := QuadMesh.new()
+	_batch(veil, _halos)
+	var glow := ShaderMaterial.new()
+	glow.shader = preload("res://levels/dream_glow.gdshader")
+	veil.material = glow
+
+
+# Keep light close to the surface it belongs to. Foreground geometry
+# occludes the halo just as it occludes the glass.
+func _halo(at: Vector3, yaw: float, width: float, height: float, light: Color) -> void:
+	var axes := Basis(Vector3.UP, yaw).scaled_local(Vector3(width, height, 1.0))
+	_halos.append([Transform3D(axes, at), light])
 
 
 func _alcove() -> void:
@@ -121,9 +135,9 @@ func _crescent(axis: Vector3, radius: float, turn: float) -> void:
 	var hues := [BRASS, HONEY, Color("fff3a2"), Color("ffce59"), Color("f49e40"), HONEY, BRASS]
 	for i in 65:
 		var t := i / 64.0
-		var outer := Vector3.RIGHT.rotated(Vector3.BACK, lerpf(1.13, TAU-1.13, t))
-		var inner := Vector3.RIGHT.rotated(Vector3.BACK, lerpf(PI-1.13, PI+1.13, t))
-		inner.x += 2.0 * cos(1.13)
+		var outer := Vector3.RIGHT.rotated(Vector3.BACK, lerpf(TIP_ANGLE, TAU-TIP_ANGLE, t))
+		var inner := Vector3.RIGHT.rotated(Vector3.BACK, lerpf(PI-TIP_ANGLE, PI+TIP_ANGLE, t))
+		inner.x += 2.0 * cos(TIP_ANGLE)
 		for j in rim.size():
 			var p := outer.lerp(inner, rim[j])
 			p.z = (outer.x - inner.x) * (0.03 + 0.22 * sin(PI * rim[j]))
@@ -145,6 +159,18 @@ func _crescent(axis: Vector3, radius: float, turn: float) -> void:
 	moon.position = axis
 	moon.rotation.z = turn
 	add_child(moon)
+	var aura := MeshInstance3D.new()
+	var veil := QuadMesh.new()
+	veil.size = Vector2.ONE * 3.2
+	var glow := ShaderMaterial.new()
+	glow.shader = preload("res://levels/moon_halo.gdshader")
+	glow.set_shader_parameter("offset", 2.0 * cos(TIP_ANGLE))
+	veil.material = glow
+	aura.mesh = veil
+	aura.scale = Vector3.ONE * radius
+	aura.position.z = 0.02
+	aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	moon.add_child(aura)
 
 
 func _jewel(at: Vector3, scale: float, yaw := 0.0) -> void:
@@ -154,6 +180,8 @@ func _jewel(at: Vector3, scale: float, yaw := 0.0) -> void:
 		_slat(at, Vector3(scale*0.19, length, scale*0.15), GILT, a, 0, yaw)
 	var stone := Basis.from_euler(Vector3(0, yaw, PI/4)).scaled_local(Vector3.ONE*0.52*scale)
 	_glass.append([Transform3D(stone, at), LAMP])
+	var face := at + Vector3.BACK.rotated(Vector3.UP, yaw) * (scale * 0.09)
+	_halo(face, yaw, 2.62 * scale, 2.62 * scale, Color(1.0, 0.54, 0.17, 0.68))
 
 
 func _dome(top: Vector3, r: float) -> void:
@@ -215,6 +243,7 @@ func _window(at: Vector3, yaw: float) -> void:
 	_slat(at, Vector3(0.85, 2.29, 0.18), DUSK, 0, 0, yaw)
 	var pane := at + out*0.11
 	_glass.append([Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(0.53, 1.63, 0.07)), pane), HONEY])
+	_halo(pane + out * 0.045, yaw, 2.14, 4.12, Color(1.0, 0.43, 0.10, 0.46))
 	for h in [-0.81, 0.81]:
 		var frame := Basis.from_euler(Vector3(0, yaw, PI/4)).scaled_local(Vector3(0.38, 0.38, 0.07))
 		_glass.append([Transform3D(frame, pane + Vector3.UP*h), HONEY])
@@ -238,7 +267,7 @@ func _garden() -> void:
 			_palm(foliage, foot, 5.3 + 3.8*sin(i*12.01 + side*8.6), i*3.43)
 			for j in 5:
 				var pot := Vector3((15.33 + inset + sin(j*4.5)*0.3)*side, 0, z + j*1.17)
-				_lotus(foliage, pot, 1.5 + 0.37 * sin(z+j), i+j)
+				_lotus(foliage, pot, 1.5 + 0.37 * sin(z+j), i+j, -side * PI/2)
 		for i in 8:
 			var pot := Vector3((i*1.4+1.6)*side, 0, -26.17)
 			_lotus(foliage, pot, 1.45 + 0.35*cos(i*2.7), i)
@@ -274,10 +303,13 @@ func _palm(tool: SurfaceTool, at: Vector3, height: float, phase: float) -> void:
 		_leaf(tool, crown, axis, Vector3(span, rise, -0.75 + sin(i*3.16)), green)
 
 
-func _lotus(tool: SurfaceTool, at: Vector3, height: float, seed_value: int) -> void:
+func _lotus(tool: SurfaceTool, at: Vector3, height: float, seed_value: int, yaw := 0.0) -> void:
 	var bud := at + Vector3.UP*height
 	_ring(at, 3.8, 2.13, IVY.darkened(0.23))
 	_ring(bud, 0.47, 0.43, HONEY)
+	var toward := Vector3.BACK.rotated(Vector3.UP, yaw)
+	_halo(bud + toward * 0.31 + Vector3.UP * 0.18, yaw,
+			2.3, 2.16, Color(1.0, 0.32, 0.58, 0.53))
 	for i in 12:
 		var axis := Vector3.BACK.rotated(Vector3.UP, i*2.4 + seed_value)
 		var shade := IVY.lerp(BLUE_TILE, 0.57 + 0.39*sin(i*3.29))
