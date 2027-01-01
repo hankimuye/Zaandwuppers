@@ -104,7 +104,10 @@ func _run() -> void:
 		return
 	await _track(rear, 39)
 	_key(KEY_W, true)
-	await _track(rear, 178)
+	for frame in 178:
+		if player.global_position.distance_to(rear.global_position) < 6.4:
+			break
+		await _track(rear, 1)
 	_key(KEY_W, false)
 	await _track(rear, 12)
 	for i in 5:

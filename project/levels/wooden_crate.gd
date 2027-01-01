@@ -18,7 +18,6 @@ var _elapsed := 0.0
 
 
 func setup(size: float) -> void:
-	add_to_group(&"water_target")
 	_size = size
 	collision_layer = 1
 	var box := BoxShape3D.new()

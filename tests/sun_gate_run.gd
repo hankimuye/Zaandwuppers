@@ -1,5 +1,5 @@
 extends "campaign_run.gd"
-## Sun Gate routes and patrol demonstration.
+## Sun Gate routes and patrol demonstration. Both approaches lead to gold A, then blue B.
 
 
 func _fight(id: String, delay := 12, sidestep := false) -> void:
@@ -20,13 +20,19 @@ func _fight(id: String, delay := 12, sidestep := false) -> void:
 	# Start at the chest. Aim for the eyes in the wind-up or after two hits.
 	# Conserve a half tank and use the blaster's range on the east approach.
 	var careful: bool = game.pistol.available() <= 6 or game.pistol.slot == 2
-	for i in 5:
+	for i in 210:
 		if guard.sleeping:
 			break
-		var high: bool = careful or i >= 2 or (i == 1 and guard.winding_up)
-		await _aim(_eyes_of(guard) if high else guard.splash_center())
-		_click()
-		await _wait(22)
+		var high: bool = game.difficulty > 0 or careful or guard.winding_up
+		var to: Vector3 = (_eyes_of(guard) if high else guard.splash_center()) - eyes.global_position
+		var change := Vector2(angle_difference(player.rotation.y, atan2(-to.x, -to.z)),
+				asin(to.normalized().y) - eyes.rotation.x)
+		var mouse := InputEventMouseMotion.new()
+		mouse.screen_relative = -(change * 0.62).limit_length(0.095) / game.SENSITIVITY
+		root.push_input(mouse)
+		if change.length() < 0.026 and game.pistol.ready_to_fire() and game.pistol.available() > 0 and to.length() < (19.9 if game.pistol.slot == 2 else 9.95):
+			_click()
+		await _wait(1)
 	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
 	print("%.1f s  " % (ticks / 60.0), id, "  water ", game.pistol.available(),
 			"  drowsy ", game.drowsiness, " throws ", throws)
@@ -66,7 +72,18 @@ func _rear_loop() -> void:
 	await _go(20, -34)
 	await _go(20, -38)
 	await _fight("RearCourt")
-	await _go(20, -34)
+	if game.difficulty == 2:
+		# Take the outer loop behind the watchtowers for the large drink.
+		await _go(27, -42)
+		await _go(27, -50)
+		await _go(11, -50)
+		await _go(0, -46)
+		_check(not game.supplies.get_node("Drink60").visible, "collect the drink behind the sun")
+		await _go(11, -50)
+		await _go(27, -50)
+		await _go(27, -34)
+	else:
+		await _go(20, -34)
 	await _go(34, -34)
 	await _fight("Quay")
 	await _go(41, -35)
@@ -76,15 +93,32 @@ func _rear_loop() -> void:
 	await _go(34, -27)
 	await _go(34, -18)
 	await _fight("EastStairs")
+	# Sweep the extra east-side patrols before taking the high bridge.
+	if game.difficulty > 0:
+		await _go(32.5, -5)
+		if game.difficulty == 2:
+			await _fight("Lancer", 0)
+		await _go(33, 5)
+		await _fight("Turner", 0)
+		if game.difficulty == 2:
+			# The East squad follows the alarm up the side lane.
+			await _go(35, -1.5)
+			await _fight("EastStalls", 0)
+			await _fight("FiringLane", 0)
+		await _go(33, -10)
+		await _go(27, -12.15)
+		await _vat("Small")
 
 
 func _east_pearl() -> void:
-	await _go(14.5, 23)
-	await _go(15, 17)
-	await _fight("FiringLane", 0, true)
+	if not game.watch.get_node("FiringLane").sleeping:
+		await _go(14.5, 23)
+		await _go(15, 17)
+		await _fight("FiringLane", 0, true)
 	await _go(16, 25)
 	await _go(25, 25)
-	await _fight("EastStalls", 0, true)
+	if not game.watch.get_node("EastStalls").sleeping:
+		await _fight("EastStalls", 0, true)
 	await _go(32, 26)
 	await _go(36, 32)
 	await _fight("Pearl", 0, true)
@@ -96,7 +130,13 @@ func _east_pearl() -> void:
 
 func _west(full: bool) -> void:
 	await _go(-2, 26, 0.055)
-	await _fight("SunCourt")
+	if not game.watch.get_node("SunCourt").sleeping:
+		await _fight("SunCourt")
+	if full and game.difficulty == 2:
+		# Catch the chamber guard before it can trail us into the market.
+		await _go(-1, 21)
+		await _fight("Keeper", 0)
+		await _go(-2, 26)
 	await _go(-24, 26)
 	await _go(-25, 22)
 	await _fight("WestYard")
@@ -108,8 +148,12 @@ func _west(full: bool) -> void:
 				break
 			await _wait(1)
 	await _fight("MarketBend")
+	if full and game.difficulty > 0:
+		await _fight("Dyer", 0)
 	await _go(-27, -6)
 	await _fight("WestStairs")
+	if full and game.difficulty == 2:
+		await _fight("Mint", 0)
 	await _go(-32, -11)
 	await _refill(game.get_node("Encounter/Vats/Medium"))
 	await _go(-29, -15)
@@ -128,7 +172,8 @@ func _east() -> void:
 	await _go(0, 35)
 	await _go(2.5, 26)
 	_check(game.pistol.slot == 2, "collect the optional blaster")
-	await _fight("SunCourt")
+	if not game.watch.get_node("SunCourt").sleeping:
+		await _fight("SunCourt")
 	await _go(24, 25)
 	await _fight("EastStalls")
 	await _go(33, 23)
@@ -158,11 +203,19 @@ func _rush() -> void:
 	await _go(-29, -32, 0.3)
 	await _go(0, -32)
 	await _go(0, -33)
-	_check(game.objective.has_key, "collect key on the run")
+	_check(game.objective.has_first and not game.objective.exit_ready, "gold key on the run")
 	await _go(-1.4, -22)
 	await _go(-1.4, 11)
-	await _go(-1.4, 22)
+	await _go(0, 17)
+	await _blue()
 	await _go(0, 40)
+
+
+func _blue() -> void:
+	await _go(0, 14)
+	await _go(0, 7.5)
+	_check(game.objective.has_key and game.objective.exit_ready, "walk under the bridge for blue B")
+	await _go(0, 21)
 
 
 func _combat(route: String) -> void:
@@ -171,7 +224,11 @@ func _combat(route: String) -> void:
 	_check(game.shield == 1, "take the entrance shell")
 	await _fight("Welcome", 114)
 	_check(game.shield == 0 and peak == 0, "absorb the opening throw")
-	if full:
+	if game.difficulty == 2:
+		# Deal with the second veteran before turning our back to open a crate.
+		await _go(-1.5, 37)
+		await _fight("SunCourt", 0)
+	if full or game.difficulty > 0:
 		await _open_crate()
 	# Top off the pistol at the gate before committing to either staircase.
 	await _go(-2.34, 41.1)
@@ -184,7 +241,7 @@ func _combat(route: String) -> void:
 		await _east_stairs()
 	_check(player.position.y > 4.95, "climb gallery")
 	await _go(0, -33, -0.055)
-	_check(game.objective.has_key, "collect key")
+	_check(game.objective.has_first and not game.objective.exit_ready, "gold opens only door A")
 	await _go(-2, -34.95)
 	await _refill(game.get_node("Encounter/Vats/GalleryBarrel"))
 	await _go(0, -28, 0.12)
@@ -194,6 +251,7 @@ func _combat(route: String) -> void:
 	await _go(0, 10, 0.09)
 	await _go(0, 22, -0.29)
 	_check(player.position.y < 0.1, "drop to the entrance court")
+	await _blue()
 	if full:
 		await _east_pearl()
 	await _go(0, 40, 0.32)

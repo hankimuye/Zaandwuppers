@@ -439,3 +439,55 @@ beat = Vector2(1.25, 0)
 position = Vector3(-15, 0, -18)
 script = ExtResource("d")
 notice_range = 7
+
+[node name="Prong" type="CharacterBody3D" parent="."]
+position = Vector3(-32, 6, 7)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Star" type="CharacterBody3D" parent="."]
+position = Vector3(43, 0, -7)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Coral" type="CharacterBody3D" parent="."]
+position = Vector3(10, 12, -47)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Shell" type="CharacterBody3D" parent="."]
+position = Vector3(-28, 12, -53)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Sandbar" type="CharacterBody3D" parent="."]
+position = Vector3(36, 12, -49)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(0, 2)
+notice_range = 11.0
+
+[node name="Spike" type="CharacterBody3D" parent="."]
+position = Vector3(4, 6, -10)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Inlay" type="CharacterBody3D" parent="."]
+position = Vector3(22, 0, 37)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+squad = &"East"
+notice_range = 11.0

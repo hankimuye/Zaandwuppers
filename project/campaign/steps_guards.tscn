@@ -199,5 +199,44 @@ script = ExtResource("3_imp")
 approach_seconds = 0.55
 patrol_width = 0.34
 
+[node name="Bead" type="CharacterBody3D" parent="."]
+position = Vector3(-38, 6, -22)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(2, 0)
+squad = &"Firebox"
+notice_range = 11.0
+
+[node name="Glaze" type="CharacterBody3D" parent="."]
+position = Vector3(35, 0, 6)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(0, -2.5)
+squad = &"Pool"
+notice_range = 11.0
+
+[node name="SetterPin" type="CharacterBody3D" parent="."]
+position = Vector3(-25, 0, 29)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(0, 2.5)
+notice_range = 11.0
+
+[node name="Shard" type="CharacterBody3D" parent="."]
+position = Vector3(28, 9, -31)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+squad = &"Span"
+veteran = true
+notice_range = 11.0
+
+[node name="Pot" type="CharacterBody3D" parent="."]
+position = Vector3(6, 3, 1)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
 [connection signal="splashed" from="Left" to="Right" method="alert_from_partner"]
 [connection signal="splashed" from="Right" to="Left" method="alert_from_partner"]

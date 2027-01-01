@@ -439,6 +439,59 @@ script = ExtResource("3_imp")
 approach_seconds = 0.85
 patrol_width = 0.34
 
+[node name="Caulk" type="CharacterBody3D" parent="."]
+position = Vector3(-41, 12, -17)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Signal" type="CharacterBody3D" parent="."]
+position = Vector3(41, 0, -35)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(2, 0)
+notice_range = 11.0
+
+[node name="Stone" type="CharacterBody3D" parent="."]
+position = Vector3(-6, 6, -46)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(0, 2)
+notice_range = 11.0
+
+[node name="Archway" type="CharacterBody3D" parent="."]
+position = Vector3(-24, 0, 11)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+squad = &"Copper"
+notice_range = 11.0
+
+[node name="Burrow" type="CharacterBody3D" parent="."]
+position = Vector3(24, 0, 13)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+squad = &"Foam"
+notice_range = 11.0
+
+[node name="Quartz" type="CharacterBody3D" parent="."]
+position = Vector3(7, 6, -43)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Chock" type="CharacterBody3D" parent="."]
+position = Vector3(-4, 0, -34)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+veteran = true
+notice_range = 11.0
+
 [connection signal="splashed" from="Shard" to="Prong" method="alert_from_partner"]
 
 [connection signal="splashed" from="Prong" to="Shard" method="alert_from_partner"]

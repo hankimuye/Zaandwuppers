@@ -81,6 +81,17 @@ func _run() -> void:
 	ball.hide()
 	_check(_shot(Pistol.STARTER).streams[0].collider == wall and not ball.intercept(Pistol.EYE),
 			"a cancelled throw leaves no invisible target")
+	# A broad wall catches even a sideways jet. Check the actual points,
+	# since knowing both jets struck the same object is insufficient.
+	box.shape.size.x = 4.0
+	for distance in [0.85, 5.9]:
+		wall.position.z = -distance - box.shape.size.z / 2.0
+		await physics_frame
+		var centre: Vector3 = Pistol.EYE + Vector3.FORWARD * distance
+		pair = _shot(Pistol.TWIN).streams
+		_check(pair[0].collider == wall and pair[1].collider == wall
+				and pair[0].point.distance_to(centre) < 0.002 and pair[1].point.distance_to(centre) < 0.002,
+				"the two impacts meet at the crosshair at %.2f m" % distance)
 	await _place(3.0)
 	var damage := 0
 	for tick in 90:

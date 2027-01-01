@@ -45,7 +45,8 @@ var _timer := 0.0
 var _shield := 0
 var _double := 0
 var _goal := ""
-var _has_key := false
+var _exit_ready := false
+var _has_first := false
 var _results := {}
 var _totals := {}
 var difficulty := -1
@@ -55,6 +56,7 @@ var level_code := ""
 @export var visual_refill := false
 var _refill := RefillCue.new()
 @export var trial_name := "COURTYARD"
+@export var second_hint := ""
 @export var key_hint := "Find the key upstairs"
 @export var exit_hint := "Exit by the starting gate"
 var result_title := "Level complete"
@@ -71,10 +73,11 @@ func encounter(shield: int, seconds: int) -> void:
 		queue_redraw()
 
 
-func show_goal(has_key: bool) -> void:
-	if _goal.is_empty() or has_key != _has_key:
-		_has_key = has_key
-		_goal = exit_hint if has_key else key_hint
+func show_goal(exit_ready: bool, has_first := false) -> void:
+	if _goal.is_empty() or exit_ready != _exit_ready or has_first != _has_first:
+		_exit_ready = exit_ready
+		_has_first = has_first
+		_goal = exit_hint if exit_ready else (second_hint if has_first else key_hint)
 		queue_redraw()
 
 
@@ -328,22 +331,23 @@ func _sleep(x: float) -> void:
 
 
 func _objective() -> void:
-	var ink := PACK if _has_key else ACCENT
+	var ink := PACK if _exit_ready else (WATER if _has_first else ACCENT)
 	var icon := Vector2(1123, 30)
-	if _has_key:
+	if _exit_ready:
 		# An open arch echoes the current hall without implying a turn to the right.
 		draw_arc(icon, 8, PI, TAU, 18, ink, 3, true)
 		for side in [-1, 1]:
 			var post := icon + Vector2(side * 8, 0)
 			draw_line(post, post + Vector2.DOWN * 10, ink, 3, true)
 	else:
-		draw_arc(icon + Vector2(5, -5), 6, 0, TAU, 24, ink, 3, true)
+		var edges := 4 if _has_first else 24
+		draw_arc(icon + Vector2(5, -5), 6, 0, TAU, edges + 1, ink, 3, true)
 		draw_line(icon, icon + Vector2(-11, 11), ink, 3, true)
 		draw_line(icon + Vector2(-9, 8), icon + Vector2(-5, 12), ink, 3, true)
 	var stage := "LEVEL %d / 2" % trial_stage if trial_stage else trial_name
 	if not level_code.is_empty():
 		stage = "LEVEL " + level_code
-	_label(1143, 35, "GATE OPEN" if _has_key else stage, 15, ink)
+	_label(1143, 35, "GATE OPEN" if _exit_ready else stage, 15, ink)
 	draw_multiline_string(ThemeDB.fallback_font, Vector2(1104, 62), _goal,
 			HORIZONTAL_ALIGNMENT_CENTER, 161, 19, 2, PAPER)
 

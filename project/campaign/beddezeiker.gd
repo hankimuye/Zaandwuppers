@@ -116,15 +116,16 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 
 func _prowl(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	var flat := offset.slide(Vector3.UP)
-	var seen := absf(offset.y) <= 1.2 and flat.length() <= notice_range \
+	var seen := absf(offset.y) <= 1.2 and flat.length() <= hunt.range_for(notice_range) \
 			and _clear(splash_center(), player.global_position + Vector3.UP * 0.9)
 	if not seen or flat.is_zero_approx():
 		_age = 0.0
-		var walked := _lane.walk(self, delta * 1.5)
+		var walked := hunt.search_or_patrol(self, _lane, delta, 1.5)
 		if not walked.is_zero_approx():
 			_heading = walked.normalized()
 			_stride += walked.length()
 		return
+	hunt.spotted(player.global_position)
 	var forward := flat.normalized()
 	# Circle out of point-blank range after a hit. Turn visibly after an overshoot.
 	var yaw := atan2(_heading.x, _heading.z)

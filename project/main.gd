@@ -82,6 +82,10 @@ func _ready() -> void:
 	if play_encounter:
 		var encounter := encounter_scene.instantiate()
 		var roster := guard_roster.instantiate()
+		# Filter before anyone resolves a partner, starts a patrol or counts the score.
+		for member in roster.get_children():
+			if member is Watch.Sentry and member.minimum_difficulty > difficulty:
+				member.free()
 		watch = roster as Watch
 		if watch:
 			watch.difficulty = difficulty
@@ -91,6 +95,7 @@ func _ready() -> void:
 		if watch or overlay.visual_refill:
 			overlay.difficulty = difficulty
 		for guard in guards:
+			guard.hunt.mode = difficulty
 			guard.set_difficulty(difficulty)
 			if not (watch and guard is Watch.Sentry) and difficulty != Watch.Difficulty.MEDIUM:
 				guard.rest_adjustment = Watch.SETTINGS[difficulty].rest - Watch.SETTINGS[Watch.Difficulty.MEDIUM].rest
@@ -105,7 +110,8 @@ func _ready() -> void:
 			if pickup:
 				_weapon_pickups.append(pickup)
 		objective = encounter.get_node("Objective")
-		overlay.show_goal(false)
+		objective.bind_level(gate, player)
+		overlay.show_goal(objective.exit_ready, objective.has_first)
 		_vats.append_array(encounter.get_node("Vats").get_children())
 		player.set_collision_mask_value(3, true)
 		player.set_collision_mask_value(4, true)
@@ -296,7 +302,7 @@ func _advance_goal(delta: float, previous: Vector3) -> void:
 	var message := objective.advance(delta, previous, player.global_position, gate)
 	if not message.is_empty():
 		overlay.feedback(message)
-	overlay.show_goal(objective.has_key)
+	overlay.show_goal(objective.exit_ready, objective.has_first)
 	if objective.complete:
 		_vision.hide()
 		_held.clear()
@@ -372,9 +378,7 @@ func _collect_weapon(delta: float, pickup: Node3D) -> void:
 		elif slot == Pistol.LAUNCHER:
 			overlay.feedback("Bomb jump    ·    Aim down and press Space + Fire")
 		elif slot == Pistol.TWIN:
-			var pair := guards.size() == 2 and not guards[0].sleeping and not guards[1].sleeping
-			var tip := "Aim between the guards" if pair else "Land both streams up close"
-			overlay.feedback("Double barrel!    ·    " + tip)
+			overlay.feedback("Double barrel!    ·    Land both streams up close")
 		else:
 			overlay.feedback("Pressure blaster found!    ·    2   Equip")
 

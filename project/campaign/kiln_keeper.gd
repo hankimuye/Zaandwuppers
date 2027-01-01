@@ -28,9 +28,13 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 	# Patrol slowly, then cross to a new throwing position after the swing.
 	var movement := Vector3.ZERO
 	if _time + delta < WIND_UP or _time >= RELEASE + FOLLOW_THROUGH:
-		var near := global_position.distance_to(player.global_position) <= notice_range
+		var near := global_position.distance_to(player.global_position) <= hunt.range_for(notice_range)
 		var seen := near and _clear(global_position + Vector3.UP * 1.3, player.global_position + Vector3.UP * 1.55)
-		movement = _lane.walk(self, delta * (1.48 if seen else 0.68))
+		if seen:
+			hunt.spotted(player.global_position)
+			movement = _lane.walk(self, delta * 1.48)
+		else:
+			movement = hunt.search_or_patrol(self, _lane, delta, 0.68)
 	super(delta, player)
 	(_model as KeeperView).combat_step(global_basis.inverse() * movement, delta)
 

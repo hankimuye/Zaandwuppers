@@ -12,7 +12,7 @@ guard_roster = ExtResource("4_guards")
 [node name="Courtyard" parent="." index="0"]
 script = ExtResource("2_forks")
 level_id = &"whispering_forks"
-revision = 1
+revision = 2
 
 [node name="Sun" parent="Courtyard" index="1"]
 rotation_degrees = Vector3(-64, -26, 0)
@@ -42,5 +42,4 @@ far = 210.0
 [node name="Overlay" parent="Canvas" index="1"]
 trial_name = "WHISPERING FORKS"
 visual_refill = true
-key_hint = "Key below the\ncrown gear"
-exit_hint = "Gate by the\ngreen arch"
+exit_hint = "Cross the\npearl bridge"

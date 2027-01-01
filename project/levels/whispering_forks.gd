@@ -1,6 +1,6 @@
 @tool
 extends "res://levels/shaft_timbers.gd"
-## Two shell-marked climbs interlock with the low passage under the key.
+## Two shell-marked climbs interlock with the low passage under the sanctuary.
 ## All scenery and collision are independent of the encounter and its score.
 const Carvings := preload("res://levels/fork_carvings.gd")
 const Crown := preload("res://levels/pearl_crown.gd")
@@ -35,6 +35,8 @@ func _perimeter() -> void:
 	_rock_block(37, 56, 16, 38, 26, CHALK)
 	_rock_block(-56, -8, 38, 68, 24)
 	_rock_block(8, 10, 38, 68, 24)
+	# Seal the low bypass. Both climbs feed the pearl bridge and the exit stair.
+	_rock_block(10, 17, 38, 60, 12, CHALK)
 	_rock_block(38, 56, 38, 68, 24)
 	_rock_block(-8, 8, 64, 66, 22, CHALK)
 	_rock_block(10, 38, 68, 70, 20, SHALE, 3)

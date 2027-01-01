@@ -85,7 +85,7 @@ func _split_cover(shooter: CharacterBody3D, target: CharacterBody3D, wall: Stati
 	await physics_frame
 	var blocked := pistol.fire(1, 1, 2, shooter.global_basis)
 	_check(blocked.streams[0].collider == wall and blocked.streams[1].collider == wall
-			and pistol.water == 6, "a full wall stops both fans for a single water charge")
+			and pistol.water == 6, "a full wall stops both jets for a single water charge")
 
 
 func _run() -> void:

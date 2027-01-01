@@ -217,28 +217,25 @@ func _circuit() -> void:
 	await _fan()
 
 
-func _key_west() -> void:
+func _sanctuary_west() -> void:
 	await _duel("Throne")
-	await _go(0, -35)
-	_check(game.objective.has_key, "key between the shells")
 	await _go(0, -45)
 	await _climber("Spire")
 	await _go(2, -45)
 	await _vat("Apex")
-	await _go(0, -35)
+	await _go(2, -35)
 
 
-func _key_east() -> void:
+func _sanctuary_east() -> void:
 	await _climber("Spire")
 	await _go(2, -45)
 	await _vat("Apex")
 	await _go(0, -44)
 	await _duel("Throne")
-	await _go(0, -35)
-	_check(game.objective.has_key, "key between the shells")
 
 
 func _return_bridge() -> void:
+	_check(game.objective.exit_ready and not game.objective.has_key, "no key required")
 	await _go(0, -31)
 	await _go(0, -25)
 	await _go(2, -26)
@@ -291,13 +288,13 @@ func _run() -> void:
 	await _entry()
 	if route == "spiral":
 		await _spiral()
-		await _key_west()
+		await _sanctuary_west()
 	else:
 		if route == "full":
 			await _circuit()
 		else:
 			await _fan()
-		await _key_east()
+		await _sanctuary_east()
 	await _return_bridge()
 	var score: Dictionary = game.objective.results()
 	if route == "full":

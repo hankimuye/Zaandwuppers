@@ -430,3 +430,55 @@ position = Vector3(16, 0, 47)
 script = ExtResource("b")
 notice_range = 10
 beat = Vector2(0, 1.5)
+
+[node name="Shingle" type="CharacterBody3D" parent="."]
+position = Vector3(-43, 12, -49)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(2, 0)
+notice_range = 11.0
+
+[node name="Sternpost" type="CharacterBody3D" parent="."]
+position = Vector3(44, 12, -44)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(0, -2)
+notice_range = 11.0
+
+[node name="Gunnel" type="CharacterBody3D" parent="."]
+position = Vector3(-17, 0, -37)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Shell" type="CharacterBody3D" parent="."]
+position = Vector3(-49, 6, 6)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Crossbar" type="CharacterBody3D" parent="."]
+position = Vector3(-1, 12, -42)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(0, 2)
+veteran = true
+notice_range = 11.0
+
+[node name="Haul" type="CharacterBody3D" parent="."]
+position = Vector3(48, 6, 6)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(0, -2)
+notice_range = 11.0
+
+[node name="Sail" type="CharacterBody3D" parent="."]
+position = Vector3(27, 0, 32)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+squad = &"Brick"
+veteran = true
+notice_range = 11.0

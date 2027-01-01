@@ -64,6 +64,7 @@ func soak(amount: int, base_hit := false) -> bool:
 
 # The wall supplies the heading, even when the player is behind the guard.
 func advance(delta: float, player: CharacterBody3D) -> void:
+	hunt.advance(delta)
 	_look.advance_hit(delta)
 	_time += delta
 	_age += delta
@@ -94,8 +95,10 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 
 func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	var aim := player.global_position + Vector3.UP * 1.05
-	var seen := offset.length() <= notice_range and offset.dot(global_basis.z) > -0.5 \
+	var seen := offset.length() <= hunt.range_for(notice_range) and offset.dot(global_basis.z) > -0.5 \
 			and _clear(head_center(), aim)
+	if seen:
+		hunt.spotted(player.global_position)
 	var motion := Vector3.ZERO
 	_rest -= delta
 	if winding_up and not seen:

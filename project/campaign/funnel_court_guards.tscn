@@ -434,3 +434,54 @@ veteran = true
 position = Vector3(-2, 0, 29)
 script = ExtResource("d")
 notice_range = 7
+
+[node name="Plunger" type="CharacterBody3D" parent="."]
+position = Vector3(-39, 0, -13)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Washer" type="CharacterBody3D" parent="."]
+position = Vector3(35, 0, -35)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(0, 2)
+notice_range = 11.0
+
+[node name="Froth" type="CharacterBody3D" parent="."]
+position = Vector3(-1, 6, -8)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Mist" type="CharacterBody3D" parent="."]
+position = Vector3(-27, 6, 15)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(0, 2)
+veteran = true
+notice_range = 11.0
+
+[node name="FloatArm" type="CharacterBody3D" parent="."]
+position = Vector3(39, 0, 14)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(0, -2)
+notice_range = 11.0
+
+[node name="Main" type="CharacterBody3D" parent="."]
+position = Vector3(-11, 0, -52)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Jetty" type="CharacterBody3D" parent="."]
+position = Vector3(4, 0, 30)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+notice_range = 11.0

@@ -1,5 +1,5 @@
 extends RefCounted
-## Patrol and combat share the same two posts on one storey.
+## Patrol posts, temporary assists and safe combat movement on one storey.
 const MAX_RUN := 4.5
 const MAX_FLANK := 10.0
 const SEPARATION := 3.0

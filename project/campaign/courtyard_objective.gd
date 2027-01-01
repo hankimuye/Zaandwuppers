@@ -1,17 +1,31 @@
 extends Node3D
-## The demo level is one attempt, with a required key and independent optional finds.
+## Keys and doors belong to one solo attempt. The level provides the openings.
 const Gate := preload("res://levels/exit_gate.gd")
+const Relic := preload("res://campaign/relic_view.gd")
 @export var secret_name := "The storeroom"
-@onready var _key := $GalleryKey
+@export var keyless := false
+@onready var _key: Relic = get_node_or_null("GalleryKey")
+@onready var _second: Relic = get_node_or_null("ExitKey")
+@onready var _inner: Gate = get_node_or_null("InnerGate")
 @onready var _room: CollisionShape3D = $Storeroom/Bounds
 @onready var _treasures := $Treasures.get_children()
 
+var has_first := false
 var has_key := false
+var exit_ready: bool:
+	get: return keyless or has_key
 var complete := false
 @onready var _roster := $"../Guards".get_children()
 var _soaked := 0
 var _discovered := false
 var _collected := {}
+
+
+func bind_level(gate: Gate, player: CharacterBody3D) -> void:
+	assert(keyless == (_key == null))
+	assert((_inner == null) == (_second == null) and (not keyless or not _second))
+	gate.mark_exit(_second != null)
+	gate.mark_start(self, player.global_transform, _second != null)
 
 
 func results() -> Dictionary:
@@ -22,6 +36,29 @@ func totals() -> Dictionary:
 	return {"kills": _roster.size(), "secrets": 1, "treasure": _treasures.size()}
 
 
+func _keys(delta: float, feet: Vector3, center: Vector3) -> String:
+	if exit_ready:
+		return ""
+	if _second:
+		_second.advance(delta, feet)
+		if has_first:
+			_inner.open_step(delta)
+			if _inner.is_open() and _second.global_position.distance_to(center) <= 0.94:
+				_second.hide()
+				has_key = true
+				return "Blue key B    ·    Exit unlocked"
+			return ""
+	_key.advance(delta, feet)
+	if _key.global_position.distance_to(center) > 0.94:
+		return ""
+	_key.hide()
+	if _second:
+		has_first = true
+		return "Gold key A    ·    Door A unlocked"
+	has_key = true
+	return "Golden key found!    ·    Gate unlocked"
+
+
 func advance(delta: float, previous: Vector3, feet: Vector3, gate: Gate) -> String:
 	if complete:
 		return ""
@@ -29,15 +66,9 @@ func advance(delta: float, previous: Vector3, feet: Vector3, gate: Gate) -> Stri
 	for guard in _roster:
 		if guard.sleeping:
 			_soaked += 1
-	var message := ""
 	var center := feet + Vector3.UP * 0.90
-	if not has_key:
-		_key.advance(delta, feet)
-		if _key.global_position.distance_to(center) <= 0.94:
-			has_key = true
-			_key.hide()
-			message = "Golden key found!    ·    Gate unlocked"
-	if has_key:
+	var message := _keys(delta, feet, center)
+	if exit_ready:
 		gate.open_step(delta)
 		if gate.crossed(previous, feet):
 			complete = true

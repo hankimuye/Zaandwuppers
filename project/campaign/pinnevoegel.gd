@@ -161,8 +161,10 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	_fan_left = maxf(0.0, _fan_left - delta)
 	alarm_left = maxf(0.0, alarm_left - delta)
 	var eye := player.global_position + EYE
-	var reach := maxf(notice_range, _reach) if alarm_left > 0.0 else notice_range
+	var reach := maxf(hunt.range_for(notice_range), _reach) if alarm_left > 0.0 else hunt.range_for(notice_range)
 	var seen := (offset + EYE).length() <= reach and _clear(global_position, eye)
+	if seen:
+		hunt.spotted(player.global_position)
 	# A fresh splash can divert a shot still being prepared, never one in flight.
 	if phase != Phase.FAN and phase != Phase.STAGGER and _fan_left == 0.0 and _can_fan():
 		_enter(Phase.FAN)
@@ -184,6 +186,11 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	elif phase == Phase.RECOVER and _age < _rest:
 		var escape := _anchor.origin + _anchor.basis.x * _side * 1.8
 		_fly(escape, 4.2, delta)
+	elif not seen and hunt.remaining > 0.0:
+		# Stay close enough to return to the partner. Never fan through a wall.
+		var to := (hunt.last_seen - _anchor.origin).slide(Vector3.UP).limit_length(5.5)
+		_fly(_anchor.origin + to, hunt.PACE[hunt.mode], delta)
+		_age = 0.0
 	elif not seen:
 		if phase != Phase.PATROL:
 			_enter(Phase.PATROL)

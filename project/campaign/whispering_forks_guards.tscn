@@ -312,6 +312,59 @@ script = ExtResource("3_imp")
 approach_seconds = 1.35
 patrol_width = 0.34
 
+[node name="Fret" type="CharacterBody3D" parent="."]
+position = Vector3(-14, 0, 22)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+squad = &"Port"
+notice_range = 11.0
+
+[node name="Tap" type="CharacterBody3D" parent="."]
+position = Vector3(29, 0, 24)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(0, -2)
+squad = &"Starboard"
+notice_range = 11.0
+
+[node name="Stone" type="CharacterBody3D" parent="."]
+position = Vector3(0, 12, 13)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(2, 0)
+notice_range = 11.0
+
+[node name="Resonance" type="CharacterBody3D" parent="."]
+position = Vector3(-38, 6, -19)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Overtone" type="CharacterBody3D" parent="."]
+position = Vector3(39, 6, -39)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+notice_range = 11.0
+
+[node name="Echo" type="CharacterBody3D" parent="."]
+position = Vector3(6, 12, -32)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(0, 2)
+veteran = true
+notice_range = 11.0
+
+[node name="Dustpan" type="CharacterBody3D" parent="."]
+position = Vector3(-15, 0, -15)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(0, -2)
+notice_range = 11.0
+
 [connection signal="splashed" from="Silt" to="Grit" method="alert_from_partner"]
 
 [connection signal="splashed" from="Grit" to="Silt" method="alert_from_partner"]

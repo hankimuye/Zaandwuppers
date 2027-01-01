@@ -168,5 +168,8 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 
 func _visible_player(player: CharacterBody3D) -> bool:
 	var target := player.global_position + Vector3.UP * LOW
-	return target.distance_to(global_position) <= notice_range and target.y < _anchor.origin.y + 1.0 \
-			and _clear(global_position, target)
+	if target.distance_to(global_position) <= hunt.range_for(notice_range) and target.y < _anchor.origin.y + 1.0 \
+			and _clear(global_position, target):
+		hunt.spotted(player.global_position)
+		return true
+	return false

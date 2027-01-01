@@ -135,11 +135,15 @@ func _exit_checks(reached: Dictionary, approach: Vector3) -> void:
 		_check(goal.complete and goal.results() == {"kills": 0, "secrets": 0, "treasure": 0},
 				"exit with the key alone")
 
-	# Collect optional finds separately so none can mask an unintended exit quota.
+	await _optional_finds(reached)
+
+
+# Collect optional finds separately so none can mask an unintended exit quota.
+func _optional_finds(reached: Dictionary) -> void:
 	reload_current_scene()
 	await scene_changed
 	session = current_scene
-	goal = session.objective
+	var goal = session.objective
 	for pearl in goal.get_node("Treasures").get_children():
 		var cell := _cell(pearl.global_position - Vector3.UP * 0.75)
 		_check(reached.has(cell), "%s has walking access" % pearl.name)

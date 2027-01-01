@@ -148,15 +148,23 @@ func _pair(route: String) -> void:
 		await _go(0, -1.2, -0.11)
 		await _go(0, -3.1, -0.18)
 		if twin:
-			await _aim((left.splash_center() + right.splash_center()) * 0.5 + Vector3.UP * 0.31)
+			await _aim(left.splash_center() + Vector3.UP * 0.43)
 			_click()
 			await _wait(38)
-			_check(game.pistol.water == 6 and left._soak == 4 and right._soak == 4,
-					"one double-barrel shot hits both buckets")
+			_check(game.pistol.water == 6 and left._soak == 8 and right._soak == 0,
+					"one double-barrel shot puts only the first bucket to sleep")
+			for i in 100:
+				if right.winding_up:
+					break
+				await _wait(1)
+			await _aim(right.splash_center() + Vector3.UP * 0.43)
+			_click()
+			await _wait(5)
+			_check(right._soak == 8, "the second bucket needs a separate shot")
 		else:
 			await _warning(left)
 			await _warning(right)
-	_check(left.sleeping and right.sleeping and game.pistol.water == (6 if twin else 5),
+	_check(left.sleeping and right.sleeping and game.pistol.water == (3 if twin else 5),
 			"both asleep on budget")
 	await _wait(37)
 

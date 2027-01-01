@@ -9,9 +9,12 @@ const AQUA := Color("39e5cc")
 const CLAY := Color("bc5533")
 const BRASS := Color("ffb027")
 const CREAM := Color("ffdb9e")
+const BLUE := Color("329dff")
 const WIDTH := 2.8
 const SECONDS := 0.85
+@export var interior := false
 @export var open_label := "E X I T"
+var _badge: MeshInstance3D
 var _slide := 0.0
 var _leaves: Array[Node3D] = []
 @onready var _barrier := StaticBody3D.new()
@@ -48,8 +51,23 @@ func _ready() -> void:
 
 	add_child(_lock)
 	_lock.position = Vector3(0, 1.24, 0.03)
-	_box(_lock, Vector3.ZERO, Vector3(0.83, 0.83, 0.09), INK).rotation.z = PI/4
-	_box(_lock, Vector3.BACK * 0.05, Vector3(0.69, 0.69, 0.08), BRASS).rotation.z = PI/4
+	if interior:
+		# A round gold plate matches the bow of key A.
+		for i in 2:
+			var disc := CylinderMesh.new()
+			disc.top_radius = 0.53 - 0.085 * i
+			disc.bottom_radius = disc.top_radius
+			disc.height = 0.065
+			var plate := MeshInstance3D.new()
+			plate.mesh = disc
+			plate.position = Vector3.BACK * 0.05 * i
+			plate.material_override = _paint(BRASS if i else INK)
+			plate.rotation.x = PI/2
+			_lock.add_child(plate)
+	else:
+		_box(_lock, Vector3.ZERO, Vector3(0.83, 0.83, 0.09), INK).rotation.z = PI/4
+		_badge = _box(_lock, Vector3.BACK * 0.05, Vector3(0.69, 0.69, 0.08), BRASS)
+		_badge.rotation.z = PI/4
 	_box(_lock, Vector3(0, 0.06, 0.10), Vector3(0.19, 0.19, 0.04), INK).rotation.z = PI/4
 	_box(_lock, Vector3(0, -0.10, 0.10), Vector3(0.11, 0.22, 0.04), INK)
 	_box(self, Vector3(0, 3.29, 0.10), Vector3(2.36, 0.64, 0.17), BRASS)
@@ -59,9 +77,45 @@ func _ready() -> void:
 	_sign.font_size = 96
 	_sign.pixel_size = 0.0048
 	_sign.outline_size = 0
-	_sign.text = "LOCKED"
+	_sign.text = "DOOR A" if interior else "LOCKED"
 	add_child(_sign)
-	_passage()
+	if not interior:
+		_passage()
+
+
+# Only scored exits get these marks. Hub gates keep their realm labels.
+func mark_exit(blue: bool) -> void:
+	if blue:
+		open_label = "EXIT B"
+		_sign.modulate = BLUE
+		_badge.material_override = _paint(BLUE)
+		for side in [-1, 1]:
+			_box(self, Vector3(side * 1.52, 1.14, 0.24), Vector3(0.20, 1.36, 0.08), BLUE)
+	_sign.text = open_label
+
+
+# A low inlay at the starting line stays behind when the player moves.
+func mark_start(host: Node3D, spawn: Transform3D, blue: bool) -> void:
+	var line := Node3D.new()
+	line.name = "StartLine"
+	host.add_child(line)
+	line.global_transform = spawn.translated_local(Vector3(0, 0.025, -5.8))
+	_box(line, Vector3.ZERO, Vector3(3.35, 0.028, 1.32), INK)
+	for side in [-1, 1]:
+		_box(line, Vector3(0, 0.015, side * 0.63), Vector3(3.35, 0.012, 0.06), BRASS)
+		var pin := _box(line, Vector3(side * 1.31, 0.02, 0), Vector3(0.36, 0.012, 0.36),
+				BLUE if blue else AQUA)
+		pin.rotation.y = PI / 4
+	var label := Label3D.new()
+	label.position.y = 0.022
+	label.rotation.x = -PI/2
+	label.modulate = CREAM
+	label.font_size = 100
+	label.pixel_size = 0.0058
+	label.outline_size = 0
+	label.text = "START"
+	label.scale.y = 2.2
+	line.add_child(label)
 
 
 func _passage() -> void:
@@ -75,18 +129,22 @@ func _passage() -> void:
 		_box(self, Vector3(0, 2.94, z), Vector3(2.72, 0.10, 0.10), AQUA)
 
 
-func _box(parent: Node3D, at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:
+func _paint(tint: Color) -> StandardMaterial3D:
 	if not _paints.has(tint):
 		var paint := StandardMaterial3D.new()
 		paint.albedo_color = tint
-		if tint == AQUA:
+		if tint == AQUA or tint == BLUE:
 			paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_paints[tint] = paint
+	return _paints[tint]
+
+
+func _box(parent: Node3D, at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	part.mesh = mesh
-	part.material_override = _paints[tint]
+	part.material_override = _paint(tint)
 	part.position = at
 	parent.add_child(part)
 	return part

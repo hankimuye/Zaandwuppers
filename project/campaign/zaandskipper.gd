@@ -29,8 +29,9 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	_time += delta
 	if before + 0.00001 < MARK and _time + 0.00001 >= MARK:
 		var eyes := global_position + Vector3.UP * 1.74
-		var distant := notice_range > 0.0 and offset.length() > notice_range
+		var distant := notice_range > 0.0 and offset.length() > hunt.range_for(notice_range)
 		if not distant and _clear(eyes, player.global_position + Vector3.UP * 1.55):
+			hunt.spotted(player.global_position)
 			sand.launch(eyes, player.global_position, get_rid())
 		if not sand.visible:
 			_time = MARK - 0.2

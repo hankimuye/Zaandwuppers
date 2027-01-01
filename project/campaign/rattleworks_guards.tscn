@@ -326,6 +326,59 @@ script = ExtResource("3_imp")
 approach_seconds = 0.68
 patrol_width = 0.34
 
+[node name="RivetPin" type="CharacterBody3D" parent="."]
+position = Vector3(-26, 0, 18)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(0, 2)
+squad = &"Feed"
+notice_range = 11.0
+
+[node name="Porch" type="CharacterBody3D" parent="."]
+position = Vector3(34, 6, 9)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(2, 0)
+notice_range = 11.0
+
+[node name="Tackle" type="CharacterBody3D" parent="."]
+position = Vector3(-28, 12, -41)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Whistle" type="CharacterBody3D" parent="."]
+position = Vector3(19, 0, 34)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+notice_range = 11.0
+
+[node name="Clay" type="CharacterBody3D" parent="."]
+position = Vector3(-37, 6, 1)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Scale" type="CharacterBody3D" parent="."]
+position = Vector3(21, 12, -34)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Pawl" type="CharacterBody3D" parent="."]
+position = Vector3(-16, 0, 30)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(0, -2)
+squad = &"Feed"
+notice_range = 11.0
+
 [connection signal="splashed" from="Fine" to="Dust" method="alert_from_partner"]
 
 [connection signal="splashed" from="Dust" to="Fine" method="alert_from_partner"]

@@ -132,6 +132,12 @@ func _run() -> void:
 	var goal = session.objective
 	var key := _cell(goal.get_node("GalleryKey").global_position - Vector3.UP * 1.15)
 	_check(reached.has(key), "the upstairs key connects to spawn without jumping")
+	var inner = goal.get_node("InnerGate")
+	var second: Vector3 = goal.get_node("ExitKey").global_position - Vector3.UP * 1.15
+	_check(not reached.has(_cell(second)), "door A blocks every approach to B")
+	_check(reached.has(_cell(Vector3(0, 0, 11.25))), "door A reachable from entry court")
+	_check(goal.has_node("StartLine") and session.gate._sign.text == "EXIT B",
+			"start and exit stay visible while the door is locked")
 	var room := _cell(goal.get_node("Storeroom").global_position - Vector3.UP * 1.3)
 	_check(reached.has(room), "the storeroom connects independently of the gallery")
 	for pearl in goal.get_node("Treasures").get_children():
@@ -143,9 +149,28 @@ func _run() -> void:
 	_check(distance > 0 and distance < 0.5 and not goal.complete, "the gate blocks a keyless exit")
 	if reached.has(key):
 		# Exercise pickups and the actual gate separately from the grid estimate.
+		session.player.position = second + Vector3.UP * 0.01
+		await _ticks(3)
+		_check(not goal.has_key and not inner.is_open(), "cannot collect B before A")
 		session.player.position = reached[key] + Vector3.UP * 0.01
+		await _ticks(6)
+		_check(goal.has_first and not goal.has_key and not inner.is_open(), "A starts the inner door")
+		session._pause(true)
 		await _ticks(65)
-		_check(goal.has_key and session.gate.is_open(), "the gallery key opens the gate")
+		_check(not inner.is_open(), "pause freezes the opening door")
+		session._pause(false)
+		await _ticks(61)
+		_check(inner.is_open() and not session.gate.is_open(), "A alone never opens the exit")
+		session.player.position = Vector3(0, 0.01, 11.55)
+		var walk := InputEventKey.new()
+		walk.physical_keycode = KEY_W
+		walk.pressed = true
+		root.push_input(walk)
+		await _ticks(66)
+		walk.pressed = false
+		root.push_input(walk)
+		await _ticks(60)
+		_check(goal.has_key and session.gate.is_open(), "walking through A to B opens the exit")
 		session.player.position = spawn
 		await _walk_to_gate()
 		_check(goal.complete and goal.results().kills == 0, "walking out finishes without a kill quota")

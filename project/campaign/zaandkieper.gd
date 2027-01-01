@@ -20,10 +20,12 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	var before := _time
 	_time += delta
 	if before < WIND_UP and _time >= WIND_UP:
-		var distant := notice_range > 0.0 and offset.length() > notice_range
+		var distant := notice_range > 0.0 and offset.length() > hunt.range_for(notice_range)
 		var eyes := player.global_position + Vector3.UP * 1.55
 		if distant or sand.visible or not _clear(global_position + Vector3.UP * 1.3, eyes):
 			_time = WIND_UP - 0.2
+		else:
+			hunt.spotted(player.global_position)
 	winding_up = _time >= WIND_UP and _time < RELEASE
 	var target := _aim(player) if _time >= WIND_UP and before < RELEASE else player.global_position
 	var crouch := smoothstep(WIND_UP, 2.5, _time) * (1.0 - smoothstep(2.78, RELEASE, _time))

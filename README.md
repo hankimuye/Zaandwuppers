@@ -2,7 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · ZA-SP28.1 · Moon Court lighting**
+**Current step · [ZA-SP28.2 · M1 playtest follow-up](docs/ZA-SP28.2.md)**
+
+Press **F5** for the island. Start a new run to choose a different bridge. The 15 full-size maps now have more guards on each higher difficulty. A Korrel that has seen you can leave its beat and chase. On Hard, try reversing direction just as it releases the sand.
+
+For a quick Medium test, open [Sun Gate](project/sun_gate_trial.tscn) with **F6**. Turn around at the start to see the blue exit under the mill. Look for its matching key behind the gold lock. In [Whispering Forks](project/whispering_forks_trial.tscn) the exit is open from the start. Reach it by crossing the pearl bridge.
+
+In the [practice yard](project/main.tscn), collect weapon **3**. Aim straight at one guard. Both jets meet under the crosshair when the barrels have a clear shot.
+
+### Moon Court lighting · ZA-SP28.1
 
 Open [pinnevoegel_trial.tscn](project/pinnevoegel_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight with the water pistol. [Moon Court](docs/ZA-SP28.md) is a practice ground for the Kingdom of Dreams. Campaign level 4-1 still uses its temporary encounter.
 
@@ -94,7 +102,7 @@ Take the key below the twin lamps. Search both recesses for pearls and look unde
 
 Press **Enter** after Rattleworks. For a fresh Medium run, open [whispering_forks_trial.tscn](project/whispering_forks_trial.tscn) in Godot 4.8 and press **F6**.
 
-In [Whispering Forks](docs/ZA-SP16.md), watch the sand between the timber arches. Step sideways as the first furrow approaches, then turn to spray the Oorwurm. The amber spiral on the left leads to the scaffold. The blue scallop on the right marks the lower tunnel. Both climbs reach the key between the two shells. When the pearl turns towards you, follow the high bridge beneath it and descend to the exit. There is a third fork for treasure hunters.
+In [Whispering Forks](docs/ZA-SP16.md), watch the sand between the timber arches. Step sideways as the first furrow approaches, then turn to spray the Oorwurm. The amber spiral on the left leads to the scaffold. The blue scallop on the right marks the lower tunnel. Both climbs lead to the pearl bridge. Cross it and descend to the exit. There is no key on this map. There is a third fork for treasure hunters.
 
 ### Amber Cut · Oorwurm practice
 
@@ -168,7 +176,7 @@ The fifteen full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard 
 
 Press **Enter** after Sun Gate in the island campaign, or open [bucket_bazaar_trial.tscn](project/bucket_bazaar_trial.tscn) with **F6** for a standalone Medium run. Follow the rust awnings or the blue-green quay to the hanging copper bucket. Take the key and use the high timber walk to return to the starting gate.
 
-[Bucket Bazaar](docs/ZA-SP05.md) has 11,765 m² of connected floor, 16 Korrels, six Drulepuuls, a hidden vault and two pearls. A surviving guard recoils for 0.24 seconds and can still attack. Korrels here recover faster between throws on Medium and Hard. Easy keeps the Sun Gate rhythm.
+[Bucket Bazaar](docs/ZA-SP05.md) has 11,765 m² of connected floor, 16, 18 or 21 Korrels depending on difficulty, six Drulepuuls, a hidden vault and two pearls. A surviving guard recoils for 0.24 seconds and can still attack. Korrels here recover faster between throws on Medium and Hard. Easy keeps the Sun Gate rhythm.
 
 ### The Korrel at Sun Gate
 
@@ -176,7 +184,7 @@ Meet the [new Korrel](docs/ZA-SP04.3.md) in the Sand Kingdom through **F5**, or 
 
 ### Standalone Bucket Lane
 
-Open [drulepuul_trial.tscn](project/drulepuul_trial.tscn) in Godot 4.8 and press **F6** for [Bucket Lane](docs/ZA-SP04.md). Look for the low copper bucket and one oversized claw edged with mussel shells. Watch the crab plant its feet, open its pincers and lift them as its eyes brighten. Sidestep as it draws back, then shoot while it staggers. Try hitting the rust-red bucket from a distance and watch the guard in the slate-blue one. On a second run, take the double barrel on the right and catch both together. The key beneath the bucket tower opens the starting gate.
+Open [drulepuul_trial.tscn](project/drulepuul_trial.tscn) in Godot 4.8 and press **F6** for [Bucket Lane](docs/ZA-SP04.md). Look for the low copper bucket and one oversized claw edged with mussel shells. Watch the crab plant its feet, open its pincers and lift them as its eyes brighten. Sidestep as it draws back, then shoot while it staggers. Try hitting the rust-red bucket from a distance and watch the guard in the slate-blue one. On a second run, take the double barrel on the right and aim at each in turn. The key beneath the bucket tower opens the starting gate.
 
 ### Campaign · Three bridges from Urk
 
@@ -193,9 +201,9 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 
 Open [sun_gate_trial.tscn](project/sun_gate_trial.tscn) with **F6** for a fresh Medium run without saves. Watch the [patrol pair](docs/ZA-SP19.1.md) at the entrance. Fire at the nearer one and watch its partner.
 
-Follow the coral signs through the market or the teal signs along the east lane. Climb to the golden key under the sun and follow the bridge to the turning windmill. Drop into the starting court and walk through the gate beneath the mill. The blaster on the right is optional.
+Follow the coral signs through the market or the teal signs along the east lane. Take the round gold A key under the sun. Follow the high bridge towards the mill, drop into the starting court and look back under the bridge. Door A now leads to the blue diamond key B. Take it to open the matching exit beneath the mill. The blaster on the right is optional.
 
-The [revised map](docs/ZA-SP02.md) has about 9,606 m² of connected floor, sixteen Korrels, one secret and two pearls. A full starter-pistol run reached 100% in all three categories. This standalone trial leaves saves alone. The [single-player campaign](docs/ZA-SP.md) takes priority over LAN development.
+The [revised map](docs/ZA-SP28.2.md) has about 9,594 m² of connected floor, one secret and two pearls. Expect 16 Korrels on Easy, 18 on Medium and 21 on Hard. The standalone trial leaves saves alone. The [single-player campaign](docs/ZA-SP.md) takes priority over LAN development.
 
 ### Earlier checkpoint trial · ZA-04P
 
@@ -253,7 +261,7 @@ Horizontal acceleration with a movement key held falls to 64% of normal at 90% d
 
 **Face both guards.** Open [mixed_trial.tscn](project/mixed_trial.tscn) and press **F6**. A Korrel stands on the left. The Zaandkieper on the right can reach you immediately. Stop its first sandball with the starter pistol. Move forward to collect the double barrel and left towards the turquoise shell. The Korrel starts preparing a jump when you come within five metres. Watch for its pinch while the Zaandkieper winds up.
 
-Step back with both guards in view and aim between them. The two jets can put the Korrel to sleep and leave the Zaandkieper damp. One more close burst can finish the fight. Each guard counts for 50% of the kill score. You can also stay at the start and use the pistol, or take the key upstairs and leave without a fight. Open [main.tscn](project/main.tscn) with **F6** for the original two-Korrel courtyard.
+Aim at the Korrel and fire a burst, then turn to face the Zaandkieper. At close range each burst can land both jets on the same guard. Each guard counts for 50% of the kill score. You can also stay at the start and use the pistol, or take the key upstairs and leave without a fight. Open [main.tscn](project/main.tscn) with **F6** for the original two-Korrel courtyard.
 
 **Read the bottom bar.** Water and shell protection sit on the left. The six numbered weapons are in the middle. A grey gun is still out in the courtyard. Collected guns appear in colour and a gold frame marks the one in your hand. On the right, the moon wanes every 25 percentage points of drowsiness. Look beside it for the current objective. Hit messages and refill instructions briefly appear above the bar.
 
@@ -281,7 +289,7 @@ In this trial, a direct hit or a burst within 0.85 m adds 25 points of drowsines
 
 **Compare two pistol shots in the original courtyard.** These stationary test guards keep their two-point threshold. Aim the starter pistol at the left Korrel’s belly. A blue cross and a message confirm the body hit. A second hit puts it to sleep. Now aim at the right Korrel’s eyes. A gold cross marks the headshot. One squirt is enough. Press **R** to try again.
 
-**Try the double barrel.** Walk straight ahead to the floating gun marked **3**. Stop when you pick it up. Aim between the two Korrels at belly height and click once. Both can fall asleep in a single burst. The guard on the right starts preparing a throw when you approach within five metres.
+**Try the double barrel.** Walk straight ahead to the floating gun marked **3**. Stop when you pick it up. Aim at one Korrel at belly height and click once. Turn and aim again for the second guard. The guard on the right starts preparing a throw when you approach within five metres.
 
 **Find the golden key upstairs.** Take the stairs on the left, walk up to the key on the gallery and return to the gate behind your starting position. Walk through the open gate to finish. You can come back down the stairs or try a running jump over the parapet.
 
@@ -306,7 +314,7 @@ All guns share 12 refillable units. A fresh pack adds six. The last two columns 
 | 5 · Rotary water gun | 1 | 2 | 1 | 14 m | 12 | 18 |
 | 6 · Water-rocket launcher | 6 direct | 6 direct | 6 | 45 m | 2 | 3 |
 
-**Why change the pressure blaster?** It could deliver ten body soak points per second at 20 m. A third of a second between shots brings that down to six, while a single body hit still puts a stationary courtyard Korrel to sleep. The rotary gun leads sustained fire at 7.5 points per second. These rates assume perfect timing and aim, without refilling. Against a single courtyard Korrel, a starter headshot saves a unit compared with the blaster. Against two close Korrels, a well-aimed double barrel can save another unit compared with two blaster shots.
+**Why change the pressure blaster?** It could deliver ten body soak points per second at 20 m. A third of a second between shots brings that down to six, while a single body hit still puts a stationary courtyard Korrel to sleep. The rotary gun leads sustained fire at 7.5 points per second. These rates assume perfect timing and aim, without refilling. Against a single courtyard Korrel, a starter headshot saves a unit compared with the blaster. At close range the double barrel can deliver four body points for three units of water.
 
 The rocket launcher fires twice on the ordinary supply. Its two blue bands show the water left. Each click launches one rocket at 18 m/s. It flies straight for up to 2.5 seconds, so lead a moving target. An impact delivers six points on a direct hit or within 1.35 m, three out to 2.70 m and one out to 3.60 m. Use rockets in open spaces. Choose the water bomb to lob over low walls.
 
@@ -316,7 +324,7 @@ The ordinary supply holds three bombs. With a full pack, four bombs leave two un
 
 Both launchers check for solid cover between the splash and each guard’s centre. A direct hit counts once, with no extra head or splash damage. The 2× bonus applies if it was active when the shot left the gun.
 
-Each side of the double barrel can hit a different target. The two streams can hit a head and a body in one burst. Two streams on one body deliver four points and count as one kill. A wall can block either side independently. A shot costs three units even if one or both streams miss. With fewer than three units left, the gun holds fire.
+Both jets of the double barrel aim at the surface under the crosshair, up to six metres away. Two streams on one body deliver four points and count as one kill if the guard falls asleep. A wall can block either side independently. A shot costs three units even if one or both streams miss. With fewer than three units left, the gun holds fire.
 
 These are playtest settings. With one unit left, switch to the pistol. Picking up or switching weapons leaves the water level unchanged. You can finish the courtyard with the pistol alone. Restarting returns all five weapon pickups to the yard.
 
@@ -374,8 +382,12 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 **Automated Linux · Godot 4.8 stable `6b1d9928d`**
 
+The table records results at each development step. See [the latest focused checks](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
+
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Difficulty rosters](tests/difficulty_rosters.gd) | 45 configurations | Guard counts, score totals, extra patrol clearance and local partners across 15 maps |
+| [Pursuit](tests/pursuit.gd) | 22 | Korrel size and hit zones, search time, cover and closing speed |
 | [Pinnevoegel](tests/pinnevoegel.gd) | 51 | Paired alarms, drying, interruption, moving wing hits, countershots, sleep and scoring |
 | [Moon Court](tests/pinnevoegel_run.gd) | 4 | Pistol runs on all three difficulties and a Medium key-only escape. [Results](docs/ZA-SP28.md) |
 | [Ouwe logger](tests/logger.gd) | 53 | Hind foot placement, fixed aim, timing, jumping, shields, pause, breakable cover, repeat slams and cooperation |
@@ -390,7 +402,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Shell Breakwater routes](tests/shell_breakwater_routes.gd) | 9 | Both routes on all three difficulties, a complete Medium sweep and two no-fire sprints to the bend. [Results](docs/ZA-SP23.md) |
 | [Shell Breakwater floor](tests/shell_breakwater_floor.gd) | 166 | Seven flights, stacked floors, supplies, eight flank positions, six mixed patrols, bridge, pearl, pause and exit |
 | [Inkeldekinkeldekoria](tests/inkel.gd) | 47 | Sidestep, locked heading, contact, recovery turn, pause, shield, cover, sleep and local cooperation |
-| [Shell impacts](tests/inkel_water.gd) | 29 | Frontal deflection, angled twin streams, boosted shots, direct and radial explosives, overlapping guards |
+| [Shell impacts](tests/inkel_water.gd) | 29 | Frontal deflection, converging twin streams, boosted shots, direct and radial explosives, overlapping guards |
 | [Shell Jetty](tests/inkel_run.gd) | 5 | Three full pistol runs, a Hard counterattack and a Medium key-only finish. [Results](docs/ZA-SP22.md) |
 | [Reed Locks routes](tests/reed_locks_routes.gd) | 7 | Both banks on all three difficulties and a complete Medium sweep with the pistol. [Results](docs/ZA-SP21.md) |
 | [Reed Locks floor](tests/reed_locks_floor.gd) | 172 | Seven flights, stacked paths, patrols, supplies, overhead shots, sluice, pause, treasure and key-only finish |
@@ -407,7 +419,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Kraolesketer](tests/kraolesketer.gd) | 43 | Wing and head hits, warning, dive timing, cover, repeat attack, shield, pause and landing |
 | [Lamp Gallery](tests/kraolesketer_run.gd) | 3 | Two walking dodges and full scores with the pistol on all three difficulties. [Results](docs/ZA-SP17.md) |
 | [Whispering Forks routes](tests/whispering_forks_routes.gd) | 7 | Both shell paths on Easy, Medium and Hard plus a full Medium sweep with the pistol. [Results](docs/ZA-SP16.md) |
-| [Whispering Forks floor](tests/whispering_forks_floor.gd) | 120 | Six flights, stacked decks, shell routes, ambush lanes, guards, water, key, crown, pause, gate and treasure |
+| [Whispering Forks floor](tests/whispering_forks_floor.gd) | 119 | Six flights, stacked decks, shell routes, ambush lanes, guards, water, keyless bridge, crown, pause, gate and treasure |
 | [Oorwurm](tests/oorwurm.gd) | 41 | Patrol, burrowing, cover, strike timing, late dodge, water targets, follow-up and sleep |
 | [Amber Cut](tests/oorwurm_run.gd) | 3 | Pistol, walking sidestep and full scores on all three difficulties. [Results](docs/ZA-SP15.md) |
 | [Rattleworks routes](tests/rattleworks_routes.gd) | 7 | Both climbs with the pistol on all three difficulties and a complete Medium sweep. [Results](docs/ZA-SP14.md) |
@@ -427,7 +439,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Guard movement](tests/guard_movement.gd) | 13 | Travelling throws, braced lobs, patrol space, obstacles, pause and sleep. [Five pistol runs after the change](docs/ZA-SP07.1.md) |
 | [Kiln Steps routes](tests/kiln_steps_run.gd) | 7 | Both climbs on all three difficulties and a full Medium circuit with the starter pistol. [Results](docs/ZA-SP07.md) |
 | [Kiln Steps floor](tests/kiln_steps.gd) | 30 | Connected walking area, four flights, clearance, supplies, cold kiln, both pearls and gate |
-| [Attack variation](tests/attack_variation.gd) | 13 | Time to contact, power, walking, reversal, sprint, difficulty and fixed flight |
+| [Attack variation](tests/attack_variation.gd) | 16 | Time to contact, power, walking, reversal, sprint, difficulty and fixed flight |
 | [Kiln Yard](tests/kiln_run.gd) | 1 | Continuous starter-pistol run through a glancing hit, reversal, cover, interception and key exit |
 | [Bazaar routes](tests/bucket_bazaar_run.gd) | 6 | Two climbs, both Hard runs, Easy west and a perfect Medium pistol circuit. [ZA-SP05 runs](docs/ZA-SP05.md) and [new pinch measurements](docs/ZA-SP06.md) |
 | [Bazaar floor and gate](tests/bucket_bazaar.gd) | 19 | Floor area, guard clearance, staircases, high walk, vault, pearls and gate |
@@ -439,7 +451,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Island progression](tests/island_progress.gd) | 227 | Fifteen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1, 3-1 and 4-1, resume through 4-1 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 24 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
-| [Sun Gate floor and gate](tests/sun_gate.gd) | 13 | Guard clearance, connected area, both staircases, key, storeroom, pearls and exit |
+| [Sun Gate floor and gate](tests/sun_gate.gd) | 20 | Guard clearance, connected area, both staircases, two locks, storeroom, pearls and exit |
 | [Campaign checkpoints](tests/campaign_save.gd) | 23 | Exact equipment, stale writes, truncated files, recovery, incompatible campaigns and invalid data |
 | [World gateways](tests/gateways.gd) | 37 | All 20 exits, pause, retry, replay, failed writes, door movement, relaunch, fallback and restored files |
 | [Level progression](tests/progression.gd) | 14 | Both entry choices, score and key reset, limits, HUD and held gun, pickups, retry, replay and new run |
@@ -447,10 +459,10 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Rocket and bomb jumps](tests/rocket_jump.gd) | 18 | Height, angular push, cost, pause, landing on wet cover, ceiling and courtyard boundary |
 | [Wooden crates](tests/crates.gd) | 24 | All six guns, mixed shots, cover, hidden supplies, collection, reserve limits, scoring and retry |
 | [Drowsiness](tests/drowsiness.gd) | 11 | Threshold, movement response, HUD order, aim, jump, focus loss, drink, shield, hit, sleep and retry |
-| [Mixed courtyard](tests/mixed_encounter.gd) | 17 | Range, overlapping attacks, interception, pause, shield, pistol finish, per-guard feedback, split jets, bomb, rocket, scoring and retry |
+| [Mixed courtyard](tests/mixed_encounter.gd) | 17 | Range, overlapping attacks, interception, pause, shield, pistol finish, per-guard feedback, focused jets, bomb, rocket, scoring and retry |
 | [Status bar](tests/status_bar.gd) | 11 | Spawn, locked slots, all six pickups and selection, rocket and pack, protected hit, double damage, reserve use and retry |
 | [Interception](tests/interception.gd) | 9 | Three throws, cost, target behind the ball, pause, fading splash, miss, repeat and intact shield |
-| [Jet targets](tests/jet_targets.gd) | 11 | Reach, blaster, rotary, both barrels, launcher exclusion, cover at two distances, cancelled throw and late shot |
+| [Jet targets](tests/jet_targets.gd) | 13 | Reach, blaster, rotary, both barrels, launcher exclusion, cover at two distances, cancelled throw and late shot |
 | [Zaandskipper](tests/zaandskipper.gd) | 18 | Fixed warning, pause, timing, dodge, shield, body and base hits, last-tick interruption, sleep, score and retry |
 | [Sandstorm](tests/sandstorm.gd) | 7 | Boundary, safe return, jump, upper gallery, covered and exposed sides of a wall |
 | [Zaandkieper](tests/zaandkieper.gd) | 16 | Single guard, warning and release cadence, pause, dodge, shield, hit zones, soaking, score, retry and line of sight |
@@ -462,8 +474,8 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 | [Rotary gun](tests/rotary.gd) | 24 | Pickup, taps, eight-tick cadence, aim changes, cover, boost, rotation, interruption, dry fire, three tips, refill and retry |
 | [Water bombs](tests/bombs.gd) | 13 | Pickup, barrel access, cost, shot timing, pause, weapon changes, two guards, refill and retry in flight |
 | [Projectile flight and splash](tests/splash.gd) | 24 | Bomb arc, rocket speed and direction, low and thin walls, cover added in flight, blocked nozzle, divider, splash bands, boost timing, delayed hits and expiry |
-| [Hit zones](tests/zones.gd) | 9 | Head and body feedback, water cost, cover, grass, crouch, jump, boost, sleeping heaps and mixed double-barrel hits |
-| [Double barrel](tests/twin.gd) | 13 | Pickup order, split hits, simultaneous kills, range, delay, insufficient water, both tips, double damage, independent throws and retry |
+| [Hit zones](tests/zones.gd) | 9 | Head and body feedback, water cost, cover, grass, crouch, jump, boost, sleeping heaps and double-barrel headshots |
+| [Double barrel](tests/twin.gd) | 14 | Pickup order, focused hits, clear misses, range, delay, insufficient water, both tips, double damage, independent throws and retry |
 | [Weapons](tests/weapons.gd) | 14 | Ownership, range, water cost, strength, cooldown, last unit, dipping, switching, double damage and retry |
 | [Level](tests/level.gd) | 12 | Locked and open gate, pause, optional combat, separate floors, repeat visits, partial and perfect results, rounding and replay |
 | [Supplies](tests/supplies.gd) | 16 | All vat and drink sizes, partial transfers, dry vats, switching sources, renewable refills, recovery limits and reset |
@@ -552,6 +564,8 @@ The practice and movement checks run with the encounter disabled. The encounter 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/pursuit.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/difficulty_rosters.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/campaign_save.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/gateways.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/progression.gd"

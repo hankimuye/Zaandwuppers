@@ -70,9 +70,14 @@ func _door(number: int) -> void:
 
 
 func _finish() -> void:
-	var key: Vector3 = game.session.objective.get_node("GalleryKey").global_position
-	await _place(key.x, key.z, key.y - 1.15)
-	await _ticks(56)
+	for id in ["GalleryKey", "ExitKey"]:
+		var key: Node3D = game.session.objective.get_node_or_null(id)
+		if key:
+			var at := key.global_position
+			await _place(at.x, at.z, at.y - 1.15)
+			await _ticks(56)
+	if game.session.objective.keyless:
+		await _ticks(56)
 	var gate: Vector3 = game.session.gate.global_position
 	await _place(gate.x, gate.z - 0.5)
 	_key(KEY_S, true)

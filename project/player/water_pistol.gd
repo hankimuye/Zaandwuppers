@@ -16,7 +16,6 @@ const ROTOR_RADIUS := 0.057
 const HALF_GAP := 0.064
 const DIP_SCALE := 1.15
 const MULTI_DIP := Vector3(-0.46, 0.58, 0.0)
-const FAN_ANGLES := [12.0, 6.0, 0.0]
 # Soak per hit is independent of the amount of water spent.
 const WEAPONS := {
 	STARTER: {"strength": 1, "cost": 1, "reach": 10.0, "interval": 0.20},
@@ -174,23 +173,16 @@ func _stream(eye: Vector3, aim: Basis, reach: float, side: int) -> Dictionary:
 	if not blocked.is_empty():
 		return _impact(blocked, muzzle)
 
-	# Each barrel can wet one target. Use the outer trace for spray on a miss.
-	var outer := {}
-	for angle in FAN_ANGLES if side != 0 else [0.0]:
-		var direction := -aim.z.rotated(aim.y, -side * deg_to_rad(angle))
-		var limit := eye + direction * reach
-		var sight := _ray(eye, limit, JET_MASK)
-		var point: Vector3 = sight.get("position", limit)
-		if not sight.is_empty():
-			# Cross the sighted surface by 2 mm for Jolt endpoint contacts.
-			point += muzzle.direction_to(point) * 0.002
-		var hit := _ray(muzzle, point, JET_MASK)
-		if outer.is_empty():
-			outer = _impact(hit, point)
-		if not hit.is_empty() and (hit.collider.collision_layer & (2 | 4 | JET_TARGET)
-				or hit.collider.is_in_group(&"water_target")):
-			return _impact(hit, point)
-	return outer
+	# Barrel spacing changes the origin only. Both jets converge on the first
+	# surface under the crosshair, or the same point at maximum range.
+	var limit := eye - aim.z * reach
+	var sight := _ray(eye, limit, JET_MASK)
+	var point: Vector3 = sight.get("position", limit)
+	var end := point
+	if not sight.is_empty():
+		# Cross the sighted surface by 2 mm for Jolt endpoint contacts.
+		end += muzzle.direction_to(point) * 0.002
+	return _impact(_ray(muzzle, end, JET_MASK), point)
 
 
 ## The upper tip sits on the normal muzzle axis each time the rotor locks.

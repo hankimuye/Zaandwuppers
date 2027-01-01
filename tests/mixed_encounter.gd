@@ -93,7 +93,7 @@ func _run() -> void:
 	_check(blocked and hud._shield == 0 and hud._drowsiness == 25,
 			"the pinch spends one pearl without increasing drowsiness")
 	await _ticks(15)
-	await _shoot(korrel, 1.05)
+	await _fire(korrel._zones.to_global(Vector3.UP * 1.05))
 	_check(korrel.sleeping and not kieper.sleeping and score.results().kills == 1
 			and hud._message.contains("Korrel"), "the Korrel headshot names and scores the first sleeper")
 	var second := await _until(func(): return session.drowsiness > 25)
@@ -119,8 +119,8 @@ func _run() -> void:
 
 func _overlap() -> void:
 	await _key(KEY_W, 33)
-	_check(session.pistol.slot == 3 and session.overlay._message.contains("between the guards"),
-			"the double barrel pickup gives a tip for both species")
+	_check(session.pistol.slot == 3 and session.overlay._message.contains("Land both streams"),
+			"the double barrel pickup gives a close-range tip")
 	await _key(KEY_1)
 	var pinch = session.guards[0].sand
 	var ball = session.guards[1].sand
@@ -138,10 +138,10 @@ func _paired_hits() -> void:
 	await _start()
 	session.player.position = session.twin.position - Vector3.UP * 0.89
 	await _ticks(3)
-	await _fire(between + Vector3.UP * 0.7)
-	_check(session.pistol.water == 9 and session.guards[0].sleeping and session.guards[1]._soak == 2
-			and session.objective.results().kills == 1 and _mixed_message(),
-			"a split burst soaks the Korrel and dampens the Zaandkieper for three water")
+	await _fire(session.guards[0]._zones.to_global(Vector3.UP * 0.42))
+	_check(session.pistol.water == 9 and session.guards[0]._soak == 4 and session.guards[1]._soak == 0
+			and session.objective.results().kills == 1 and session.overlay._message.contains("Korrel"),
+			"a double burst concentrates on the Korrel and leaves the Zaandkieper dry")
 
 	await _start()
 	session.pistol.collect_weapon(4)

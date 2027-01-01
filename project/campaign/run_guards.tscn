@@ -242,5 +242,58 @@ flank_left = true
 approach_seconds = 0.5
 patrol_width = 0.34
 
+[node name="Broker" type="CharacterBody3D" parent="."]
+position = Vector3(-41, 0, -7)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(0, 2)
+notice_range = 11.0
+
+[node name="Loom" type="CharacterBody3D" parent="."]
+position = Vector3(33, 9, 23)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(2, 0)
+squad = &"South"
+notice_range = 11.0
+
+[node name="Tassel" type="CharacterBody3D" parent="."]
+position = Vector3(15, 0, -3)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(0, -2)
+notice_range = 11.0
+
+[node name="Plume" type="CharacterBody3D" parent="."]
+position = Vector3(-15, 0, 24)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Weave" type="CharacterBody3D" parent="."]
+position = Vector3(2, 0, -31)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Fire" type="CharacterBody3D" parent="."]
+position = Vector3(29, 6, -31)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Keel" type="CharacterBody3D" parent="."]
+position = Vector3(18, 0, 29)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-2.5, 0)
+squad = &"Stores"
+notice_range = 11.0
+
 [connection signal="splashed" from="Warp" to="Weft" method="alert_from_partner"]
 [connection signal="splashed" from="Weft" to="Warp" method="alert_from_partner"]

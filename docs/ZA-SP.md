@@ -1,8 +1,10 @@
 # ZA-SP · The single-player campaign
 
-**31 December 2026 · Production proposal**
+**1 January 2027 · Production proposal**
 
 Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. [Three bridges](ZA-SP03.md) connect the island to the unscored practice courtyard. The original 21-stage plan includes the island and twenty realm levels. Whether the island earns a separate scorecard remains open. The first three worlds have fifteen full-size prototypes. [Crown Reef](ZA-SP27.md) completes the Sunken World and opens the fourth hall. The five Kingdom of Dreams slots still use temporary encounters to exercise progression. [Moon Court](ZA-SP28.md) introduces the first enemy pairing for Quilt Gardens in a standalone trial. [Bucket Lane](ZA-SP04.md) remains a separate Drulepuul test.
+
+[ZA-SP28.2](ZA-SP28.2.md) marks starts and exits and scales pursuit and opponent counts across the fifteen full-size levels. Select the lock sequence to suit the route. Sun Gate now uses two colours and shapes, Whispering Forks has no lock and the other thirteen maps currently use a single key.
 
 ## How large is a level?
 
@@ -24,7 +26,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 | --- | --- | --- |
 | Island · Het Verdronken Land | Face the sandcastle with the village behind you. Cross one of the three bridges and open the castle door. | Try the three targets and refill before entering a hall. |
 | **1 · Sand Kingdom** | | |
-| 1-1 · [Sun Gate](ZA-SP02.md) | Spot the first **Korrel** patrol and fight through the market or east lane. Take the gallery key and follow the high bridge toward the windmill. | Find the western pearl store and eastern pearl alcove. |
+| 1-1 · [Sun Gate](ZA-SP28.2.md) | Spot the first **Korrel** patrol and fight through the market or east lane. Take gold A from the gallery. Return under the bridge for blue B and use it at the mill. | Find the western pearl store and eastern pearl alcove. |
 | 1-2 · [Bucket Bazaar](ZA-SP05.md) | Weave between stalls to the bucket tower. Catch paired [**Drulepuuls**](ZA-SP04.md) with the double barrel or use the pistol to deal with each charge. | Break through the cargo crates or circle behind them. Look beneath the gallery for a second pearl. |
 | 1-3 · [Kiln Steps](ZA-SP07.md) | Climb through the firing galleries or past the cooling arcade. Change direction as the **Zaandkieper** releases a ball, intercept it or duck behind a chimney. | Find the cold kiln’s shell and pearl and the second pearl behind the tile stock. |
 | 1-4 · [Pennant Run](ZA-SP09.md) | Cross the blue battlements or climb beyond the striped arcade. Watch a [Zaandwupper](ZA-SP08.md) fold its legs and sidestep its long leap. | Follow the low pennants to a parapet ledge. Search the stores beneath the mast for a second pearl. |
@@ -32,7 +34,7 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 | **2 · Underground Labyrinth** | | |
 | 2-1 · [Chalk Shaft](ZA-SP12.md) | Face the first **[Druul apien](ZA-SP11.md)** on the high walk. Take the scaffold or the covered tram cut to the gold lamps. Follow the rails back to the ore gate. | Cross the top brace and search the stores below the start. |
 | 2-2 · [Rattleworks](ZA-SP14.md) | Sidestep the rolling **[Beddezeiker](ZA-SP13.md)**, choose a climb to the crown gear and return between the turning drums. | Search the covered siding and the split drum below the west deck. |
-| 2-3 · [Whispering Forks](ZA-SP16.md) | Dodge the **[Oorwurm](ZA-SP15.md)**. Follow the amber spiral or blue scallop to the key and return beneath the pearl. | Take the unmarked third fork below the gallery. |
+| 2-3 · [Whispering Forks](ZA-SP16.md) | Dodge the **[Oorwurm](ZA-SP15.md)**. Follow the amber spiral or blue scallop to the pearl bridge. Cross and descend to the open exit. | Take the unmarked third fork below the gallery. |
 | 2-4 · [Lantern Vault](ZA-SP18.md) | Sidestep the **[Kraolesketer](ZA-SP17.md)** as its wings fold. Follow stars or crescents to the key. Cross under the opening beacon. | Search behind the unlit lamp in the cellar. |
 | 2-5 · [Ommelebommele Stien](ZA-SP19.md) | Follow the rails to the stone, climb the copper stairs or take the turquoise cut. Collect the key and descend through the rock as the surf rises. | Follow the second scallop to the hidden cradle. |
 | **3 · Sunken World** | | |

@@ -49,7 +49,7 @@ func _fight(light: bool) -> void:
 		span.y = maxf(span.y, here.x)
 		on_lane = on_lane and is_equal_approx(here.z, origin.z)
 		if here.y > 0 or last.y > 0:
-			leap += absf(here.x - last.x)
+			leap += (here - last).slide(Vector3.UP).length()
 		if not light and actor._time >= actor.WIND_UP and actor._time <= actor.RELEASE + 0.4:
 			braced = braced and here == last
 		if actor.sand.visible and not in_flight:
@@ -61,8 +61,8 @@ func _fight(light: bool) -> void:
 	_check(releases.size() == 2 and scene.drowsiness == (24 if light else 60),
 			"%s lands two attacks against a stationary player" % actor.species)
 	if light:
-		_check(on_lane and span.x >= -1.66 and span.y <= 1.01 and span.y - span.x > 2.4,
-				"Korrel keeps using the patrol lane while in range")
+		_check(not on_lane and span.y - span.x > 2.4 and actor.hunt.remaining > 0.0,
+				"Korrel breaks patrol to circle a visible target")
 		_check(leap > 3.0 and releases.all(func(p): return p.y > 0.8),
 				"two travelling jumps with airborne releases")
 	else:

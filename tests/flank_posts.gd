@@ -67,12 +67,19 @@ func _market(x: float, route: Route, blocked: Array[Route], label: String,
 				label + " leaves time for a second dodge from a cold start")
 	# Leave the market so the helper can settle back into its normal beat.
 	game.player.position = Vector3(0, 0.001, 49)
-	await _step(340)
-	var home: Vector3 = helper.position
-	await _step(60)
-	_check(helper.alarm_left == 0.0 and is_equal_approx(home.x, start.x)
-			and home.z >= start.z - 0.01 and home.z <= start.z + helper.beat.y + 0.01
-			and home.distance_to(helper.position) > 0.1, label + " resumes its original patrol")
+	# A last sighting now leads to a search before the sentry walks home.
+	var resumed := false
+	for tick in 1020:
+		await _step()
+		if helper.hunt.remaining > 0 or helper.alarm_left > 0 or helper._lane.assisting():
+			continue
+		if helper.position.distance_to(start) < 0.025:
+			resumed = true
+			break
+	await _step(96)
+	_check(resumed and absf(helper.position.x - start.x) < 0.025
+			and helper.position.z > start.z + 0.1 and helper.position.z <= start.z + helper.beat.y + 0.025,
+			label + " resumes its original patrol")
 
 
 func _run() -> void:

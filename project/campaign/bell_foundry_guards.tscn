@@ -417,3 +417,55 @@ script = ExtResource("p")
 notice_range = 10
 beat = Vector2(1.25, 0)
 veteran = true
+
+[node name="Brim" type="CharacterBody3D" parent="."]
+position = Vector3(-41, 0, 34)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Gong" type="CharacterBody3D" parent="."]
+position = Vector3(45, 6, 5)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(2, 0)
+notice_range = 11.0
+
+[node name="OreCart" type="CharacterBody3D" parent="."]
+position = Vector3(-13, 0, -45)
+script = ExtResource("p")
+minimum_difficulty = 1
+beat = Vector2(0, -2)
+notice_range = 11.0
+
+[node name="Cage" type="CharacterBody3D" parent="."]
+position = Vector3(-42, 0, -17)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(0, 2)
+veteran = true
+notice_range = 11.0
+
+[node name="Vale" type="CharacterBody3D" parent="."]
+position = Vector3(39, 6, -20)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+notice_range = 11.0
+
+[node name="Rope" type="CharacterBody3D" parent="."]
+position = Vector3(12, 0, -37)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Forked" type="CharacterBody3D" parent="."]
+position = Vector3(-24, 0, 39)
+script = ExtResource("p")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+squad = &"Ore"
+notice_range = 11.0

@@ -1,5 +1,5 @@
 extends "res://campaign/korrel.gd"
-## A flat beat and a short response to nearby impacts. No pursuit across gaps or stairs.
+## Hunt on the current floor. Keep the assigned posts for patrol and local assists.
 const Korrel := preload("res://campaign/korrel.gd")
 const Lane := preload("res://campaign/guard_lane.gd")
 const TAKEOFF := REST + WARNING
@@ -7,8 +7,12 @@ const FLICK_SPEED := 12.0
 const FLICK_HIT := 12
 const VETERAN_SOAK := [3, 5, 6]
 const RUN_SPEED := 4.8
+const STAND_OFF := [6.4, 4.8, 3.6]
+const LEAD := [0.0, 0.25, 0.91]
 const MAX_WAIT := 1.25
 const MAX_ALIGNMENT := cos(deg_to_rad(12.0))
+## Optional sentries are filtered before the encounter enters the tree.
+@export_enum("Easy", "Medium", "Hard") var minimum_difficulty := 0
 @export var veteran := false
 @export var beat := Vector2.ZERO
 @export var squad: StringName
@@ -27,12 +31,13 @@ var _jump_velocity := Vector3.ZERO
 var _stride := 0.0
 var _turn_left := 0.0
 var _answered := false
+var _side := 1.0
 var _leader: Korrel
 var _wait_left := 0.0
 
 
-func _init() -> void:
-	super(Sand.new(FLICK_SPEED, FLICK_HIT))
+func _pinch_attack() -> Sand:
+	return Sand.new(FLICK_SPEED, FLICK_HIT)
 
 
 func set_difficulty(mode: int) -> void:
@@ -50,7 +55,7 @@ func configure(speed: float, vision: float, reach: float, memory: float, rest: f
 
 
 func sees(point: Vector3) -> bool:
-	return _clear(global_position + Vector3.UP, point)
+	return _clear(global_position + Vector3.UP * SIZE, point)
 
 
 func alert(origin: Vector3) -> void:
@@ -89,7 +94,7 @@ func _flank(target: Vector3) -> bool:
 			continue
 		if post.distance_to(_leader.global_position) < Lane.SEPARATION:
 			continue
-		if _clear(post + Vector3.UP, target + Vector3.UP * 1.16) and _lane.can_reach(self, post):
+		if _clear(post + Vector3.UP * SIZE, target + Vector3.UP * 1.16) and _lane.can_reach(self, post):
 			best = alignment
 			chosen = post
 	if best == 1.0:
@@ -127,22 +132,35 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 	alarm_left = maxf(0.0, alarm_left - delta)
 	if alarm_left == 0.0:
 		_answered = false
-	notice_range = _alarm_sight if alarm_left > 0 else _sight
+	notice_range = maxf(hunt.range_for(_sight), _alarm_sight if alarm_left > 0 else 0.0)
 	var target := player.global_position
 	# Finish an existing throw normally. Korrel checks cover again at release.
 	var near := global_position.distance_to(target) <= notice_range
-	var seen := (near or _leader != null) and _time < REST and sees(target + Vector3.UP * 1.16)
+	var seen := (near or _leader != null) and sees(target + Vector3.UP * 1.16)
+	if near and seen:
+		hunt.spotted(target)
 	if _leader:
 		_coordinate(delta, target, seen)
 	if _time >= REST or (near and seen):
 		var movement := _reposition(delta)
+		var heading := rotation.y
 		super(delta, player)
-		_look.combat_step(global_basis.inverse() * movement, delta)
+		if not seen:
+			rotation.y = heading
+		_look.combat_step(global_basis.inverse() * movement / SIZE, delta)
 		return
+	hunt.advance(delta)
 	_model.advance_hit(delta)
 	# Keep the rest clock running, but don't start a warning while looking away.
 	_time = minf(_time + delta, REST - 0.2)
-	_zones.scale = Vector3.ONE
+	_zones.scale = Vector3.ONE * SIZE
+	if hunt.remaining > 0.0 and not _lane.assisting():
+		var step := hunt.approach(self, _lane, delta, hunt.PACE[hunt.mode])
+		if not step.is_zero_approx():
+			rotation.y = rotate_toward(rotation.y, atan2(step.x, step.z), 7.5 * delta)
+		_look.animate(_time, Vector3.ONE)
+		_look.combat_step(global_basis.inverse() * step / SIZE, delta)
+		return
 	# A distant partner still turns toward the shot. It cannot track through cover.
 	if not _lane.assisting() and alarm_left > _memory - 0.85:
 		var heading := _shot_origin - global_position
@@ -153,15 +171,57 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 	_look.animate(_time, Vector3.ONE)
 
 
+# Lead a predictable strafe on Hard. A change of direction after release
+# still dodges the shot, and no jet of sand curves around a corner.
+func _lead(hand: Vector3, aim: Vector3, player: CharacterBody3D) -> Vector3:
+	var side := hand.direction_to(aim).cross(Vector3.UP).normalized()
+	var transit := hand.distance_to(aim) / FLICK_SPEED
+	var lead: Vector3 = side * player.velocity.dot(side) * transit * LEAD[hunt.mode]
+	var predicted := aim + lead.limit_length(4.5)
+	return predicted if _clear(hand, predicted) else aim
+
+
+func _chase(delta: float) -> Vector3:
+	var flat := (hunt.last_seen - global_position).slide(Vector3.UP)
+	if flat.length() > STAND_OFF[hunt.mode] + 0.45:
+		return hunt.approach(self, _lane, delta, hunt.PACE[hunt.mode])
+	# Circle at throwing distance. Leave room to dodge even in a corner.
+	var dir := flat.normalized()
+	var drift := clampf(flat.length() - STAND_OFF[hunt.mode], -1.6, 0.0)
+	var step := (dir.cross(Vector3.UP) * _side * (_patrol_speed + 0.85) + dir * drift) * delta
+	var moved := _lane.sweep(self, step)
+	if moved.dot(step) < step.length_squared() * 0.5:
+		_side = -_side
+	return moved
+
+
+# A squad leader close to its mark holds the original line of fire while
+# the partner flanks it. Chase when the player starts to pull away.
+func _pursuing() -> bool:
+	if _lane.assisting() or hunt.remaining <= 0.0:
+		return false
+	var covering := not squad.is_empty() and not _answered and alarm_left > 0
+	return not covering or global_position.distance_to(hunt.last_seen) > 6.5
+
+
 func _reposition(delta: float) -> Vector3:
 	_turn_left = 0.0
 	# Keep moving while gathering sand. Plant both feet for the deep crouch.
 	if _time < REST + WARNING * 0.42:
+		if _pursuing():
+			return _chase(delta)
 		return _lane.walk(self, (RUN_SPEED if _lane.assisting() else _patrol_speed + 0.85) * delta)
 	if _time + delta <= TAKEOFF:
 		return Vector3.ZERO
 	if _time <= TAKEOFF:
-		_jump_velocity = _lane.launch(global_position, 2.3) / HOP
+		if _pursuing():
+			var flat := (hunt.last_seen - global_position).slide(Vector3.UP)
+			var forward := flat.normalized()
+			var close := clampf(flat.length() - STAND_OFF[hunt.mode], -0.75, 2.5)
+			_jump_velocity = (forward * close + forward.cross(Vector3.UP) * _side * 1.65) / HOP
+			_side = -_side
+		else:
+			_jump_velocity = _lane.launch(global_position, 2.3) / HOP
 	var flying := minf(_time + delta, TAKEOFF + HOP) - maxf(_time, TAKEOFF)
 	var requested := _jump_velocity * flying
 	var movement := _lane.sweep(self, requested)
@@ -183,7 +243,7 @@ func _patrol(delta: float) -> bool:
 		return false
 	var walked := _lane.walk(self, (RUN_SPEED if _lane.assisting() else _patrol_speed) * delta).length()
 	if walked > 0.0001:
-		_stride = fposmod(_stride + TAU * walked / Look.STRIDE, TAU)
+		_stride = fposmod(_stride + TAU * walked / (Look.STRIDE * SIZE), TAU)
 		return true
 	_turn_left = 0.45
 	return false

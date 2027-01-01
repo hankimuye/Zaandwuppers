@@ -126,8 +126,15 @@ func _run() -> void:
 	await _wait(90)
 	_check(scout._recover > 0 and scout.position.z < midway.z and game.drowsiness == 0,
 			"solid crate stops the rush after the heading locks")
-	await _wait(130)
-	_check(not scout.sand.visible and game.drowsiness == 0, "cover also blocks sight")
+	_check(not scout._clear(scout.splash_center(), game.player.position + Vector3.UP * 0.9),
+			"cover blocks sight after the rush")
+	for step in 130:
+		await _wait(1)
+		if scout.sand.visible:
+			break
+	_check(scout.sand.visible and game.drowsiness == 0 and absf(scout.position.x - midway.x) > 0.68
+			and scout._clear(scout.splash_center(), game.player.position + Vector3.UP * 0.9),
+			"the scout rounds the crate before charging again")
 
 	await _start(1)
 	await _wait(55)

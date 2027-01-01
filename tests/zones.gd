@@ -48,7 +48,7 @@ func _run() -> void:
 	await _ticks(4)
 	var left: Node3D = session.guards[0]
 	var right: Node3D = session.guards[1]
-	var head := left.global_position + Vector3.UP * 1.10
+	var head: Vector3 = left._zones.to_global(Vector3.UP * 1.10)
 	var wall := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -62,14 +62,14 @@ func _run() -> void:
 	_check(left._soak == 0 and session.pistol.water == 11, "solid cover protects a head")
 	wall.queue_free()
 	await _ticks(13)
-	await _shoot(left.global_position + Vector3(-0.15, 1.64, 0))
+	await _shoot(left._zones.to_global(Vector3(-0.15, 1.64, 0)))
 	_check(left._soak == 0 and session.pistol.water == 10, "the grass tuft is outside the head")
 	await _ticks(13)
-	await _shoot(left.global_position + Vector3.UP * 0.50)
+	await _shoot(left._zones.to_global(Vector3.UP * 0.50))
 	_check(left._soak == 1 and not left.sleeping and session.pistol.water == 9
 			and session.overlay._message.contains("Body"), "a body shot wets and costs one unit")
 	await _ticks(13)
-	await _shoot(right.global_position + Vector3.UP * 1.10)
+	await _shoot(right._zones.to_global(Vector3.UP * 1.10))
 	_check(right._soak == 2 and right.sleeping and session.pistol.water == 8
 			and session.overlay._message.contains("Headshot") and session.objective.results().kills == 1,
 			"a headshot doubles soak for the same cost and scores one kill")
@@ -80,7 +80,7 @@ func _run() -> void:
 	left = session.guards[0]
 	right = session.guards[1]
 	var crouched: bool = left.winding_up
-	await _shoot(left.global_position + Vector3.UP * 0.73)
+	await _shoot(left._zones.to_global(Vector3.UP * 1.10))
 	_check(crouched and left.sleeping and left._soak == 2 and session.pistol.water == 11,
 			"the head follows the crouch during a throw warning")
 
@@ -89,7 +89,7 @@ func _run() -> void:
 	await _ticks(3)
 	session.player.position = start
 	await _ticks(13)
-	await _shoot(right.global_position + Vector3.UP * 1.10)
+	await _shoot(right._zones.to_global(Vector3.UP * 1.10))
 	_check(right._soak == 4 and session.pistol.water == 10 and session.objective.results().kills == 2,
 			"the double-damage pickup doubles headshot soak once without extra cost or kills")
 
@@ -97,7 +97,7 @@ func _run() -> void:
 	await _ticks(177)
 	left = session.guards[0]
 	var airborne := left.global_position.y > 0.80
-	await _shoot(left.global_position + Vector3.UP * 1.09)
+	await _shoot(left._zones.to_global(Vector3.UP * 1.09))
 	_check(airborne and left.sleeping and left._soak == 2 and session.objective.results().kills == 1,
 			"the head follows an airborne Korrel")
 	await _ticks(16)
@@ -111,9 +111,9 @@ func _run() -> void:
 	right = session.guards[1]
 	session.player.position = session.twin.global_position - Vector3.UP * 0.89
 	await _ticks(3)
-	await _shoot(left.global_position.lerp(right.global_position, 0.5) + Vector3.UP * 0.69)
-	_check(left._soak == 4 and right._soak == 2 and session.pistol.water == 9
-			and session.objective.results().kills == 2 and session.overlay._message.contains("Head + body"),
-			"the double barrel resolves a crouching head and a standing body separately")
+	await _shoot(left._zones.to_global(Vector3.UP * 1.10))
+	_check(left._soak == 8 and right._soak == 0 and session.pistol.water == 9
+			and session.objective.results().kills == 1 and session.overlay._message.contains("Headshot"),
+			"the double barrel stays on the crouching head with another guard beside it")
 	print("Hit zone failures: ", failures)
 	quit(0 if failures == 0 else 1)

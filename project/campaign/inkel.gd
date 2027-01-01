@@ -105,15 +105,16 @@ func _face(direction: Vector3, delta: float) -> void:
 func _approach(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	var flat := offset.slide(Vector3.UP)
 	var distance := flat.length()
-	var reach := maxf(notice_range, _alert_range) if alarm_left > 0 else notice_range
+	var reach := maxf(hunt.range_for(notice_range), _alert_range) if alarm_left > 0 else hunt.range_for(notice_range)
 	if distance > reach or distance < 0.01 or absf(offset.y) > 1.15 \
 			or not _clear(head_center(), player.global_position + Vector3.UP * 1.12):
 		if phase != Phase.PATROL:
 			_enter(Phase.PATROL)
-		_face(_home, delta)
-		_lane.walk(self, 1.35 * delta)
+		var step := hunt.search_or_patrol(self, _lane, delta, 1.35)
+		_face(step if hunt.remaining > 0 and not step.is_zero_approx() else _home, delta)
 		return
 
+	hunt.spotted(player.global_position)
 	var forward := flat / distance
 	var across := Vector3(forward.z, 0, -forward.x)
 	if phase == Phase.PATROL:

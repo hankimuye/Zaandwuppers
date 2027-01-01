@@ -84,6 +84,10 @@ func _run() -> void:
 			"steady strafe evades the pinch, change direction to beat the lead")
 	_check(steady.start.is_equal_approx(reverse.start) and steady.land.is_equal_approx(reverse.land),
 			"reversing after release does not steer the lob")
+	var track := await _attempt(true, "walk", Watch.Difficulty.HARD)
+	var feint := await _attempt(true, "reverse", Watch.Difficulty.HARD)
+	_check(track.power == 12 and feint.power == 0,
+			"Hard Korrel anticipates a steady strafe, but misses a reversal")
 	var easy := await _attempt(false, "walk", Watch.Difficulty.EASY)
 	var hard := await _attempt(false, "walk", Watch.Difficulty.HARD)
 	var run := await _attempt(false, "sprint")

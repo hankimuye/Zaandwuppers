@@ -1,5 +1,6 @@
 extends SceneTree
-## Aim between two Korrels, then at a single practice target.
+## Two nozzles, one crosshair. Empty space between guards stays a miss.
+const Pistol := preload("res://player/water_pistol.gd")
 var failures := 0
 var session
 
@@ -60,19 +61,22 @@ func _run() -> void:
 
 	session.player.position = spawn
 	await _ticks(3)
-	session.eyes.look_at(left.global_position + Vector3.UP * 0.76)
+	session.eyes.look_at(left.splash_center())
 	await _fire()
 	_check(left._soak == 0 and right._soak == 0 and pistol.water == 9,
 			"an out-of-range burst spends exactly three water units")
+	var end: Vector3 = session.eyes.global_position - session.eyes.global_basis.z * Pistol.WEAPONS[Pistol.TWIN].reach
+	var first = session.spray._pulses[0]
+	var second = session.second_spray._pulses[0]
+	_check(first.first_tip != second.first_tip and first.impact.distance_to(end) < 0.002
+			and second.impact.distance_to(end) < 0.002, "both visible trails end under the sight even on a miss")
 	await _ticks(40)
 	session.player.position = twin
 	await _ticks(3)
-	session.eyes.look_at(left.global_position.lerp(right.global_position, 0.5) + Vector3.UP * 0.76)
+	session.eyes.look_at(left.splash_center().lerp(right.splash_center(), 0.5))
 	await _fire()
-	_check(left.sleeping and right.sleeping and left._soak == 2 and right._soak == 2 and pistol.water == 6,
-			"one close burst soaks both Korrels, one barrel each")
-	_check(session.objective.results().kills == 2 and session.objective.totals().kills == 2,
-			"the same burst earns two of two kills")
+	_check(left._soak == 0 and right._soak == 0 and pistol.water == 6,
+			"aiming through the gap cannot select either nearby Korrel")
 
 	await _press(KEY_1)
 	await _ticks(22)
@@ -82,11 +86,15 @@ func _run() -> void:
 	await _fire()
 	await _ticks(13)
 	await _press(KEY_3)
+	session.eyes.look_at(right._zones.to_global(Vector3.UP * 0.42))
 	await _fire()
 	_check(pistol.slot == 3 and pistol.water == 2, "both guns draw from one supply after the delay")
+	_check(not left.sleeping and left._soak == 0 and right.sleeping and right._soak == 4
+			and session.objective.results().kills == 1 and session.objective.totals().kills == 2,
+			"both streams hit the selected body and score it once")
 	await _ticks(40)
 	await _fire()
-	_check(pistol.water == 2 and session.objective.results().kills == 2,
+	_check(pistol.water == 2 and session.objective.results().kills == 1,
 			"insufficient water prevents a partial burst and scores stay fixed")
 
 	session.player.position = session.station.position + Vector3(0, 0.01, 1.08)

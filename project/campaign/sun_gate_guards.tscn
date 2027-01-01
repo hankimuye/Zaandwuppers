@@ -116,3 +116,41 @@ position = Vector3(42, 0, -35)
 script = ExtResource("1_guard")
 beat = Vector2(-2.2, 0)
 notice_range = 10.0
+
+[node name="Dyer" type="CharacterBody3D" parent="."]
+position = Vector3(-18, 0, 12)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(0, -2.4)
+squad = &"Market"
+notice_range = 11.0
+
+[node name="Turner" type="CharacterBody3D" parent="."]
+position = Vector3(31, 0, 10)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(2, 0)
+squad = &"East"
+notice_range = 11.0
+
+[node name="Mint" type="CharacterBody3D" parent="."]
+position = Vector3(-34, 0, -8)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(2.2, 0)
+notice_range = 11.0
+
+[node name="Lancer" type="CharacterBody3D" parent="."]
+position = Vector3(25, 0, -4)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(0, -2.2)
+notice_range = 11.0
+
+[node name="Keeper" type="CharacterBody3D" parent="."]
+position = Vector3(4.8, 0, 15)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(0, 2.4)
+veteran = true
+notice_range = 11.0

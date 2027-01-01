@@ -20,6 +20,7 @@ func _ready() -> void:
 	_pearl_store()
 	_high_walk()
 	_wayfinding()
+	add_child(preload("res://levels/sun_gate_detail.gd").new())
 
 
 # Dimension the footprint from ground level. Bands identify districts from a distance.
@@ -86,8 +87,14 @@ func _market() -> void:
 		_banner(Vector3(side * 13, 6.2, -7.91), 2.1, paint)
 		_banner(Vector3(side * 22, 5.1, 26.9), 1.75, paint, -1)
 		_pennants(Vector3(side * 10, 8, 15), Vector3(side * 15, 6, -8))
-	_wall(0, 9, 10, 3, 4.44, TEAL)
-	_sun(Vector3(0, 2.17, 10.63), 0.92)
+	# A vault inside the existing sun wall. Its door belongs to the solo encounter.
+	for side in [-1, 1]:
+		_wall(side * 3.2, 9, 3.6, 3, 4.44, TEAL)
+		_sun(Vector3(side * 3.45, 2.17, 10.63), 0.71)
+		_block(Vector3(side * 2.24, 2.2, 6.24), Vector3(1.12, 4.4, 2.56), SAND, true)
+	_block(Vector3(0, 3.7, 9), Vector3(2.8, 1.4, 3), SAND, true)
+	_block(Vector3(0, 2.2, 5), Vector3(3.36, 4.4, 0.55), LAPIS, true)
+	_sun(Vector3(0, 1.66, 5.34), 0.88)
 	# West awnings and east firing lanes.
 	for z in [20, 0]:
 		_awning(-31, z, CORAL)

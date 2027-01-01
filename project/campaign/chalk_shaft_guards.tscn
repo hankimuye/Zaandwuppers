@@ -288,6 +288,59 @@ flank_left = true
 approach_seconds = 0.65
 patrol_width = 0.34
 
+[node name="Lever" type="CharacterBody3D" parent="."]
+position = Vector3(19, 12, 9)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(2, 0)
+squad = &"East"
+notice_range = 11.0
+
+[node name="Chisel" type="CharacterBody3D" parent="."]
+position = Vector3(-26, 6, -18)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Barge" type="CharacterBody3D" parent="."]
+position = Vector3(28, 0, 38)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+squad = &"Rails"
+notice_range = 11.0
+
+[node name="Quarry" type="CharacterBody3D" parent="."]
+position = Vector3(-17, 18, 29)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Fuse" type="CharacterBody3D" parent="."]
+position = Vector3(13, 6, -44)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Mason" type="CharacterBody3D" parent="."]
+position = Vector3(39, 6, -34)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(0, 2)
+veteran = true
+notice_range = 11.0
+
+[node name="Tray" type="CharacterBody3D" parent="."]
+position = Vector3(-10, 0, 34)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(0, 2)
+notice_range = 11.0
+
 [connection signal="splashed" from="Salt" to="Clay" method="alert_from_partner"]
 
 [connection signal="splashed" from="Clay" to="Salt" method="alert_from_partner"]

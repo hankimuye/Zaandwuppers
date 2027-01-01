@@ -307,6 +307,59 @@ flank_left = true
 approach_seconds = 0.6
 patrol_width = 0.34
 
+[node name="Face" type="CharacterBody3D" parent="."]
+position = Vector3(-32, 12, 5)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(0, -2)
+notice_range = 11.0
+
+[node name="Staff" type="CharacterBody3D" parent="."]
+position = Vector3(14, 12, -18.5)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(-2, 0)
+squad = &"East"
+notice_range = 11.0
+
+[node name="Gong" type="CharacterBody3D" parent="."]
+position = Vector3(36, 0, 22)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(2, 0)
+squad = &"South"
+notice_range = 11.0
+
+[node name="Balance" type="CharacterBody3D" parent="."]
+position = Vector3(-25, 18, 44)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+notice_range = 11.0
+
+[node name="Glass" type="CharacterBody3D" parent="."]
+position = Vector3(-3, 6, -45)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Lower" type="CharacterBody3D" parent="."]
+position = Vector3(-34, 0, 22)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(2, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Clapper" type="CharacterBody3D" parent="."]
+position = Vector3(28, 6, 18)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(0, -2)
+notice_range = 11.0
+
 [connection signal="splashed" from="Rust" to="Clay" method="alert_from_partner"]
 
 [connection signal="splashed" from="Clay" to="Rust" method="alert_from_partner"]

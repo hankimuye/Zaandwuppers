@@ -89,16 +89,17 @@ func _enter(next: Phase) -> void:
 func _approach(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	var flat := offset.slide(Vector3.UP)
 	var distance := flat.length()
-	var sight := maxf(notice_range, _alert_range) if alarm_left > 0 else notice_range
+	var sight := maxf(hunt.range_for(notice_range), _alert_range) if alarm_left > 0 else hunt.range_for(notice_range)
 	if distance > sight or absf(offset.y) > 1.15 or distance < 0.01 \
 			or not _clear(splash_center(), player.global_position + Vector3.UP * 1.16):
 		if phase != Phase.PATROL:
 			_enter(Phase.PATROL)
-		var walk := _lane.walk(self, 0.88 * delta)
+		var walk := hunt.search_or_patrol(self, _lane, delta, 0.88)
 		if not walk.is_zero_approx():
 			_turn(walk, delta)
 		return
 
+	hunt.spotted(player.global_position)
 	var forward := flat / distance
 	var right := Vector3(forward.z, 0, -forward.x)
 	if phase == Phase.PATROL:

@@ -125,18 +125,19 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 
 func _stalk(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	var flat := offset.slide(Vector3.UP)
-	if absf(offset.y) > 1.1 or flat.length() > notice_range or flat.is_zero_approx() \
+	if absf(offset.y) > 1.1 or flat.length() > hunt.range_for(notice_range) or flat.is_zero_approx() \
 			or not _clear(splash_center(), player.global_position + Vector3.UP * 0.84):
 		_age = 0.0
-		var walked := _lane.walk(self, delta * 1.8)
+		var walked := hunt.search_or_patrol(self, _lane, delta, 1.8)
 		if not walked.is_zero_approx():
 			_heading = walked.normalized()
 			_stride += walked.length()
 		return
+	hunt.spotted(player.global_position)
 	var forward := flat.normalized()
 	var yaw := rotate_toward(atan2(_heading.x, _heading.z), atan2(flat.x, flat.z), 6.0 * delta)
 	_heading = Vector3(sin(yaw), 0, cos(yaw))
-	if _age >= STALK and _heading.dot(forward) > 0.995:
+	if _age >= STALK and flat.length() <= TRAVEL_LIMIT + STAND_OFF and _heading.dot(forward) > 0.995:
 		_strike.launch(global_position, player.global_position, get_rid())
 		_heading = _strike.direction
 		_distance = clampf(flat.length() - STAND_OFF, 0.0, TRAVEL_LIMIT)

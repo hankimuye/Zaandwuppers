@@ -10,6 +10,7 @@ const Attack := preload("res://campaign/sand_attack.gd")
 const Zones := preload("res://campaign/korrel_zones.gd")
 const Sand := preload("res://campaign/sand.gd")
 @export var notice_range := 0.0
+var hunt := preload("res://campaign/guard_hunt.gd").new()
 var species: String
 var rest_adjustment := 0.0
 var sand: Attack
@@ -23,7 +24,7 @@ var _model: Model
 var _soak_required: int
 var _zones: Zones
 var _shape := CapsuleShape3D.new()
-var _collider := CollisionShape3D.new()
+@onready var _collider := CollisionShape3D.new()
 
 
 func _init(kind: String, model: Model, attack: Attack, points: int, zones: Zones = Zones.new()) -> void:
@@ -121,6 +122,7 @@ func _clear(from: Vector3, to: Vector3) -> bool:
 
 
 func advance(delta: float, player: CharacterBody3D) -> void:
+	hunt.advance(delta)
 	_model.advance_hit(delta)
 	if sleeping:
 		_time += delta

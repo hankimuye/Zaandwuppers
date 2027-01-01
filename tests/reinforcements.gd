@@ -34,8 +34,8 @@ func _tunnel() -> void:
 	_check(roller.armoured and roller._soak == 0 and partner.alarm_left > 0.0,
 			"a splash on a rolling shell still brings help")
 	await _step(56)
-	_check(is_equal_approx(patrol.position.x, post.x),
-			"the unpaired Korrel returns to its north-south patrol")
+	_check(patrol.hunt.remaining > 0.0 and patrol.hunt.last_seen.distance_to(game.player.position) < 0.2,
+			"an unpaired Korrel keeps pursuing after its relief run while the player is visible")
 	var late = game.watch.get_node("Coal")
 	late.position = call + Vector3.LEFT * 4
 	keeper.soak(1)

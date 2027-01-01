@@ -153,5 +153,45 @@ script = ExtResource("3_imp")
 bucket = Color(0.224, 0.522, 0.478, 1)
 patrol_width = 0.85
 
+[node name="Tanner" type="CharacterBody3D" parent="."]
+position = Vector3(-36, 0, 4)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(2.3, 0)
+squad = &"West"
+notice_range = 11.0
+
+[node name="Haul" type="CharacterBody3D" parent="."]
+position = Vector3(40, 0, 4)
+script = ExtResource("1_guard")
+minimum_difficulty = 1
+beat = Vector2(0, -2)
+squad = &"Quay"
+notice_range = 11.0
+
+[node name="Roller" type="CharacterBody3D" parent="."]
+position = Vector3(3, 6, -12)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-3, 0)
+veteran = true
+notice_range = 11.0
+
+[node name="Hoard" type="CharacterBody3D" parent="."]
+position = Vector3(-27, 0, -40)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(-2.5, 0)
+notice_range = 11.0
+
+[node name="Pitcher" type="CharacterBody3D" parent="."]
+position = Vector3(21, 6, -42)
+script = ExtResource("1_guard")
+minimum_difficulty = 2
+beat = Vector2(0, 2)
+squad = &"HoistEast"
+veteran = true
+notice_range = 11.0
+
 [connection signal="splashed" from="Left" to="Right" method="alert_from_partner"]
 [connection signal="splashed" from="Right" to="Left" method="alert_from_partner"]

@@ -76,16 +76,17 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 
 func _track(delta: float, player: CharacterBody3D, offset: Vector3) -> Vector3:
 	var flat := offset.slide(Vector3.UP)
-	var seen := absf(offset.y) <= 1.2 and flat.length() <= notice_range \
+	var seen := absf(offset.y) <= 1.2 and flat.length() <= hunt.range_for(notice_range) \
 			and _clear(global_position + Vector3.UP * _look.head_height(),
 					player.global_position + Vector3.UP * 1.1)
 	if not seen:
 		phase = Phase.TRACK
 		_age = 0.0
-		var walked := _lane.walk(self, delta * 1.55)
+		var walked := hunt.search_or_patrol(self, _lane, delta, 1.55)
 		if not walked.is_zero_approx():
 			_heading = walked.normalized()
 		return walked / delta
+	hunt.spotted(player.global_position)
 	_heading = flat.normalized()
 	if phase == Phase.FOLDING:
 		if _age >= FOLD:

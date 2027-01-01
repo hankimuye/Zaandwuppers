@@ -1,8 +1,10 @@
 extends Node3D
 ## The pickup point stays fixed while the model floats and turns towards the viewer.
 @export var is_key := false
+@export var blue_diamond := false
 const INK := Color("113348")
 const GOLD := Color("ffad1d")
+const BLUE := preload("res://levels/exit_gate.gd").BLUE
 const LIGHT := Color("fff7c3")
 const LIP := Color("ffd99c")
 var _model := Node3D.new()
@@ -54,15 +56,18 @@ func _key() -> void:
 	_model.rotation.z = 0.32
 	# The back layer outlines both the key and the hole in its bow.
 	for back in [true, false]:
-		var tint := INK if back else GOLD
+		var tint := INK if back else (BLUE if blue_diamond else GOLD)
 		var border := 0.060 if back else 0.0
 		var z := -0.028 if back else 0.033
 		var bow := TorusMesh.new()
 		bow.inner_radius = 0.174 - border * 0.5
 		bow.outer_radius = 0.30 + border * 0.5
-		bow.rings = 32
+		bow.rings = 4 if blue_diamond else 32
 		bow.ring_segments = 10
-		_piece(bow, Vector3(0, 0.337, z), tint).rotation.x = PI / 2
+		var grip := _piece(bow, Vector3(0, 0.337, z), tint)
+		grip.rotation.x = PI / 2
+		if blue_diamond:
+			grip.scale = Vector3(1.25, 1, 1.25)
 		_bar(Vector3(0, -0.253, z), Vector3(0.137 + border, 0.73 + border, 0.088), tint)
 		for y in [-0.539, -0.31]:
 			_bar(Vector3(0.18, y, z), Vector3(0.256 + border, 0.136 + border, 0.08), tint)

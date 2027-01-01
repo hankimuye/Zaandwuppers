@@ -1,6 +1,7 @@
 extends "res://campaign/sand_guard.gd"
 ## Place on an enclosed, flat lane. Mirror the flank and stagger the pair's first rush.
 
+const Lane := preload("res://campaign/guard_lane.gd")
 const Rush := preload("res://campaign/drulepuul_rush.gd")
 const Imp := preload("res://campaign/drulepuul_view.gd")
 const Shell := preload("res://campaign/drulepuul_zones.gd")
@@ -16,6 +17,7 @@ const PARTNER_RANGE := 6.0
 @export_range(0.0, 2.5) var approach_seconds := 0.60
 @export_range(0.0, 2.0) var patrol_width := 0.5
 @onready var _home := position
+@onready var _lane := Lane.new(global_position, Vector2.ZERO)
 @onready var _side := -1.0 if flank_left else 1.0
 @onready var _pace := _side
 var _imp := Imp.new()
@@ -87,16 +89,23 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 
 
 func _track(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
-	var reach := maxf(notice_range, ALERT_RANGE) if _alert_left > 0 else notice_range
+	var reach := maxf(hunt.range_for(notice_range), ALERT_RANGE if _alert_left > 0 else 0.0)
 	var seen := absf(offset.y) < 1.25 and offset.length() <= reach \
 			and _clear(global_position + Vector3.UP * 0.58, player.global_position + Vector3.UP * 0.9)
 	if not seen:
 		_engaged = 0.0
+		if hunt.remaining > 0.0:
+			var step := hunt.approach(self, _lane, delta, hunt.PACE[hunt.mode])
+			if not step.is_zero_approx():
+				rotation.y = atan2(step.x, step.z)
+			return
 		rotation.y = 0.0
 		var post := _home + Vector3.RIGHT * patrol_width * _pace
-		if position.distance_to(post) < 0.025 or move_and_collide((post - position).limit_length(delta * 0.9)):
+		if position.distance_to(post) < 0.025 or _lane.sweep(self,
+				(post - position).limit_length(delta * 0.9)).is_zero_approx():
 			_pace = -_pace
 		return
+	hunt.spotted(player.global_position)
 	offset.y = 0.0
 	_engaged += delta
 	if offset.length() <= CHARGE_RANGE and _engaged >= approach_seconds:
@@ -107,6 +116,7 @@ func _track(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	var forward := offset.normalized()
 	var tangent := Vector3(forward.z, 0, -forward.x) * _side
 	var closing := clampf((offset.length() - 3.8) * 0.55, -0.8, 1.0)
-	var motion := (tangent + forward * closing).normalized() * SCUTTLE * delta
-	if move_and_collide(motion):
+	var pace := maxf(SCUTTLE, hunt.PACE[hunt.mode]) if offset.length() > CHARGE_RANGE else SCUTTLE
+	var motion := (tangent + forward * closing).normalized() * pace * delta
+	if _lane.sweep(self, motion).length() < motion.length() * 0.9:
 		_side = -_side

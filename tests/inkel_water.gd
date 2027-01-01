@@ -58,10 +58,10 @@ func _twin() -> void:
 	_shoot(actor.head_center())
 	_check(actor._soak == 0 and calls == 1 and game.pistol.water == 9
 			and game.overlay._message == "Deflected!", "two blocked streams make one alarm")
-	# Swap the blocked barrel, then double the second shot. Only one stream
-	# reaches the head each time, so 4 + 8 is exactly the Medium threshold.
-	for side in [1, -1]:
-		_stand(Vector3.BACK.rotated(Vector3.UP, deg_to_rad(side * 60)) * 3.5)
+	# The right nozzle just clips the rim on the first turn. On the other
+	# flank both streams converge on the head, taking soak from 4 to 12.
+	for angle in [-55, 60]:
+		_stand(Vector3.BACK.rotated(Vector3.UP, deg_to_rad(angle)) * 3.5)
 		var eye: Vector3 = game.eyes.global_position
 		var aim := Basis.looking_at(actor.head_center() - eye)
 		var zones := []
@@ -69,17 +69,15 @@ func _twin() -> void:
 			var stream: Dictionary = game.pistol._stream(eye, aim, Pistol.WEAPONS[Pistol.TWIN].reach, barrel)
 			if stream.collider == actor._zones:
 				zones.append(actor._zones.zone(stream.shape))
-		var expected := [Zone.SHELL, Zone.HEAD] if side > 0 else [Zone.HEAD, Zone.SHELL]
-		_check(zones == expected, "the two barrels straddle the rim at %d degrees" % (60 * side))
-		if side < 0:
-			game.double_left = 5.0
+		var expected := [Zone.HEAD, Zone.SHELL] if angle < 0 else [Zone.HEAD, Zone.HEAD]
+		_check(zones == expected, "the two barrels respect the rim at %d degrees" % angle)
 		_shoot(actor.head_center())
-		if side > 0:
+		if angle < 0:
 			_check(actor._soak == 4 and calls == 2 and game.overlay._message.contains("Headshot"),
 					"only the exposed head stream adds soak in a split burst")
 		else:
 			_check(actor.sleeping and actor._soak == 12 and calls == 3 and game.pistol.water == 3,
-					"the reversed boosted split adds eight, spending three units")
+					"the unobstructed pair adds eight, spending three units")
 	await _step(3)
 	_check(game.objective.results().kills == 1, "one sleep counted for the finishing burst")
 
