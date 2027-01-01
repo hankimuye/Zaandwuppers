@@ -8,7 +8,7 @@ Finish the offline game before starting ZA-05 LAN work. The four worlds open in 
 
 [ZA-SP28.4](ZA-SP28.4.md) adds two treasure pearls to each of the fifteen full-size levels. The first crawl space has two openings. The first diving secret lets players practise returning to air before the second level of the Sunken World requires a dive. The temporary launch illustration is approved.
 
-[ZA-SP28.5](ZA-SP28.5.md) gives the island campaign two protagonists. Use **V** to switch before finishing a bridge. The selection applies to the whole run, with equal movement and weapon rules for both characters.
+[Grubbelt and Naaltjen](ZA-SP28.6.md) are the two protagonists of the island campaign. Use **V** to switch before finishing a bridge. The selection applies to the whole run, including retries and returns to the courtyard.
 
 ## How large is a level?
 

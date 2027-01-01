@@ -18,15 +18,20 @@ filter_clip = true
 [sub_resource type="Resource" id="Hero_fisherman"]
 script = ExtResource("2_hero")
 id = &"fisherman"
+display_name = "Grubbelt"
 portrait = SubResource("Portrait_fisherman")
+sand_gain = 0.95
 
 [sub_resource type="Resource" id="Hero_urker"]
 script = ExtResource("2_hero")
 id = &"urker_woman"
+display_name = "Naaltjen"
 portrait = SubResource("Portrait_urker")
-sleeve = Color(0.94, 0.9, 0.82, 1)
+sleeve = Color(0.08, 0.12, 0.25, 1)
 cuff = Color(0.83, 0.06, 0.36, 1)
-trim = Color(0.06, 0.11, 0.23, 1)
+trim = Color(0.98, 0.9, 0.8, 1)
+pace = 1.04
+agility = 1.08
 
 [node name="IslandRun" type="Node"]
 script = ExtResource("1_run")

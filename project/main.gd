@@ -85,6 +85,8 @@ var _jump := false
 
 
 func _apply_hero() -> void:
+	player.ground_pace = hero.pace if hero else 1.0
+	player.ground_agility = hero.agility if hero else 1.0
 	if hero:
 		view.wear(hero)
 		overlay.hero = hero
@@ -296,14 +298,8 @@ func _physics_process(delta: float) -> void:
 		for guard in guards:
 			guard.advance(delta, player)
 			var damage := guard.sand.advance(delta, player)
-			if damage == 0:
-				continue
-			if shield > 0:
-				shield -= 1
-				overlay.feedback("Shell blocked the sand!")
-			else:
-				drowsiness += damage
-				overlay.feedback("Sand hit!   +%d%% drowsiness" % damage)
+			if damage > 0:
+				_sand_hit(damage)
 		overlay.encounter(shield, ceili(double_left))
 		overlay.show_weapon(pistol, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
 		if drowsiness < 100:
@@ -320,6 +316,17 @@ func _physics_process(delta: float) -> void:
 	if second_spray.visible:
 		second_spray.advance(delta, view.nozzle(1), eyes.global_transform, pistol.slot)
 	_show_water(delta)
+
+
+func _sand_hit(damage: int) -> void:
+	if shield > 0:
+		shield -= 1
+		overlay.feedback("Shell blocked the sand!")
+		return
+	# Keep fractional gains. Report the change shown on the HUD.
+	var before := floori(drowsiness)
+	drowsiness += damage * (hero.sand_gain if hero else 1.0)
+	overlay.feedback("Sand hit!   +%d%% drowsiness" % (floori(drowsiness) - before))
 
 
 func _advance_goal(delta: float, previous: Vector3) -> void:

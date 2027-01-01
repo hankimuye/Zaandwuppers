@@ -2,11 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Working title · [ZA-SP28.5 · The Urker heroine and application icon](docs/ZA-SP28.5.md)**
+**Working title · [ZA-SP28.6 · Grubbelt and Naaltjen](docs/ZA-SP28.6.md)**
 
-<img align="right" width="116" alt="Urker woman firing the water rocket launcher" src="project/title/Urker.png">
+<img align="right" width="116" alt="Naaltjen firing the water rocket launcher" src="project/title/Urker.png">
 
-Press **F5**. On the island, press **V** to switch between the fisherman and the woman in Urker dress. The larger portrait with the gold border shows your choice. Crossing a bridge confirms the character for this run and locks the difficulty. Both characters start with the water pistol and use the same weapon and movement rules.
+Press **F5**. On the island, press **V** to switch between **Grubbelt** and **Naaltjen**. The larger portrait with the gold border shows your choice. Crossing a bridge confirms the character for this run and locks the difficulty. Both start with the water pistol. Pause to see the name of your character.
 
 The approved splash stays in place. The new [application icon](project/title/Urker.png) shows weapon 6 in action. It includes no lettering, so it can stay when the game gets its final Urker title.
 
@@ -212,7 +212,7 @@ Open [drulepuul_trial.tscn](project/drulepuul_trial.tscn) in Godot 4.8 and press
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The offline game starts on [Urk](project/island_run.tscn) using Compatibility and Jolt. Turn around to see the village and the lighthouse. The houses form the edge of the playable area.
 
-- **V** switches character before you reach the far bank. Each launch starts with the fisherman. Choose again when continuing a saved run.
+- **V** switches character before you reach the far bank. Each launch starts with Grubbelt. Choose again when continuing a saved run.
 - Take the left bridge for **Easy**, the middle for **Medium** or the broken bridge on the right for **Hard**. For the gap, run with **Shift** and jump with **Space**. A fall puts you back at the bridge entrance.
 - Landing on the castle bank locks the difficulty. Each bridge has its own checkpoint. To resume after relaunch, cross the same bridge and enter the active hall. **Esc** pauses and shows the choice.
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
@@ -409,7 +409,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 **Automated Linux · Godot 4.8 stable `6b1d9928d`**
 
-Let Godot import the project before running tests that load the island or splash. The table records results at each development step. See [character and icon checks](docs/ZA-SP28.5.md), [exploration and swimming checks](docs/ZA-SP28.4.md) for the latest routes and [ZA-SP28.2](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
+Let Godot import the project before running tests that load the island or splash. The table records results at each development step. See [character and icon checks](docs/ZA-SP28.6.md), [exploration and swimming checks](docs/ZA-SP28.4.md) for the latest routes and [ZA-SP28.2](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
@@ -478,7 +478,8 @@ Let Godot import the project before running tests that load the island or splash
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 229 | Fifteen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1, 3-1 and 4-1, resume through 4-1 |
+| [Characters](tests/hero_balance.gd) | 16 | Grubbelt and Naaltjen on the quay and under fire at Sun Gate |
+| [Island progression](tests/island_progress.gd) | 230 | Fifteen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1, 3-1 and 4-1, resume through 4-1 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 24 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 20 | Guard clearance, connected area, both staircases, two locks, storeroom, pearls and exit |

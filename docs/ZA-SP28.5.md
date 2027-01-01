@@ -2,6 +2,8 @@
 
 **1 January 2027 · Single-player presentation**
 
+This note records the first version. See [ZA-SP28.6](ZA-SP28.6.md) for the current names, clothing, icon and campaign controls.
+
 Press **F5** in Godot 4.8. The approved splash screen still shows the fisherman. On the island, **V** switches between him and the woman in traditional Urker dress. The larger, gold-framed portrait is active. The pause screen lists the key. Once you land on the castle bank, the selected portrait follows you through the courtyard and into combat.
 
 The heroine wears a rose cuff, dark stripe and cream sleeve. The fisherman keeps his blue sleeve. In first person the portrait stays visible even when the weapon hides most of the hand. Both start with the same pistol, movement, collision and water supply. The launcher in the icon is the regular slot 6 pickup.

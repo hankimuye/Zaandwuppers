@@ -18,6 +18,8 @@ const SWIM_DEPTH := 0.97
 const FLOAT_DEPTH := 1.36
 const AIR_SECONDS := 12.0
 const STANDING_EYE := 1.61
+var ground_pace := 1.0
+var ground_agility := 1.0
 var crawling := false
 var swimming := false
 var underwater := false
@@ -112,11 +114,15 @@ func _walk(move_axis: Vector2, running: bool, jump_pressed: bool, delta: float,
 	var grounded := is_on_floor()
 	var direction := global_basis * Vector3(move_axis.x, 0.0, move_axis.y).limit_length()
 	var speed := CRAWL_SPEED if crawling else (RUN_SPEED if running else WALK_SPEED)
+	if grounded and not crawling:
+		speed *= ground_pace
 	var target := Vector2(direction.x, direction.z) * speed
 	var horizontal := Vector2(velocity.x, velocity.z)
 	var rate := AIR_CONTROL
 	if grounded:
 		rate = BRAKING if target.length_squared() < horizontal.length_squared() else ACCELERATION
+		if not crawling:
+			rate *= ground_agility
 	if not move_axis.is_zero_approx():
 		rate *= response
 	horizontal = horizontal.move_toward(target, rate * delta)

@@ -389,19 +389,20 @@ func _portrait(profile: Hero, rect: Rect2, selected := true) -> void:
 	draw_rect(rect.grow(4), WELL)
 	draw_rect(rect.grow(2), ACCENT if selected else STEEL)
 	draw_texture_rect(profile.portrait, rect, false, Color.WHITE if selected else Color(0.55, 0.65, 0.74))
-	if selected and not _choices.is_empty():
-		draw_rect(Rect2(rect.position.x, rect.end.y + 5, rect.size.x, 3), ACCENT)
 
 
 func _choose_hero() -> void:
 	for i in _choices.size():
 		var profile := _choices[i]
-		var side := 68 if profile == hero else 56
-		var center := Vector2(49 + 104 * i, 51)
-		_portrait(profile, Rect2(center - Vector2.ONE * side * 0.5, Vector2.ONE * side), profile == hero)
-	draw_rect(Rect2(88, 39, 26, 28), STEEL)
-	draw_rect(Rect2(89, 39, 24, 25), WELL)
-	_label(88, 58, "V", 17, PAPER, 26, HORIZONTAL_ALIGNMENT_CENTER)
+		var selected := profile == hero
+		var side := 56 if selected else 46
+		var center := Vector2(49 + 104 * i, 43)
+		_portrait(profile, Rect2(center - Vector2.ONE * side * 0.5, Vector2.ONE * side), selected)
+		_label(center.x - 46, 93, profile.display_name, 16, ACCENT if selected else PAPER,
+				92, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_rect(Rect2(88, 30, 26, 28), STEEL)
+	draw_rect(Rect2(89, 30, 24, 25), WELL)
+	_label(88, 49, "V", 17, PAPER, 26, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _sleep(x: float) -> void:
@@ -562,7 +563,10 @@ func _draw() -> void:
 	if paused:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.82))
 		if visual_refill:
-			_line(trial_name, center.y - 159, 16, ACCENT)
+			var heading := trial_name
+			if hero:
+				heading += "    ·    " + hero.display_name.to_upper()
+			_line(heading, center.y - 159, 16, ACCENT)
 			_line("Paused", center.y - 100, 46, PAPER)
 			if not _choices.is_empty():
 				_line("V   Switch character", center.y - 37, 22, PACK)
