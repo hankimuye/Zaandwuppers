@@ -54,6 +54,10 @@ func set_difficulty(_mode: int) -> void:
 	pass
 
 
+func strength_remaining() -> float:
+	return clampf(1.0 - float(_soak) / _soak_required, 0.0, 1.0)
+
+
 func splash_center() -> Vector3:
 	return _zones.to_global(Vector3.UP * 0.7)
 

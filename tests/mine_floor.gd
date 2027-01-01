@@ -128,12 +128,19 @@ func _exit_checks(reached: Dictionary, approach: Vector3) -> void:
 	if reached.has(key):
 		session.player.global_position = reached[key] + Vector3.UP * 0.01
 		await _ticks(65)
-		_check(goal.has_key and session.gate.is_open(), "key opens exit")
+		if goal.exit_guard:
+			await _ticks(10)
+			_check(goal.has_key and goal.exit_guard.awake and not session.gate.is_open(),
+					"the key wakes the guardian and keeps the exit shut")
+			_locked()
+			goal.exit_guard.soak(100)
+			await _ticks(65)
+		_check(goal.has_key and session.gate.is_open(), "all required objectives open the exit")
 		await _running()
 		session.player.global_position = approach
 		await _walk_to_gate()
-		_check(goal.complete and goal.results() == {"kills": 0, "secrets": 0, "treasure": 0},
-				"exit with the key alone")
+		_check(goal.complete and goal.results() == {"kills": int(goal.exit_guard != null), "secrets": 0, "treasure": 0},
+				"no optional enemies or finds required")
 
 	await _optional_finds(reached)
 

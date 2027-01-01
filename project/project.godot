@@ -4,7 +4,9 @@ config_version=5
 [application]
 
 config/name="Attack of the Zaandwuppers"
-run/main_scene="res://island_run.tscn"
+run/main_scene="res://title/splash.tscn"
+boot_splash/bg_color=Color(0.0196078, 0.0352941, 0.0745098, 1)
+boot_splash/show_image=false
 config/use_custom_user_dir=true
 config/custom_user_dir_name="attack-of-the-zaandwuppers"
 config/features=PackedStringArray("4.8", "GL Compatibility")

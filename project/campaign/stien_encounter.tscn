@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://campaign/blaster_pickup.gd" id="1_gun"]
 [ext_resource type="Script" path="res://campaign/pickup.gd" id="2_supply"]
-[ext_resource type="Script" path="res://campaign/courtyard_objective.gd" id="3_score"]
+[ext_resource type="Script" path="res://campaign/stien_objective.gd" id="3_score"]
 [ext_resource type="Script" path="res://campaign/relic_view.gd" id="4_relic"]
 [ext_resource type="Script" path="res://levels/refill.gd" id="5_vat"]
 
@@ -190,7 +190,7 @@ script = ExtResource("2_supply")
 tier = 5
 
 [node name="Ballast" type="Node3D" parent="Supplies"]
-position = Vector3(0, 6.74, -43)
+position = Vector3(0, 6.74, -45.2)
 script = ExtResource("2_supply")
 tier = 7
 
@@ -203,6 +203,16 @@ tier = 2
 position = Vector3(0, 6.74, -31)
 script = ExtResource("2_supply")
 tier = 7
+
+[node name="Spray" type="Node3D" parent="Supplies"]
+position = Vector3(-6.9, 6.74, -35)
+script = ExtResource("2_supply")
+tier = 5
+
+[node name="Foam" type="Node3D" parent="Supplies"]
+position = Vector3(6.9, 6.74, -35)
+script = ExtResource("2_supply")
+tier = 5
 
 [node name="Cableway" type="Node3D" parent="Supplies"]
 position = Vector3(-20, 0.74, 6)
@@ -435,7 +445,11 @@ position = Vector3(-3, 6, -47)
 script = ExtResource("5_vat")
 
 [node name="Last" type="StaticBody3D" parent="Vats"]
-position = Vector3(3, 6, -35)
+position = Vector3(9, 6, -34)
+script = ExtResource("5_vat")
+
+[node name="Wake" type="StaticBody3D" parent="Vats"]
+position = Vector3(-9, 6, -34)
 script = ExtResource("5_vat")
 
 [node name="Sail" type="StaticBody3D" parent="Vats"]

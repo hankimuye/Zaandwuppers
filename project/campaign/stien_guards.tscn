@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://campaign/beddezeiker.gd" id="7_roll"]
 [ext_resource type="Script" path="res://campaign/oorwurm.gd" id="8_dig"]
 [ext_resource type="Script" path="res://campaign/kraolesketer.gd" id="9_moth"]
+[ext_resource type="PackedScene" path="res://campaign/skallebieter_post.tscn" id="10_centipede"]
 
 [node name="Guards" type="Node3D"]
 script = ExtResource("2_watch")
@@ -90,7 +91,7 @@ script = ExtResource("9_moth")
 notice_range = 14.5
 
 [node name="Crown" type="CharacterBody3D" parent="."]
-position = Vector3(0, 10.15, -38)
+position = Vector3(0, 10.15, -36)
 script = ExtResource("9_moth")
 notice_range = 14.5
 
@@ -491,6 +492,8 @@ minimum_difficulty = 2
 beat = Vector2(2, 0)
 veteran = true
 notice_range = 11.0
+
+[node name="Skallebieter" parent="." instance=ExtResource("10_centipede")]
 
 [connection signal="splashed" from="Shard" to="Prong" method="alert_from_partner"]
 

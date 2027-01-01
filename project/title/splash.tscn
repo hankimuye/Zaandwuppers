@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://title/splash.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://title/zaandwuppers.png" id="2_poster"]
+[ext_resource type="Script" path="res://title/lettering.gd" id="3_text"]
+[ext_resource type="Shader" path="res://title/metal.gdshader" id="4_bevel"]
+
+[sub_resource type="ShaderMaterial" id="Title"]
+shader = ExtResource("4_bevel")
+
+[node name="Splash" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196078, 0.0352941, 0.0745098, 1)
+script = ExtResource("1_script")
+
+[node name="Poster" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_poster")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Lettering" type="Control" parent="."]
+material = SubResource("Title")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_text")
+
+[node name="Delay" type="Timer" parent="."]
+wait_time = 4.0
+one_shot = true
+autostart = true
+
+[connection signal="timeout" from="Delay" to="." method="_start"]

@@ -47,6 +47,8 @@ var _double := 0
 var _goal := ""
 var _exit_ready := false
 var _has_first := false
+var _guardian := ""
+var _guard_strength := 0.0
 var _results := {}
 var _totals := {}
 var difficulty := -1
@@ -78,6 +80,13 @@ func show_goal(exit_ready: bool, has_first := false) -> void:
 		_exit_ready = exit_ready
 		_has_first = has_first
 		_goal = exit_hint if exit_ready else (second_hint if has_first else key_hint)
+		queue_redraw()
+
+
+func show_guardian(title: String, strength: float) -> void:
+	if _guard_strength != strength or _guardian != title:
+		_guardian = title
+		_guard_strength = strength
 		queue_redraw()
 
 
@@ -331,6 +340,15 @@ func _sleep(x: float) -> void:
 
 
 func _objective() -> void:
+	if _guard_strength > 0.0:
+		_label(1104, 44, _guardian.to_upper(), 18, ACCENT, 161, HORIZONTAL_ALIGNMENT_CENTER)
+		for i in 12:
+			var x := 1108 + 13 * i
+			var filled := clampf(12 * _guard_strength - i, 0.0, 1.0)
+			draw_rect(Rect2(x, 58, 11, 15), STEEL)
+			draw_rect(Rect2(x, 58, 11 * filled, 15), ACCENT)
+			draw_rect(Rect2(x, 58, 11 * filled, 3), PAPER)
+		return
 	var ink := PACK if _exit_ready else (WATER if _has_first else ACCENT)
 	var icon := Vector2(1123, 30)
 	if _exit_ready:

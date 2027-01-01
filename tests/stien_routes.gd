@@ -1,4 +1,4 @@
-extends "mine_run.gd"
+extends "stien_run.gd"
 ## Drive the player with ordinary keys and mouse motion through a complete attempt.
 
 
@@ -204,10 +204,21 @@ func _key_room() -> void:
 	await _vat("Climb")
 	await _go(0, -43)
 	await _go(0, -38)
-	await _go(2, -35)
+	await _go(0, -34)
+	await _go(8, -34)
 	await _vat("Last")
+	await _go(0, -34)
 	await _go(0, -32)
 	_check(game.objective.has_key, "key on the overlook")
+	await _go(0, -34, 0.18)
+	await _duel_boss(game.objective.exit_guard)
+	_check(game.objective.exit_ready, "clear the overlook")
+	await _go(0, -32)
+	if game.pistol.available() < 7:
+		await _go(0, -34)
+		await _go(8, -34)
+		await _vat("Last")
+		await _go(0, -34)
 
 
 func _exit_ramp() -> void:

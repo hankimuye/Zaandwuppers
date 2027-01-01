@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://stien_trial.tscn" id="1_stien"]
+[ext_resource type="PackedScene" path="res://campaign/skallebieter_guards.tscn" id="2_only"]
+
+[node name="SkallebieterTrial" instance=ExtResource("1_stien")]
+guard_roster = ExtResource("2_only")
+
+[node name="Player" parent="." index="5"]
+position = Vector3(0, 6.01, -30.35)
+
+[node name="Eyes" parent="Player" index="1"]
+rotation = Vector3(-0.035, 0, 0)
+
+[node name="Overlay" parent="Canvas" index="1"]
+trial_name = "OVERLOOK"
+key_hint = "On the deck"

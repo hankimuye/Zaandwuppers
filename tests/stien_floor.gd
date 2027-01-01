@@ -40,14 +40,14 @@ func _run() -> void:
 
 func _locked() -> void:
 	var stone = session.get_node("Courtyard/Stone")
-	_check(stone.time == 0.0 and stone.open_amount == 0.0, "tide stays still before the key")
+	_check(stone.time == 0.0 and stone.open_amount == 0.0, "tide stays still before the guardian falls")
 
 
 func _running() -> void:
 	var stone = session.get_node("Courtyard/Stone")
 	var time: float = stone.time
 	var opening: float = stone.open_amount
-	_check(time > 0.0 and opening > 0.0 and opening < 1.0, "key starts the rising tide")
+	_check(time > 0.0 and opening > 0.0 and opening < 1.0, "guardian defeat starts the rising tide")
 	session._pause(true)
 	await _ticks(12)
 	_check(time == stone.time and opening == stone.open_amount, "pause freezes the tide")

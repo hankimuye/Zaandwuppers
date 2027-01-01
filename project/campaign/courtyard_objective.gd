@@ -1,5 +1,6 @@
 extends Node3D
 ## Keys and doors belong to one solo attempt. The level provides the openings.
+const Guard := preload("res://campaign/sand_guard.gd")
 const Gate := preload("res://levels/exit_gate.gd")
 const Relic := preload("res://campaign/relic_view.gd")
 @export var secret_name := "The storeroom"
@@ -12,8 +13,9 @@ const Relic := preload("res://campaign/relic_view.gd")
 
 var has_first := false
 var has_key := false
+var exit_guard: Guard
 var exit_ready: bool:
-	get: return keyless or has_key
+	get: return (keyless or has_key) and (not exit_guard or exit_guard.sleeping)
 var complete := false
 @onready var _roster := $"../Guards".get_children()
 var _soaked := 0

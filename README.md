@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Current step · [ZA-SP28.2 · M1 playtest follow-up](docs/ZA-SP28.2.md)**
+**Working title · [ZA-SP28.3 · Skallebieter and the opening screen](docs/ZA-SP28.3.md)**
+
+Open [skallebieter_trial.tscn](project/skallebieter_trial.tscn) and press **F6** for a quick Medium duel with the World 2 guardian. Walk towards the gold key, then keep moving. Watch the mandibles, reverse after a throw and use the turquoise pillars for cover while refilling.
+
+**F5** opens with a four-second [splash](project/title/splash.tscn). Press Enter, Space, Escape or click to skip. The picture contains no text. Godot draws the temporary title separately so the final Urker name can replace it.
+
+### [M1 playtest follow-up · ZA-SP28.2](docs/ZA-SP28.2.md)
 
 Press **F5** for the island. Start a new run to choose a different bridge. The 15 full-size maps now have more guards on each higher difficulty. A Korrel that has seen you can leave its beat and chase. On Hard, try reversing direction just as it releases the sand.
 
@@ -80,7 +86,7 @@ Try [Sun Gate](project/sun_gate_trial.tscn) with **F6**. Hit the first copper-cr
 
 Press **Enter** after Lantern Vault or open [stien_trial.tscn](project/stien_trial.tscn) in Godot 4.8 and press **F6** for a fresh Medium run.
 
-In [Ommelebommele Stien](docs/ZA-SP19.md), follow the underground rails out to the stone. Climb the copper stairs on the left or take the turquoise cut on the right. Both lead to the golden key on the far side. When the surf rises, head down the middle ramp to the gate. For treasure, look for the matching scallop below the overlook.
+In [Ommelebommele Stien](docs/ZA-SP19.md), follow the underground rails out to the stone. Climb the copper stairs on the left or take the turquoise cut on the right. Both lead to the golden key on the far side. The key wakes [Skallebieter](docs/ZA-SP28.3.md). Soak the guardian to open the exit. When the surf rises, head down the middle ramp to the gate. For treasure, look for the matching scallop below the overlook.
 
 Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to Shell Breakwater, Bell Foundry, Funnel Court and Crown Reef. The fifth exit opens the fourth hall. The next temporary encounter is 4-1.
 
@@ -386,6 +392,9 @@ The table records results at each development step. See [the latest focused chec
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Launch](tests/title_launch.gd) | 24 | Artwork, timeout, skip input and untouched island state |
+| [Skallebieter](tests/skallebieter.gd) | 29 | Rise, cover, pause, volleys, interceptions and guardian defeat |
+| [Skallebieter duel](tests/skallebieter_run.gd) | 3 | Starter pistol from the overlook to the gate on each difficulty |
 | [Difficulty rosters](tests/difficulty_rosters.gd) | 45 configurations | Guard counts, score totals, extra patrol clearance and local partners across 15 maps |
 | [Pursuit](tests/pursuit.gd) | 22 | Korrel size and hit zones, search time, cover and closing speed |
 | [Pinnevoegel](tests/pinnevoegel.gd) | 51 | Paired alarms, drying, interruption, moving wing hits, countershots, sleep and scoring |
@@ -412,8 +421,8 @@ The table records results at each development step. See [the latest focused chec
 | [Reinforcements](tests/reinforcements.gd) | 13 | Approach, return, mixed calls, pause, armour, distance, cover, height, sleep and no relay |
 | [Market flanks](tests/flank_posts.gd) | 24 | Two angles, blocked approaches, screened firing positions, timing, pause and return |
 | [Sun Gate pair](tests/sun_gate_pair.gd) | 3 | One dodge, a reversal and rapid headshots. [Combat results](docs/ZA-SP19.2.md) |
-| [Ommelebommele Stien routes](tests/stien_routes.gd) | 7 | Both approaches on Easy, Medium and Hard plus a full Medium sweep with the pistol. [Results](docs/ZA-SP19.md) |
-| [Ommelebommele Stien floor](tests/stien_floor.gd) | 137 | Stairways, overlapping floors, grip and dive lanes, both alarms, water and treasure access, tide, pause and key-only exit |
+| [Ommelebommele Stien routes](tests/stien_routes.gd) | 1 | West on Easy with the guardian. [New results](docs/ZA-SP28.3.md) |
+| [Ommelebommele Stien floor](tests/stien_floor.gd) | 142 | Stairs, guard clearance, supplies and treasure, key, guardian, tide and exit |
 | [Lantern Vault routes](tests/lantern_vault_routes.gd) | 7 | Star and crescent on all three difficulties plus a full Medium sweep with the pistol. [Results](docs/ZA-SP18.md) |
 | [Lantern Vault floor](tests/lantern_vault_floor.gd) | 122 | Four stairways, stacked floors, moth patrols, guards, supplies, dark lamp, key, beacon, pause, exit and treasure |
 | [Kraolesketer](tests/kraolesketer.gd) | 43 | Wing and head hits, warning, dive timing, cover, repeat attack, shield, pause and landing |
@@ -448,7 +457,7 @@ The table records results at each development step. See [the latest focused chec
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Island progression](tests/island_progress.gd) | 227 | Fifteen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1, 3-1 and 4-1, resume through 4-1 |
+| [Island progression](tests/island_progress.gd) | 229 | Fifteen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1, 3-1 and 4-1, resume through 4-1 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 24 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 20 | Guard clearance, connected area, both staircases, two locks, storeroom, pearls and exit |
@@ -564,6 +573,10 @@ The practice and movement checks run with the encounter disabled. The encounter 
 Run the checks from the repository root with Godot 4.8 available as `godot`.
 
 ```sh
+godot --headless --editor --path project --import
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/title_launch.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/skallebieter.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/skallebieter_run.gd" -- hard
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/pursuit.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/difficulty_rosters.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/campaign_save.gd"

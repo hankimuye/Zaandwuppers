@@ -18,6 +18,7 @@ func _ready() -> void:
 	_east()
 	_cellar()
 	_overlook()
+	_tide_hatch()
 	_stack()
 	_batch(BoxMesh.new(), _trim)
 	_batch(_drum(0.5), _bands)
@@ -41,6 +42,8 @@ func _coast() -> void:
 		var z := -62 - (i * 31 % 87)
 		_slat(Vector3(x, 5.93, z), Vector3(4 + i % 9, 0.06, 0.26), SURF if i % 3 else CREAM)
 	for x in range(-54, 55, 9):
+		if x == 0:
+			continue  # Keep the chalk climbing face clear.
 		var at := Vector3(x, 8, -55)
 		_ring(at, 1.74, 1.22, PEACOCK)
 		_ring(at + Vector3.UP * 0.64, 1.90, 0.13, GILT)
@@ -180,12 +183,69 @@ func _overlook() -> void:
 	_guardrail(Vector3(-18, 6, -40), Vector3(-18, 6, -55), SPAR)
 	_rock_block(-7, 7, -57, -55, 8, CHALK, 6)
 	_face_lamps(0, 6, -55, 0, GILT)
+	# Paint the matching fan flat against the chalk, clear of the climber.
+	_slat(Vector3(0, 10.02, -54.978), Vector3(10.47, 7.98, 0.035), MIDNIGHT)
+	for i in range(-7, 8):
+		var angle := i * 0.154
+		var ray := Vector3(sin(angle), cos(angle), 0)
+		var root := Vector3(0, 7.34, -54.951)
+		var h := 5.73 - 0.018 * i * i
+		_slat(root + ray * (h / 2), Vector3(0.86, h, 0.016), PEACOCK if i % 2 else TILE, -angle)
+		_slat(root + ray * (h / 2) + Vector3.BACK * 0.014,
+				Vector3(0.11, h - 0.28, 0.008), GILT, -angle)
+		_slat(root + ray * h, Vector3(0.56, 0.56, 0.02), BRASS, PI/4 - angle)
+	_slat(Vector3(0, 7.52, -54.921), Vector3(1.37, 1.37, 0.012), GILT, PI/4)
 	_crate(&"Eye", Vector3(-14, 6, -50), 1.63)
 	# The reverse slope has no opening onto either lower route.
 	_steps(Vector3(0, 0, -16), NORTH, GILT)
 	for x in [-5, 4]:
 		_rock_block(x, x + 1, -30, -16, 6.1)
 	_slat(Vector3(0, 6.94, -23), Vector3(11, 0.22, 0.21), BRASS)
+
+
+# A pair of bollards shelters the two refills. The engraved hatch, teeth and
+# mandibles sit flush on the deck, keeping the full width open to circle.
+func _tide_hatch() -> void:
+	var centre := Vector3(0, 6, -42)
+	for side in [-1, 1]:
+		_breaker(centre + Vector3(5.3 * side, 0, 5.3))
+	for band in [[8.9, 0.016, MIDNIGHT], [8.6, 0.020, GILT], [8.43, 0.024, PEACOCK],
+			[6.35, 0.028, BRASS], [6.11, 0.032, MIDNIGHT], [4.76, 0.036, GILT], [4.58, 0.04, OIL]]:
+		_ring(centre, band[0], band[1], band[2])
+	for i in 20:
+		var angle := TAU * (i + 0.5) / 20
+		var out := Vector3.BACK.rotated(Vector3.UP, angle)
+		_slat(centre + out * 3.64 + Vector3.UP * 0.015, Vector3(1.02, 0.01, 0.84),
+				SURF if i % 2 else TILE, 0, 0, angle)
+		_slat(centre + out * 3.64 + Vector3.UP * 0.022, Vector3(0.35, 0.01, 0.35),
+				MIDNIGHT, 0, 0, angle + PI/4)
+		_slat(centre + out * 2.67 + Vector3.UP * 0.019, Vector3(0.19, 0.01, 0.44), GILT, 0, 0, angle)
+	for i in 9:
+		var width := 2.0 * sqrt(4.7 - 0.22 * (i - 4) * (i - 4))
+		_slat(centre + Vector3(0, 0.024, 0.47 * (i - 4)), Vector3(width, 0.01, 0.424), INK)
+	for side in [-1, 1]:
+		for i in 8:
+			var a := 0.4 * i - 1.24
+			var tooth := Vector3(side * (0.32 + cos(a)), 0.036, sin(a) * 1.45)
+			_slat(centre + tooth, Vector3(0.42 - 0.035 * i, 0.012, 0.49), SPAR, 0, 0, -side * a)
+			_slat(centre + tooth + Vector3.UP * 0.008, Vector3(0.15, 0.01, 0.35), GILT, 0, 0, -side * a)
+
+
+func _breaker(at: Vector3) -> void:
+	var solid := CylinderShape3D.new()
+	solid.height = 4.0
+	solid.radius = 0.78
+	_collision(at + Vector3.UP * 2.0, solid)
+	_ring(at + Vector3.UP * 2.0, 1.54, 4.0, PEACOCK)
+	for band in [[0.29, 1.72, 0.58, MIDNIGHT], [0.59, 1.71, 0.13, BRASS], [0.77, 1.58, 0.06, GILT],
+			[2.81, 1.58, 0.06, GILT], [3.0, 1.71, 0.12, BRASS], [3.47, 1.59, 0.83, MIDNIGHT],
+			[3.91, 1.76, 0.18, GILT]]:
+		_ring(at + Vector3.UP * band[0], band[1], band[2], band[3])
+	for i in 10:
+		var a := PI * i / 5
+		var edge := at + Vector3.BACK.rotated(Vector3.UP, a) * 0.78
+		_slat(edge + Vector3.UP * 1.8, Vector3(0.15, 2.0, 0.055), TILE, 0, 0, a)
+		_slat(edge + Vector3.UP * 3.48, Vector3(0.31, 0.31, 0.078), SURF, PI/4, 0, a)
 
 
 # A scallop cut into the plinth repeats above the pearl recess on the far side.

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://campaign/skallebieter_post.tscn" id="1_post"]
+[ext_resource type="Script" path="res://campaign/korrel_watch.gd" id="2_watch"]
+
+[node name="Guards" type="Node3D"]
+script = ExtResource("2_watch")
+
+[node name="Skallebieter" parent="." instance=ExtResource("1_post")]

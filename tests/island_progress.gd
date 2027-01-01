@@ -76,6 +76,12 @@ func _finish() -> void:
 			var at := key.global_position
 			await _place(at.x, at.z, at.y - 1.15)
 			await _ticks(56)
+	if game.session.objective.exit_guard:
+		await _ticks(18)
+		var guardian = game.session.objective.exit_guard
+		_check(guardian.awake and not game.session.gate.is_open(), "overlook guardian blocks the exit")
+		guardian.soak(100)
+		await _ticks(56)
 	if game.session.objective.keyless:
 		await _ticks(56)
 	var gate: Vector3 = game.session.gate.global_position
@@ -547,9 +553,9 @@ func _run() -> void:
 			and game.session.overlay.gateway_news == "Sunken World unlocked" and game.save.gear == null,
 			"Ommelebommele Stien saves 2-5 at the world boundary")
 	var stien_score: Dictionary = game.session.objective.results()
-	_check(stien_score.kills == 0 and stien_score.secrets == 0 and stien_score.treasure == 0
+	_check(stien_score.kills == 1 and stien_score.secrets == 0 and stien_score.treasure == 0
 			and game.route.unlocked(3) and not game.route.unlocked(4),
-			"the fifth Underground Labyrinth exit alone opens the Sunken World")
+			"defeating the guardian and crossing the fifth exit opens the Sunken World")
 	await _replay_mine(10, "Ommelebommele Stien")
 	_check(game.current == 0 and game.session.guards.is_empty() and game.session.player.position.z < -42
 			and game.session.overlay.difficulty == 2, "2-5 returns to the peaceful courtyard")

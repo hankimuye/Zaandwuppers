@@ -303,6 +303,9 @@ func _advance_goal(delta: float, previous: Vector3) -> void:
 	if not message.is_empty():
 		overlay.feedback(message)
 	overlay.show_goal(objective.exit_ready, objective.has_first)
+	if objective.has_key and objective.exit_guard:
+		var guardian := objective.exit_guard
+		overlay.show_guardian(guardian.species, guardian.strength_remaining())
 	if objective.complete:
 		_vision.hide()
 		_held.clear()
