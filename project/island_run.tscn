@@ -1,6 +1,33 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://campaign/island_run.gd" id="1_run"]
+[ext_resource type="Script" path="res://player/hero.gd" id="2_hero"]
+[ext_resource type="Texture2D" path="res://title/zaandwuppers.png" id="3_art"]
+[ext_resource type="Texture2D" path="res://title/Urker.png" id="4_icon"]
+
+[sub_resource type="AtlasTexture" id="Portrait_fisherman"]
+atlas = ExtResource("3_art")
+region = Rect2(421, 194, 193, 193)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Portrait_urker"]
+atlas = ExtResource("4_icon")
+region = Rect2(65, 0, 469, 469)
+filter_clip = true
+
+[sub_resource type="Resource" id="Hero_fisherman"]
+script = ExtResource("2_hero")
+id = &"fisherman"
+portrait = SubResource("Portrait_fisherman")
+
+[sub_resource type="Resource" id="Hero_urker"]
+script = ExtResource("2_hero")
+id = &"urker_woman"
+portrait = SubResource("Portrait_urker")
+sleeve = Color(0.94, 0.9, 0.82, 1)
+cuff = Color(0.83, 0.06, 0.36, 1)
+trim = Color(0.06, 0.11, 0.23, 1)
 
 [node name="IslandRun" type="Node"]
 script = ExtResource("1_run")
+heroes = Array[ExtResource("2_hero")]([SubResource("Hero_fisherman"), SubResource("Hero_urker")])

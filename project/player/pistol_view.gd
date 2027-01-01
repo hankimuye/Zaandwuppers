@@ -1,5 +1,6 @@
 extends Node3D
 ## A shared grip moves each weapon to the accepted dip point.
+const Hero := preload("res://player/hero.gd")
 const Pistol := preload("res://player/water_pistol.gd")
 const Starter := preload("res://player/starter.gd")
 const Blaster := preload("res://player/blaster.gd")
@@ -13,6 +14,10 @@ const BLUE := Blaster.BLUE
 const GOLD := Blaster.GOLD
 const ORANGE := Blaster.ORANGE
 const SHELL := Blaster.SHELL
+var _thumb: MeshInstance3D
+var _cuff: MeshInstance3D
+var _trim: MeshInstance3D
+var _sleeve: MeshInstance3D
 var _body := Node3D.new()
 var _hand := Node3D.new()
 var _starter := Starter.new()
@@ -71,17 +76,27 @@ func _grip() -> void:
 	var palm := Vector3(0, -0.127, 0.325)
 	var glove := _pad(palm, Vector3(0.136, 0.184, 0.149), SEAL)
 	glove.rotation.x = -0.25
-	var thumb := _pad(palm + Vector3(-0.049, 0.008, 0.012), Vector3(0.061, 0.064, 0.134), BLUE)
-	thumb.rotation.x = 0.48
+	_thumb = _pad(palm + Vector3(-0.049, 0.008, 0.012), Vector3(0.061, 0.064, 0.134), BLUE)
+	_thumb.rotation.x = 0.48
 	for i in 3:
 		_pad(palm + Vector3(-0.026, 0.013 - i * 0.036, -0.050 + i * 0.008),
 				Vector3(0.083, 0.042, 0.060), SEAL)
 	var down := Vector3(-0.06, -0.886, 0.46).normalized()
+	_cuff = _tube(0.11, 0.15, 0.082, ORANGE)
+	_trim = _tube(0.15, 0.17, 0.081, SHELL)
+	_sleeve = _tube(0.17, 1.0, 0.080, BLUE, 0.145)
 	for part in [_tube(0.0, 0.087, 0.069, SEAL), _tube(0.087, 0.11, 0.080, GOLD),
-			_tube(0.11, 0.15, 0.082, ORANGE), _tube(0.15, 0.17, 0.081, SHELL),
-			_tube(0.17, 1.0, 0.080, BLUE, 0.145)]:
+			_cuff, _trim, _sleeve]:
 		part.position = palm + down * part.position.z
 		part.basis = Basis(Quaternion(Vector3.UP, down))
+
+
+func wear(hero: Hero) -> void:
+	# Override this grip only. All six guns keep their original materials.
+	_thumb.material_override = _material(hero.sleeve)
+	_cuff.material_override = _material(hero.cuff)
+	_trim.material_override = _material(hero.trim)
+	_sleeve.material_override = _material(hero.sleeve)
 
 
 func _pad(at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:

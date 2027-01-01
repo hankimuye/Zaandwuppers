@@ -3,6 +3,7 @@ extends Node3D
 signal retry_requested
 signal level_finished
 
+const Hero := preload("res://player/hero.gd")
 const Gear := preload("res://campaign/entry_gear.gd")
 const Motor := preload("res://player/motor.gd")
 const Overlay := preload("res://player/overlay.gd")
@@ -60,6 +61,11 @@ var rocket: Node3D
 var _weapon_pickups: Array[Node3D] = []
 var shield := 0
 var entry_gear: Gear
+var hero: Hero:
+	set(value):
+		hero = value
+		if is_node_ready():
+			_apply_hero()
 var double_left := 0.0
 var _weapon_actions := [&"fire", &"use"] + SELECT.keys()
 var _pending: StringName
@@ -78,7 +84,14 @@ var _held := {}
 var _jump := false
 
 
+func _apply_hero() -> void:
+	if hero:
+		view.wear(hero)
+		overlay.hero = hero
+
+
 func _ready() -> void:
+	_apply_hero()
 	player.bind_water($Courtyard)
 	_vats.append(station)
 	if play_encounter:

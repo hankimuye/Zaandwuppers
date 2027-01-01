@@ -2,7 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Working title · [ZA-SP28.4 · Swimming, crawling and hidden pearls](docs/ZA-SP28.4.md)**
+**Working title · [ZA-SP28.5 · The Urker heroine and application icon](docs/ZA-SP28.5.md)**
+
+<img align="right" width="116" alt="Urker woman firing the water rocket launcher" src="project/title/Urker.png">
+
+Press **F5**. On the island, press **V** to switch between the fisherman and the woman in Urker dress. The larger portrait with the gold border shows your choice. Crossing a bridge confirms the character for this run and locks the difficulty. Both characters start with the water pistol and use the same weapon and movement rules.
+
+The approved splash stays in place. The new [application icon](project/title/Urker.png) shows weapon 6 in action. It includes no lettering, so it can stay when the game gets its final Urker title.
+
+### [ZA-SP28.4 · Swimming, crawling and hidden pearls](docs/ZA-SP28.4.md)
 
 In Godot 4.8, press **F5** for the campaign or **F6** on one of the linked scenes for a fresh Medium run. The temporary splash screen is approved. The final Urker title is still open.
 
@@ -204,6 +212,7 @@ Open [drulepuul_trial.tscn](project/drulepuul_trial.tscn) in Godot 4.8 and press
 
 Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The offline game starts on [Urk](project/island_run.tscn) using Compatibility and Jolt. Turn around to see the village and the lighthouse. The houses form the edge of the playable area.
 
+- **V** switches character before you reach the far bank. Each launch starts with the fisherman. Choose again when continuing a saved run.
 - Take the left bridge for **Easy**, the middle for **Medium** or the broken bridge on the right for **Hard**. For the gap, run with **Shift** and jump with **Space**. A fall puts you back at the bridge entrance.
 - Landing on the castle bank locks the difficulty. Each bridge has its own checkpoint. To resume after relaunch, cross the same bridge and enter the active hall. **Esc** pauses and shows the choice.
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
@@ -375,6 +384,7 @@ Walk up, aim down at the water and wait for the nozzle to dip. A ripple and an *
 
 | Action | Control |
 | --- | --- |
+| Switch character | V on the opening island before completing a bridge |
 | Move and look | WASD and mouse |
 | Run / jump | Hold Shift / press Space |
 | Crawl on land | Hold C and move under a low opening |
@@ -399,7 +409,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 **Automated Linux · Godot 4.8 stable `6b1d9928d`**
 
-The table records results at each development step. See [exploration and swimming checks](docs/ZA-SP28.4.md) for the latest routes and [ZA-SP28.2](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
+Let Godot import the project before running tests that load the island or splash. The table records results at each development step. See [character and icon checks](docs/ZA-SP28.5.md), [exploration and swimming checks](docs/ZA-SP28.4.md) for the latest routes and [ZA-SP28.2](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |

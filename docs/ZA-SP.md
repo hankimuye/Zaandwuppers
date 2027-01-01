@@ -8,6 +8,8 @@ Finish the offline game before starting ZA-05 LAN work. The four worlds open in 
 
 [ZA-SP28.4](ZA-SP28.4.md) adds two treasure pearls to each of the fifteen full-size levels. The first crawl space has two openings. The first diving secret lets players practise returning to air before the second level of the Sunken World requires a dive. The temporary launch illustration is approved.
 
+[ZA-SP28.5](ZA-SP28.5.md) gives the island campaign two protagonists. Use **V** to switch before finishing a bridge. The selection applies to the whole run, with equal movement and weapon rules for both characters.
+
 ## How large is a level?
 
 Apply the [scale study](ZA-SP01.md) to **each** scored level, including the finale. The current peaceful bridge approach is a prototype and does not meet the earlier island size target. Aim for at least twice the average dry standing area of the original Quake episode levels. Count accessible floors at different heights separately. Exclude scenery, sealed space and inaccessible roofs. Keep the 8,000 m² provisional minimum for connected walkable floor. Test crawl and swim routes separately.

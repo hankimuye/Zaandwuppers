@@ -4,6 +4,9 @@ config_version=5
 [application]
 
 config/name="Attack of the Zaandwuppers"
+config/icon="res://title/Urker.png"
+config/macos_native_icon="res://title/Urker.icns"
+config/windows_native_icon="res://title/Urker.ico"
 run/main_scene="res://title/splash.tscn"
 boot_splash/bg_color=Color(0.0196078, 0.0352941, 0.0745098, 1)
 boot_splash/show_image=false

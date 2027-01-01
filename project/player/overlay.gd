@@ -1,5 +1,6 @@
 extends Control
 ## Read-only feedback from the local session.
+const Hero := preload("res://player/hero.gd")
 const Pistol := preload("res://player/water_pistol.gd")
 const WeaponIcons := preload("res://player/weapon_icons.gd")
 const RefillCue := preload("res://player/refill_cue.gd")
@@ -20,6 +21,11 @@ const SLEEP := Color("c6afff")
 const TRACK := Color("456072")
 const DIP_HINT := "Dip the nozzle in the barrel first"
 
+var hero: Hero:
+	set(value):
+		hero = value
+		queue_redraw()
+var _choices: Array[Hero] = []
 var hints := true:
 	set(value):
 		if hints != value:
@@ -70,6 +76,11 @@ var gateway_news := ""
 var next_level := ""
 var saved := false
 var save_error := ""
+
+
+func show_choices(available: Array[Hero]) -> void:
+	_choices = available
+	queue_redraw()
 
 
 func encounter(shield: int, seconds: int) -> void:
@@ -374,8 +385,31 @@ func _rack() -> void:
 	_label(724, 90, soak, 17, SLEEP if _double > 0 else ACCENT, 130, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
+func _portrait(profile: Hero, rect: Rect2, selected := true) -> void:
+	draw_rect(rect.grow(4), WELL)
+	draw_rect(rect.grow(2), ACCENT if selected else STEEL)
+	draw_texture_rect(profile.portrait, rect, false, Color.WHITE if selected else Color(0.55, 0.65, 0.74))
+	if selected and not _choices.is_empty():
+		draw_rect(Rect2(rect.position.x, rect.end.y + 5, rect.size.x, 3), ACCENT)
+
+
+func _choose_hero() -> void:
+	for i in _choices.size():
+		var profile := _choices[i]
+		var side := 68 if profile == hero else 56
+		var center := Vector2(49 + 104 * i, 51)
+		_portrait(profile, Rect2(center - Vector2.ONE * side * 0.5, Vector2.ONE * side), profile == hero)
+	draw_rect(Rect2(88, 39, 26, 28), STEEL)
+	draw_rect(Rect2(89, 39, 24, 25), WELL)
+	_label(88, 58, "V", 17, PAPER, 26, HORIZONTAL_ALIGNMENT_CENTER)
+
+
 func _sleep(x: float) -> void:
-	Moon.draw(self, Vector2(x + 44, 46), _drowsiness)
+	if hero and not _goal.is_empty():
+		_portrait(hero, Rect2(x + 15, 17, 56, 56))
+		Moon.draw(self, Vector2(x + 196, 54), _drowsiness, 0.62)
+	else:
+		Moon.draw(self, Vector2(x + 44, 46), _drowsiness)
 	_label(x + 81, 31, "DROWSINESS", 15, PAPER)
 	_label(x + 81, 69, "%d%%" % floori(_drowsiness), 38, SLEEP)
 	_meter(x + 23, _drowsiness / 100.0, SLEEP, 4)
@@ -437,7 +471,13 @@ func _gauges() -> void:
 			draw_circle(Vector2(x, y), 4.5, WELL, true, -1, true)
 			draw_circle(Vector2(x, y), 2.6, Color("b58b53"), true, -1, true)
 			draw_circle(Vector2(x, y - 1), 1.4, ACCENT, true, -1, true)
-	_water(95 if practice else 0)
+	if practice and not _choices.is_empty():
+		_choose_hero()
+		_water(185)
+	else:
+		if practice and hero:
+			_portrait(hero, Rect2(19, 19, 68, 68))
+		_water(95 if practice else 0)
 	_rack()
 	_sleep(962 if practice else 870)
 	if not practice:
@@ -524,7 +564,9 @@ func _draw() -> void:
 		if visual_refill:
 			_line(trial_name, center.y - 159, 16, ACCENT)
 			_line("Paused", center.y - 100, 46, PAPER)
-			if difficulty >= 0:
+			if not _choices.is_empty():
+				_line("V   Switch character", center.y - 37, 22, PACK)
+			elif difficulty >= 0:
 				_line(["Easy", "Medium", "Hard"][difficulty] + "    ·    Locked", center.y - 37, 24, PACK)
 			_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump",
 					center.y + 20, 18, PAPER)

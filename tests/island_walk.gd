@@ -1,5 +1,6 @@
 extends SceneTree
 ## Input only. The automated route never sets a transform, a weapon or a score.
+## Add "woman" to exercise the other portrait and sleeve through the same route.
 var game
 var walk
 var player: CharacterBody3D
@@ -161,7 +162,29 @@ func _run() -> void:
 	eyes = walk.eyes
 	await _wait(95)
 	_check(walk.guards.is_empty() and game.bridge == -1, "peaceful start")
+	var original = walk.hero
+	_check(original.id == &"fisherman" and walk.overlay._choices.size() == 2,
+			"both characters available before crossing")
+	if args.has("woman"):
+		var nozzle: Vector3 = walk.view.nozzle(0)
+		_tap(KEY_ESCAPE)
+		_tap(KEY_V)
+		_check(walk.paused and walk.hero == original, "pause blocks changes")
+		_tap(KEY_ESCAPE)
+		_tap(KEY_V)
+		_check(walk.hero.id == &"urker_woman" and walk.overlay.hero == walk.hero
+				and walk.hero.portrait != original.portrait, "choose the woman")
+		_check(walk.view._cuff.material_override.albedo_color.is_equal_approx(walk.hero.cuff)
+				and walk.view.nozzle(0).is_equal_approx(nozzle)
+				and walk.pistol.slot == 1 and walk.pistol.water == 12, "new cuff, same grip and water")
+		_tap(KEY_V)
+		_check(walk.hero == original, "cycle back to the fisherman")
+		_tap(KEY_V)
+	var chosen = walk.hero
 	await _cross(mode, args.has("miss"))
+	_tap(KEY_V)
+	_check(walk.hero == chosen and walk.overlay._choices.is_empty(),
+			"finish bridge with chosen portrait")
 	await _court()
 	_key(KEY_SHIFT, true)
 	_key(KEY_W, true)
@@ -173,5 +196,15 @@ func _run() -> void:
 	_key(KEY_SHIFT, false)
 	player = game.session.player
 	_check(game.current == 1 and game.session.watch.difficulty == mode, "Sun Gate inherits the bridge")
+	_check(game.session.hero == chosen and game.session.overlay.hero == chosen
+			and game.session.view._sleeve.material_override.albedo_color.is_equal_approx(chosen.sleeve),
+			"Sun Gate inherits character and sleeve")
 	await _wait(110)
+	if args.has("woman"):
+		_tap(KEY_ESCAPE)
+		_tap(KEY_H)
+		await _wait(8)
+		_tap(KEY_V)
+		_check(game.current == 0 and game.bridge == mode and game.session.hero == chosen
+				and game.session.overlay._choices.is_empty(), "return to the hall keeps the character")
 	quit(1 if failed else 0)
