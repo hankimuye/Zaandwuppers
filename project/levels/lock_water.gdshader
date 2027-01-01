@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode unshaded;
+// The decorative sea must not slice through a playable body of water.
+uniform vec4 sea_cut = vec4(0.0);
 varying vec3 world;
 
 void vertex() {
@@ -8,6 +10,9 @@ void vertex() {
 
 void fragment() {
 	vec2 p = world.xz;
+	if (p.x > sea_cut.x && p.y > sea_cut.y && p.x < sea_cut.z && p.y < sea_cut.w) {
+		discard;
+	}
 	float time = TIME * 0.92;
 	float swell = sin(2.6 * p.y + sin(p.x + time) - time);
 	float ripple = sin(5.5 * p.y + 1.7 * swell + 0.86 * sin(p.x * 2.8 + time) + time);

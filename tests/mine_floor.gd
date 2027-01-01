@@ -116,8 +116,11 @@ func _supplies(reached: Dictionary, guns: Array) -> void:
 
 func _exit_checks(reached: Dictionary, approach: Vector3) -> void:
 	var goal = session.objective
-	var key := _cell(goal.get_node("GalleryKey").global_position - Vector3.UP * 1.15)
-	_check(reached.has(key), "walk to the key")
+	var pickup: Vector3 = goal.get_node("GalleryKey").global_position
+	var foot := pickup - Vector3.UP * 1.15
+	var key := _cell(foot)
+	var diving: bool = session.player.water_at(pickup) != null
+	_check(diving or reached.has(key), "key has a walking route or a swim volume")
 	_check(reached.has(_cell(approach)), "walk to the exit")
 	session.player.global_position = approach
 	await _ticks(4)
@@ -125,8 +128,9 @@ func _exit_checks(reached: Dictionary, approach: Vector3) -> void:
 	var distance: float = session.gate.to_local(session.player.global_position).z
 	_check(distance > 0 and distance < 0.5 and not goal.complete, "gate blocks keyless exit")
 	_locked()
-	if reached.has(key):
-		session.player.global_position = reached[key] + Vector3.UP * 0.01
+	if diving or reached.has(key):
+		session.player.velocity = Vector3.ZERO
+		session.player.global_position = (foot if diving else reached[key]) + Vector3.UP * 0.01
 		await _ticks(65)
 		if goal.exit_guard:
 			await _ticks(10)
@@ -152,12 +156,17 @@ func _optional_finds(reached: Dictionary) -> void:
 	session = current_scene
 	var goal = session.objective
 	for pearl in goal.get_node("Treasures").get_children():
-		var cell := _cell(pearl.global_position - Vector3.UP * 0.75)
-		_check(reached.has(cell), "%s has walking access" % pearl.name)
-		if reached.has(cell):
-			session.player.global_position = reached[cell] + Vector3.UP * 0.01
+		var foot: Vector3 = pearl.global_position - Vector3.UP * 0.75
+		var cell := _cell(foot)
+		# Separate motion tests traverse the flooded and crouch-only passages.
+		var special: bool = session.player.water_at(pearl.global_position) != null or pearl.name == &"PearlCrawl"
+		_check(special or reached.has(cell), "%s has walking or special access" % pearl.name)
+		if special or reached.has(cell):
+			session.player.velocity = Vector3.ZERO
+			session.player.global_position = (foot if special else reached[cell]) + Vector3.UP * 0.01
 			await _ticks(4)
-	_check(goal.results().treasure == 2 and goal.results().secrets == 1, "both pearls and secret register")
+	_check(goal.results().treasure == goal.totals().treasure and goal.results().secrets == goal.totals().secrets,
+			"all pearls and secrets register")
 
 
 func _locked() -> void:

@@ -60,7 +60,7 @@ func _run() -> void:
 		if reached.has(cell):
 			session.player.position = reached[cell] + Vector3.UP * 0.01
 			await _ticks(4)
-	_check(goal.results().treasure == 2 and goal.results().secrets == 1, "pearls and cold store register")
+	_check(goal.results().treasure == goal.totals().treasure and goal.results().secrets == 1, "pearls and cold store register")
 	if reached.has(key):
 		session.player.position = reached[key] + Vector3.UP * 0.01
 		await _ticks(65)

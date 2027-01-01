@@ -687,3 +687,11 @@ script = ExtResource("4_relic")
 [node name="PearlVault" type="Node3D" parent="Objective/Treasures"]
 position = Vector3(-6, 6.75, -43)
 script = ExtResource("4_relic")
+
+[node name="PearlEddy" type="Node3D" parent="Objective/Treasures"]
+position = Vector3(50, 6.75, -32)
+script = ExtResource("4_relic")
+
+[node name="PearlShoal" type="Node3D" parent="Objective/Treasures"]
+position = Vector3(-16, 0.75, -32)
+script = ExtResource("4_relic")

@@ -8,7 +8,7 @@ const SLATE := Color("174359")
 var _limits := StaticBody3D.new()
 
 
-func _sea() -> void:
+func _sea(sea_cut := Vector4.ZERO) -> void:
 	# A horizon strip just inside the far clip, beyond the furthest lighthouse.
 	var mist := MeshInstance3D.new()
 	var horizon := CylinderMesh.new()
@@ -30,6 +30,7 @@ func _sea() -> void:
 	sheet.size = Vector2(940, 940)
 	var foam := ShaderMaterial.new()
 	foam.shader = preload("res://levels/lock_water.gdshader")
+	foam.set_shader_parameter("sea_cut", sea_cut)
 	sheet.material = foam
 	ocean.mesh = sheet
 	ocean.position.y = -1.6

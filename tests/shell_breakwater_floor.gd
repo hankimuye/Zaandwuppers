@@ -30,6 +30,7 @@ func _run() -> void:
 	await _flanks("Creel", "Mend", [Vector2(-46, 38), Vector2(-48, 29)])
 	await _flanks("Lime", "Trowel", [Vector2(30, 36), Vector2(26, 33)])
 	await _flanks("Trowel", "Lime", [Vector2(27, 35), Vector2(29, 24)])
+	await _vault()
 	print("Shell Breakwater failures ", failures)
 	quit(1 if failures else 0)
 
@@ -127,3 +128,30 @@ func _supported() -> bool:
 		if not _deck_at((i + 0.5) * CELL - BANK):
 			return false
 	return true
+
+
+func _vault() -> void:
+	reload_current_scene()
+	await scene_changed
+	session = current_scene
+	await _ticks(3)
+	var player = session.player
+	var start := Vector3(46, -1.54, 48)
+	var below := Vector3(46, -5.95, 48)
+	var toward_key := Vector3.BACK * 6
+	_check(player.test_move(Transform3D(Basis.IDENTITY, start), toward_key)
+			and not player.test_move(Transform3D(Basis.IDENTITY, below), toward_key),
+			"vault roof forces a dive and the submerged passage fits the player")
+	for side in [-1, 1]:
+		player.position = start
+		player.velocity = Vector3.ZERO
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_A if side < 0 else KEY_D
+		event.pressed = true
+		root.push_input(event)
+		await _ticks(133)
+		event.pressed = false
+		root.push_input(event)
+		await _ticks(8)
+		_check((player.position.x - 46) * side > 7 and player.position.y > -0.05
+				and player.is_on_floor() and not player.swimming, "walk out of pool on side %d" % side)

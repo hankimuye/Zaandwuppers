@@ -243,7 +243,7 @@ func _run() -> void:
 	await _yard()
 	var score: Dictionary = game.objective.results()
 	if route == "full":
-		_check(score == game.objective.totals(), "all guards, both pearls and the secret")
+		_check_sweep()
 	_check(game.objective.complete and throws > 0, "finish under attack")
 	_check(game.pistol.slot == 1 and not game.pistol.owns(2) and not game.pistol.owns(3), "pistol only")
 	print("RESULT ", route, " mode ", mode, " %.1f s, %.1f m, " % [ticks / 60.0, distance],

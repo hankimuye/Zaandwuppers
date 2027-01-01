@@ -2,7 +2,15 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Working title · [ZA-SP28.3 · Skallebieter and the opening screen](docs/ZA-SP28.3.md)**
+**Working title · [ZA-SP28.4 · Swimming, crawling and hidden pearls](docs/ZA-SP28.4.md)**
+
+In Godot 4.8, press **F5** for the campaign or **F6** on one of the linked scenes for a fresh Medium run. The temporary splash screen is approved. The final Urker title is still open.
+
+- [Sun Gate](project/sun_gate_trial.tscn) and [Chalk Shaft](project/chalk_shaft_trial.tscn) have new low passages. Hold **C** and move. Release it in the tunnel and you’ll stand as soon as the ceiling clears.
+- Try the east lock in [Reed Locks](project/reed_locks_trial.tscn) before tackling the required dive at [Shell Breakwater](project/shell_breakwater_trial.tscn). Swim with **WASD** and the mouse. Hold **C** to descend or **Space** to rise. Your tank refills automatically, even while floating.
+- The bubbles above the water gauge show your remaining air. Surface within **12 seconds** to avoid getting sleepy. All 15 full-size levels now have **four** optional treasure pearls each.
+
+### [ZA-SP28.3 · Skallebieter and the opening screen](docs/ZA-SP28.3.md)
 
 Open [skallebieter_trial.tscn](project/skallebieter_trial.tscn) and press **F6** for a quick Medium duel with the World 2 guardian. Walk towards the gold key, then keep moving. Watch the mandibles, reverse after a throw and use the turquoise pillars for cover while refilling.
 
@@ -54,7 +62,7 @@ Take the key under the great bell and return to the entry gate. [Bell Yard](docs
 
 Press **Enter** after Reed Locks or open [shell_breakwater_trial.tscn](project/shell_breakwater_trial.tscn) in Godot 4.8 and press **F6** for a separate Medium run.
 
-At [Shell Breakwater](docs/ZA-SP23.md), draw the shell bearer's charge and watch the Korrel beside it. The red stairs climb the sea wall. The turquoise path winds beneath it. Two stairways let you change routes. Take the key below the giant scallop and cross the lowering drawbridge when both halves meet. The exit is behind the starting point.
+At [Shell Breakwater](docs/ZA-SP23.md), draw the shell bearer's charge and watch the Korrel beside it. The red stairs climb the sea wall. The turquoise path winds beneath it. Two stairways let you change routes. Dive through the arch below the giant scallop for the key. Swim back through the arch before surfacing, climb either set of steps and cross the lowering drawbridge when both halves meet. The exit is behind the starting point.
 
 ### Inkeldekinkeldekoria at Shell Jetty
 
@@ -66,7 +74,7 @@ Open [inkel_trial.tscn](project/inkel_trial.tscn) in Godot 4.8 and press **F6** 
 
 Finish Ommelebommele Stien and take the third hall, or open [reed_locks_trial.tscn](project/reed_locks_trial.tscn) in Godot 4.8 and press **F6** for a fresh Medium run.
 
-At [Reed Locks](docs/ZA-SP21.md), sidestep the first Mogge and pick a bank at the fish gate. Climb the red stairs on the left for the high walk. On the right, follow the turquoise paving past the stairs and around the reed beds. Watch the Korrel when its flying partner dives. The key beneath the large wheel raises the sluice. Take the middle stairs down and run under the fish to get home.
+At [Reed Locks](docs/ZA-SP21.md), sidestep the first Mogge and pick a bank at the fish gate. Climb the red stairs on the left for the high walk. On the right, follow the turquoise paving past the stairs and around the reed beds. Watch the Korrel when its flying partner dives. Two slipways on the east side lead into a flooded lock. Look beneath the beacon for a secret. The key beneath the large wheel raises the sluice. Take the middle stairs down and run under the fish to get home.
 
 ### Mogge at Reed Quay
 
@@ -182,7 +190,7 @@ The fifteen full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard 
 
 Press **Enter** after Sun Gate in the island campaign, or open [bucket_bazaar_trial.tscn](project/bucket_bazaar_trial.tscn) with **F6** for a standalone Medium run. Follow the rust awnings or the blue-green quay to the hanging copper bucket. Take the key and use the high timber walk to return to the starting gate.
 
-[Bucket Bazaar](docs/ZA-SP05.md) has 11,765 m² of connected floor, 16, 18 or 21 Korrels depending on difficulty, six Drulepuuls, a hidden vault and two pearls. A surviving guard recoils for 0.24 seconds and can still attack. Korrels here recover faster between throws on Medium and Hard. Easy keeps the Sun Gate rhythm.
+[Bucket Bazaar](docs/ZA-SP05.md) has 11,765 m² of connected floor, 16, 18 or 21 Korrels depending on difficulty, six Drulepuuls, a hidden vault and four pearls. A surviving guard recoils for 0.24 seconds and can still attack. Korrels here recover faster between throws on Medium and Hard. Easy keeps the Sun Gate rhythm.
 
 ### The Korrel at Sun Gate
 
@@ -209,7 +217,7 @@ Open [sun_gate_trial.tscn](project/sun_gate_trial.tscn) with **F6** for a fresh 
 
 Follow the coral signs through the market or the teal signs along the east lane. Take the round gold A key under the sun. Follow the high bridge towards the mill, drop into the starting court and look back under the bridge. Door A now leads to the blue diamond key B. Take it to open the matching exit beneath the mill. The blaster on the right is optional.
 
-The [revised map](docs/ZA-SP28.2.md) has about 9,594 m² of connected floor, one secret and two pearls. Expect 16 Korrels on Easy, 18 on Medium and 21 on Hard. The standalone trial leaves saves alone. The [single-player campaign](docs/ZA-SP.md) takes priority over LAN development.
+The [revised map](docs/ZA-SP28.2.md) has about 9,594 m² of connected floor, two secrets and four pearls. Expect 16 Korrels on Easy, 18 on Medium and 21 on Hard. The standalone trial leaves saves alone. The [single-player campaign](docs/ZA-SP.md) takes priority over LAN development.
 
 ### Earlier checkpoint trial · ZA-04P
 
@@ -369,6 +377,9 @@ Walk up, aim down at the water and wait for the nozzle to dip. A ripple and an *
 | --- | --- |
 | Move and look | WASD and mouse |
 | Run / jump | Hold Shift / press Space |
+| Crawl on land | Hold C and move under a low opening |
+| Swim | WASD and mouse, Shift for speed, C to dive, Space to rise |
+| Refill while swimming | Automatic at six units per second. The waterpack stays separate. |
 | Fire one shot | Left click |
 | Sustain fire with the rotary gun | Hold the left mouse button |
 | Switch between collected guns | 1 to 6 |
@@ -388,7 +399,7 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 **Automated Linux · Godot 4.8 stable `6b1d9928d`**
 
-The table records results at each development step. See [the latest focused checks](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
+The table records results at each development step. See [exploration and swimming checks](docs/ZA-SP28.4.md) for the latest routes and [ZA-SP28.2](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |

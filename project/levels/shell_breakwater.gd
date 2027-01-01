@@ -3,6 +3,7 @@ extends "res://levels/breakwater_stone.gd"
 ## A horseshoe around an open harbour. The outer wall rises twice, the inner
 ## passages wind through the foundations, and the drawbridge closes the loop.
 const Drawbridge := preload("res://levels/breakwater_bridge.gd")
+const Volume := preload("res://levels/swim_volume.gd")
 const Clam := preload("res://levels/breakwater_clam.gd")
 
 
@@ -12,7 +13,7 @@ func _ready() -> void:
 	_materials[SAND].set_shader_parameter("tint", Color("d3b089"))
 	for paint in [FLOOR, SAND]:
 		_materials[paint].set_shader_parameter("court_half_extent", Vector2(62, 63))
-	_sea()
+	_sea(Vector4(39, 46, 53, 59))
 	_foundations()
 	_entrance()
 	_sea_wall()
@@ -29,7 +30,7 @@ func _platform(x1: int, x2: int, z1: int, z2: int, top := 0) -> void:
 func _foundations() -> void:
 	_platform(-40, 40, -58, 15)
 	_platform(-62, -24, 15, 63)
-	_platform(24, 62, 15, 63)
+	_vault()
 	_platform(-24, -10, 41, 53)
 	_platform(10, 24, 41, 53)
 	_platform(-62, -40, -18, 15, 6)
@@ -178,12 +179,11 @@ func _cistern() -> void:
 func _court() -> void:
 	_buttress(39, 0, 28, 8, 14, 8, SLATE)
 	_buttress(58, 0, 37, 8, 12, 8, REEF)
-	_rose(Vector3(46, 0, 44), 5.05, POOL)
 	_portal(Vector3(35, 0, 47), 5.04, POOL, PI/2)
 	_capstan(Vector3(30, 0, 39))
 	_crate(&"Starboard", Vector3(57, 0, 54), 1.55)
 	_crate(&"Arch", Vector3(30, 0, 55), 1.63)
-	# Leave the walk directly below the key clear on both approaches.
+	# The shell marks the vault roof and opens when the player retrieves the key.
 	var clam := Clam.new()
 	clam.name = "Clam"
 	clam.position = Vector3(46, 0, 50)
@@ -195,3 +195,59 @@ func _court() -> void:
 	bridge.position = Vector3(0, 0, 47)
 	add_child(bridge)
 	$ExitGate.unlocked_tick.connect(bridge.advance)
+
+
+func _vault() -> void:
+	# Foundations enclose a short flooded gallery. The two side walls keep
+	# swimmers clear of the undersides of the stairs on the way back.
+	_rock_block(24, 62, 15, 46, 6, FLOOR, -6)
+	_rock_block(24, 62, 59, 63, 6, FLOOR, -6)
+	_rock_block(24, 39, 46, 59, 6, FLOOR, -6)
+	_rock_block(53, 62, 46, 59, 6, FLOOR, -6)
+	_rock_block(39, 53, 46, 59, 1, SAND, -7)
+	_rock_block(39, 53, 50, 59, 2, FLOOR, -2)
+	_rock_block(39, 43, 50, 51, 4, SLATE, -6)
+	_rock_block(49, 53, 50, 51, 4, SLATE, -6)
+	add_child(Volume.new().setup(Vector3(39, -6, 46), Vector3(53, -0.18, 59)))
+	_arch(Vector3(46, -5.87, 58.86), 3.72, 0.24)
+	_slat(Vector3(46, -1.76, 49.96), Vector3(6, 0.42, 0.12), POOL)
+	_slat(Vector3(46, -1.91, 49.88), Vector3(6, 0.08, 0.08), BRASS)
+	_rose(Vector3(46, -6, 54), 1.77, POOL)
+	_strip(Vector3(46, -6, 46), Vector3(46, -6, 57), POOL)
+	for z in [45.8, 50.2]:
+		_slat(Vector3(46, 0.012, z), Vector3(14, 0.024, 0.4), POOL)
+		_slat(Vector3(46, 0.026, z), Vector3(14, 0.012, 0.095), BRASS)
+	for side in [-1, 1]:
+		_vault_steps(side)
+		_lantern(Vector3(46 + side * 2.85, -4.62, 49.58))
+		_lantern(Vector3(46 + side * 4, -4.15, 58.6))
+		_rose(Vector3(46 + side * 4, -6, 56), 1.08, REEF)
+		for y in [-5.64, -2.36]:
+			_slat(Vector3(46 + side * 6.96, y, 55), Vector3(0.1, 0.34, 8), POOL)
+	# Ribbed fan inlaid into the back wall behind the gold key.
+	for i in range(-6, 7):
+		var angle := i * 0.21
+		var ray := Vector3.UP.rotated(Vector3.BACK, angle)
+		var center := Vector3(46, -5.88, 58.91) + ray * 1.68
+		_slat(center, Vector3(0.24, 3.35, 0.14), BRASS if i % 2 else POOL, angle)
+		_slat(center + ray * 1.7, Vector3(0.27, 0.27, 0.15), LIP, angle + PI / 4)
+
+
+func _vault_steps(side: int) -> void:
+	# A solid wedge provides a continuous walk-out under the tiled treads.
+	var foot := Vector3(46 + 3 * side, -2.25, 48)
+	var run := Vector3.RIGHT * side * 4
+	_block(foot + run * 0.5 + Vector3.DOWN * 1.875, Vector3(4, 3.75, 4), SLATE, true)
+	var hull := ConvexPolygonShape3D.new()
+	var points := PackedVector3Array()
+	for edge in [Vector3.FORWARD * 2, Vector3.BACK * 2]:
+		points.append(edge)
+		points.append(edge + run)
+		points.append(edge + run + Vector3.UP * 2.25)
+	hull.points = points
+	_collision(foot, hull)
+	for i in 12:
+		var h := 2.25 * (i + 1) / 12
+		var at := foot + run * (i + 0.5) / 12
+		_slat(at + Vector3.UP * (h / 2), Vector3(1.0 / 3, h, 4), POOL if i % 2 else SLATE)
+		_slat(at + Vector3.UP * h, Vector3(0.064, 0.018, 4), BRASS)

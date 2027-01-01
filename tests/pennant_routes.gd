@@ -238,7 +238,7 @@ func _run() -> void:
 	await _return_walk()
 	await _go(-20,54,0.06)
 	if route == "full":
-		_check(game.objective.results() == game.objective.totals(), "all guards, treasure and secret")
+		_check_sweep()
 	_check(game.objective.complete and throws > 0, "finish under attack")
 	_check(game.pistol.slot == 1 and not game.pistol.owns(5), "pistol only")
 	print("RESULT ", route, " mode ", mode, " %.1f s, %.1f m, " % [ticks/60.0,distance],

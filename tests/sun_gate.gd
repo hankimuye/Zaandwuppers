@@ -141,6 +141,8 @@ func _run() -> void:
 	var room := _cell(goal.get_node("Storeroom").global_position - Vector3.UP * 1.3)
 	_check(reached.has(room), "the storeroom connects independently of the gallery")
 	for pearl in goal.get_node("Treasures").get_children():
+		if pearl.name == &"PearlCrawl":
+			continue # Tested through the low opening with movement input.
 		var cell := _cell(pearl.global_position - Vector3.UP * 0.75)
 		_check(reached.has(cell), "%s has walking access" % pearl.name)
 

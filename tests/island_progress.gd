@@ -284,8 +284,8 @@ func _check_foundry(label: String) -> void:
 			and is_equal_approx(loggers[0]._exposure, 0.86), label + " with Hard slam timing")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
 			and stage.pistol.slot == Pistol.TWIN and not stage.blaster.visible and not stage.twin.visible
-			and stage.pistol.water == 6 and stage.drowsiness == 50.0,
-			label + " with both guns and Shell Breakwater entry limits")
+			and stage.pistol.water == 9 and stage.drowsiness == 50.0,
+			label + " with both guns, the dive refill and the drowsiness limit")
 	_check(not stage.pistol.owns(Pistol.LAUNCHER) and stage.launcher.visible, label + " with the launcher available")
 
 
@@ -602,6 +602,9 @@ func _run() -> void:
 	_check(game.session.objective.complete and game.session.overlay.saved
 			and game.session.overlay.next_level == "3-3" and game.route.completed == 12
 			and not game.route.unlocked(4), "Shell Breakwater saves 3-2 and offers 3-3")
+	# The key staging in _finish holds the player underwater for 60 physics ticks.
+	_check(game.session.pistol.water == 9 and game.save.gear.water == 9,
+			"save the three carried units and six gained during the dive")
 	await _replay(12, "Shell Breakwater")
 	await _door(4)
 	_check(game.current == 0 and game.session.player.position.z > -77.8, "3-2 leaves the fourth door shut")

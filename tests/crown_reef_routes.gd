@@ -365,7 +365,7 @@ func _run() -> void:
 	var score: Dictionary = game.objective.results()
 	_check(game.objective.complete and throws > 0, "finish under fire")
 	if route == "sweep":
-		_check(score == game.objective.totals(), "all guards, both pearls and the crypt secret")
+		_check_sweep()
 	if route == "vault":
 		_check(score.treasure == 2 and score.secrets == 1, "both pearls and the crypt secret")
 	_check(stopped >= 3, "interrupt multiple warnings on the route")

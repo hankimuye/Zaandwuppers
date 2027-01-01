@@ -19,6 +19,7 @@ func _ready() -> void:
 	plane.size = Vector2(4200, 4200)
 	var tide := ShaderMaterial.new()
 	tide.shader = preload("res://levels/lock_water.gdshader")
+	tide.set_shader_parameter("sea_cut", Vector4(34, 4, 54, 26))
 	plane.material = tide
 	_place(plane, Vector3.UP * TIDE)
 	_rng.seed = 2131
@@ -38,9 +39,9 @@ func _ready() -> void:
 	_bank(18, -25, 18, -13, 1.6)
 	_bank(37, -24, 37, -13, 2.0)
 	_bank(20, -13, 36, -13, 1.8)
-	_bank(36, 6, 54, 6, 1.8)
-	_bank(36, 7, 36, 24, 2.0)
-	_bank(38, 24, 55, 24, 2.0)
+	_bank(44, 5, 53, 5, 1.2)
+	_bank(35, 6, 35, 24, 1.2)
+	_bank(44, 25, 53, 25, 1.2)
 	_bank(58, -65, 58, 60, 2.0, 2.3)
 	_group()
 	_bank(-53, -64, 55, -64, 2.2, 2.6)

@@ -12,7 +12,7 @@ guard_roster = ExtResource("4_guards")
 [node name="Courtyard" parent="." index="0"]
 script = ExtResource("2_shell_breakwater")
 level_id = &"shell_breakwater"
-revision = 1
+revision = 2
 
 [node name="Sun" parent="Courtyard" index="1"]
 rotation_degrees = Vector3(-53, -31, 0)
@@ -42,5 +42,5 @@ far = 310.0
 [node name="Overlay" parent="Canvas" index="1"]
 trial_name = "SHELL BREAKWATER"
 visual_refill = true
-key_hint = "By the giant\nshell"
+key_hint = "Dive below\nthe shell"
 exit_hint = "Across the\nbridge"

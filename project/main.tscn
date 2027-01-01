@@ -11,6 +11,11 @@
 [ext_resource type="Script" path="res://player/spray.gd" id="8_spray"]
 [ext_resource type="Shader" path="res://player/drowsy_vision.gdshader" id="9_drowsy"]
 
+[ext_resource type="Shader" path="res://player/underwater.gdshader" id="10_dive"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dive"]
+shader = ExtResource("10_dive")
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_drowsy"]
 resource_local_to_scene = true
 shader = ExtResource("9_drowsy")
@@ -90,3 +95,14 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_view")
+
+[node name="Underwater" type="ColorRect" parent="Canvas"]
+visible = false
+z_index = -1
+material = SubResource("ShaderMaterial_dive")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

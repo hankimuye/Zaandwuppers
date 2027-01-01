@@ -44,7 +44,7 @@ func _rock() -> void:
 		_block(Vector3(x, 2.65, -39), Vector3(27 if x < 0 else 39, 5.3, 18), SHALE, true)
 		for z in [-42, -30.6]:
 			_prop(Vector3(signf(x) * 8.55, 0, z), 5.24)
-	_block(Vector3(0, 2.63, -45.5), Vector3(18, 5.26, 5), CHALK, true)
+	_pump_drain()
 	_lantern(Vector3(0, 4.5, -40))
 	# Blind crosscut with a pair of wellheads under the key gallery.
 	for x in [-5, 5]:
@@ -52,6 +52,22 @@ func _rock() -> void:
 			_ring(Vector3(x, y, -37), 1.75, 0.28, BRASS)
 		_ring(Vector3(x, 2.5, -37), 1.55, 5.0, PATINA)
 	_crate(&"PumpCase", Vector3(2, 0, -38), 1.55)
+
+
+# Inspection opening behind the wellheads, with standing room beyond the sill.
+func _pump_drain() -> void:
+	for side in [-1, 1]:
+		_block(Vector3(side * 5.1, 2.63, -45.5), Vector3(7.8, 5.26, 5), CHALK, true)
+		_slat(Vector3(side * 1.38, 0.58, -42.92), Vector3(0.35, 1.16, 0.3), PINE)
+		for y in [0.19, 0.94]:
+			_slat(Vector3(side * 1.38, y, -42.91), Vector3(0.4, 0.16, 0.38), BRASS)
+		_slat(Vector3(side * 0.82, 0.018, -44.75), Vector3(0.08, 0.036, 5.8), BRASS)
+	_block(Vector3(0, 3.22, -44), Vector3(2.4, 4.08, 2), CHALK, true)
+	_block(Vector3(0, 4.03, -46.5), Vector3(2.4, 2.46, 3), CHALK, true)
+	_slat(Vector3(0, 1.38, -42.92), Vector3(3.7, 0.4, 0.42), OIL)
+	for i in range(-3, 4):
+		_slat(Vector3(i * 0.48, 1.38, -42.69), Vector3(0.15, 0.42, 0.06), GILT, -0.5)
+	_lantern(Vector3(0, 2.12, -47.48))
 
 
 func _headwalk() -> void:

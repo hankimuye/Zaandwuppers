@@ -12,7 +12,7 @@ guard_roster = ExtResource("4_guards")
 [node name="Courtyard" parent="." index="0"]
 script = ExtResource("2_shaft")
 level_id = &"chalk_shaft"
-revision = 1
+revision = 2
 
 [node name="Sun" parent="Courtyard" index="1"]
 rotation_degrees = Vector3(-66, 22, 0)

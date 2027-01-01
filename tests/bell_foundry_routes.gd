@@ -285,7 +285,7 @@ func _run() -> void:
 	var score: Dictionary = game.objective.results()
 	_check(game.objective.complete and throws > 0, "finish under fire")
 	if route == "sweep":
-		_check(score == game.objective.totals(), "all guards, secrets and treasure")
+		_check_sweep()
 	elif route in ["bell", "east"]:
 		_check(score.treasure == 1, "collect the pearl on this route")
 	for slot in range(2, 7):

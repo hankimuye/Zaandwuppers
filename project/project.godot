@@ -40,6 +40,10 @@ run={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":4194325)]
 }
+crawl={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":67)]
+}
 jump={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":32)]

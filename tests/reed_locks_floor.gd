@@ -22,6 +22,10 @@ func _run() -> void:
 			[Vector3(-27, 6, 4), Vector3(1, 6, 6), Vector3(29, 6, 5)])
 	_check(_path(reached, Vector3(-31, 6, 6), Vector3(31, 6, 6)), "walk across the upper lock deck")
 	_check(_path(reached, Vector3(-32, 0, -19), Vector3(-45, 0, -19)), "walk out to the maintenance pier")
+	_check(_path(reached, Vector3(40, 0, 27), Vector3(40, 0, 26)), "south slipway approach")
+	_check(_path(reached, Vector3(40, 0, 3), Vector3(40, 0, 4)), "north slipway approach")
+	_check(_vault_passage(-5.96), "standing capsule fits through the submerged arch")
+	_check(not _vault_passage(-1.74), "surface swimmers must dive to reach the vault")
 	_patrols(reached)
 	_supplies(reached, [session.blaster, session.twin, session.launcher, session.rotary])
 	await _exit_checks(reached, Vector3(0, 0.01, 74.9))
@@ -63,6 +67,16 @@ func _partners() -> void:
 		guard.soak(1)
 		_check(partner.alarm_left > 0, guard.name + " calls " + partner.name)
 	_check(pairs == 6, "six Mogge and Korrel patrols")
+
+
+func _vault_passage(y: float) -> bool:
+	var shape := session.player.get_node("Capsule") as CollisionShape3D
+	var sweep := PhysicsShapeQueryParameters3D.new()
+	sweep.shape = shape.shape
+	sweep.collision_mask = STATIC_MASK
+	sweep.transform = Transform3D(Basis.IDENTITY, Vector3(40, y, 15) + shape.position)
+	sweep.motion = Vector3.RIGHT * 21
+	return root.world_3d.direct_space_state.cast_motion(sweep)[0] == 1.0
 
 
 func _blocked() -> bool:

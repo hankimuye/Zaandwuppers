@@ -2,6 +2,7 @@
 extends "res://levels/lock_fittings.gd"
 ## Two outer paths and a central dry chamber. The raised crosswalk connects
 ## both banks above the return path without giving access to it from below.
+const Volume := preload("res://levels/swim_volume.gd")
 const Sluice := preload("res://levels/sluice.gd")
 const Marsh := preload("res://levels/lock_marsh.gd")
 const VERMILION := Color("bd4625")
@@ -21,6 +22,7 @@ func _ready() -> void:
 	add_child(_limits)
 	add_child(Marsh.new())
 	_banks()
+	_flooded_vault()
 	_chamber()
 	_arrival()
 	_upper_walk()
@@ -79,9 +81,11 @@ func _banks() -> void:
 	_edge(Vector3(-56, 6, -62), Vector3(20, 6, -62))
 	_edge(Vector3(20, 0, -62), Vector3(56, 0, -62))
 	_edge(Vector3(56, 0, -62), Vector3(56, 0, 4))
-	_edge(Vector3(56, 0, 4), Vector3(34, 0, 4))
+	for z in [4, 26]:
+		_edge(Vector3(34, 0, z), Vector3(37, 0, z))
+		_edge(Vector3(43, 0, z), Vector3(56, 0, z))
 	_edge(Vector3(34, 0, 4), Vector3(34, 0, 26))
-	_edge(Vector3(34, 0, 26), Vector3(56, 0, 26))
+	_edge(Vector3(54, 0, 4), Vector3(54, 0, 26))
 	_edge(Vector3(56, 0, 26), Vector3(56, 0, 58))
 	_edge(Vector3(16, 0, -11), Vector3(39, 0, -11))
 	_edge(Vector3(39, 0, -11), Vector3(39, 0, -28))
@@ -278,3 +282,89 @@ func _dial_court() -> void:
 	_capstan(Vector3(-25, 6, -46))
 	_crate(&"Dial", Vector3(-16, 6, -59), 1.64)
 	_crate(&"Quay", Vector3(15, 6, -46), 1.62)
+
+
+# Two opposed slipways into the east lock. A low culvert continues under
+# the beacon. Its roof and the outer sea are inaccessible from the basin.
+func _flooded_vault() -> void:
+	add_child(Volume.new().setup(Vector3(34, -6.1, 4), Vector3(54, Marsh.TIDE, 26)))
+	add_child(Volume.new().setup(Vector3(54, -6.1, 10), Vector3(65, Marsh.TIDE, 20), false))
+	_rock_block(34, 65, 4, 26, 0.5, FLOOR, -6.5)
+	_rock_block(33, 34, 4, 26, 5, SHALE, -6)
+	_rock_block(34, 54, 3, 4, 5, SHALE, -6)
+	_rock_block(34, 54, 26, 27, 5, SHALE, -6)
+	_rock_block(54, 57, 4, 12, 6, SHALE, -6)
+	_rock_block(54, 57, 18, 26, 6, SHALE, -6)
+	_rock_block(54, 57, 12, 18, 3, SHALE, -3)
+	_rock_block(57, 65, 9, 10, 4, INK, -6)
+	_rock_block(57, 65, 20, 21, 4, INK, -6)
+	_rock_block(65, 66, 10, 20, 4, INK, -6)
+	_rock_block(57, 66, 9, 21, 1, SHALE, -2)
+	_beacon(Vector3(55.5, 4, 15), 1.0)
+	_slipway(-1)
+	_slipway(1)
+	# Planting shelves support the reeds along the rim.
+	_rock_block(34, 36, 4, 26, 5.55, ROOF, -6)
+	_rock_block(44, 54, 4, 6, 5.55, ROOF, -6)
+	_rock_block(44, 54, 24, 26, 5.55, ROOF, -6)
+	_vault_trim()
+
+
+func _slipway(side: int) -> void:
+	var foot := Vector3(40, -6, 15 + side)
+	var run := Vector3.BACK * (10 * side)
+	var incline := run + Vector3.UP * 6
+	var hull := ConvexPolygonShape3D.new()
+	var points := PackedVector3Array()
+	for x in [-3, 3]:
+		var start := Vector3(x, 0, 0)
+		points.append(start)
+		points.append(start + run)
+		points.append(start + incline)
+	hull.points = points
+	_collision(foot, hull)
+	for i in 25:
+		var step := foot + incline * ((i + 0.5) / 25)
+		var depth := 0.24 * (i + 1)
+		_slat(step + Vector3.UP * (0.12 - depth / 2), Vector3(6, depth, 0.4), PINE if i % 2 else OAK)
+		for edge in [-1, 1]:
+			_slat(step + Vector3(edge * 2.62, 0.124, 0), Vector3(0.23, 0.015, 0.395), AZURE)
+	for edge in [-1, 1]:
+		var post := foot + incline + Vector3(edge * 3, 0, 0)
+		_ring(post + Vector3.UP * 0.8, 0.45, 1.6, TAR)
+		_ring(post + Vector3.UP * 1.45, 0.55, 0.32, GILT)
+		_ring(post + Vector3.UP * 1.76, 0.45, 0.3, AZURE)
+
+
+func _vault_trim() -> void:
+	# Diverging brass ribs on the end wall echo a scallop shell. The same
+	# alternating stonework frames the culvert on the way in and out.
+	for i in 19:
+		var a := PI * (i - 9) / 19
+		var ray := Vector3(0, cos(a), sin(a))
+		for x in [53.94, 57.06]:
+			_slat(Vector3(x, -5.8, 15) + ray * 3.18, Vector3(0.19, 0.66, 0.48),
+					PALE if i % 2 else GILT, 0, a)
+		_slat(Vector3(64.93, -5.95, 15) + ray * 1.94, Vector3(0.16, 3.2, 0.13),
+				AZURE if i % 2 else GILT, 0, a)
+		_slat(Vector3(64.9, -5.95, 15) + ray * 3.56, Vector3(0.22, 0.38, 0.54), PALE, 0, a)
+	for side in [-1, 1]:
+		_slat(Vector3(51, -5.985, 15 + side * 1.6), Vector3(19, 0.04, 0.1), GILT)
+		for x in [58, 61, 64]:
+			var base := Vector3(x, -6, 15 + 4.65 * side)
+			_ring(base + Vector3.UP * 2, 0.62, 4, ROOF)
+			for y in [0.34, 3.66]:
+				_ring(base + Vector3.UP * y, 0.81, 0.42, GILT)
+	for x in [40, 61]:
+		var hub := Vector3(x, -6, 15)
+		_ring(hub, 1.9, 0.08, GILT)
+		_ring(hub, 1.7, 0.1, TAR)
+		for i in 12:
+			var a := TAU * i / 12
+			_slat(hub + Vector3(0, 0.06, 0.56).rotated(Vector3.UP, a), Vector3(0.095, 0.04, 0.45), AZURE, 0, 0, a)
+	var lamp := OmniLight3D.new()
+	lamp.position = Vector3(61, -3.2, 15)
+	lamp.light_color = PALE
+	lamp.omni_range = 8.5
+	lamp.light_energy = 1.4
+	add_child(lamp)

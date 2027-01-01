@@ -1,5 +1,6 @@
 extends "res://campaign/sand.gd"
 ## Aim once. Only the first contact can cost a pearl or cause drowsiness.
+const Motor := preload("res://player/motor.gd")
 const NEAR := 0.85
 const OUTER := 1.8
 const FULL_HIT := 25
@@ -115,11 +116,13 @@ func _splash(player: CharacterBody3D) -> int:
 	# Measure to the player's vertical axis. A wall shields its far side.
 	var feet := player.global_position
 	var nearest := feet
-	nearest.y = clampf(global_position.y, feet.y, feet.y + 1.6)
+	# A crouching player also gets cover from the lintel above them.
+	var half: float = player.half_height() if player is Motor else 0.9
+	nearest.y = clampf(global_position.y, feet.y, feet.y + 2.0 * half - 0.2)
 	var distance := global_position.distance_to(nearest)
 	if distance > OUTER:
 		return 0
-	var ray := PhysicsRayQueryParameters3D.create(global_position, feet + Vector3.UP * 0.9, 1 | 2)
+	var ray := PhysicsRayQueryParameters3D.create(global_position, feet + Vector3.UP * half, 1 | 2)
 	ray.hit_from_inside = true
 	if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 		return 0

@@ -269,7 +269,7 @@ func _run() -> void:
 		await _spiral()
 	await _return(route == "full")
 	if route == "full":
-		_check(game.objective.results() == game.objective.totals(), "guards, vault and both pearls")
+		_check_sweep()
 	_check(game.objective.complete and throws > 0, "finish under attack")
 	_check(game.pistol.slot == 1 and not game.pistol.owns(6), "pistol only")
 	print("RESULT ", route, " mode ", mode, " %.1f s, %.1f m, " % [ticks/60.0,distance],

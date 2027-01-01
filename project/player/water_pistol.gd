@@ -34,6 +34,9 @@ const SOLIDS := 1 | 2 | 4  # Architecture, practice targets, actors.
 const JET_TARGET := 16
 const JET_MASK := SOLIDS | JET_TARGET
 
+const SWIM_REFILL_RATE := 6.0
+var eye_offset := EYE
+var _inflow := 0.0
 var water := CAPACITY
 var pack := 0
 var slot := STARTER
@@ -57,6 +60,18 @@ func _init(actor: CharacterBody3D, round_id: int, life_id: int) -> void:
 
 func advance(delta: float) -> void:
 	_delay = maxf(0.0, _delay - delta)
+
+
+## Swimming fills the shared tank only. Preserve the reserve and firing delay.
+func swim_refill(delta: float, swimming: bool) -> int:
+	if not swimming or water == CAPACITY:
+		_inflow = 0.0
+		return 0
+	_inflow += delta * SWIM_REFILL_RATE
+	var amount := mini(floori(_inflow + 0.00001), CAPACITY - water)
+	water += amount
+	_inflow = 0.0 if water == CAPACITY else maxf(0.0, _inflow - amount)
+	return amount
 
 
 func ready_to_fire() -> bool:
@@ -129,7 +144,7 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 	pack -= extra
 	water -= weapon.cost - extra
 	_delay = weapon.interval
-	var eye := _actor.global_position + EYE
+	var eye := _actor.global_position + eye_offset
 	if slot == LAUNCHER or slot == ROCKET:
 		return _launch(eye, aim, weapon.strength)
 	var streams: Array[Dictionary] = []
@@ -206,7 +221,7 @@ func _tips_inside(barrel: Barrel, center: Vector3, aim: Basis) -> bool:
 func _water_contact(aim: Basis) -> Dictionary:
 	if aim.z.y < 0.1 or not _valid_aim(aim):
 		return {}
-	var eye := _actor.global_position + EYE
+	var eye := _actor.global_position + eye_offset
 	var hit := _ray(eye, eye - aim.z * DIP_REACH)
 	var barrel := hit.get("collider") as Barrel
 	if barrel == null or hit.normal.y < 0.99:
@@ -237,7 +252,7 @@ func refill(round_id: int, life_id: int, sequence: int, aim: Basis) -> int:
 	if not _new_action(round_id, life_id, sequence) or not submerged or source == null:
 		return 0
 	# A press cannot use the previous vat's dip to draw from a different one.
-	var tip := _actor.global_position + EYE + aim * tip_local
+	var tip := _actor.global_position + eye_offset + aim * tip_local
 	if _water_contact(aim).get("source") != source or not _tips_inside(source, tip, aim):
 		return 0
 	var amount := source.take_water(CAPACITY - water)

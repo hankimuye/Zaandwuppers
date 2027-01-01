@@ -29,6 +29,10 @@ var paused := false:
 	set(value):
 		paused = value
 		queue_redraw()
+var _bubble_time := 0.0
+var _air := 1.0
+var _submerged := false
+var _swimming := false
 var _remaining := CAPACITY
 var _pack := 0
 var _slot := Pistol.STARTER
@@ -75,6 +79,14 @@ func encounter(shield: int, seconds: int) -> void:
 		queue_redraw()
 
 
+func show_air(fraction: float, below: bool, swimming: bool) -> void:
+	if _air != fraction or _submerged != below or _swimming != swimming:
+		_air = fraction
+		_submerged = below
+		_swimming = swimming
+		queue_redraw()
+
+
 func show_goal(exit_ready: bool, has_first := false) -> void:
 	if _goal.is_empty() or exit_ready != _exit_ready or has_first != _has_first:
 		_exit_ready = exit_ready
@@ -113,7 +125,7 @@ func show_weapon(gun: Pistol, strength: int) -> void:
 
 
 func set_water(value: int, pack: int) -> void:
-	if visual_refill and value > _remaining:
+	if visual_refill and value > _remaining and not _swimming:
 		_message = ""
 		_refill.filled(value - _remaining)
 	_remaining = value
@@ -220,6 +232,9 @@ func refill_hint() -> void:
 
 
 func advance(delta: float, near_station: bool, dipped: bool, reserve: int) -> void:
+	if _submerged:
+		_bubble_time += delta
+		queue_redraw()
 	if visual_refill and _refill.advance(delta, near_station, dipped, reserve,
 			_remaining < CAPACITY, _remaining + _pack == 0):
 		queue_redraw()
@@ -274,6 +289,31 @@ func _meter(x: float, fraction: float, tint: Color, steps: int) -> void:
 		draw_rect(Rect2(x + i * 180.0 / steps, 80, 1, 11), Color(WELL, 0.55))
 
 
+func _bubbles() -> void:
+	for i in 12:
+		var age := fmod(_bubble_time * (0.25 + 0.024 * (i % 5)) + i * 0.38, 1.0)
+		var drift := 0.05 + 0.035 * (i % 6) + sin(i + age * 10) * 0.016
+		var point := Vector2(size.x * (drift if i % 2 else 1.0 - drift), _bar_top() * (1.0 - age))
+		var radius := 2.0 + (i % 4) + age * 3.0
+		draw_circle(point, radius, Color(PACK, sin(age * PI) * 0.52), false, 1.0, true)
+		draw_arc(point, radius * 0.7, 3.6, 4.7, 6, Color(PAPER, sin(age * PI) * 0.76), 1.5, true)
+
+
+func _breath() -> void:
+	var color := PACK
+	if _air < 0.25:
+		color = ACCENT.lerp(Color("ff645a"), 0.5 + 0.5 * sin(_bubble_time * 9))
+	_panel(Rect2(7, -50, 206, 44))
+	_label(20, -22, "AIR", 17, color)
+	for i in 10:
+		var point := Vector2(68 + 14 * i, -28)
+		draw_circle(point, 5.5, STEEL, true, -1, true)
+		var amount := clampf(_air * 10.0 - i, 0.0, 1.0)
+		if amount > 0.0:
+			draw_circle(point, 5.5 * sqrt(amount), color, true, -1, true)
+			draw_circle(point - Vector2(1.5, 1.5), 1.6, PAPER, true, -1, true)
+
+
 func _water(x: float) -> void:
 	var p := Vector2(x + 42, 53)
 	draw_circle(p, 19, Color("127ae0"), true, -1, true)
@@ -283,6 +323,8 @@ func _water(x: float) -> void:
 	draw_circle(p + Vector2(-7, -4), 4, Color.WHITE, true, -1, true)
 	draw_circle(p + Vector2(-3, -12), 1.8, Color.WHITE, true, -1, true)
 	_label(x + 76, 31, "WATER", 15, PAPER)
+	if _swimming and _remaining < CAPACITY:
+		_label(x + 136, 33, "+", 24, PACK)
 	_label(x + 71, 69, str(_remaining), 38, Color("55caff"), 46, HORIZONTAL_ALIGNMENT_RIGHT)
 	_label(x + 121, 68, "/%d" % CAPACITY, 19, Color("afccdc"))
 	if _pack > 0:
@@ -384,6 +426,8 @@ func _gauges() -> void:
 	draw_rect(Rect2(0, top + 2 * scale_factor, size.x, scale_factor), PAPER)
 	draw_rect(Rect2(0, size.y - 4 * scale_factor, size.x, 4 * scale_factor), WELL)
 	draw_set_transform(Vector2(offset, top), 0, Vector2.ONE * scale_factor)
+	if _submerged or _air < 1:
+		_breath()
 	var practice := _goal.is_empty()
 	var dividers := [410, 870] if practice else [220, 410, 870, 1096]
 	for x: int in dividers:
@@ -485,12 +529,13 @@ func _draw() -> void:
 			_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump",
 					center.y + 20, 18, PAPER)
 			_line("Left click   Fire     ·     E   Use", center.y + 52, 18, PAPER)
+			_line("C   Crawl / Dive     ·     Space   Surface", center.y + 84, 18, PACK)
 			var hall := "     ·     H   Courtyard" if not level_code.is_empty() else ""
 			_line("Esc   Resume" + hall + "     ·     Q   Quit", center.y + 126, 20, ACCENT)
 			return
 		_line("C O U R T Y A R D", center.y - 100, 16, ACCENT)
 		_line("Paused", center.y - 38, 48, PAPER)
-		_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump", center.y + 10, 18, PAPER)
+		_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump     ·     C   Crawl", center.y + 10, 18, PAPER)
 		_line("Left click   Fire     ·     Aim into the barrel, then press E to refill", center.y + 44, 18, PAPER)
 		if not _goal.is_empty():
 			_line("1   Pistol        2   Blaster        3   Double barrel", center.y + 73, 18, PAPER)
@@ -498,6 +543,8 @@ func _draw() -> void:
 		var hall := "     ·     H for hall" if not level_code.is_empty() else ""
 		_line("Click or press Esc to resume" + hall + "     ·     Q to quit", center.y + 149, 20, ACCENT)
 		return
+	if _submerged:
+		_bubbles()
 	_gauges()
 	if _drowsiness >= 100:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.68))
@@ -517,7 +564,7 @@ func _draw() -> void:
 		draw_line(a, b, tint if hit else Color.WHITE, 2.0, true)
 	draw_circle(center, 3.0, INK, true, -1, true)
 	draw_circle(center, 1.8, Color.WHITE, true, -1, true)
-	if visual_refill and (_message.is_empty() or _dipped):
+	if visual_refill and not _swimming and (_message.is_empty() or _dipped):
 		var origin := Vector2(center.x, _bar_top() - 68)
 		var scale_factor := minf(1.0, size.x / BAR_WIDTH)
 		var meter := Vector2(center.x - 530 * scale_factor, _bar_top() + 49 * scale_factor)

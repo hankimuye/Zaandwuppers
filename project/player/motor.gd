@@ -10,11 +10,79 @@ const BRAKING := 55.0
 const AIR_CONTROL := 16.0
 const GRAVITY := 19.0
 const JUMP_SPEED := 5.8
+const Volume := preload("res://levels/swim_volume.gd")
+const CRAWL_SPEED := 2.1
+const LOW_HEIGHT := 0.88
+const SWIM_SPEED := 4.8
+const SWIM_DEPTH := 0.97
+const FLOAT_DEPTH := 1.36
+const AIR_SECONDS := 12.0
+const STANDING_EYE := 1.61
+var crawling := false
+var swimming := false
+var underwater := false
+var air := AIR_SECONDS
 var _takeoff_y := 0.0
 var _can_boost := false
+var _pools: Array[Volume] = []
+@onready var _capsule: CollisionShape3D = $Capsule
+@onready var _eyes: Camera3D = $Eyes
+@onready var _standing: CapsuleShape3D = _capsule.shape
+@onready var _low := _standing.duplicate() as CapsuleShape3D
+
+
+func bind_water(level: Node) -> void:
+	_pools.clear()
+	for pool in get_tree().get_nodes_in_group(&"swimmable"):
+		if pool is Volume and level.is_ancestor_of(pool):
+			_pools.append(pool)
+
+
+func water_at(point: Vector3) -> Volume:
+	for pool in _pools:
+		if pool.contains(point):
+			return pool
+	return null
+
+
+func half_height() -> float:
+	return _capsule.position.y
+
+
+func _posture(low: bool, delta: float) -> void:
+	if low and not crawling:
+		_capsule.shape = _low
+		_capsule.position.y = LOW_HEIGHT * 0.5
+		crawling = true
+	elif not low and crawling:
+		# Check the entire space above the low capsule, including the player's
+		# outer radius. A central upward ray would miss the edge of a lintel.
+		var lift := Vector3.UP * (_standing.height - LOW_HEIGHT)
+		if not test_move(global_transform, lift):
+			_capsule.shape = _standing
+			_capsule.position.y = _standing.height * 0.5
+			crawling = false
+	_eyes.position.y = 0.67 if crawling else move_toward(_eyes.position.y, STANDING_EYE, 6.8 * delta)
+
+
+func _swim(pool: Volume, axis: Vector2, fast: bool, down: bool, up: bool,
+		delta: float, response: float) -> void:
+	_can_boost = false
+	var direction := _eyes.global_basis * Vector3(axis.x, 0, axis.y)
+	if down or up:
+		direction.y = float(int(up) - int(down))
+	var target := direction.limit_length() * (5.8 if fast else SWIM_SPEED)
+	var to_surface := pool.waterline() - FLOAT_DEPTH - global_position.y
+	# Float with the head clear. Below the surface, releasing the keys holds depth.
+	if to_surface < 0.35 and not down and target.y > -0.7:
+		target.y = clampf(to_surface * 7.0, -3.0, 3.0)
+	velocity = velocity.move_toward(target, 26.0 * response * delta)
+	velocity.y = clampf(velocity.y, -5.8, 5.8)
+	move_and_slide()
 
 
 func _ready() -> void:
+	_low.height = LOW_HEIGHT
 	floor_max_angle = deg_to_rad(42.0)
 	floor_constant_speed = true
 	floor_stop_on_slope = true
@@ -22,10 +90,28 @@ func _ready() -> void:
 
 
 func simulate(move_axis: Vector2, running: bool, jump_pressed: bool, delta: float,
-		response := 1.0) -> void:
+		response := 1.0, low := false, rise := false) -> void:
+	var pool := water_at(global_position + Vector3.UP * SWIM_DEPTH)
+	_posture(low and pool == null, delta)
+	if pool and not crawling:
+		_swim(pool, move_axis, running, low, rise, delta, response)
+	else:
+		_walk(move_axis, running, jump_pressed and not crawling, delta, response)
+	swimming = water_at(global_position + Vector3.UP * SWIM_DEPTH) != null
+	# Absorb the drop at a bank. Without drag a walking entry can carry
+	# the player past the buoyant band and strand them below the surface.
+	if swimming and not pool:
+		velocity.y = maxf(velocity.y, -2.0)
+		_can_boost = false
+	underwater = water_at(_eyes.global_position) != null
+	air = move_toward(air, 0.0 if underwater else AIR_SECONDS, delta if underwater else 4.0 * delta)
+
+
+func _walk(move_axis: Vector2, running: bool, jump_pressed: bool, delta: float,
+		response: float) -> void:
 	var grounded := is_on_floor()
 	var direction := global_basis * Vector3(move_axis.x, 0.0, move_axis.y).limit_length()
-	var speed := RUN_SPEED if running else WALK_SPEED
+	var speed := CRAWL_SPEED if crawling else (RUN_SPEED if running else WALK_SPEED)
 	var target := Vector2(direction.x, direction.z) * speed
 	var horizontal := Vector2(velocity.x, velocity.z)
 	var rate := AIR_CONTROL

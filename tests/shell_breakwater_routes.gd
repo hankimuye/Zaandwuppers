@@ -222,6 +222,26 @@ func _links() -> void:
 	await _go(-46, 36)
 
 
+func _dive() -> void:
+	await _go(46, 48, -0.5)
+	_key(KEY_C, true)
+	await _wait(73)
+	_key(KEY_C, false)
+	_check(player.underwater and not game.objective.has_key, "dive in front of the shell")
+	await _go(46, 54, 0.0)
+	_check(game.objective.has_key and player.underwater, "take the key below the shell")
+	if route == "full":
+		await _go(42, 56, 0.0)
+		await _go(50, 56, 0.0)
+		await _go(46, 53, 0.0)
+	await _go(46, 48, 0.0)
+	_check(player.air > 0, "return to open water in one breath")
+	_key(KEY_SPACE, true)
+	await _wait(72)
+	_key(KEY_SPACE, false)
+	_check(player.swimming and not player.underwater, "surface between the steps")
+
+
 func _home() -> void:
 	await _go(48, 38)
 	if route == "low":
@@ -236,15 +256,12 @@ func _home() -> void:
 		await _go(50, 30)
 		await _go(48, 37)
 		await _fill("Shell", 46, 39.6)
-	await _go(46, 47, 0.22)
-	_check(game.objective.has_key, "take the key")
-	await _wait(61)
+	await _dive()
+	await _go(38, 48)
+	_check(not player.swimming and player.position.y > -0.05, "walk out on the west steps")
 	if recover:
-		await _go(42, 46)
-		await _go(38, 46)
 		await _go(37, 49)
 	else:
-		await _fill("Billow", 40, 47)
 		await _go(36, 47)
 	await _duel("Hull")
 	if recover:
@@ -299,7 +316,7 @@ func _run() -> void:
 	await _home()
 	var score: Dictionary = game.objective.results()
 	if route == "full":
-		_check(score == game.objective.totals(), "all guards, pearls and secret")
+		_check_sweep(4)
 	_check(game.objective.complete and throws > 0, "finish under fire")
 	for slot in range(2, 7):
 		_check(game.pistol.slot == 1 and not game.pistol.owns(slot), "pistol only")

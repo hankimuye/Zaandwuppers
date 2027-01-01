@@ -34,6 +34,18 @@ func _click() -> void:
 	fired += 1
 
 
+# The combat sweeps visit the original storeroom and its two route pearls.
+# Optional detours are exercised separately in the exploration tests.
+func _check_sweep(pearls := 2) -> void:
+	var goal = game.objective
+	var expected := {"kills": goal.totals().kills, "secrets": 1, "treasure": pearls}
+	_check(goal.results() == expected, "all guards, the storeroom and route pearls")
+	_check(goal.totals().treasure == 4, "four available pearls")
+	_check(goal._found.has(goal.get_node("Storeroom/Bounds")), "original room discovered")
+	for pearl in goal.get_node("Treasures").get_children().slice(0, pearls):
+		_check(not pearl.visible, "collected " + str(pearl.name))
+
+
 func _check(ok: bool, label: String) -> void:
 	if not ok:
 		failed = true

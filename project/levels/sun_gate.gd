@@ -43,7 +43,10 @@ func _enclosure() -> void:
 		for i in range(-12, 13):
 			_block(Vector3(side * 54.9, 10.6, 4 * i), Vector3(1.7, 1.25, 2.2), SAND)
 		# A sheltered entry with a sightline to the golden sun.
-		_wall(side * 11, 43, 10, 18, 7.8, TEAL)
+		if side < 0:
+			_pearl_cellar()
+		else:
+			_wall(11, 43, 10, 18, 7.8, TEAL)
 		_banner(Vector3(side * 8, 7, 52.12), 2.3, TEAL)
 		_banner(Vector3(side * 8, 7, 33.88), 2.3, TEAL, -1)
 		_banner(Vector3(side * 3, 6.85, 53.86), 1.65, CORAL, -1)
@@ -58,6 +61,39 @@ func _enclosure() -> void:
 	_pennants(Vector3(-12, 6, 30), Vector3(12, 6, 30))
 	_crate(&"YardTall", Vector3(4.35, 0, 36), 1.5)
 	_crate(&"YardLow", Vector3(3.14, 0, 35.7), 0.8)
+
+
+# Two low passages through the west entry house reward circling the market.
+func _pearl_cellar() -> void:
+	_block(Vector3(-11, 5.4, 43), Vector3(10, 4.8, 18), SAND, true)
+	_block(Vector3(-11, 7.32, 43), Vector3(10.12, 0.4, 18.12), TEAL)
+	_block(Vector3(-11, 7.73, 43), Vector3(10.4, 0.38, 18.4), CREAM)
+	# Walls, with the original clay plinth around each jamb.
+	for box: Rect2 in [Rect2(-16, 42, 10, 10), Rect2(-8.5, 34, 2.5, 8),
+			Rect2(-16, 34, 3.8, 2.5), Rect2(-9.8, 34, 1.3, 2.5),
+			Rect2(-16, 36.5, 2.5, 1.8), Rect2(-16, 40.7, 2.5, 1.3)]:
+		var mid := box.get_center()
+		_block(Vector3(mid.x, 1.5, mid.y), Vector3(box.size.x, 3, box.size.y), SAND, true)
+		_block(Vector3(mid.x, 0.38, mid.y), Vector3(box.size.x + 0.06, 0.76, box.size.y + 0.06), CLAY)
+	_cellar_arch(Vector3(-11, 0, 34), Vector3.RIGHT, Vector3.BACK)
+	_cellar_arch(Vector3(-16, 0, 39.5), Vector3.BACK, Vector3.RIGHT)
+	_block(Vector3(-11, 1.5, 41.96), Vector3(3.2, 3, 0.1), LAPIS)
+	_sun(Vector3(-11, 1.58, 41.88), 0.65, -1)
+
+
+func _cellar_arch(at: Vector3, across: Vector3, inward: Vector3) -> void:
+	var up := Vector3.UP
+	var head := at + up * 1.18
+	_block(head + inward * 1.25 + up * 0.91, across * 2.4 + inward * 2.5 + up * 1.82, SAND, true)
+	_block(head + up * 0.19, across * 3.2 + inward * 0.33 + up * 0.38, LAPIS)
+	_block(head + up * 0.41, across * 3.35 + inward * 0.4 + up * 0.08, GOLD)
+	for side in [-1, 1]:
+		_block(at + up * 0.59 + across * side * 1.35, across * 0.3 + inward * 0.3 + up * 1.18, TEAL)
+		_block(at + up * 0.012 + across * side * 0.91 + inward * 1.35,
+				across * 0.14 + up * 0.024 + inward * 3.9, AZURE)
+	for i in range(-2, 3):
+		_block(head + up * 0.19 + across * i * 0.52 - inward * 0.18,
+				across * 0.22 + inward * 0.06 + up * 0.22, CREAM).rotate(inward, PI / 4)
 
 
 func _watchtower(x: float, z: float, h: float, tint: Color) -> void:

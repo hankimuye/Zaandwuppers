@@ -6,9 +6,11 @@ Finish the offline game before starting ZA-05 LAN work. The four worlds open in 
 
 [ZA-SP28.2](ZA-SP28.2.md) marks starts and exits and scales pursuit and opponent counts across the fifteen full-size levels. Select the lock sequence to suit the route. Sun Gate now uses two colours and shapes, Whispering Forks has no lock and the other thirteen maps currently use a single key.
 
+[ZA-SP28.4](ZA-SP28.4.md) adds two treasure pearls to each of the fifteen full-size levels. The first crawl space has two openings. The first diving secret lets players practise returning to air before the second level of the Sunken World requires a dive. The temporary launch illustration is approved.
+
 ## How large is a level?
 
-Apply the [scale study](ZA-SP01.md) to **each** scored level, including the finale. The current peaceful bridge approach is a prototype and does not meet the earlier island size target. Aim for at least twice the average dry standing area of the original Quake episode levels. Count accessible floors at different heights separately. Exclude scenery, sealed space and inaccessible roofs.
+Apply the [scale study](ZA-SP01.md) to **each** scored level, including the finale. The current peaceful bridge approach is a prototype and does not meet the earlier island size target. Aim for at least twice the average dry standing area of the original Quake episode levels. Count accessible floors at different heights separately. Exclude scenery, sealed space and inaccessible roofs. Keep the 8,000 m² provisional minimum for connected walkable floor. Test crawl and swim routes separately.
 
 Spend the space on route choices. Show a landmark early, let the player approach it from two directions and open a shorter way back. Give each district a fight, discovery or navigation decision. Record first-clear and treasure-hunt times separately. Cut empty stretches even when that means redesigning a district to meet the target.
 
@@ -26,20 +28,20 @@ Let the player spend water at the courtyard targets, notice the splashing barrel
 | --- | --- | --- |
 | Island · Het Verdronken Land | Face the sandcastle with the village behind you. Cross one of the three bridges and open the castle door. | Try the three targets and refill before entering a hall. |
 | **1 · Sand Kingdom** | | |
-| 1-1 · [Sun Gate](ZA-SP28.2.md) | Spot the first **Korrel** patrol and fight through the market or east lane. Take gold A from the gallery. Return under the bridge for blue B and use it at the mill. | Find the western pearl store and eastern pearl alcove. |
+| 1-1 · [Sun Gate](ZA-SP28.2.md) | Spot the first **Korrel** patrol and fight through the market or east lane. Take gold A from the gallery. Return under the bridge for blue B and use it at the mill. | Search the store, east gallery and alcove. Crawl through the west entry house. |
 | 1-2 · [Bucket Bazaar](ZA-SP05.md) | Weave between stalls to the bucket tower. Catch paired [**Drulepuuls**](ZA-SP04.md) with the double barrel or use the pistol to deal with each charge. | Break through the cargo crates or circle behind them. Look beneath the gallery for a second pearl. |
 | 1-3 · [Kiln Steps](ZA-SP07.md) | Climb through the firing galleries or past the cooling arcade. Change direction as the **Zaandkieper** releases a ball, intercept it or duck behind a chimney. | Find the cold kiln’s shell and pearl and the second pearl behind the tile stock. |
 | 1-4 · [Pennant Run](ZA-SP09.md) | Cross the blue battlements or climb beyond the striped arcade. Watch a [Zaandwupper](ZA-SP08.md) fold its legs and sidestep its long leap. | Follow the low pennants to a parapet ledge. Search the stores beneath the mast for a second pearl. |
 | 1-5 · [Sandglass](ZA-SP10.md) | Descend to the waist. Choose the exposed bridge or the Drulepuul tunnels, take the key and return beneath the starting gallery. | Climb the inner spiral and search the vault below the tunnels. |
 | **2 · Underground Labyrinth** | | |
-| 2-1 · [Chalk Shaft](ZA-SP12.md) | Face the first **[Druul apien](ZA-SP11.md)** on the high walk. Take the scaffold or the covered tram cut to the gold lamps. Follow the rails back to the ore gate. | Cross the top brace and search the stores below the start. |
+| 2-1 · [Chalk Shaft](ZA-SP12.md) | Face the first **[Druul apien](ZA-SP11.md)** on the high walk. Take the scaffold or the covered tram cut to the gold lamps. Follow the rails back to the ore gate. | Explore the top brace and stores. Crawl into the pump drain beneath the key gallery. |
 | 2-2 · [Rattleworks](ZA-SP14.md) | Sidestep the rolling **[Beddezeiker](ZA-SP13.md)**, choose a climb to the crown gear and return between the turning drums. | Search the covered siding and the split drum below the west deck. |
 | 2-3 · [Whispering Forks](ZA-SP16.md) | Dodge the **[Oorwurm](ZA-SP15.md)**. Follow the amber spiral or blue scallop to the pearl bridge. Cross and descend to the open exit. | Take the unmarked third fork below the gallery. |
 | 2-4 · [Lantern Vault](ZA-SP18.md) | Sidestep the **[Kraolesketer](ZA-SP17.md)** as its wings fold. Follow stars or crescents to the key. Cross under the opening beacon. | Search behind the unlit lamp in the cellar. |
 | 2-5 · [Ommelebommele Stien](ZA-SP19.md) | Follow the rails to the stone, climb the copper stairs or take the turquoise cut. Collect the key, defeat **[Skallebieter](ZA-SP28.3.md)** and descend through the rock as the surf rises. | Follow the second scallop to the hidden cradle. |
 | **3 · Sunken World** | | |
-| 3-1 · [Reed Locks](ZA-SP21.md) | Dodge the first **[Mogge](ZA-SP20.md)**. Cross the high walk or follow the reed beds. Lift the fish gate with the key. | Follow the maintenance pier to the winch hut. |
-| 3-2 · [Shell Breakwater](ZA-SP23.md) | Climb the sea wall or flank the **[Inkeldekinkeldekoria](ZA-SP22.md)** between staggered piers. Lower the bridge with the key. | Search the hollow shell below the parapet. |
+| 3-1 · [Reed Locks](ZA-SP21.md) | Dodge the first **[Mogge](ZA-SP20.md)**. Cross the high walk or follow the reed beds. Lift the fish gate with the key. | Find the winch hut and dive under the east beacon. |
+| 3-2 · [Shell Breakwater](ZA-SP23.md) | Climb the sea wall or flank the **[Inkeldekinkeldekoria](ZA-SP22.md)** between staggered piers. Dive below the giant scallop for the bridge key. | Search the hollow shell and both sides of the submerged vault. |
 | 3-3 · [Bell Foundry](ZA-SP25.md) | Circle the casting pits. Jump the **[Ouwe logger](ZA-SP24.md)** wave or clear the ring, then fire during recovery. | Climb inside the great bell. |
 | 3-4 · [Funnel Court](ZA-SP26.md) | Cross the drained basin. Interrupt a **Zaandskipper** by soaking its base before the storm forms. | Slip through a drain to a waterpack. |
 | 3-5 · [Crown Reef](ZA-SP27.md) | Ascend the reef terraces. Trade a storm-prone upper path for a tight shell-guarded passage. | Look back beneath the crown arch. |

@@ -123,7 +123,7 @@ func _east_pearl() -> void:
 	await _go(36, 32)
 	await _fight("Pearl", 0, true)
 	await _go(46, 37)
-	_check(game.objective.results().treasure == 2, "collect the east pearl")
+	_check(game.objective.results().treasure == 3, "collect the east pearl")
 	await _go(31, 32.5)
 	await _go(0, 32.5)
 
@@ -184,9 +184,13 @@ func _east() -> void:
 	await _refill(game.get_node("Encounter/Vats/Small"))
 
 
-func _east_stairs() -> void:
+func _east_stairs(full: bool) -> void:
 	await _go(29, -15)
 	await _go(29, -32, 0.20)
+	if full:
+		await _go(30, -39.5)
+		_check(game.objective.results().treasure == 2, "pearl at the edge of the gallery")
+		await _go(29, -32)
 	await _go(19, -32)
 	await _fight("Bridge")
 	await _go(2, -33)
@@ -218,6 +222,26 @@ func _blue() -> void:
 	await _go(0, 21)
 
 
+func _cellar() -> void:
+	await _go(-11, 32.5)
+	for face in [Vector3.BACK, Vector3.FORWARD]:
+		await _turn(face, -0.02)
+		_key(KEY_C, true)
+		_key(KEY_W, true)
+		await _wait(88)
+		_key(KEY_C, false)
+		await _wait(4)
+		_check(player.crawling, "stay low inside the tunnel")
+		for i in 115:
+			if (player.position.z - 36.0) * face.z > 3.2:
+				break
+			await _wait(1)
+		_key(KEY_W, false)
+		await _wait(10)
+		_check(not player.crawling, "enough room to stand")
+	await _go(0, 32.5)
+
+
 func _combat(route: String) -> void:
 	var full := route == "full"
 	await _go(3.5, 41, 0.045)
@@ -238,7 +262,7 @@ func _combat(route: String) -> void:
 	else:
 		await _west(full)
 	if route != "west":
-		await _east_stairs()
+		await _east_stairs(full)
 	_check(player.position.y > 4.95, "climb gallery")
 	await _go(0, -33, -0.055)
 	_check(game.objective.has_first and not game.objective.exit_ready, "gold opens only door A")
@@ -254,6 +278,7 @@ func _combat(route: String) -> void:
 	await _blue()
 	if full:
 		await _east_pearl()
+		await _cellar()
 	await _go(0, 40, 0.32)
 
 

@@ -146,7 +146,7 @@ func _run() -> void:
 	_check(game.objective.complete and throws > 0, "finish under attack")
 	_check(game.pistol.slot == 1 and not game.pistol.owns(3), "starter only")
 	if route == "full":
-		_check(game.objective.results() == game.objective.totals(), "all three scores complete")
+		_check_sweep()
 	else:
 		_check(game.objective.results().kills == 10, "clear the ten guards on this route")
 	print("RESULT ", route, " mode ", difficulty, " %.1f s, %.1f m, " % [ticks / 60.0, distance],

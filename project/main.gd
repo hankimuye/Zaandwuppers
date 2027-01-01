@@ -23,7 +23,7 @@ const ROUND_ID := 1
 const LIFE_ID := 1
 const SENSITIVITY := 0.002
 const PITCH_LIMIT := deg_to_rad(85.0)
-const HELD_ACTIONS := [&"move_forward", &"move_back", &"move_left", &"move_right", &"run"]
+const HELD_ACTIONS := [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"crawl", &"jump"]
 const DOUBLE_SECONDS := 15.0
 const DROWSY_THRESHOLD := 90.0
 
@@ -35,6 +35,7 @@ const DROWSY_THRESHOLD := 90.0
 @onready var eyes: Camera3D = $Player/Eyes
 @onready var overlay: Overlay = $Canvas/Overlay
 @onready var _vision: ColorRect = $Canvas/DrowsyVision
+@onready var _underwater: ColorRect = $Canvas/Underwater
 @onready var pistol := Pistol.new(player, ROUND_ID, LIFE_ID)
 @onready var view: Node3D = $Player/Eyes/PistolView
 @onready var station: Barrel = $Practice/Refill
@@ -78,6 +79,7 @@ var _jump := false
 
 
 func _ready() -> void:
+	player.bind_water($Courtyard)
 	_vats.append(station)
 	if play_encounter:
 		var encounter := encounter_scene.instantiate()
@@ -244,7 +246,16 @@ func _physics_process(delta: float) -> void:
 			int(_held.has(&"move_back")) - int(_held.has(&"move_forward")))
 	if _jump or not axis.is_zero_approx():
 		overlay.hints = false
-	player.simulate(axis, _held.has(&"run"), _jump, delta, 1.0 - 0.6 * _fatigue)
+	player.simulate(axis, _held.has(&"run"), _jump, delta, 1.0 - 0.6 * _fatigue,
+			_held.has(&"crawl"), _held.has(&"jump"))
+	pistol.eye_offset = eyes.position
+	_underwater.visible = player.underwater
+	overlay.show_air(player.air / Motor.AIR_SECONDS, player.underwater, player.swimming)
+	if pistol.swim_refill(delta, player.swimming) > 0:
+		view.set_fill(float(pistol.water) / Pistol.CAPACITY)
+		overlay.set_water(pistol.water, pistol.pack)
+	if player.underwater and player.air <= 0.0:
+		drowsiness += 25.0 * delta
 	_jump = false
 
 	pistol.advance(delta)
@@ -299,7 +310,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _advance_goal(delta: float, previous: Vector3) -> void:
-	var message := objective.advance(delta, previous, player.global_position, gate)
+	var message := objective.advance(delta, previous, player.global_position, gate, player.half_height())
 	if not message.is_empty():
 		overlay.feedback(message)
 	overlay.show_goal(objective.exit_ready, objective.has_first)
@@ -368,7 +379,7 @@ func _collect_weapon(delta: float, pickup: Node3D) -> void:
 	if pistol.owns(slot):
 		return
 	pickup.advance(delta, player.global_position)
-	var center := player.global_position + Vector3.UP * 0.9
+	var center := player.global_position + Vector3.UP * player.half_height()
 	if center.distance_to(pickup.global_position) <= 0.84:
 		pistol.collect_weapon(slot)
 		pickup.hide()
@@ -406,6 +417,8 @@ func _act(action: StringName) -> void:
 			overlay.feedback("Find the " + weapons[requested])
 		return
 	if action == &"use":
+		if player.swimming:
+			return
 		var amount := pistol.refill(ROUND_ID, LIFE_ID, _sequence, _aim)
 		if amount > 0:
 			var left := pistol.source.remaining

@@ -9,6 +9,9 @@
 [sub_resource type="BoxShape3D" id="Nook"]
 size = Vector3(2.6, 2.6, 3.2)
 
+[sub_resource type="BoxShape3D" id="Flooded"]
+size = Vector3(8, 4, 10)
+
 [node name="Encounter" type="Node3D"]
 
 
@@ -614,3 +617,23 @@ script = ExtResource("4_relic")
 [node name="PearlWinch" type="Node3D" parent="Objective/Treasures"]
 position = Vector3(-45, 0.75, -19)
 script = ExtResource("4_relic")
+
+[node name="PearlSteps" type="Node3D" parent="Objective/Treasures"]
+position = Vector3(40, -5.2, 15)
+script = ExtResource("4_relic")
+
+[node name="PearlVault" type="Node3D" parent="Objective/Treasures"]
+position = Vector3(61, -5.2, 15)
+script = ExtResource("4_relic")
+
+[node name="ExtraSecrets" type="Node3D" parent="Objective"]
+
+[node name="The flooded vault" type="Area3D" parent="Objective/ExtraSecrets"]
+position = Vector3(61, -4, 15)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds" type="CollisionShape3D" parent="Objective/ExtraSecrets/The flooded vault"]
+shape = SubResource("Flooded")
