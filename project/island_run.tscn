@@ -7,7 +7,7 @@
 
 [sub_resource type="AtlasTexture" id="Portrait_fisherman"]
 atlas = ExtResource("3_art")
-region = Rect2(421, 194, 193, 193)
+region = Rect2(546, 171, 236, 236)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Portrait_urker"]

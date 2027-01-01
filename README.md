@@ -8,11 +8,11 @@ A family-friendly first-person water fight inspired by Urk folklore. The campaig
 
 Press **F5**. On the island, press **V** to switch between **Grubbelt** and **Naaltjen**. The larger portrait with the gold border shows your choice. Crossing a bridge confirms the character for this run and locks the difficulty. Both start with the water pistol. Pause to see the name of your character.
 
-The approved splash stays in place. The new [application icon](project/title/Urker.png) shows weapon 6 in action. It includes no lettering, so it can stay when the game gets its final Urker title.
+The [opening painting](project/title/zaandwuppers.png) shows Grubbelt in a yellow Zuidwester alongside Naaltjen. Her [application icon](project/title/Urker.png) shows the water rocket launcher in action. Godot draws the working title separately so the artwork can stay when the game gets its final Urker name.
 
 ### [ZA-SP28.4 · Swimming, crawling and hidden pearls](docs/ZA-SP28.4.md)
 
-In Godot 4.8, press **F5** for the campaign or **F6** on one of the linked scenes for a fresh Medium run. The temporary splash screen is approved. The final Urker title is still open.
+In Godot 4.8, press **F5** for the campaign or **F6** on one of the linked scenes for a fresh Medium run.
 
 - [Sun Gate](project/sun_gate_trial.tscn) and [Chalk Shaft](project/chalk_shaft_trial.tscn) have new low passages. Hold **C** and move. Release it in the tunnel and you’ll stand as soon as the ceiling clears.
 - Try the east lock in [Reed Locks](project/reed_locks_trial.tscn) before tackling the required dive at [Shell Breakwater](project/shell_breakwater_trial.tscn). Swim with **WASD** and the mouse. Hold **C** to descend or **Space** to rise. Your tank refills automatically, even while floating.
