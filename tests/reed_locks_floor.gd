@@ -28,7 +28,7 @@ func _run() -> void:
 	_check(not _vault_passage(-1.74), "surface swimmers must dive to reach the vault")
 	_patrols(reached)
 	_supplies(reached, [session.blaster, session.twin, session.launcher, session.rotary])
-	await _exit_checks(reached, Vector3(0, 0.01, 74.9))
+	await _exit_checks(reached, Vector3(-46, 0.01, 40))
 	# The exit checks reload the level. Try both calls without earlier jet alarms.
 	_partners()
 	print("Reed Locks failures ", failures)

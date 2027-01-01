@@ -26,6 +26,8 @@ func _ready() -> void:
 	palms.build(self, Vector3(9, 0, 17), -0.6)
 	palms.build(self, Vector3(-45, 0, -22), 1.28)
 	palms.build(self, Vector3(30, 0, 26), -1.4)
+	_side_exit(Vector3(11.75, 0, 13), -PI/2, SEA)
+	_pail(Vector3(12.8, 4.22, 13), 2.0, VERDIGRIS, -PI/2)
 	_batch(BoxMesh.new(), _trim)
 	_batch(_drum(0.41), _buckets)
 	_batch(_drum(0.5), _bands)
@@ -76,7 +78,7 @@ func _fort() -> void:
 			var pier := Vector3(side * 55, 6.6, i * 12)
 			_block(pier, Vector3(2, 13.2, 2.6), SAND, true)
 			_slat(pier + Vector3.UP * 6.6, Vector3(2.48, 0.32, 2.98), SALT)
-		# A matched pair of green standards marks the exit from above and below.
+		# A matched pair of green standards marks the arrival court.
 		_block(Vector3(side * 4, 7, 54), Vector3(2.1, 14, 2), SAND, true)
 		_slat(Vector3(side * 4, 14, 54), Vector3(2.5, 0.46, 2.4), SALT)
 		_slat(Vector3(side * 4, 8.6, 52.96), Vector3(1.78, 8, 0.12), SEA)

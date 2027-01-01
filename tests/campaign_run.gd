@@ -84,6 +84,16 @@ func _aim(at: Vector3) -> void:
 	await _turn(delta, asin(delta.normalized().y))
 
 
+func _pull(id: String) -> void:
+	var lever = game.objective.get_node("Levers/" + id)
+	_check(not lever.pulled, "find unused control " + id)
+	await _aim(lever.to_global(lever.POST))
+	_key(KEY_E, true)
+	_key(KEY_E, false)
+	await _wait(2)
+	_check(lever.pulled, "activate " + id)
+
+
 func _go(x: float, z: float, pitch := -0.045) -> void:
 	var to := Vector3(x, player.position.y, z) - player.position
 	await _turn(to, pitch)

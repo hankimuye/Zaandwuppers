@@ -12,7 +12,7 @@ guard_roster = ExtResource("4_guards")
 [node name="Courtyard" parent="." index="0"]
 script = ExtResource("2_bell_foundry")
 level_id = &"bell_foundry"
-revision = 1
+revision = 2
 
 [node name="Sun" parent="Courtyard" index="1"]
 rotation_degrees = Vector3(-53, -31, 0)
@@ -43,4 +43,4 @@ far = 310.0
 trial_name = "BELL FOUNDRY"
 visual_refill = true
 key_hint = "Under the\ngreat bell"
-exit_hint = "Through the\ncentral gate"
+exit_hint = "Red arch by\nthe shutter"

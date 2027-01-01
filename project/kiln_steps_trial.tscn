@@ -40,5 +40,4 @@ far = 180.0
 [node name="Overlay" parent="Canvas" index="1"]
 trial_name = "KILN STEPS"
 visual_refill = true
-key_hint = "Key at the\ngreat kiln"
 exit_hint = "Back to the\nstart gate"

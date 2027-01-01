@@ -115,36 +115,47 @@ func _supplies(reached: Dictionary, guns: Array) -> void:
 
 
 func _exit_checks(reached: Dictionary, approach: Vector3) -> void:
+	session.player.rotation.y = session.gate.rotation.y + PI
 	var goal = session.objective
-	var pickup: Vector3 = goal.get_node("GalleryKey").global_position
-	var foot := pickup - Vector3.UP * 1.15
-	var key := _cell(foot)
-	var diving: bool = session.player.water_at(pickup) != null
-	_check(diving or reached.has(key), "key has a walking route or a swim volume")
+	var pickup = goal.get_node_or_null("GalleryKey")
+	_check(goal.keyless == (pickup == null), "the key matches this level's locks")
+	for lever in goal.levers:
+		if lever.reward < 0:
+			var use_at: Vector3 = lever.to_global(Vector3(0, 0, 1.45))
+			_check(reached.has(_cell(use_at)) or session.player.water_at(use_at + Vector3.UP) != null,
+					"walking or swimming access to " + lever.name)
 	_check(reached.has(_cell(approach)), "walk to the exit")
 	session.player.global_position = approach
 	await _ticks(4)
 	await _walk_to_gate()
 	var distance: float = session.gate.to_local(session.player.global_position).z
-	_check(distance > 0 and distance < 0.5 and not goal.complete, "gate blocks keyless exit")
+	_check(distance > 0 and distance < 0.5 and not goal.complete, "gate blocks premature exit")
 	_locked()
-	if diving or reached.has(key):
+	_check(await preload("pull_controls.gd").engage(session), "operate the required controls")
+	if pickup:
+		var foot: Vector3 = pickup.global_position - Vector3.UP * 1.15
+		var key := _cell(foot)
+		var diving: bool = session.player.water_at(pickup.global_position) != null
+		_check(diving or reached.has(key), "key has a walking route or a swim volume")
+		if not diving and not reached.has(key):
+			return
 		session.player.velocity = Vector3.ZERO
 		session.player.global_position = (foot if diving else reached[key]) + Vector3.UP * 0.01
+	await _ticks(65)
+	if goal.exit_guard:
+		await _ticks(10)
+		_check(goal.has_key and goal.exit_guard.awake and not session.gate.is_open(),
+				"the key wakes the guardian and keeps the exit shut")
+		_locked()
+		goal.exit_guard.soak(100)
 		await _ticks(65)
-		if goal.exit_guard:
-			await _ticks(10)
-			_check(goal.has_key and goal.exit_guard.awake and not session.gate.is_open(),
-					"the key wakes the guardian and keeps the exit shut")
-			_locked()
-			goal.exit_guard.soak(100)
-			await _ticks(65)
-		_check(goal.has_key and session.gate.is_open(), "all required objectives open the exit")
-		await _running()
-		session.player.global_position = approach
-		await _walk_to_gate()
-		_check(goal.complete and goal.results() == {"kills": int(goal.exit_guard != null), "secrets": 0, "treasure": 0},
-				"no optional enemies or finds required")
+	_check(goal.has_key != goal.keyless and goal.exit_ready and session.gate.is_open(),
+			"all required objectives open the exit")
+	await _running()
+	session.player.global_position = approach
+	await _walk_to_gate()
+	_check(goal.complete and goal.results() == {"kills": int(goal.exit_guard != null), "secrets": 0, "treasure": 0},
+			"no optional enemies or finds required")
 
 	await _optional_finds(reached)
 

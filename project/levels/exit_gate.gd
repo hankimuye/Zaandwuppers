@@ -94,6 +94,11 @@ func mark_exit(blue: bool) -> void:
 	_sign.text = open_label
 
 
+func mark_switches() -> void:
+	_lock.hide()
+	_sign.text = open_label
+
+
 # A low inlay at the starting line stays behind when the player moves.
 func mark_start(host: Node3D, spawn: Transform3D, blue: bool) -> void:
 	var line := Node3D.new()

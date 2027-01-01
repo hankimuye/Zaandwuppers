@@ -39,14 +39,14 @@ func _run() -> void:
 
 func _locked() -> void:
 	var beacon = session.get_node("Courtyard/Beacon")
-	_check(beacon.time == 0.0 and beacon.open_amount == 0.0, "beacon stays shut before the key")
+	_check(beacon.time == 0.0 and beacon.open_amount == 0.0, "beacon stays shut before the lamps")
 
 
 func _running() -> void:
 	var beacon = session.get_node("Courtyard/Beacon")
 	var time: float = beacon.time
 	var opening: float = beacon.open_amount
-	_check(time > 0.0 and opening > 0.0 and opening < 1.0, "key starts opening the shutters")
+	_check(time > 0.0 and opening > 0.0 and opening < 1.0, "both lamps start opening the shutters")
 	session._pause(true)
 	await _ticks(12)
 	_check(time == beacon.time and opening == beacon.open_amount, "pause freezes the beacon")

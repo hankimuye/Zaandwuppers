@@ -19,6 +19,10 @@ func _ready() -> void:
 	_drive()
 	_spillway()
 	_lowers()
+	_side_exit(Vector3(-9, 0, -35.75), 0, PATINA)
+	_rails(Vector3(-9, 0, -31), Vector3(-9, 0, -35.45))
+	for x in [-11.15, -6.85]:
+		_lantern(Vector3(x, 2.14, -35.23))
 	_batch(BoxMesh.new(), _trim)
 	_batch(_drum(0.5), _bands)
 
@@ -60,7 +64,7 @@ func _feed() -> void:
 	_block(Vector3(-9, 3.7, 41), Vector3(2, 7.4, 14), CHALK, true)
 	_block(Vector3(-27, 2.85, 33), Vector3(26, 5.7, 2), SHALE, true)
 	_slat(Vector3(-27, 5.82, 33), Vector3(26.3, 0.37, 2.4), GREEN)
-	# A separate loading bay holds the tracks to the exit.
+	# The loading bay leads to the boarded entrance.
 	_rails(Vector3(0, 0, 25), Vector3(-11.5, 0, 33))
 	_rails(Vector3(-11.5, 0, 33), Vector3(-11.5, 0, 40))
 	_rails(Vector3(-11.5, 0, 40), Vector3(-26, 0, 40))
@@ -162,7 +166,14 @@ func _spillway() -> void:
 	_rails(Vector3(0, 6, -12), Vector3(0, 6, 12))
 	for side in [-1, 1]:
 		var x: float = side * 3.85
-		_guardrail(Vector3(x, 6, -12), Vector3(x, 6, 12), GILT)
+		# A gap above the ore line lets a runner drop straight into the
+		# undercroft. The main rail continues to the stepped descent.
+		if side < 0:
+			_guardrail(Vector3(x, 6, -12), Vector3(x, 6, -9), GILT)
+			_guardrail(Vector3(x, 6, -5), Vector3(x, 6, 12), GILT)
+			_rails(Vector3(-1, 6, -7), Vector3(-4, 6, -7))
+		else:
+			_guardrail(Vector3(x, 6, -12), Vector3(x, 6, 12), GILT)
 		for z in [-11, 0, 11]:
 			_prop(Vector3(x, 0, z), 5.3)
 	# Three two-metre drops let a runner descend without a jump. The top
@@ -190,6 +201,8 @@ func _lowers() -> void:
 	_block(Vector3(41, 3.7, -20), Vector3(14, 7.4, 12), SHALE, true)
 	_block(Vector3(24, 2.63, 9), Vector3(8, 5.26, 8), SHALE, true)
 	_block(Vector3(31, 2.5, 36), Vector3(13, 5, 5), CHALK, true)
+	_rails(Vector3(-5, 0, -7), Vector3(-17, 0, -7))
+	_rails(Vector3(-17, 0, -7), Vector3(-17, 0, -27))
 	_rails(Vector3(-22, 0, -4), Vector3(-22, 0, -22))
 	_rails(Vector3(-22, 0, -22), Vector3(-13, 0, -31))
 	_rails(Vector3(-13, 0, -31), Vector3(13, 0, -31))

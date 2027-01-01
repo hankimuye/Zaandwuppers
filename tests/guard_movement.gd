@@ -58,9 +58,11 @@ func _fight(light: bool) -> void:
 		for other in patrols:
 			patrols[other] = maxf(patrols[other], other.global_position.distance_to(starts[other]))
 	print(map, " range ", span, " releases ", releases, " damage ", scene.drowsiness)
-	_check(releases.size() == 2 and scene.drowsiness == (24 if light else 60),
-			"%s lands two attacks against a stationary player" % actor.species)
+	_check(releases.size() == 2 and scene.drowsiness == (36 if light else 60),
+			"two Korrel hits and one from the responding patrol" if light else "two Zaandkieper hits")
 	if light:
+		_check(scene.guards[1].hunt.committed and scene.guards[1].position.z > 31.0,
+				"the second patrol closes in without the player firing")
 		_check(not on_lane and span.y - span.x > 2.4 and actor.hunt.remaining > 0.0,
 				"Korrel breaks patrol to circle a visible target")
 		_check(leap > 3.0 and releases.all(func(p): return p.y > 0.8),

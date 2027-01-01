@@ -105,7 +105,7 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 		_enter(Phase.CLIMB)
 	if phase == Phase.CLIMB:
 		var goal: Vector3 = _anchor * MARKS[_mark]
-		var step := global_position.move_toward(goal, (4.25 if seen else 2.45) * delta) - global_position
+		var step := global_position.move_toward(goal, (4.25 if hunt.active() else 2.45) * delta) - global_position
 		if _supported(global_position + step) and not test_move(global_transform, step):
 			global_position += step
 			motion = global_basis.inverse() * step

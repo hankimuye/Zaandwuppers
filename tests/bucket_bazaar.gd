@@ -43,7 +43,7 @@ func _run() -> void:
 	session = current_scene
 	await _ticks(4)
 	_guard_clearance()
-	var spawn: Vector3 = session.player.position
+	var approach: Vector3 = session.gate.to_global(Vector3(0, 0.01, 2.4))
 	var reached := _walking_surface(session.player)
 	var area := reached.size() * CELL * CELL
 	_check(area >= MIN_AREA, "%.2f m² connected floor at %.2f m spacing" % [area, CELL])
@@ -57,7 +57,12 @@ func _run() -> void:
 		_check(_connected(reached, RETURN_PATH[i - 1], RETURN_PATH[i]),
 				"high return segment %d is connected" % i)
 
+	_check(reached.has(_cell(approach)), "walk to the exit")
+	session.player.global_position = approach
+	session.player.rotation.y = session.gate.rotation.y + PI
+	await _ticks(4)
 	await _walk_to_gate()
+	session.player.rotation.y = 0
 	var distance: float = session.gate.to_local(session.player.global_position).z
 	_check(distance > 0 and distance < 0.5 and not goal.complete, "gate blocks keyless exit")
 	await _stairs(reached, Vector3(-34, 0, -20), Vector3(-34, 6, -34), KEY_W, "west")
@@ -83,7 +88,8 @@ func _run() -> void:
 		session.player.position = reached[key] + Vector3.UP * 0.01
 		await _ticks(65)
 		_check(goal.has_key and session.gate.is_open(), "tower key opens exit")
-		session.player.position = spawn
+		session.player.global_position = approach
+		session.player.rotation.y = session.gate.rotation.y + PI
 		await _walk_to_gate()
 		_check(goal.complete and goal.results().kills == 0, "finish without a kill quota")
 	print("Bucket Bazaar failures: ", failures)

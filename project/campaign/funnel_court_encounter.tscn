@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://levels/lever.gd" id="switch"]
 [ext_resource type="Script" path="res://campaign/blaster_pickup.gd" id="1_gun"]
 [ext_resource type="Script" path="res://campaign/pickup.gd" id="2_supply"]
 [ext_resource type="Script" path="res://campaign/courtyard_objective.gd" id="3_score"]
@@ -702,3 +703,17 @@ script = ExtResource("4_relic")
 [node name="PearlSpike" type="Node3D" parent="Objective/Treasures"]
 position = Vector3(-46, 0.75, -62)
 script = ExtResource("4_relic")
+
+[node name="Levers" type="Node3D" parent="Objective"]
+
+[node name="Rotor" type="StaticBody3D" parent="Objective/Levers"]
+position = Vector3(-2, 0, -54)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("switch")
+hint = "Rotor lever\nby the pump"
+
+[node name="Sluice" type="StaticBody3D" parent="Objective/Levers"]
+position = Vector3(-3.7, 0, 29)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("switch")
+hint = "Lever at\nthe sluice"

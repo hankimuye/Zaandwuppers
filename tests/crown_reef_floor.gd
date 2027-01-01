@@ -34,7 +34,7 @@ func _run() -> void:
 	_check(missed.is_empty(), "pistol access to every guard, including bases and exposed flanks"
 			if missed.is_empty() else "unreachable " + ", ".join(missed))
 	_supplies(reached, [session.blaster, session.twin, session.launcher, session.rotary, session.rocket])
-	await _exit_checks(reached, Vector3(0, 0.01, 61))
+	await _exit_checks(reached, Vector3(50.5, 0.01, 60))
 	_check(_closed(), "reload lowers the piers and both pearls and closes the banks")
 	await _alarms()
 	print("Crown Reef failures ", failures)
@@ -129,6 +129,9 @@ func _locked() -> void:
 
 
 func _running() -> void:
+	# Return to cover while inspecting the bridge instead of waiting
+	# under fire on the exposed crown.
+	session.player.global_position = Vector3(0, 0.01, 61)
 	var crown = session.get_node("Courtyard/Crown")
 	var bridge = session.get_node("Courtyard/Causeway")
 	var height: float = crown._pearls.position.y

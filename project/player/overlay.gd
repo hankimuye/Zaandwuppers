@@ -54,6 +54,12 @@ var _hit_tint := Color.TRANSPARENT
 var _timer := 0.0
 var _shield := 0
 var _double := 0
+var _lever_hint := ""
+var lever_prompt := "":
+	set(value):
+		if value != lever_prompt:
+			lever_prompt = value
+			queue_redraw()
 var _goal := ""
 var _exit_ready := false
 var _has_first := false
@@ -98,11 +104,14 @@ func show_air(fraction: float, below: bool, swimming: bool) -> void:
 		queue_redraw()
 
 
-func show_goal(exit_ready: bool, has_first := false) -> void:
-	if _goal.is_empty() or exit_ready != _exit_ready or has_first != _has_first:
+func show_goal(exit_ready: bool, has_first := false, lever_hint := "") -> void:
+	if _lever_hint != lever_hint or _goal.is_empty() or exit_ready != _exit_ready or has_first != _has_first:
 		_exit_ready = exit_ready
 		_has_first = has_first
+		_lever_hint = lever_hint
 		_goal = exit_hint if exit_ready else (second_hint if has_first else key_hint)
+		if not lever_hint.is_empty():
+			_goal = lever_hint
 		queue_redraw()
 
 
@@ -434,6 +443,10 @@ func _objective() -> void:
 		for side in [-1, 1]:
 			var post := icon + Vector2(side * 8, 0)
 			draw_line(post, post + Vector2.DOWN * 10, ink, 3, true)
+	elif not _lever_hint.is_empty():
+		draw_rect(Rect2(icon + Vector2(-11, 6), Vector2(22, 5)), ink)
+		draw_line(icon + Vector2(0, 8), icon + Vector2(6, -7), ink, 4, true)
+		draw_circle(icon + Vector2(6, -7), 5, ink)
 	else:
 		var edges := 4 if _has_first else 24
 		draw_arc(icon + Vector2(5, -5), 6, 0, TAU, edges + 1, ink, 3, true)
@@ -610,6 +623,9 @@ func _draw() -> void:
 		draw_line(a, b, tint if hit else Color.WHITE, 2.0, true)
 	draw_circle(center, 3.0, INK, true, -1, true)
 	draw_circle(center, 1.8, Color.WHITE, true, -1, true)
+	if not lever_prompt.is_empty():
+		_badge(lever_prompt, _bar_top() - 48.0, ACCENT)
+		return
 	if visual_refill and not _swimming and (_message.is_empty() or _dipped):
 		var origin := Vector2(center.x, _bar_top() - 68)
 		var scale_factor := minf(1.0, size.x / BAR_WIDTH)

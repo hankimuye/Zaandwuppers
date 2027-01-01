@@ -112,7 +112,7 @@ func _return_over_market() -> void:
 	_check(player.position.y > 5.95, "stay on walkway")
 	await _go(0, 34, -0.25)
 	_check(player.position.y < 0.05, "drop to entrance")
-	await _go(0, 56)
+	await preload("exit_paths.gd").finish(self, "bucket_bazaar")
 
 
 func _run() -> void:

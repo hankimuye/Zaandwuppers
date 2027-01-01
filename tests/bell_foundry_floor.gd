@@ -23,7 +23,7 @@ func _run() -> void:
 			[Vector3(-47, 6, 4), Vector3(2, 12, -51), Vector3(-16, 6, -51)])
 	_supplies(reached, [session.blaster, session.twin, session.launcher, session.rotary, session.rocket])
 	_pit_edges()
-	await _exit_checks(reached, Vector3(0, 0.01, 61))
+	await _exit_checks(reached, Vector3(16, 0.01, 46.6))
 	_check(_blocked() and session.get_node("Courtyard/GreatBell").ring_time == 0,
 			"retry resets the shutter and clapper")
 	var pairs := 0

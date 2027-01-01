@@ -24,7 +24,7 @@ func _run() -> void:
 		var at: Vector3 = sentry.splash_center()
 		session.watch.jet(at + Vector3.LEFT * 2.0, at)
 		_check(partner.alarm_left > 0, "%s alerts %s across the lane" % pair)
-	var spawn: Vector3 = session.player.position
+	var approach: Vector3 = session.gate.to_global(Vector3(0, 0.01, 2.4))
 	var reached := _walking_surface(session.player)
 	var area := reached.size() * CELL * CELL
 	_check(area >= MIN_AREA, "%.2f m² connected at %.2f m spacing" % [area, CELL])
@@ -49,7 +49,12 @@ func _run() -> void:
 		if item.inside_crate.is_empty():
 			_check(reached.has(_cell(item.position - Vector3.UP*0.74)), "reach " + item.name)
 	_check(reached.has(_cell(session.rotary.position - Vector3.UP*0.9)), "rotary pickup")
+	_check(reached.has(_cell(approach)), "walk to the exit")
+	session.player.global_position = approach
+	session.player.rotation.y = session.gate.rotation.y + PI
+	await _ticks(4)
 	await _walk_to_gate()
+	session.player.rotation.y = 0
 	var distance: float = session.gate.to_local(session.player.global_position).z
 	_check(distance > 0 and distance < 0.5 and not goal.complete, "gate blocks keyless exit")
 	for pearl in goal.get_node("Treasures").get_children():
@@ -63,7 +68,8 @@ func _run() -> void:
 		session.player.position = reached[key] + Vector3.UP * 0.01
 		await _ticks(65)
 		_check(goal.has_key and session.gate.is_open(), "signal key opens exit")
-		session.player.position = spawn
+		session.player.global_position = approach
+		session.player.rotation.y = session.gate.rotation.y + PI
 		await _walk_to_gate()
 		_check(goal.complete and goal.results().kills == 0, "finish without a kill quota")
 	print("Pennant Run failures ", failures)

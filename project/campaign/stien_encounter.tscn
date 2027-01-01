@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://levels/lever.gd" id="switch"]
 [ext_resource type="Script" path="res://campaign/blaster_pickup.gd" id="1_gun"]
 [ext_resource type="Script" path="res://campaign/pickup.gd" id="2_supply"]
 [ext_resource type="Script" path="res://campaign/stien_objective.gd" id="3_score"]
@@ -530,3 +531,10 @@ script = ExtResource("4_relic")
 [node name="PearlBow" type="Node3D" parent="Objective/Treasures"]
 position = Vector3(52, 0.75, -54)
 script = ExtResource("4_relic")
+
+[node name="Levers" type="Node3D" parent="Objective"]
+
+[node name="Overlook" type="StaticBody3D" parent="Objective/Levers"]
+position = Vector3(4, 6, -47)
+script = ExtResource("switch")
+reward = 0

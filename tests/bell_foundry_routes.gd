@@ -259,7 +259,7 @@ func _return_lane() -> void:
 		await _go(0, -10)
 		await _round_rail()
 	await _go(0, 32)
-	await _go(0, 64.7)
+	await preload("exit_paths.gd").finish(self, "bell_foundry")
 
 
 func _run() -> void:

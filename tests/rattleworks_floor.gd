@@ -29,7 +29,7 @@ func _run() -> void:
 			_check(reached.has(_cell(guard.position)), "level approach to " + guard.name)
 	_check(rollers == 6, "six rolling guards")
 	_supplies(reached, [session.blaster, session.twin, session.launcher])
-	await _exit_checks(reached, Vector3(-26, 0.01, 47.15))
+	await _exit_checks(reached, Vector3(-9, 0.01, -33.5))
 	print("Rattleworks failures ", failures)
 	quit(1 if failures else 0)
 

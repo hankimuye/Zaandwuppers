@@ -87,7 +87,7 @@ func _running() -> void:
 	var pump = session.get_node("Courtyard/SpiralPump")
 	var opening: float = gate.open_amount
 	var angle: float = pump._rotor.rotation.z
-	_check(opening > 0 and opening < 1 and angle < 0, "key starts both mechanisms")
+	_check(opening > 0 and opening < 1 and angle < 0, "key and both levers start the mechanisms")
 	session._pause(true)
 	await _ticks(28)
 	_check(gate.open_amount == opening and pump._rotor.rotation.z == angle, "pause stops both")

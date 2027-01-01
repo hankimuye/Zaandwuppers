@@ -236,7 +236,7 @@ func _run() -> void:
 	else:
 		await _bridge()
 	await _return_walk()
-	await _go(-20,54,0.06)
+	await preload("exit_paths.gd").finish(self, "pennant_run")
 	if route == "full":
 		_check_sweep()
 	_check(game.objective.complete and throws > 0, "finish under attack")

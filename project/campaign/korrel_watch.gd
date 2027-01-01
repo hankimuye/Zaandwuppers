@@ -6,6 +6,7 @@ const Sentry := preload("res://campaign/patrolling_korrel.gd")
 enum Difficulty { EASY, MEDIUM, HARD }
 const NEAR_MISS := 1.4
 const LOCAL_RANGE := 10.0
+const SIGHT_CALL := [7.0, LOCAL_RANGE, 13.0]
 const HEIGHT_TOLERANCE := 1.25  # Allow a Korrel at the top of a jump.
 const CALL_RANGE := 18.0
 const SETTINGS := [
@@ -15,6 +16,7 @@ const SETTINGS := [
 ]
 @export_range(0.4, 1.0) var recovery_scale := 1.0
 var difficulty := Difficulty.MEDIUM
+var _roster: Array[Guard] = []
 var _guards: Array[Sentry] = []
 var _crabs: Array[Crab] = []
 
@@ -23,7 +25,9 @@ func _ready() -> void:
 	# Mixed rosters can also contain charging guards with their own pairing.
 	for child in get_children():
 		if child is Guard:
+			_roster.append(child)
 			child.splashed.connect(_call.bind(child))
+			child.hunt.sighted.connect(_report.bind(child))
 		if child is Sentry:
 			_guards.append(child)
 		elif child is Crab:
@@ -34,7 +38,21 @@ func _ready() -> void:
 		guard.configure(setting.speed, setting.vision, setting.reach, setting.memory, rest)
 
 
-# Only genuine impacts send help. Receiving an alarm never broadcasts another one.
+# A sighting shares a position, not a live target. Only listeners in the same
+# open pocket investigate. A wall, floor or closed door breaks the call.
+func _report(feet: Vector3, caller: Guard) -> void:
+	var here := caller.splash_center()
+	var radius: float = SIGHT_CALL[difficulty]
+	for guard in _roster:
+		if guard == caller or guard.sleeping or not guard.splashable():
+			continue
+		if guard.global_position.distance_squared_to(caller.global_position) > radius * radius:
+			continue
+		if guard.hears(here):
+			guard.hunt.heard(feet)
+
+
+# The authored flanks and relief runs still respond to actual impacts.
 # Use the caller's position at impact, even if the player has already taken cover.
 func _call(at: Vector3, caller: Guard) -> void:
 	for guard in _guards:

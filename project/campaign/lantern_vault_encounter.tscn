@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://levels/lever.gd" id="switch"]
 [ext_resource type="Script" path="res://campaign/blaster_pickup.gd" id="1_gun"]
 [ext_resource type="Script" path="res://campaign/pickup.gd" id="2_supply"]
 [ext_resource type="Script" path="res://campaign/courtyard_objective.gd" id="3_score"]
@@ -427,11 +428,8 @@ script = ExtResource("5_vat")
 
 [node name="Objective" type="Node3D" parent="."]
 script = ExtResource("3_score")
-
-[node name="GalleryKey" type="Node3D" parent="Objective"]
-position = Vector3(0, 7.15, -40)
-script = ExtResource("4_relic")
-is_key = true
+keyless = true
+controls_hint = "Twin lamp\nbuttons"
 
 [node name="Storeroom" type="Area3D" parent="Objective"]
 position = Vector3(-24, 1.3, -47)
@@ -460,3 +458,19 @@ script = ExtResource("4_relic")
 [node name="PearlPrism" type="Node3D" parent="Objective/Treasures"]
 position = Vector3(56, 6.75, -48)
 script = ExtResource("4_relic")
+
+[node name="Levers" type="Node3D" parent="Objective"]
+
+[node name="WestLamp" type="StaticBody3D" parent="Objective/Levers"]
+position = Vector3(-3, 6, -38)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("switch")
+button = true
+hint = "West lamp\nbutton"
+
+[node name="EastLamp" type="StaticBody3D" parent="Objective/Levers"]
+position = Vector3(3, 6, -38)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("switch")
+button = true
+hint = "East lamp\nbutton"

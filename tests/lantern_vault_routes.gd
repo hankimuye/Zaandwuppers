@@ -132,14 +132,19 @@ func _east_stair() -> void:
 	await _go(0, -45)
 
 
-func _key_room() -> void:
+func _lamp_room() -> void:
 	await _duel("Ember")
 	await _go(0, -47)
 	await _climber("Vault")
 	await _go(-2, -46)
 	await _vat("Key")
+	await _go(-2, -40)
+	await _pull("WestLamp")
+	_check(not game.objective.exit_ready, "the first lamp leaves the shutters closed")
+	await _go(2, -40)
+	await _pull("EastLamp")
+	_check(game.objective.exit_ready and not game.objective.has_key, "both lamps release the exit")
 	await _go(0, -40)
-	_check(game.objective.has_key, "key between the lamps")
 	await _go(0, -35)
 	await _duel("Jet")
 	await _go(2, -32)
@@ -299,7 +304,7 @@ func _run() -> void:
 			await _cellar()
 			await _lower_vault()
 		await _east_stair()
-	await _key_room()
+	await _lamp_room()
 	await _return_bridge()
 	var score: Dictionary = game.objective.results()
 	if route == "full":

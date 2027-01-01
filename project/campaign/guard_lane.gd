@@ -47,6 +47,15 @@ func assisting() -> bool:
 	return not _detour.is_empty()
 
 
+func returning() -> bool:
+	return _detour.size() == 1
+
+
+func release() -> void:
+	_detour.clear()
+	_hold_post = false
+
+
 func toward(at: Vector3) -> Vector3:
 	if assisting():
 		return (_detour.back() - at).slide(Vector3.UP)

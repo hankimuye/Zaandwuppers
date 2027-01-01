@@ -220,7 +220,7 @@ func _home() -> void:
 	await _jumper("Spring")
 	await _go(0, 27)
 	await _go(0, 38)
-	await _go(0, 78.6)
+	await preload("exit_paths.gd").finish(self, "reed_locks")
 
 
 # Reverse the high crossing, then take the overhead link to the reed beds.

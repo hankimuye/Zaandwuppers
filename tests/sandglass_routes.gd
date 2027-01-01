@@ -105,9 +105,11 @@ func _descent() -> void:
 	await _go(29,-10,-0.21)
 	await _go(29,5,-0.30)
 	await _jumper("Fall")
+	# Face the closing patrol before the refill barrel gets between us.
+	await _go(29,11)
+	await _duel("Hour")
 	await _go(29,14)
 	await _go(28,14)
-	await _duel("Hour")
 	await _vat("Ramp")
 	await _go(19,19)
 	await _duel("Scale")
@@ -129,6 +131,8 @@ func _return(sweep: bool) -> void:
 	await _jumper("Watch")
 	await _duel("Teal")
 	await _go(0,39)
+	_check(not game.objective.exit_ready, "the key alone leaves the gate locked")
+	await _pull("Bell")
 	await _go(0,42)
 	await _duel("Door")
 	if sweep:

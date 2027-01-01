@@ -46,6 +46,7 @@ func _run() -> void:
 	var goal = session.objective
 	var key := _cell(goal.get_node("GalleryKey").global_position - Vector3.UP*1.15)
 	_check(reached.has(key), "walking access to gold dial key")
+	_check(reached.has(_cell(Vector3(0,0,39))), "walking access to bell lever under the start")
 	for item in session.supplies.get_children():
 		if item.inside_crate.is_empty():
 			_check(reached.has(_cell(item.position - Vector3.UP*0.74)), "reach " + item.name)
@@ -63,9 +64,11 @@ func _run() -> void:
 			await _ticks(4)
 	_check(goal.results().treasure == goal.totals().treasure and goal.results().secrets == 1, "all pearls and vault register")
 	if reached.has(key):
+		_check(await preload("pull_controls.gd").engage(session), "operate the bell lever")
+		_check(not goal.exit_ready, "lever alone does not open exit")
 		session.player.position = reached[key] + Vector3.UP * 0.01
 		await _ticks(65)
-		_check(goal.has_key and session.gate.is_open(), "dial key opens exit")
+		_check(goal.has_key and session.gate.is_open(), "dial key and bell lever open exit")
 		session.player.position = approach
 		await _walk_to_gate()
 		_check(goal.complete and goal.results().kills == 0, "finish without a kill quota")

@@ -99,6 +99,14 @@ func _low() -> void:
 	await _go(-27, 37)
 	await _go(-30, 38)
 	await _roller("Cork")
+	# Deal with the jetty patrol here. Once alerted they can pursue
+	# down the entire low route and leave the bridge undefended.
+	await _duel("Jetty")
+	await _go(-26, 43)
+	await _go(-22, 44)
+	await _duel("Fuse")
+	await _go(-26, 43)
+	await _go(-27, 38)
 	await _go(-30, 26)
 	await _duel("Float")
 	await _fill("Foam", -30, 22)
@@ -230,6 +238,9 @@ func _dive() -> void:
 	_check(player.underwater and not game.objective.has_key, "dive in front of the shell")
 	await _go(46, 54, 0.0)
 	_check(game.objective.has_key and player.underwater, "take the key below the shell")
+	_check(not game.objective.exit_ready, "the key alone leaves the bridge retracted")
+	await _pull("Pearl")
+	_check(player.underwater and game.objective.exit_ready, "open the bridge while submerged")
 	if route == "full":
 		await _go(42, 56, 0.0)
 		await _go(50, 56, 0.0)
@@ -270,9 +281,11 @@ func _home() -> void:
 	await _roller("Keel")
 	await _fill("Bank", 14, 47)
 	await _go(-7, 47)
-	await _duel("Fuse")
+	if route == "high":
+		await _duel("Fuse")
 	await _go(-13, 47)
-	await _duel("Jetty")
+	if route == "high":
+		await _duel("Jetty")
 	await _go(-46, 47)
 	await _go(-46, 63.6)
 

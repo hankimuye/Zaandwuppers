@@ -103,9 +103,9 @@ func _approach(delta: float, player: CharacterBody3D, offset: Vector3) -> float:
 	var reach := maxf(hunt.range_for(notice_range), _alert_range) if alarm_left > 0 else hunt.range_for(notice_range)
 	if distance > reach or absf(offset.y + EYE_LINE) >= 1.5 \
 			or not _clear(global_position, player.global_position + Vector3.UP * EYE_LINE):
-		if hunt.remaining > 0:
+		if hunt.active():
 			_age = 0.0
-			var to := (hunt.last_seen - global_position).slide(Vector3.UP)
+			var to := (hunt.search_point(self, delta) - global_position).slide(Vector3.UP)
 			if not to.is_zero_approx():
 				rotation.y = atan2(to.x, to.z)
 				_shift(to.limit_length(hunt.PACE[hunt.mode] * delta))

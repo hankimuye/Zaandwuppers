@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://levels/lever.gd" id="switch"]
 [ext_resource type="Script" path="res://campaign/blaster_pickup.gd" id="1_gun"]
 [ext_resource type="Script" path="res://campaign/pickup.gd" id="2_supply"]
 [ext_resource type="Script" path="res://campaign/courtyard_objective.gd" id="3_score"]
@@ -593,3 +594,11 @@ script = ExtResource("4_relic")
 [node name="PearlFan" type="Node3D" parent="Objective/Treasures"]
 position = Vector3(50, -5.25, 56)
 script = ExtResource("4_relic")
+
+[node name="Levers" type="Node3D" parent="Objective"]
+
+[node name="Pearl" type="StaticBody3D" parent="Objective/Levers"]
+position = Vector3(46, -6, 56.25)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("switch")
+hint = "Submerged\nlever"

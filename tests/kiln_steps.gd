@@ -41,9 +41,10 @@ func _run() -> void:
 	for pair in FLIGHTS:
 		_check(_flight_clear(reached, pair[0], pair[1]), "climb from %s to %s" % pair)
 	var goal = session.objective
-	var key := _cell(goal.get_node("GalleryKey").global_position - Vector3.UP * 1.15)
+	_check(goal.keyless and not goal.get_node_or_null("GalleryKey"), "kiln has no key")
+	var crown := _cell(Vector3(4, 9, -30))
 	var room := _cell(goal.get_node("Storeroom").global_position - Vector3.UP * 1.3)
-	_check(reached.has(key) and reached.has(room), "crown terrace and cold kiln")
+	_check(reached.has(crown) and reached.has(room), "crown lever approach and cold kiln")
 	_check(reached.has(_cell(Vector3(26, 9, -30)))
 			and reached.has(_cell(Vector3(26, 0, -30))), "crossing and service passage around east store")
 	for item in session.supplies.get_children():
@@ -53,7 +54,7 @@ func _run() -> void:
 	_check(reached.has(_cell(session.launcher.position - Vector3.UP * 0.9)), "water-bomb launcher")
 	await _walk_to_gate()
 	var distance: float = session.gate.to_local(session.player.global_position).z
-	_check(distance > 0 and distance < 0.5 and not goal.complete, "gate blocks keyless exit")
+	_check(distance > 0 and distance < 0.5 and not goal.complete, "gate blocks exit before the lever")
 	for pearl in goal.get_node("Treasures").get_children():
 		var cell := _cell(pearl.global_position - Vector3.UP * 0.75)
 		_check(reached.has(cell), "%s has walking access" % pearl.name)
@@ -61,10 +62,10 @@ func _run() -> void:
 			session.player.position = reached[cell] + Vector3.UP * 0.01
 			await _ticks(4)
 	_check(goal.results().treasure == goal.totals().treasure and goal.results().secrets == 1, "pearls and cold store register")
-	if reached.has(key):
-		session.player.position = reached[key] + Vector3.UP * 0.01
+	if reached.has(crown):
+		_check(await preload("pull_controls.gd").engage(session), "operate the crown lever")
 		await _ticks(65)
-		_check(goal.has_key and session.gate.is_open(), "kiln key opens exit")
+		_check(goal.get_node("Levers/Kiln").pulled and session.gate.is_open(), "kiln lever opens exit")
 		session.player.position = spawn
 		await _walk_to_gate()
 		_check(goal.complete and goal.results().kills == 0, "finish without a kill quota")

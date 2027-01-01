@@ -154,6 +154,18 @@ func _fan(delta: float, eye: Vector3, seen: bool) -> void:
 		_gust.stream(global_position, end, _age, _age / _fan_time)
 
 
+# Follow the guard after it leaves its beat. When flying alone, retreat
+# only a short distance from the fight instead of crossing the whole map.
+func _defence() -> Vector3:
+	var post := _anchor.origin
+	if partner and not partner.sleeping:
+		post = partner.global_position.move_toward(post, 3.0)
+	elif hunt.committed:
+		post = global_position.move_toward(post, 3.0)
+	post.y = _anchor.origin.y
+	return post
+
+
 func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	_gust.advance(delta)
 	_time += delta
@@ -184,12 +196,21 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 		if _age >= STAGGER_SECONDS:
 			_enter(Phase.TRACK)
 	elif phase == Phase.RECOVER and _age < _rest:
-		var escape := _anchor.origin + _anchor.basis.x * _side * 1.8
+		var escape := _defence() + _anchor.basis.x * _side * 1.8
 		_fly(escape, 4.2, delta)
-	elif not seen and hunt.remaining > 0.0:
-		# Stay close enough to return to the partner. Never fan through a wall.
-		var to := (hunt.last_seen - _anchor.origin).slide(Vector3.UP).limit_length(5.5)
-		_fly(_anchor.origin + to, hunt.PACE[hunt.mode], delta)
+	elif not seen and hunt.active():
+		# Follow the moving patrol within rescue range. A lone butterfly
+		# can search farther afield, but keeps its original flying height.
+		if phase != Phase.TRACK:
+			_enter(Phase.TRACK)
+		var search := hunt.search_point(self, delta)
+		if partner and not partner.sleeping:
+			search = partner.global_position.move_toward(search, 5.5)
+		search.y = _anchor.origin.y
+		var line := search - global_position
+		if not line.is_zero_approx():
+			rotation.y = atan2(line.x, line.z)
+		_fly(search, hunt.PACE[hunt.mode], delta)
 		_age = 0.0
 	elif not seen:
 		if phase != Phase.PATROL:
@@ -204,7 +225,8 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 		var flank := approach.cross(Vector3.UP) * _side
 		var goal := player.global_position - approach * 5.4 + flank * 2.25
 		goal.y = _anchor.origin.y + 0.38 * sin(_time * 3.2)
-		_fly(_anchor.origin + (goal - _anchor.origin).limit_length(4.0), 4.4, delta)
+		var post := _defence()
+		_fly(post + (goal - post).limit_length(4.0), 4.4, delta)
 		if _age >= 0.88 and not sand.visible and _clear(global_position, eye):
 			_mark = eye
 			_enter(Phase.CAST)

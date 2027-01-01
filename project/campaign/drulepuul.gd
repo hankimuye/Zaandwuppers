@@ -94,7 +94,7 @@ func _track(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 			and _clear(global_position + Vector3.UP * 0.58, player.global_position + Vector3.UP * 0.9)
 	if not seen:
 		_engaged = 0.0
-		if hunt.remaining > 0.0:
+		if hunt.active():
 			var step := hunt.approach(self, _lane, delta, hunt.PACE[hunt.mode])
 			if not step.is_zero_approx():
 				rotation.y = atan2(step.x, step.z)

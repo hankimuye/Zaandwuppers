@@ -20,6 +20,8 @@ func _ready() -> void:
 	_east()
 	_belfry()
 	_spine()
+	_side_exit(Vector3(16, 0, 44.25), 0, REEF)
+	_strip(Vector3(16, 0, 46), Vector3(16, 0, 44.5), REEF)
 	_batch(BoxMesh.new(), _trim)
 	_batch(_drum(0.5), _bands)
 	add_child(Furnaces.new())

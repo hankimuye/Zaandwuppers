@@ -117,3 +117,31 @@ func _batch(mesh: PrimitiveMesh, items: Array) -> void:
 	node.multimesh = data
 	add_child(node)
 	items.clear()
+
+
+# Retain the old gatehouse as a boarded entrance. The new exit backs onto
+# solid masonry and faces the room along local +Z, on a cardinal axis.
+func _side_exit(at: Vector3, yaw: float, paint: Color) -> void:
+	var start: Vector3 = $ExitGate.position
+	_block(start + Vector3(0, 1.5, 0.14), Vector3(2.8, 3, 0.28), OIL, true)
+	for i in range(-3, 4):
+		_slat(start + Vector3(i * 0.4, 1.5, -0.035), Vector3(0.38, 3, 0.08),
+				OAK.lightened(0.03 * (i % 3)))
+	for y in [0.35, 2.65]:
+		_slat(start + Vector3(0, y, -0.11), Vector3(3.2, 0.22, 0.11), IRON)
+		for x in [-1.47, 1.47]:
+			_slat(start + Vector3(x, y, -0.18), Vector3(0.09, 0.09, 0.06), BRASS, PI/4)
+	_slat(start + Vector3(0, 1.5, -0.20), Vector3(3.62, 0.23, 0.14), OIL, 0.72)
+
+	$ExitGate.position = at
+	$ExitGate.rotation.y = yaw
+	var facing := Basis(Vector3.UP, yaw)
+	for s in [-1, 1]:
+		var pier := at + facing * Vector3(s * 2.15, 0, 0)
+		_block(pier + facing * Vector3(0, 1.5, -1.08), (facing * Vector3(1.5, 3, 2.34)).abs(), paint, true)
+		_slat(pier + facing * Vector3(0, 1.55, 0.1), Vector3(0.44, 2.9, 0.08), OIL, 0, 0, yaw)
+		for y in [0.3, 2.7]:
+			_slat(pier + facing * Vector3(0, y, 0.15), Vector3(0.3, 0.3, 0.08), BRASS, PI/4, 0, yaw)
+	_block(at + facing * Vector3(0, 3.55, -1.14), (facing * Vector3(5.8, 1.1, 2.22)).abs(), paint, true)
+	_slat(at + facing * Vector3(0, 3.83, -0.91), Vector3(6.08, 0.16, 2.64), BRASS, 0, 0, yaw)
+	_slat(at + facing * Vector3(0, 4.12, -0.91), Vector3(6.26, 0.21, 2.67), OIL, 0, 0, yaw)

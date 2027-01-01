@@ -213,14 +213,17 @@ func _return_rail() -> void:
 	await _go(0, -12, -0.28)
 	await _go(0, -10)
 	await _duel("Bridge")
+	if route != "full":
+		await _go(0, -7)
+		await preload("exit_paths.gd").finish(self, "rattleworks")
+		return
 	await _go(0, 0, 0.18)
 	await _duel("Rail")
 	await _go(-2, 3)
 	await _vat("Drop")
 	await _go(0, 8)
 	await _go(0, 26, -0.32)
-	if route == "full":
-		await _lowers()
+	await _lowers()
 	await _go(-6, 29)
 	await _go(-11, 31)
 	await _duel("Brass")
@@ -232,7 +235,12 @@ func _return_rail() -> void:
 	await _go(-20, 40)
 	await _jumper("Door")
 	await _go(-26, 40)
-	await _go(-26, 49)
+	await _go(-11.5, 40)
+	await _go(-11.5, 33)
+	await _go(0, 26)
+	await _go(-17, 23)
+	await _go(-17, -2)
+	await preload("exit_paths.gd").finish(self, "rattleworks")
 
 
 func _run() -> void:

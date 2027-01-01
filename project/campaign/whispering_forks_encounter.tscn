@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://levels/lever.gd" id="switch"]
 [ext_resource type="Script" path="res://campaign/blaster_pickup.gd" id="1_gun"]
 [ext_resource type="Script" path="res://campaign/pickup.gd" id="2_supply"]
 [ext_resource type="Script" path="res://campaign/courtyard_objective.gd" id="3_score"]
@@ -427,3 +428,16 @@ script = ExtResource("4_relic")
 [node name="PearlReturn" type="Node3D" parent="Objective/Treasures"]
 position = Vector3(36, 6.75, 46)
 script = ExtResource("4_relic")
+
+[node name="Levers" type="Node3D" parent="Objective"]
+
+[node name="WestFork" type="StaticBody3D" parent="Objective/Levers"]
+position = Vector3(-11, 12, -20)
+script = ExtResource("switch")
+reward = 0
+
+[node name="EastFork" type="StaticBody3D" parent="Objective/Levers"]
+position = Vector3(12, 12, -45)
+script = ExtResource("switch")
+button = true
+reward = 3

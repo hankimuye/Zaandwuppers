@@ -24,6 +24,9 @@ func _ready() -> void:
 	_crypt()
 	_reef()
 	_garden.finish()
+	_side_exit(Vector3(48.25, 0, 60), PI/2, POOL)
+	_strip(Vector3(31, 0, 49), Vector3(46, 0, 49), POOL)
+	_lantern(Vector3(48.4, 3.5, 56.9))
 	_batch(BoxMesh.new(), _trim)
 	_batch(_drum(0.5), _bands)
 

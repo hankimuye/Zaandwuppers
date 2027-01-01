@@ -108,7 +108,7 @@ func _running() -> void:
 	var bridge = session.get_node("Courtyard/Bridge")
 	var shell: float = clam.open_amount
 	var deck: float = bridge.open_amount
-	_check(shell > 0 and shell < 1 and deck > 0 and deck < 1, "key starts both mechanisms")
+	_check(shell > 0 and shell < 1 and deck > 0 and deck < 1, "key and submerged lever start both mechanisms")
 	session._pause(true)
 	await _ticks(12)
 	_check(clam.open_amount == shell and bridge.open_amount == deck, "pause holds both mechanisms")

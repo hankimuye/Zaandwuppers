@@ -12,7 +12,7 @@ guard_roster = ExtResource("4_guards")
 [node name="Courtyard" parent="." index="0"]
 script = ExtResource("2_crown_reef")
 level_id = &"crown_reef"
-revision = 1
+revision = 2
 
 [node name="Sun" parent="Courtyard" index="1"]
 rotation_degrees = Vector3(-53, -31, 0)
@@ -43,4 +43,4 @@ far = 310.0
 trial_name = "CROWN REEF"
 visual_refill = true
 key_hint = "Past the\ncrown"
-exit_hint = "Across the\nlagoon"
+exit_hint = "Blue quay\npast bridge"

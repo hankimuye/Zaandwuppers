@@ -141,6 +141,11 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 		hunt.spotted(target)
 	if _leader:
 		_coordinate(delta, target, seen)
+	# Finish the approach to a flanking post. A committed guard then hunts
+	# immediately instead of retracing the detour to its old patrol lane.
+	if hunt.committed and not _leader and _lane.assisting():
+		if not seen or _lane.returning() or _time >= TAKEOFF:
+			_lane.release()
 	if _time >= REST or (near and seen):
 		var movement := _reposition(delta)
 		var heading := rotation.y
@@ -154,7 +159,8 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 	# Keep the rest clock running, but don't start a warning while looking away.
 	_time = minf(_time + delta, REST - 0.2)
 	_zones.scale = Vector3.ONE * SIZE
-	if hunt.remaining > 0.0 and not _lane.assisting():
+	if hunt.active() and not _lane.assisting():
+		_scan(player)
 		var step := hunt.approach(self, _lane, delta, hunt.PACE[hunt.mode])
 		if not step.is_zero_approx():
 			rotation.y = rotate_toward(rotation.y, atan2(step.x, step.z), 7.5 * delta)
@@ -198,7 +204,7 @@ func _chase(delta: float) -> Vector3:
 # A squad leader close to its mark holds the original line of fire while
 # the partner flanks it. Chase when the player starts to pull away.
 func _pursuing() -> bool:
-	if _lane.assisting() or hunt.remaining <= 0.0:
+	if _lane.assisting() or not hunt.active():
 		return false
 	var covering := not squad.is_empty() and not _answered and alarm_left > 0
 	return not covering or global_position.distance_to(hunt.last_seen) > 6.5

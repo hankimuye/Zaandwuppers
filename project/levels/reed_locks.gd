@@ -29,6 +29,8 @@ func _ready() -> void:
 	_maintenance()
 	_east_cut()
 	_dial_court()
+	_side_exit(Vector3(-46, 0, 42.75), PI, VERMILION)
+	_stripe(Vector3(-26, 0, 45), Vector3(-37, 0, 45), VERMILION)
 	_batch(BoxMesh.new(), _trim)
 	_batch(_drum(0.5), _bands)
 

@@ -110,6 +110,7 @@ func soak(amount: int, base_hit := false) -> bool:
 			return true
 		return false
 	sleeping = true
+	hunt.finish()
 	sand.hide()
 	winding_up = false
 	_time = 0.0
@@ -125,6 +126,18 @@ func _clear(from: Vector3, to: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
+func hears(at: Vector3) -> bool:
+	var point := splash_center()
+	return absf(point.y - at.y) <= 3.0 and _clear(point, at)
+
+
+# Keep tracking a retreat across open ground, even beyond throwing range.
+# Use the actual guard's height. A buried or dormant guard cannot look out.
+func _scan(player: CharacterBody3D) -> void:
+	if hunt.scan_due() and splashable() and _clear(splash_center(), player.global_position + Vector3.UP * 0.9):
+		hunt.spotted(player.global_position)
+
+
 func advance(delta: float, player: CharacterBody3D) -> void:
 	hunt.advance(delta)
 	_model.advance_hit(delta)
@@ -134,6 +147,7 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 		_model.settle(_time)
 		return
 
+	_scan(player)
 	var offset := player.global_position - global_position
 	rotation.y = atan2(offset.x, offset.z)
 	_attack(delta, player, offset)

@@ -361,7 +361,7 @@ func _run() -> void:
 		await _go(0, -19, -0.4)
 		await _go(0, 2)
 		await _go(0, 17, -0.32)
-	await _go(0, 64.7)
+	await preload("exit_paths.gd").finish(self, "crown_reef")
 	var score: Dictionary = game.objective.results()
 	_check(game.objective.complete and throws > 0, "finish under fire")
 	if route == "sweep":

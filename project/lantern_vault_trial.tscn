@@ -42,5 +42,4 @@ far = 210.0
 [node name="Overlay" parent="Canvas" index="1"]
 trial_name = "LANTERN VAULT"
 visual_refill = true
-key_hint = "Key by the\ntwin lamps"
 exit_hint = "Beneath the\ngreat lamp"

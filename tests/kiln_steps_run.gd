@@ -134,11 +134,13 @@ func _below() -> void:
 	await _go(0, 30)
 
 
-func _crown_key() -> void:
+func _crown_lever() -> void:
 	await _go(9 if player.position.x > 4 else -1, -30, 0.12)
 	await _duel("Crown")
 	await _go(4, -30, 0.28)
-	_check(player.position.y > 8.95 and game.objective.has_key, "collect the crown key")
+	_check(player.position.y > 8.95 and not game.objective.exit_ready, "reach the locked crown terrace")
+	await _pull("Kiln")
+	_check(game.objective.exit_ready and not game.objective.has_key, "release the gate without a key")
 	await _go(2, -32)
 	await _vat("Tower")
 	await _go(4, -26, -0.12)
@@ -186,7 +188,7 @@ func _run() -> void:
 		await _below()
 	if route != "west":
 		await _long_flight()
-	await _crown_key()
+	await _crown_lever()
 	await _descend()
 	_check(game.objective.complete and throws > 0, "finish under attack")
 	_check(game.pistol.slot == 1 and not game.pistol.owns(4), "starter only")

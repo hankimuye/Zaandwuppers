@@ -111,7 +111,7 @@ func _approach(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 		if phase != Phase.PATROL:
 			_enter(Phase.PATROL)
 		var step := hunt.search_or_patrol(self, _lane, delta, 1.35)
-		_face(step if hunt.remaining > 0 and not step.is_zero_approx() else _home, delta)
+		_face(step if hunt.active() and not step.is_zero_approx() else _home, delta)
 		return
 
 	hunt.spotted(player.global_position)

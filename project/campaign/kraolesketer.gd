@@ -101,10 +101,14 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	match phase:
 		Phase.CIRCLE:
 			_angle += _side * TURN * delta
+			var seen := _visible_player(player)
 			var step := (_orbit() - global_position).limit_length(5.0 * delta)
+			if not seen and hunt.active():
+				var point := hunt.search_point(self, delta)
+				point.y = _anchor.origin.y
+				step = (point - global_position).limit_length(hunt.PACE[hunt.mode] * delta)
 			if move_and_collide(step):
 				_side = -_side
-			var seen := _visible_player(player)
 			_face(aim if seen else step, delta, 4.5)
 			bank = -0.30 * _side * cos(_angle)
 			if seen and _age >= _patrol and range_xz >= 2.6:

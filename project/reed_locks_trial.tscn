@@ -12,7 +12,7 @@ guard_roster = ExtResource("4_guards")
 [node name="Courtyard" parent="." index="0"]
 script = ExtResource("2_reed_locks")
 level_id = &"reed_locks"
-revision = 2
+revision = 3
 
 [node name="Sun" parent="Courtyard" index="1"]
 rotation_degrees = Vector3(-53, -31, 0)
@@ -43,4 +43,4 @@ far = 310.0
 trial_name = "REED LOCKS"
 visual_refill = true
 key_hint = "Under the\nwheel"
-exit_hint = "Through the\nsluice"
+exit_hint = "Red wharf by\nthe sluice"

@@ -128,7 +128,7 @@ func _ready() -> void:
 				_weapon_pickups.append(pickup)
 		objective = encounter.get_node("Objective")
 		objective.bind_level(gate, player)
-		overlay.show_goal(objective.exit_ready, objective.has_first)
+		overlay.show_goal(objective.exit_ready, objective.has_first, objective.lever_hint())
 		_vats.append_array(encounter.get_node("Vats").get_children())
 		player.set_collision_mask_value(3, true)
 		player.set_collision_mask_value(4, true)
@@ -333,7 +333,9 @@ func _advance_goal(delta: float, previous: Vector3) -> void:
 	var message := objective.advance(delta, previous, player.global_position, gate, player.half_height())
 	if not message.is_empty():
 		overlay.feedback(message)
-	overlay.show_goal(objective.exit_ready, objective.has_first)
+	overlay.show_goal(objective.exit_ready, objective.has_first, objective.lever_hint())
+	var control := objective.focus(eyes.global_position, -eyes.global_basis.z)
+	overlay.lever_prompt = ("E   Push button" if control.button else "E   Pull lever") if control else ""
 	if objective.has_key and objective.exit_guard:
 		var guardian := objective.exit_guard
 		overlay.show_guardian(guardian.species, guardian.strength_remaining())
@@ -437,6 +439,11 @@ func _act(action: StringName) -> void:
 			overlay.feedback("Find the " + weapons[requested])
 		return
 	if action == &"use":
+		if objective:
+			var control := objective.focus(eyes.global_position, -_aim.z)
+			if control:
+				overlay.feedback(objective.operate(control))
+				return
 		if player.swimming:
 			return
 		var amount := pistol.refill(ROUND_ID, LIFE_ID, _sequence, _aim)
@@ -478,6 +485,7 @@ func _splash(projectile: Projectile) -> void:
 			continue
 		var power := projectile.power_at(guard, guard.splash_center())
 		if power > 0:
+			guard.hunt.attacked(projectile.point)
 			var blocked := guard.blocks_splash(projectile.point, projectile.direct_shape(guard))
 			if blocked:
 				guard.deflect()
@@ -573,6 +581,7 @@ func _fire_streams(shot: Dictionary) -> void:
 	for hit in hits:
 		var power: int = hits[hit] * _soak_multiplier()
 		if hit is Guard:
+			hit.hunt.attacked(player.global_position)
 			if power == 0:
 				hit.deflect()
 			elif hit.soak(power, bases.has(hit)):

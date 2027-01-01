@@ -12,7 +12,7 @@ guard_roster = ExtResource("4_guards")
 [node name="Courtyard" parent="." index="0"]
 script = ExtResource("2_run")
 level_id = &"pennant_run"
-revision = 1
+revision = 2
 
 [node name="Sun" parent="Courtyard" index="1"]
 rotation_degrees = Vector3(-38, 32, 0)
@@ -41,4 +41,4 @@ far = 210.0
 trial_name = "PENNANT RUN"
 visual_refill = true
 key_hint = "Key at the\nsignal mast"
-exit_hint = "Back to the\nblue towers"
+exit_hint = "Under the\nsignal mast"

@@ -76,9 +76,13 @@ func _key_route() -> void:
 	_check(player.swimming and not player.underwater and not session.objective.has_key,
 			"float outside the shell without taking the key")
 	await _hold(KEY_C, 73)
-	await _hold(KEY_W, 80)
-	_check(player.underwater and session.objective.has_key, "reach the submerged key")
-	await _hold(KEY_S, 84)
+	await _hold(KEY_W, 87)
+	_check(player.underwater and session.objective.has_key and not session.objective.exit_ready,
+			"reach the submerged key while the exit stays locked")
+	await _hold(KEY_E, 2)
+	_check(player.underwater and session.objective.get_node("Levers/Pearl").pulled
+			and session.objective.exit_ready, "use the submerged lever during the dive")
+	await _hold(KEY_S, 91)
 	await _hold(KEY_SPACE, 78)
 	_check(session.gate.is_open() and not player.underwater and player.air > 0
 			and session.drowsiness == 0, "the dive opens the exit in one breath")

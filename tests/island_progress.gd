@@ -70,6 +70,9 @@ func _door(number: int) -> void:
 
 
 func _finish() -> void:
+	_check(await preload("pull_controls.gd").engage(game.session), "operate the level controls")
+	if game.session.objective.has_node("Passage"):
+		await _ticks(56)
 	for id in ["GalleryKey", "ExitKey"]:
 		var key: Node3D = game.session.objective.get_node_or_null(id)
 		if key:
@@ -84,11 +87,13 @@ func _finish() -> void:
 		await _ticks(56)
 	if game.session.objective.keyless:
 		await _ticks(56)
-	var gate: Vector3 = game.session.gate.global_position
-	await _place(gate.x, gate.z - 0.5)
-	_key(KEY_S, true)
+	var gate: Node3D = game.session.gate
+	var start := gate.to_global(Vector3(0, 0, 0.5))
+	game.session.player.rotation.y = gate.rotation.y
+	await _place(start.x, start.z, start.y)
+	_key(KEY_W, true)
 	await _ticks(22)
-	_key(KEY_S, false)
+	_key(KEY_W, false)
 
 
 func _check_bazaar(label: String) -> void:
@@ -328,7 +333,8 @@ func _check_reef(label: String) -> void:
 
 func _check_dreams(label: String) -> void:
 	var stage = game.session
-	_check(game.current == 16 and stage.overlay.level_code == "4-1" and stage.overlay.difficulty == 2
+	_check(game.current == 16 and stage.get_node("Courtyard").level_id == &"quilt_gardens"
+			and stage.overlay.level_code == "4-1" and stage.overlay.difficulty == 2
 			and stage.difficulty == 2 and game.bridge == 2 and not game.replay
 			and game.route.completed == 15 and game.route.unlocked(4), label + " on Hard")
 	_check(game.save.gear == null and _fresh_pistol(stage), label + " with a fresh pistol")
@@ -685,6 +691,11 @@ func _run() -> void:
 	await _launch(2)
 	await _door(4)
 	_check_dreams("resume 4-1 from disk")
+	await _finish()
+	_check(game.session.objective.complete and game.session.overlay.saved
+			and game.session.overlay.next_level == "4-2" and game.route.completed == 16,
+			"save Quilt Gardens after operating both switches and walking through the east gate")
+	await _replay(16, "Quilt Gardens")
 	game.free()
 	for id in ids:
 		var dir: String = Store.ROOT + id + "/"

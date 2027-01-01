@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Working title · [ZA-SP28.6 · Grubbelt and Naaltjen](docs/ZA-SP28.6.md)**
+**Working title · [ZA-SP29 · Quilt Gardens](docs/ZA-SP29.md)**
+
+Open [quilt_gardens_trial.tscn](project/quilt_gardens_trial.tscn) in Godot 4.8 and press **F6** to play 4-1 on Medium. Follow the rose stitching uphill to the moon or the teal path to the star. Walk up to the red handle, face it and press **E**. When the medallion turns turquoise, look for its partner across the bridge. The loom opens once both are lit. Find the key beyond it and explore the east end of the garden for the exit.
+
+All sixteen full-size maps have patrols that call nearby allies on sight. Break their line of sight to hide your movements. They keep searching the area, so approach your old hiding place with care. [Six exits](docs/ZA-SP29-exits.md) have moved into the level. The other nine earlier maps have switches for machinery, escape or optional supplies. Buttons use **E** too, even underwater.
+
+### [ZA-SP28.6 · Grubbelt and Naaltjen](docs/ZA-SP28.6.md)
 
 <img align="right" width="116" alt="Naaltjen firing the water rocket launcher" src="project/title/Urker.png">
 
@@ -16,7 +22,7 @@ In Godot 4.8, press **F5** for the campaign or **F6** on one of the linked scene
 
 - [Sun Gate](project/sun_gate_trial.tscn) and [Chalk Shaft](project/chalk_shaft_trial.tscn) have new low passages. Hold **C** and move. Release it in the tunnel and you’ll stand as soon as the ceiling clears.
 - Try the east lock in [Reed Locks](project/reed_locks_trial.tscn) before tackling the required dive at [Shell Breakwater](project/shell_breakwater_trial.tscn). Swim with **WASD** and the mouse. Hold **C** to descend or **Space** to rise. Your tank refills automatically, even while floating.
-- The bubbles above the water gauge show your remaining air. Surface within **12 seconds** to avoid getting sleepy. All 15 full-size levels now have **four** optional treasure pearls each.
+- The bubbles above the water gauge show your remaining air. Surface within **12 seconds** to avoid getting sleepy. All 16 full-size levels now have **four** optional treasure pearls each.
 
 ### [ZA-SP28.3 · Skallebieter and the opening screen](docs/ZA-SP28.3.md)
 
@@ -26,7 +32,7 @@ Open [skallebieter_trial.tscn](project/skallebieter_trial.tscn) and press **F6**
 
 ### [M1 playtest follow-up · ZA-SP28.2](docs/ZA-SP28.2.md)
 
-Press **F5** for the island. Start a new run to choose a different bridge. The 15 full-size maps now have more guards on each higher difficulty. A Korrel that has seen you can leave its beat and chase. On Hard, try reversing direction just as it releases the sand.
+Press **F5** for the island. Start a new run to choose a different bridge. All full-size maps have more guards on each higher difficulty. A Korrel that has seen you can leave its beat and chase. On Hard, try reversing direction just as it releases the sand.
 
 For a quick Medium test, open [Sun Gate](project/sun_gate_trial.tscn) with **F6**. Turn around at the start to see the blue exit under the mill. Look for its matching key behind the gold lock. In [Whispering Forks](project/whispering_forks_trial.tscn) the exit is open from the start. Reach it by crossing the pearl bridge.
 
@@ -34,7 +40,7 @@ In the [practice yard](project/main.tscn), collect weapon **3**. Aim straight at
 
 ### Moon Court lighting · ZA-SP28.1
 
-Open [pinnevoegel_trial.tscn](project/pinnevoegel_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight with the water pistol. [Moon Court](docs/ZA-SP28.md) is a practice ground for the Kingdom of Dreams. Campaign level 4-1 still uses its temporary encounter.
+Open [pinnevoegel_trial.tscn](project/pinnevoegel_trial.tscn) in Godot 4.8 and press **F6** for a standalone Medium fight with the water pistol. [Moon Court](docs/ZA-SP28.md) is a practice ground for the Kingdom of Dreams. Play [Quilt Gardens](docs/ZA-SP29-garden.md) for the full campaign encounter.
 
 The crescent, star jewels and observatory windows now cast a soft golden glow. Look for rose-coloured light among the lotuses along the garden rail.
 
@@ -44,21 +50,21 @@ Splash a Korrel and watch the butterfly’s wings. Turquoise crescents mean it�
 
 Press **Enter** after Funnel Court to bring your gear. For a separate Medium run with a fresh pistol, open [crown_reef_trial.tscn](project/crown_reef_trial.tscn) in Godot 4.8 and press **F6**.
 
-At [Crown Reef](docs/ZA-SP27.md), follow the red stairs up the terraces or dodge shell bearers along the turquoise passage. Watch for the Korrel beside the Ouwe logger at the crown. Take the key, look behind the arch for a stair into the vault, then follow the gold bands down to the rising causeway. The exit lies across the lagoon.
+At [Crown Reef](docs/ZA-SP27.md), follow the red stairs up the terraces or dodge shell bearers along the turquoise passage. Watch for the Korrel beside the Ouwe logger at the crown. Take the key, look behind the arch for a stair into the vault, then follow the gold bands down to the rising causeway. Across the lagoon, follow the blue quay east around the coral terrace to the seaward gate.
 
-In the island campaign, finishing 3-5 opens the fourth hall. Press **Enter** to return to the courtyard. The Kingdom of Dreams starts with a fresh pistol at the difficulty chosen on the island. Its five levels still use temporary encounters.
+In the island campaign, finishing 3-5 opens the fourth hall. Press **Enter** to return to the courtyard. The Kingdom of Dreams starts with a fresh pistol at the difficulty chosen on the island. Quilt Gardens leads to four temporary encounters.
 
 ### Funnel Court · Sunken World 3-4
 
 Press **Enter** after Bell Foundry to continue with your gear. For a separate Medium run with a fresh pistol, open [funnel_court_trial.tscn](project/funnel_court_trial.tscn) in Godot 4.8 and press **F6**.
 
-At [Funnel Court](docs/ZA-SP26.md), watch the first Zaandskipper raise its claws. Step outside the glowing circle or shoot the bright spiral at its base. Climb the red stairs on the left or follow the turquoise spillway on the right. The key beneath the spiral pump starts the wheel and lifts the sluice. Follow the gold strips back under the aqueduct to the exit behind the starting point.
+At [Funnel Court](docs/ZA-SP26.md), watch the first Zaandskipper raise its claws. Step outside the glowing circle or shoot the bright spiral at its base. Climb the red stairs on the left or follow the turquoise spillway on the right. Take the key under the rotor and pull the levers by the pump and the sluice to set the wheel turning. Follow the gold strips back under the aqueduct to the exit behind the starting point.
 
 ### Bell Foundry · Sunken World 3-3
 
 Press **Enter** after Shell Breakwater to continue the island campaign. For a separate Medium run with a fresh pistol, open [bell_foundry_trial.tscn](project/bell_foundry_trial.tscn) in Godot 4.8 and press **F6**.
 
-At [Bell Foundry](docs/ZA-SP25.md), jump the opening sand wave as the forepaws land. Take the turquoise arcade to the left or the red stairs to the right. Two crossings let you change sides above the casting pits. Take the key beneath the great bell and follow the gold bands back through the lifting shutter. Watch for a second flight of stairs inside the bell.
+At [Bell Foundry](docs/ZA-SP25.md), jump the opening sand wave as the forepaws land. Take the turquoise arcade to the left or the red stairs to the right. Two crossings let you change sides above the casting pits. Take the key beneath the great bell and follow the gold bands back through the lifting shutter. The exit is by the red arch. Watch for a second flight of stairs inside the bell.
 
 ### Ouwe logger at Bell Yard · ZA-SP24.1
 
@@ -70,7 +76,7 @@ Take the key under the great bell and return to the entry gate. [Bell Yard](docs
 
 Press **Enter** after Reed Locks or open [shell_breakwater_trial.tscn](project/shell_breakwater_trial.tscn) in Godot 4.8 and press **F6** for a separate Medium run.
 
-At [Shell Breakwater](docs/ZA-SP23.md), draw the shell bearer's charge and watch the Korrel beside it. The red stairs climb the sea wall. The turquoise path winds beneath it. Two stairways let you change routes. Dive through the arch below the giant scallop for the key. Swim back through the arch before surfacing, climb either set of steps and cross the lowering drawbridge when both halves meet. The exit is behind the starting point.
+At [Shell Breakwater](docs/ZA-SP23.md), draw the shell bearer's charge and watch the Korrel beside it. The red stairs climb the sea wall. The turquoise path winds beneath it. Two stairways let you change routes. Dive through the arch below the giant scallop. Collect the key and press **E** at the submerged lever just beyond it. Swim back through the arch before surfacing, climb either set of steps and cross the lowering drawbridge when both halves meet. The exit is behind the starting point.
 
 ### Inkeldekinkeldekoria at Shell Jetty
 
@@ -82,7 +88,7 @@ Open [inkel_trial.tscn](project/inkel_trial.tscn) in Godot 4.8 and press **F6** 
 
 Finish Ommelebommele Stien and take the third hall, or open [reed_locks_trial.tscn](project/reed_locks_trial.tscn) in Godot 4.8 and press **F6** for a fresh Medium run.
 
-At [Reed Locks](docs/ZA-SP21.md), sidestep the first Mogge and pick a bank at the fish gate. Climb the red stairs on the left for the high walk. On the right, follow the turquoise paving past the stairs and around the reed beds. Watch the Korrel when its flying partner dives. Two slipways on the east side lead into a flooded lock. Look beneath the beacon for a secret. The key beneath the large wheel raises the sluice. Take the middle stairs down and run under the fish to get home.
+At [Reed Locks](docs/ZA-SP21.md), sidestep the first Mogge and pick a bank at the fish gate. Climb the red stairs on the left for the high walk. On the right, follow the turquoise paving past the stairs and around the reed beds. Watch the Korrel when its flying partner dives. Two slipways on the east side lead into a flooded lock. Look beneath the beacon for a secret. The key beneath the large wheel raises the sluice. Take the middle stairs down and run under the fish. Follow the red paving to the west wharf.
 
 ### Mogge at Reed Quay
 
@@ -104,13 +110,13 @@ Press **Enter** after Lantern Vault or open [stien_trial.tscn](project/stien_tri
 
 In [Ommelebommele Stien](docs/ZA-SP19.md), follow the underground rails out to the stone. Climb the copper stairs on the left or take the turquoise cut on the right. Both lead to the golden key on the far side. The key wakes [Skallebieter](docs/ZA-SP28.3.md). Soak the guardian to open the exit. When the surf rises, head down the middle ramp to the gate. For treasure, look for the matching scallop below the overlook.
 
-Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to Shell Breakwater, Bell Foundry, Funnel Court and Crown Reef. The fifth exit opens the fourth hall. The next temporary encounter is 4-1.
+Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to Shell Breakwater, Bell Foundry, Funnel Court and Crown Reef. The fifth exit opens the fourth hall. Quilt Gardens is 4-1. The next temporary encounter is 4-2.
 
 ### Lantern Vault · Underground Labyrinth 2-4
 
 Press **Enter** after Whispering Forks, or open [lantern_vault_trial.tscn](project/lantern_vault_trial.tscn) in Godot 4.8 and press **F6** for a fresh Medium run.
 
-In [Lantern Vault](docs/ZA-SP18.md), watch the moth in the first archway. As its wings fold, step across the dive and turn to catch it flying low. Follow the amber stars up the west galleries or the turquoise crescents through the east court. Both paths lead to the key between the lamps. Look for a dark lamp below the key room if you want the secret. When the great lantern opens, take the bridge beneath it and drop down to the gate.
+In [Lantern Vault](docs/ZA-SP18.md), watch the moth in the first archway. As its wings fold, step across the dive and turn to catch it flying low. Follow the amber stars up the west galleries or the turquoise crescents through the east court. Press the buttons beside both lamps in either order. Look for a dark lamp below the gallery if you want the secret. When the great lantern opens, take the bridge beneath it and drop down to the gate.
 
 ### Lamp Gallery · Kraolesketer practice
 
@@ -138,7 +144,7 @@ Take the key below the fossil. The side passages each hold a pearl. Return throu
 
 Press **Enter** after Chalk Shaft in the island campaign. For a standalone Medium pistol start, open [rattleworks_trial.tscn](project/rattleworks_trial.tscn) in Godot 4.8 and press **F6**.
 
-In [Rattleworks](docs/ZA-SP14.md), take the shell and watch the first Beddezeiker fold its legs. Step aside, turn and spray the belly while the legs kick. Miss that short opening and it rolls at you again. The rust stairs on the left and the green stairs on the right both lead to the key under the crown gear. Once the drums start turning, run down between them. Follow the branching tracks to the green arch.
+In [Rattleworks](docs/ZA-SP14.md), take the shell and watch the first Beddezeiker fold its legs. Step aside, turn and spray the belly while the legs kick. Miss that short opening and it rolls at you again. The rust stairs on the left and the green stairs on the right both lead to the key under the crown gear. Once the drums start turning, run down between them. Drop through the gap in the west rail or use the steps to reach the low ore tracks and exit.
 
 ### Beddezeiker · Drum House practice
 
@@ -162,7 +168,7 @@ The [Druul apien](docs/ZA-SP11.md) scampers up the chalk wall. Watch for the rai
 
 Press **Enter** after Pennant Run to play the Sand Kingdom finale. Open [sandglass_trial.tscn](project/sandglass_trial.tscn) with **F6** for a fresh Medium run without saves. The water-rocket launcher sits to your right on the upper gallery.
 
-In [Sandglass](docs/ZA-SP10.md), start high above the exit and follow the dark blue stairs down to the fork. Cross the red bridge beside the falling sand or take the vaulted passage below the far wall. The key rests on a gold dial. Follow the teal stairs down to the gate beneath the starting gallery. A side path winds back up around the glass.
+In [Sandglass](docs/ZA-SP10.md), start high above the exit and follow the dark blue stairs down to the fork. Cross the red bridge beside the falling sand or take the vaulted passage below the far wall. The key rests on a gold dial. Follow the teal stairs down and operate the lever beneath the starting gallery. A side path winds back up around the glass.
 
 Finishing the fifth level in the island campaign opens the Underground Labyrinth. The second hall leads to Chalk Shaft.
 
@@ -170,7 +176,7 @@ Finishing the fifth level in the island campaign opens the Underground Labyrinth
 
 Press **Enter** on the Kiln Steps scorecard in the island campaign. For a fresh Medium run, open [pennant_run_trial.tscn](project/pennant_run_trial.tscn) in Godot 4.8 and press **F6**. The rotary water gun is on the right as you enter. The starting pistol can take you all the way through.
 
-In [Pennant Run](docs/ZA-SP09.md), sidestep the first leap and choose your climb. Turn left for the striped arcade or right for the blue battlements. Both lead to the golden key under the sun flag. Step down through the green pennants and head for the twin blue domes. There’s another fight in the dye stores below the battlements if you want to search for both pearls.
+In [Pennant Run](docs/ZA-SP09.md), sidestep the first leap and choose your climb. Turn left for the striped arcade or right for the blue battlements. Both lead to the golden key under the sun flag. Step down through the green pennants and cross beneath the high walk to the signal mast. There’s another fight in the dye stores below the battlements if you want to search for both pearls.
 
 ### Pennant Walk · Zaandwupper practice
 
@@ -186,19 +192,19 @@ Open [pennant_trial.tscn](project/pennant_trial.tscn) in Godot 4.8 and press **F
 
 Press **Enter** on the Bucket Bazaar scorecard in the island campaign. For a standalone Medium run, open [kiln_steps_trial.tscn](project/kiln_steps_trial.tscn) and press **F6**. The water-bomb launcher is to the right of the entrance. The starting pistol can clear the entire level.
 
-In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the key terrace nine metres above the ground. Take three short flights through the red workshops or climb the long flight beyond the blue arcade. Once you have the key, follow the turquoise edges down to the gate between the twin chimneys. Look under the workshops for two pearls and a cold kiln.
+In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the lever terrace nine metres above the ground. Take three short flights through the red workshops or climb the long flight beyond the blue arcade. Pull the lever and follow the turquoise edges down to the gate between the twin chimneys. Look under the workshops for two pearls and a cold kiln.
 
 ### Kiln Yard · Attack practice
 
 Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
 
-The fifteen full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
+The sixteen full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
 
 ### Bucket Bazaar · Sand Kingdom 1-2
 
-Press **Enter** after Sun Gate in the island campaign, or open [bucket_bazaar_trial.tscn](project/bucket_bazaar_trial.tscn) with **F6** for a standalone Medium run. Follow the rust awnings or the blue-green quay to the hanging copper bucket. Take the key and use the high timber walk to return to the starting gate.
+Press **Enter** after Sun Gate in the island campaign, or open [bucket_bazaar_trial.tscn](project/bucket_bazaar_trial.tscn) with **F6** for a standalone Medium run. Follow the rust awnings or the blue-green quay to the hanging copper bucket. Take the key and use the high timber walk. At the landing, look past the cistern for a bucket above the east shop.
 
-[Bucket Bazaar](docs/ZA-SP05.md) has 11,765 m² of connected floor, 16, 18 or 21 Korrels depending on difficulty, six Drulepuuls, a hidden vault and four pearls. A surviving guard recoils for 0.24 seconds and can still attack. Korrels here recover faster between throws on Medium and Hard. Easy keeps the Sun Gate rhythm.
+[Bucket Bazaar](docs/ZA-SP05.md) has 11,750 m² of connected floor, 16, 18 or 21 Korrels depending on difficulty, six Drulepuuls, a hidden vault and four pearls. A surviving guard recoils for 0.24 seconds and can still attack. Korrels here recover faster between throws on Medium and Hard. Easy keeps the Sun Gate rhythm.
 
 ### The Korrel at Sun Gate
 
@@ -218,7 +224,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The Sand Kingdom, Underground Labyrinth and Sunken World have fifteen full-size prototypes. The other five realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The Sand Kingdom, Underground Labyrinth and Sunken World have fifteen full-size prototypes. Quilt Gardens opens the Kingdom of Dreams. The last four realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -409,15 +415,20 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 **Automated Linux · Godot 4.8 stable `6b1d9928d`**
 
-Let Godot import the project before running tests that load the island or splash. The table records results at each development step. See [character and icon checks](docs/ZA-SP28.6.md), [exploration and swimming checks](docs/ZA-SP28.4.md) for the latest routes and [ZA-SP28.2](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
+Let Godot import the project before running tests that load the island or splash. The table records results at each development step. See [ZA-SP29](docs/ZA-SP29.md) for current coverage of the controls, pursuit, rerouted exits and 4-1. See [character and icon checks](docs/ZA-SP28.6.md), [exploration and swimming checks](docs/ZA-SP28.4.md) for the latest routes and [ZA-SP28.2](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
 | [Launch](tests/title_launch.gd) | 24 | Artwork, timeout, skip input and untouched island state |
 | [Skallebieter](tests/skallebieter.gd) | 29 | Rise, cover, pause, volleys, interceptions and guardian defeat |
 | [Skallebieter duel](tests/skallebieter_run.gd) | 3 | Starter pistol from the overlook to the gate on each difficulty |
-| [Difficulty rosters](tests/difficulty_rosters.gd) | 45 configurations | Guard counts, score totals, extra patrol clearance and local partners across 15 maps |
-| [Pursuit](tests/pursuit.gd) | 22 | Korrel size and hit zones, search time, cover and closing speed |
+| [Difficulty rosters](tests/difficulty_rosters.gd) | 48 configurations | Guard counts, score totals, extra patrol clearance and local partners across 16 maps |
+| [Pursuit](tests/pursuit.gd) | 37 | Closing speed, permanent search, cover, reacquisition and local alarms |
+| [Quilt Gardens floor](tests/quilt_gardens_floor.gd) | 95 | Both states of the loom, supplies, access to the four pearls and a crawl through the seam |
+| [Quilt Gardens routes](tests/quilt_gardens_run.gd) | 3 | Starter pistol on Easy, Medium and Hard, both orders across the runs |
+| [Loom controls](tests/loom_controls.gd) | 12 | Reach, cover, pausing, opening and fresh attempts |
+| [Optional controls](tests/lever_rewards.gd) | 53 | Five one-shot supply dispensers on four maps |
+| [New exits](tests/exit_paths.gd) | 6 approaches | Staged final approaches under fire on Medium |
 | [Pinnevoegel](tests/pinnevoegel.gd) | 51 | Paired alarms, drying, interruption, moving wing hits, countershots, sleep and scoring |
 | [Moon Court](tests/pinnevoegel_run.gd) | 4 | Pistol runs on all three difficulties and a Medium key-only escape. [Results](docs/ZA-SP28.md) |
 | [Ouwe logger](tests/logger.gd) | 53 | Hind foot placement, fixed aim, timing, jumping, shields, pause, breakable cover, repeat slams and cooperation |
@@ -479,7 +490,7 @@ Let Godot import the project before running tests that load the island or splash
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
 | [Characters](tests/hero_balance.gd) | 16 | Grubbelt and Naaltjen on the quay and under fire at Sun Gate |
-| [Island progression](tests/island_progress.gd) | 230 | Fifteen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1, 3-1 and 4-1, resume through 4-1 |
+| [Island progression](tests/island_progress.gd) | 260 | Sixteen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1, 3-1 and 4-1, save and replay through 4-1 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 24 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 20 | Guard clearance, connected area, both staircases, two locks, storeroom, pearls and exit |

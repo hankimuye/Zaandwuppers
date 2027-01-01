@@ -19,6 +19,8 @@ func _ready() -> void:
 	_signal_court()
 	_low_flags()
 	_dyers()
+	_side_exit(Vector3(33.25, 0, -5), -PI/2, INDIGO)
+	_flags(Vector3(28, 0, -9), Vector3(28, 0, -1), 4, JADE, 5.3)
 	_batch(BoxMesh.new(), _trim)
 	_batch(_drum(0.5), _bands)
 

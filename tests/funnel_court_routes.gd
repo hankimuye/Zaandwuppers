@@ -267,6 +267,8 @@ func _return_lane() -> void:
 	await _fill("Vane", 0, -51)
 	await _go(0, -54)
 	_check(game.objective.has_key, "take the key below the pump")
+	await _pull("Rotor")
+	_check(not game.objective.exit_ready, "rotor and key still leave one lock")
 	await _go(0, -58)
 	await _duel("Thrust")
 	await _duel("Spring")
@@ -296,6 +298,8 @@ func _return_lane() -> void:
 	await _duel("Spill")
 	await _go(1.5, 26)
 	await _go(-2, 29)
+	await _pull("Sluice")
+	_check(game.objective.exit_ready, "release the sluice from the return lane")
 	await _go(-2, 35)
 	await _go(0, 44)
 
