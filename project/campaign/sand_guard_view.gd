@@ -1,6 +1,5 @@
 extends Node3D
-## Common pose and wetness interface. The default mound is still used by
-## Zaandkieper and Zaandskipper until each receives its own sculpt.
+## Common pose and wetness interface for campaign guards.
 const COCOA := Color("401b12")
 const TURF := Color("869c30")
 const GRAIN := Color("efaa2e")
@@ -57,6 +56,25 @@ func _piece(parent: Node3D, id: StringName) -> MeshInstance3D:
 	part.material_override = _sand
 	parent.add_child(part)
 	return part
+
+
+# Both halves of a limb turn on the same hinge. Using the bend plane
+# instead of a world up vector keeps the patella forward in a deep fold.
+func _joint(upper: Node3D, lower: Node3D, start: Vector3, end: Vector3,
+		pole: Vector3, length: float, flexion: float, upper_width := 1.0) -> void:
+	var span := end - start
+	var bend := pole.slide(span.normalized()).normalized()
+	var joint := start.lerp(end,0.5) + bend * sqrt(maxf(0.0, length*length - 0.25*span.length_squared()))
+	var hinge := bend.cross(span).normalized() * flexion
+	_place_segment(upper, start, joint, hinge, length, upper_width)
+	_place_segment(lower, joint, end, hinge, length)
+
+
+func _place_segment(part: Node3D, base: Vector3, tip: Vector3, hinge: Vector3,
+		length: float, width := 1.0) -> void:
+	var axis := tip - base
+	var y := axis.normalized().cross(hinge)
+	part.transform = Transform3D(Basis(hinge * width, y * width, axis / length), base)
 
 
 func _fold_from_pose(t: float) -> void:

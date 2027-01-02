@@ -2,7 +2,10 @@ extends "res://campaign/sand_sculpt.gd"
 ## The apien wears polished mussel shells over its ears and a brass-bound
 ## sling. Each joint has its own origin so long reaches can follow the wall.
 const Korrel := preload("res://campaign/korrel_sculpt.gd")
+const TAIL_LINKS := 28
+const TAIL_STEP := 0.105
 static var _parts := {}
+static var tail_skin: Skin
 
 
 func meshes() -> Dictionary:
@@ -128,40 +131,96 @@ func _chest() -> void:
 
 
 func _limbs() -> void:
-	for key in [&"arm", &"leg"]:
-		var shape := Transform3D.IDENTITY
-		if key == &"leg":
-			shape.basis = Basis.from_scale(Vector3(1.23,1.3,1))
-		_loft([[-0.159,0,0,0.011,0.013,0.53], [-0.046,0,0,0.092,0.096,0.74],
-			[0.173,0,0.009,0.117,0.119,0.96], [0.419,0,0,0.109,0.091,0.87],
-			[0.716,0,0,0.079,0.079,0.74], [0.961,0,0,0.092,0.083,0.87],
-			[1.145,0,0,0.011,0.012,0.54]],shape,Finish.SAND,12)
-		if key == &"arm":
-			_loft([[0.56,0,0,0.077,0.076,0.61], [0.59,0,0,0.114,0.111,1],
-				[0.73,0,0,0.105,0.106,0.93], [0.77,0,0,0.078,0.075,0.53]],
-				shape,Finish.BRASS,12)
-		_parts[key] = _finish_mesh()
-	_loft([[-0.109,0,0,0.037,0.018,0.46], [-0.058,0,0,0.121,0.112,0.75],
-		[0.023,0,-0.025,0.132,0.131,0.96], [0.086,0,-0.014,0.091,0.084,0.92],
-		[0.098,0,0,0.017,0.016,0.56]], Transform3D.IDENTITY, Finish.SAND, 12)
+	# Each piece spans one joint interval. Broad roots overlap the next
+	# segment even when the arm folds back to grip the wall.
+	_loft([[-0.22,0,0,0.008,0.008,0.44],[-0.116,0,0,0.105,0.109,0.69],
+		[0.05,0,0,0.144,0.138,0.82],[0.22,0,0.006,0.141,0.132,0.96],
+		[0.39,0,0.008,0.108,0.116,0.88],[0.57,0,0.015,0.104,0.118,1],
+		[0.75,0,0.009,0.089,0.099,0.87],[0.91,0,0,0.078,0.079,0.72],
+		[1.04,0,0,0.082,0.083,0.82],[1.16,0,0,0.063,0.055,0.68],
+		[1.21,0,0,0.003,0.004,0.56]],Transform3D.IDENTITY,Finish.SAND,14)
+	_parts[&"arm"] = _finish_mesh()
+	# Long flexors taper into a single cuff just above the palm.
+	_loft([[-0.18,0,0,0.016,0.014,0.54],[-0.08,0,0,0.069,0.079,0.72],
+		[0.055,0,0,0.094,0.094,0.83],[0.224,0,0.004,0.119,0.104,0.97],
+		[0.33,0,0.006,0.114,0.111,1],[0.448,0,0.008,0.103,0.104,0.93],
+		[0.61,0,0.003,0.082,0.084,0.86],[0.737,0,0,0.074,0.076,0.68],
+		[0.883,0,0,0.073,0.07,0.69],[1.012,0,0,0.088,0.082,0.88],
+		[1.123,0,0,0.009,0.009,0.57]],Transform3D.IDENTITY,Finish.SAND,14)
+	_loft([[0.667,0,0,0.076,0.071,0.62],[0.682,0,0,0.10,0.097,0.91],
+		[0.703,0,0,0.104,0.102,1.12],[0.744,0,0,0.095,0.093,0.88],
+		[0.816,0,0,0.094,0.092,0.89],[0.846,0,0,0.099,0.096,1.09],
+		[0.865,0,0,0.095,0.092,0.88],[0.879,0,0,0.071,0.072,0.64]],
+		Transform3D.IDENTITY,Finish.BRASS,14)
+	_parts[&"forearm"] = _finish_mesh()
+	_loft([[-0.214,0,0,0.019,0.012,0.52],[-0.112,0,0,0.117,0.109,0.71],
+		[0.053,0,0,0.153,0.144,0.82],[0.247,0,0.016,0.173,0.16,0.94],
+		[0.454,0,0.014,0.161,0.16,1],[0.692,0,0.005,0.122,0.127,0.9],
+		[0.882,0,0,0.095,0.098,0.74],[1.026,0,0,0.104,0.096,0.89],
+		[1.14,0,0,0.072,0.068,0.74],[1.19,0,0,0.006,0.005,0.53]],
+		Transform3D.IDENTITY,Finish.SAND,14)
+	_parts[&"thigh"] = _finish_mesh()
+	_loft([[-0.17,0,0,0.011,0.012,0.48],[-0.055,0,0,0.082,0.085,0.72],
+		[0.11,0,0,0.101,0.094,0.9],[0.31,0,0.008,0.115,0.119,0.97],
+		[0.48,0,0.009,0.102,0.111,1],[0.687,0,0.004,0.074,0.077,0.85],
+		[0.853,0,0,0.067,0.071,0.73],[1.006,0,0,0.09,0.087,0.84],
+		[1.137,0,0,0.005,0.005,0.54]],Transform3D.IDENTITY,Finish.SAND,12)
+	_parts[&"calf"] = _finish_mesh()
+	for s in [-1,1]:
+		_grip(s)
+
+
+func _grip(side: int) -> void:
+	# The inner thumb opposes three fingers. The hollow of the palm
+	# faces the wall and the small shell nails face the player.
+	_loft([[-0.115,0,0,0.013,0.012,0.48], [-0.078,0,0,0.089,0.081,0.73],
+		[-0.032,0,-0.009,0.125,0.111,0.85],[0.023,0,-0.018,0.133,0.124,0.97],
+		[0.077,0,-0.013,0.109,0.088,0.95],[0.106,0,0,0.003,0.003,0.67]],
+		Transform3D.IDENTITY, Finish.SAND, 12)
 	for i in [-1,0,1]:
-		var axis := Vector3(0.47*i,1,-0.14)
-		var base := Vector3(0.066*i,0.029,-0.018)
-		_loft([[-0.029,0,0,0.027,0.028,0.62], [0.036,0,0,0.059,0.051,0.9],
-			[0.103,0,0,0.044,0.041,0.83], [0.167,0,0.026,0.039,0.048,1],
-			[0.196,0,0.041,0.005,0.022,0.66]], _frame(base,axis,Vector3.FORWARD),
-			Finish.SAND, 10)
-		_mussel(base+axis*0.095+Vector3.BACK*0.034,base+axis*0.18,0.029,Vector3.BACK)
-	_parts[&"grip"] = _finish_mesh()
+		var axis := Vector3(0.39*i,1,-0.1).normalized()
+		var base := Vector3(0.075*i,0.044,-0.008)
+		var frame := _frame(base,axis,Vector3.BACK)
+		frame.basis.z *= 1.0 - 0.13*absf(i)
+		_loft([[-0.045,0,0,0.027,0.035,0.58], [0.039,0,0.003,0.054,0.056,0.93],
+			[0.078,0,0.009,0.048,0.046,1],[0.113,0,0.009,0.039,0.037,0.83],
+			[0.145,0,0.004,0.041,0.04,0.95],[0.178,0,-0.016,0.044,0.044,1],
+			[0.212,0,-0.037,0.036,0.037,0.94],[0.222,0,-0.049,0.003,0.004,0.78]],
+			frame,Finish.SAND,10)
+		_mussel(frame*Vector3(0,0.048,0.101),frame*Vector3(0,0.006,0.22),0.035,Vector3.BACK)
+	var thumb := _frame(Vector3(-0.066*side,-0.037,0), Vector3(-side,0.21,-0.18),Vector3.BACK)
+	_loft([[-0.06,0,0,0.021,0.025,0.6],[0.006,0,0,0.072,0.063,0.84],
+		[0.054,0,0.012,0.064,0.055,0.95],[0.098,0,0.003,0.045,0.046,0.82],
+		[0.14,0,-0.024,0.048,0.044,1],[0.165,0,-0.046,0.006,0.008,0.6]],
+		thumb,Finish.SAND,10)
+	_mussel(thumb*Vector3(0,0.048,0.081),thumb*Vector3(0,-0.02,0.175),0.03,Vector3.BACK)
+	_parts[&"grip%d" % side] = _finish_mesh()
 
 
 func _tail() -> void:
-	_loft([[-0.21,0,0,0.022,0.022,0.53], [-0.062,0,0,0.074,0.074,0.63],
-		[0.14,0,0,0.079,0.079,0.91], [0.66,0,0,0.076,0.076,1],
-		[0.92,0,0,0.078,0.078,0.67], [1.13,0,0,0.022,0.022,0.5]],
-		Transform3D.IDENTITY,Finish.SAND,10)
-	_parts[&"tail"] = _finish_mesh()
-	_loft([[-0.129,0,0,0.029,0.031,0.53], [-0.056,0,0,0.097,0.094,0.77],
-		[0.038,0,0,0.11,0.112,1], [0.116,0,0.026,0.069,0.073,0.92],
-		[0.19,0,0.061,0.005,0.004,0.73]], Transform3D.IDENTITY, Finish.SAND, 12)
-	_parts[&"tip"] = _finish_mesh()
+	# One continuous surface. A ring rides each sampled point on the curl.
+	# Inverse bind transforms move each ring's centre to its bone origin.
+	var rings := []
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	tail_skin = Skin.new()
+	const SIDES := 12
+	for i in TAIL_LINKS + 1:
+		var t := float(i) / TAIL_LINKS
+		var r := 0.046 + 0.073 * (1.0-t) * (1.0-t)
+		r += 0.031 * smoothstep(0.76, 0.917, t) - 0.043 * smoothstep(0.92, 0.99, t)
+		if i == TAIL_LINKS:
+			r = 0.002
+		var z := i * TAIL_STEP
+		rings.append([z,0,0,r,r,lerpf(0.72,0.96,smoothstep(0,0.2,t))])
+		tail_skin.add_bind(i,Transform3D(Basis.IDENTITY, Vector3.FORWARD*z))
+		for j in SIDES:
+			bones.append_array(PackedInt32Array([i,0,0,0]))
+			weights.append_array(PackedFloat32Array([1,0,0,0]))
+	_loft(rings,Transform3D.IDENTITY,Finish.SAND,SIDES)
+	var arrays := _take_arrays()
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_parts[&"tail"] = mesh

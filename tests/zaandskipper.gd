@@ -90,6 +90,9 @@ func _run() -> void:
 	await _ticks(190)
 	_check(warned and session.shield == 1 and session.overlay._shield == 1
 			and session.drowsiness == 35, "one pearl blocks the whole storm")
+	# The path to the coral shell crosses the rifle pickup. Switch back
+	# before testing pistol strength and the interruption window.
+	await _key(KEY_1, 2)
 
 	warned = await _warning()
 	await _shoot(1.7)

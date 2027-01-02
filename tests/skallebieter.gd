@@ -52,8 +52,10 @@ func _run() -> void:
 		await _step(30)
 		_check(point == bomb.global_position and guard.sand.shots == 1, "pause freezes flight")
 		game._pause(false)
+		var water_before: int = game.pistol.water
 		_shoot(point)
-		_check(bomb._target.collision_layer == 0 and game.pistol.water == 11, "intercept a live bomb")
+		_check(bomb._target.collision_layer == 0 and game.pistol.slot == game.Pistol.STARTER \
+				and game.pistol.water == water_before - 1, "intercept a live bomb with one pistol shot")
 		await _step(38)
 		_check(guard.sand.shots > 1, "interception leaves the volley running")
 		guard.soak(100)

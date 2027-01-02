@@ -52,9 +52,8 @@ func glance() -> void:
 	_hit_side *= -1.0
 
 
-func _span(part: Node3D, a: Vector3, b: Vector3, radius: float) -> void:
+func _span(part: Node3D, a: Vector3, b: Vector3, radius: float, up: Vector3) -> void:
 	var axis := b - a
-	var up := Vector3.BACK if absf(axis.normalized().y) > 0.96 else Vector3.UP
 	var frame := Basis.looking_at(axis, up, true)
 	part.transform = Transform3D(frame.scaled_local(Vector3(radius, radius, axis.length())), a)
 
@@ -81,7 +80,7 @@ func _legs(i: int, time: float, flare: float, rest: float) -> void:
 				knee = origin + reach * 0.818
 				toe = origin + reach * 0.916
 			knee.y = (0.66 + 0.074 * wave - 0.31 * rest) * radius
-			toe.y = 0.018
+			toe.y = 0.0015
 			toe -= joint.basis.z.slide(Vector3.UP) * 0.32
 		else:
 			var lift := height * (0.51 + flare * 0.46) + 0.19 * wave
@@ -91,8 +90,9 @@ func _legs(i: int, time: float, flare: float, rest: float) -> void:
 			knee = knee.lerp(origin + reach * 1.15 + Vector3.UP * 0.11, rest)
 			toe = toe.lerp(origin + reach * 1.33 + Vector3(0, -0.53, 0.34), rest)
 			toe.y = maxf(0.023, toe.y)
-		_span(_arms[idx], hip, knee, radius)
-		_span(_feet[idx], knee, toe, radius)
+		# Keep the hook facing out of the coil through the entire wave.
+		_span(_arms[idx], hip, knee, radius, Vector3.UP)
+		_span(_feet[idx], knee, toe, radius, reach)
 
 
 func _tail(time: float, rest: float) -> void:

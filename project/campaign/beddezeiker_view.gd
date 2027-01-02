@@ -59,11 +59,15 @@ func advance_hit(delta: float) -> void:
 	_kick = _hit_weight * sin(_hit_phase * TAU) * (1.0 - _hit_phase)
 
 
-func _span(part: Node3D, a: Vector3, b: Vector3, radius: float) -> void:
+func _span(part: Node3D, a: Vector3, b: Vector3, side: int) -> void:
 	var axis := b - a
-	var up := Vector3.BACK if absf(axis.normalized().y) > 0.96 else Vector3.UP
+	# Follow the transverse hinge through a vertical step. Switching up
+	# vectors at the bottom of the stride used to twist the knee cap.
+	var up := Vector3.BACK.cross(axis) * side
+	if up.length_squared() < 0.000001:
+		up = Vector3.UP
 	var frame := Basis.looking_at(axis, up, true)
-	part.transform = Transform3D(frame.scaled_local(Vector3(radius, radius, axis.length())), a)
+	part.transform = Transform3D(frame.scaled_local(Vector3(1, 1, axis.length())), a)
 
 
 # Each hinge follows a circular arc of fixed pitch. As the two ends of the
@@ -134,8 +138,8 @@ func _walk(time: float, stride: float, tuck: float, open: float, rest: float) ->
 		var hip := hinge * Vector3(0.376 * side, -0.072, 0)
 		knee = knee.lerp(hinge * Vector3(0.382 * side, -0.161, 0), folded)
 		foot = foot.lerp(hinge * Vector3(0.177 * side, -0.249, 0.04), folded)
-		_span(_arms[i], hip, knee, 1.0)
-		_span(_feet[i], knee, foot, 1.0)
+		_span(_arms[i], hip, knee, side)
+		_span(_feet[i], knee, foot, side)
 		if not _feet[i].visible:
 			_feet[i].show()
 			_arms[i].show()

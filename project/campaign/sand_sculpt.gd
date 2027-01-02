@@ -15,23 +15,29 @@ var _indices := PackedInt32Array()
 
 
 func _finish_mesh(colours := PackedColorArray()) -> ArrayMesh:
+	var arrays := _take_arrays()
+	if not colours.is_empty():
+		arrays[Mesh.ARRAY_COLOR] = colours
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+# The climber binds its tail rings to a skeleton before creating the surface.
+func _take_arrays() -> Array:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _points
-	if not colours.is_empty():
-		arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_NORMAL] = _normals
 	arrays[Mesh.ARRAY_TEX_UV] = _uv
 	arrays[Mesh.ARRAY_TEX_UV2] = _finish
 	arrays[Mesh.ARRAY_INDEX] = _indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	_points.clear()
-	_normals.clear()
-	_uv.clear()
-	_finish.clear()
-	_indices.clear()
-	return mesh
+	_points = PackedVector3Array()
+	_normals = PackedVector3Array()
+	_uv = PackedVector2Array()
+	_finish = PackedVector2Array()
+	_indices = PackedInt32Array()
+	return arrays
 
 
 func _frame(at: Vector3, axis: Vector3, up := Vector3.UP) -> Transform3D:

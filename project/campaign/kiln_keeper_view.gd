@@ -4,7 +4,8 @@ const Sculpt := preload("res://campaign/kiln_keeper_sculpt.gd")
 const HALF_STRIDE := 0.36
 var _step_phase := 0.0
 var _braced := false
-var _legs: Array[Node3D] = []
+var _thighs: Array[Node3D] = []
+var _shins: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -15,7 +16,8 @@ func _ready() -> void:
 	_piece(_crest, &"fan")
 	for i in 2:
 		var side := 2 * i - 1
-		_legs.append(_piece(_body, &"link"))
+		_thighs.append(_piece(_body, &"haunch"))
+		_shins.append(_piece(_body, &"shin"))
 		var foot := _piece(_body, &"foot")
 		foot.rotation.y = 0.21 * side
 		foot.scale = Vector3(1.31, 1.24, 1.21)
@@ -26,7 +28,7 @@ func _ready() -> void:
 		var palm := hand if i == 1 else Node3D.new()
 		arm.add_child(palm)
 		palm.position = Vector3(0, -0.46, 0)
-		var fist := _piece(palm, &"fist")
+		var fist := _piece(palm, &"fist_left" if i == 0 else &"fist_right")
 		fist.rotation.x = PI / 2
 		fist.scale = Vector3.ONE * 1.09
 	_pinch = _piece(hand, &"ball")
@@ -39,10 +41,14 @@ func _foot(i: int, offset: Vector3, pitch: float) -> void:
 	var side := 2*i - 1
 	_feet[i].position = Vector3(0.349 * side, 0.19, 0.05) + offset
 	_feet[i].rotation.x = pitch
-	var hip := Vector3(side * 0.28, 0.45, -0.02)
-	var axis := _feet[i].position - hip
-	var frame := Basis.looking_at(axis, Vector3.FORWARD, true)
-	_legs[i].transform = Transform3D(frame.scaled_local(Vector3(1.62, 1.62, axis.length()/0.322)), hip)
+	_bend_knee(i)
+
+
+func _bend_knee(i: int) -> void:
+	var side := 2*i - 1
+	var hip := Vector3(side * 0.305, 0.483, -0.084)
+	_joint(_thighs[i], _shins[i], hip, _feet[i].position, Vector3(0.79*side,0,0.61),
+			0.25, 1.0, 1.16)
 
 
 func _plant() -> void:
@@ -85,7 +91,7 @@ func combat_step(local_motion: Vector3, delta: float) -> void:
 func doze() -> void:
 	_open.hide()
 	_pinch.hide()
-	for part in [_body, _crest] + _arms + _feet + _legs:
+	for part in [_body, _crest] + _arms + _feet:
 		_last_pose[part] = part.transform
 
 
@@ -100,4 +106,6 @@ func settle(time: float) -> void:
 			_arms[i].position.y = 0.66
 			_arms[i].rotation = Vector3(-0.68, 0, (i * 2 - 1) * 0.38)
 		_fold_from_pose(t)
+		for i in 2:
+			_bend_knee(i)
 	_pool.visible = time >= 0.20

@@ -2,11 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses eight dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-SP33.2 · Sculpted sand creatures](docs/ZA-SP33.2.md) · [ZA-SP33.1 · Stairs, shorelines and tunnel rewards](docs/ZA-SP33.1.md) · [ZA-SP33 · The Sandman's Throne](docs/ZA-SP33.md) · [ZA-05I · Scoped water rifle](docs/ZA-05I.md)**
+**Working title · [ZA-SP33.3 · Creature anatomy in motion](docs/ZA-SP33.3.md) · [ZA-SP33.2 · Sculpted sand creatures](docs/ZA-SP33.2.md) · [ZA-SP33 · The Sandman's Throne](docs/ZA-SP33.md) · [ZA-05I · Scoped water rifle](docs/ZA-05I.md)**
 
-Look closely at the Korrel in Sun Gate and the Zaandwupper in Pennant Walk. Both have newly sculpted faces. Fine layers of sand, curved shell ridges and amber eyes carry through the campaign. Watch the sand darken after a hit.
+Watch the Korrel cup a handful of sand in Sun Gate, then sidestep the Zaandwupper on Pennant Walk and watch its legs fold under it. Eight campaign creatures now have more distinct limbs and moving joints. The Druul apien grips the wall with splayed fingers and balances on the climb with a curling tail.
 
-**Look for the gold diamond** above the cellar stairs. Every realm map now has a shield or Double Damage in the underground hall. In deathmatch, try the rope store under Westhaven for the double-barrel water gun or the ice store under Havenkom for the rotary gun. **Update the host, dedicated server and guests together** for the new pickup locations.
+**Look for the gold diamond** above the cellar stairs. Every realm map now has a shield or Double Damage in the [underground hall](docs/ZA-SP33.1.md). In deathmatch, try the rope store under Westhaven for the double-barrel water gun or the ice store under Havenkom for the rotary gun. **Update the host, dedicated server and guests together** for the new pickup locations.
 
 Sand creatures are lighter in shade. The Drulepuul keeps its footing at the top of a stair. Gates, rails and buoy lines mark the edges of the arenas, and the botters have dry wells.
 
@@ -665,6 +665,7 @@ Let Godot import the project before running tests that load the island or splash
 | [Interception](tests/interception.gd) | 9 | Three throws, cost, target behind the ball, pause, fading splash, miss, repeat and intact shield |
 | [Jet targets](tests/jet_targets.gd) | 13 | Reach, blaster, rotary, both barrels, launcher exclusion, cover at two distances, cancelled throw and late shot |
 | [Zaandskipper](tests/zaandskipper.gd) | 18 | Fixed warning, pause, timing, dodge, shield, body and base hits, last-tick interruption, sleep, score and retry |
+| [Creature joints](tests/creature_joints.gd) | 9 | Sample through throws, jumps, sleep, climbing and changes of direction. Check both ends of each limb, forearm length, shin rotation and the independent tail poses. |
 | [Sandstorm](tests/sandstorm.gd) | 7 | Boundary, safe return, jump, upper gallery, covered and exposed sides of a wall |
 | [Zaandkieper](tests/zaandkieper.gd) | 16 | Single guard, warning and release cadence, pause, dodge, shield, hit zones, soaking, score, retry and line of sight |
 | [Sandball](tests/sandball.gd) | 6 | Full, partial and zero splash, low wall clearance, protection and exposure on opposite sides of a tall wall |
@@ -783,6 +784,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/status_bar.g
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/interception.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/jet_targets.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/zaandskipper.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/creature_joints.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/sandstorm.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/zaandkieper.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/sandball.gd"

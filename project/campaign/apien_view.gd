@@ -1,11 +1,11 @@
 extends "res://campaign/sand_guard_view.gd"
 ## Four diagonal contacts, a curling counterweight and a free throwing hand.
 const Sculpt := preload("res://campaign/apien_sculpt.gd")
-const LINKS := 14
+const LINKS := Sculpt.TAIL_LINKS
 var _mask := Node3D.new()
 var _bones: Array[Node3D] = []
-var _tail: Array[Node3D] = []
-var _tip: Node3D
+var _tail := Skeleton3D.new()
+var _curve := PackedVector3Array()
 var _shade := MeshInstance3D.new()
 var _stride := 0.0
 var _clock := 0.0
@@ -29,17 +29,24 @@ func _ready() -> void:
 		add_child(foot)
 		_arms.append(arm)
 		_feet.append(foot)
-		_piece(arm, &"grip")
-		_piece(foot, &"grip").scale *= 0.91
-		for id in [&"arm", &"arm", &"leg", &"leg"]:
+		var grip := StringName("grip%d" % (2 * side - 1))
+		_piece(arm, grip)
+		_piece(foot, grip).scale = Vector3(0.82,0.98,0.88)
+		for id in [&"arm", &"forearm", &"thigh", &"calf"]:
 			_bones.append(_piece(self, id))
 	_pinch = _piece(hand, &"pinch")
 	_pinch.position.y = 0.18
 	for i in 8:
 		_dust.append(_blob(self, Vector3.ZERO, Vector3.ONE * 0.05, Color("f5ac37")))
-	for i in LINKS:
-		_tail.append(_piece(self, &"tail"))
-	_tip = _piece(self, &"tip")
+	add_child(_tail)
+	_curve.resize(LINKS + 1)
+	for i in LINKS + 1:
+		_tail.add_bone("Curl%d" % i)
+	var plume := _piece(_tail, &"tail")
+	plume.skeleton = ^".."
+	plume.skin = Sculpt.tail_skin
+	# Include the extended curl and its collapsed pose on the ground.
+	plume.custom_aabb = AABB(Vector3(-2.2,-0.5,-0.86),Vector3(2.85,3.0,1.66))
 	_blob(_pool, Vector3(0, 0.016, 0.12), Vector3(2.15, 0.024, 1.15), Color("4598a7"))
 	_floor_shadow()
 	cling(0.0, Vector3.BACK, Vector3.ZERO, 0.0)
@@ -83,17 +90,26 @@ func shadow(height: float) -> void:
 	_shade.scale = Vector3.ONE * (0.9 + 0.05 * height)
 
 
-func _span(part: Node3D, from: Vector3, to: Vector3, width := 1.0) -> void:
+func _span(index: int, from: Vector3, to: Vector3, pole: Vector3) -> void:
 	var axis := to - from
-	var up := Vector3.UP if absf(axis.normalized().y) < 0.96 else Vector3.BACK
-	var frame := Basis.looking_at(axis, up, true)
-	part.transform = Transform3D(frame.scaled_local(Vector3(width, width, axis.length())), from)
+	var frame := Basis.looking_at(axis, pole, true)
+	frame.z = axis
+	_bones[index].transform = Transform3D(frame, from)
 
 
 func _bend(index: int, from: Vector3, to: Vector3, bend: Vector3) -> void:
-	var joint := from.lerp(to, 0.5) + bend
-	_span(_bones[index], from, joint)
-	_span(_bones[index + 1], joint, to, 0.89)
+	# Splay the elbow or knee away from the contact line. Projecting
+	# the bend first keeps one half from vanishing on a long reach.
+	var axis := from.direction_to(to)
+	var outward := bend.slide(axis)
+	if outward.length_squared() < 0.0001:
+		outward = Vector3.UP.slide(axis)
+	var flex := sqrt(maxf(0.012, bend.length_squared() + 0.106 - 0.195 * from.distance_squared_to(to)))
+	var offset := outward.normalized() * flex
+	var joint := from.lerp(to, 0.5) + offset
+	var pole := axis.cross(offset)
+	_span(index, from, joint, pole)
+	_span(index + 1, joint, to, pole)
 
 
 func _join(fold: float) -> void:
@@ -102,9 +118,9 @@ func _join(fold: float) -> void:
 		var shoulder := _body.transform * Vector3(0.29 * s, 0.16, 0)
 		var hip := _body.transform * Vector3(0.18 * s, -0.22, 0)
 		_bend(i * 4, shoulder, _arms[i].position, Vector3(0.21 * s, -0.12, 0.15))
-		_bend(i * 4 + 2, hip, _feet[i].position, Vector3(0.22 * s, 0.09, 0.39))
+		_bend(i * 4 + 2, hip, _feet[i].position, Vector3(0.23 * s, 0.164, 0.319))
 	var start := _body.transform * Vector3(-0.15, -0.21, -0.13)
-	var last := start
+	_curve[0] = start
 	for i in LINKS:
 		var t := (i + 1.0) / LINKS
 		var sway := sin(_clock * 4.6 - t * 3.2)
@@ -116,10 +132,15 @@ func _join(fold: float) -> void:
 					Vector3(-0.89, 1.32, 0.05), Vector3(-0.96, 0.9, 0.03), (t - 0.60) / 0.40)
 		curl += Vector3(0.13, 0.12, 0.07) * sway * t
 		var low := Vector3(-1.25 * sin(t * 2.1), -0.07 * sin(t * 3.0), 0.36 * sin(t * 5.3))
-		var point := start + curl.lerp(low, fold)
-		_span(_tail[i], last, point, 1.14 - 0.39 * t)
-		last = point
-	_tip.position = last
+		_curve[i+1] = start + curl.lerp(low, fold)
+	# Transport the normal around the bend instead of choosing a new
+	# up axis at every section. Adjacent rings share their vertices.
+	var up := Vector3.BACK
+	for i in LINKS + 1:
+		var tangent := _curve[mini(LINKS,i+1)] - _curve[maxi(0,i-1)]
+		var frame := Basis.looking_at(tangent, up, true)
+		_tail.set_bone_pose(i, Transform3D(frame, _curve[i]))
+		up = frame.y
 
 
 func cling(time: float, toward: Vector3, step: Vector3, draw: float) -> void:

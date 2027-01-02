@@ -7,10 +7,11 @@ static var _parts := {}
 func meshes() -> Dictionary:
 	if _parts.is_empty():
 		var shared := Korrel.new().meshes()
-		for part in [&"body", &"fist", &"foot", &"link"]:
+		for part in [&"body", &"fist_left", &"fist_right", &"foot", &"haunch"]:
 			_parts[part] = shared[part]
 		_visor()
 		_fan()
+		_shin()
 		_bracer()
 		_ball()
 	return _parts
@@ -87,15 +88,38 @@ func _fan() -> void:
 	_parts[&"fan"] = _finish_mesh()
 
 
-func _bracer() -> void:
-	var down := _frame(Vector3.ZERO, Vector3.DOWN, Vector3.BACK)
-	_loft([[-0.109,0,0,0.024,0.031,0.52], [0,0,0,0.205,0.173,0.82],
-		[0.21,0,0,0.161,0.142,1], [0.47,0,0,0.121,0.119,0.6]], down)
-	_loft([[0.19,0,0,0.16,0.144,0.57], [0.21,0,0,0.182,0.164,0.95],
-		[0.363,0,0,0.191,0.179,0.87], [0.39,0,0,0.139,0.139,0.71]], down, Finish.BRASS)
+func _shin() -> void:
+	# A squat, load-bearing calf under the apron. Three ridges repeat
+	# the scallop on the fan and roll over the front of the knee.
+	_loft([[-0.108,0,0,0.008,0.01,0.49],[-0.082,0,0.013,0.102,0.101,0.74],
+		[-0.013,0,0.018,0.153,0.14,0.91],[0.043,0,0,0.164,0.145,0.95],
+		[0.093,0,-0.024,0.171,0.152,0.88],[0.147,0,-0.035,0.164,0.135,0.8],
+		[0.189,0,-0.019,0.136,0.114,0.76],[0.247,0,0,0.126,0.116,0.69],
+		[0.291,0,0,0.075,0.089,0.58],[0.32,0,0,0.006,0.007,0.45]])
 	for i in range(-1,2):
-		_mussel(Vector3(0.092*i,0,0.117), Vector3(0.121*i,-0.314,0.181-0.035*absf(i)),
-				0.072,Vector3(0.55*i,0,1))
+		_mussel(Vector3(i*0.033,0.107,0.13),Vector3(i*0.101,0.14-0.032*absf(i),-0.067),
+				0.054,Vector3(0.54*i,1,0))
+	_parts[&"shin"] = _finish_mesh()
+
+
+func _bracer() -> void:
+	# The throw pivots around the shoulder. Bow the elbow behind the
+	# lifting line, keeping the fist directly under the shot.
+	var down := _frame(Vector3.ZERO, Vector3.DOWN, Vector3.BACK)
+	_loft([[-0.151,0,0,0.004,0.004,0.43],[-0.119,0,-0.019,0.128,0.105,0.73],
+		[-0.058,0,-0.037,0.194,0.166,0.86],[0.012,0,-0.048,0.217,0.194,0.98],
+		[0.079,0,-0.059,0.21,0.192,1],[0.151,0,-0.083,0.18,0.17,0.95],
+		[0.207,0,-0.092,0.156,0.161,0.8],[0.258,0,-0.071,0.167,0.177,0.93],
+		[0.321,0,-0.043,0.173,0.165,0.99],[0.39,0,-0.013,0.146,0.131,0.79],
+		[0.476,0,0,0.117,0.102,0.58],[0.52,0,0,0.014,0.012,0.42]], down)
+	var cuff := _frame(Vector3(0,-0.321,-0.043), Vector3(0,-1,0.437),Vector3.BACK)
+	_loft([[-0.086,0,0,0.167,0.168,0.67],[-0.074,0,0,0.19,0.196,1.1],
+		[-0.049,0,0,0.192,0.198,0.99],[-0.041,0,0,0.182,0.183,0.75],
+		[0.047,0,0,0.166,0.162,0.92],[0.057,0,0,0.176,0.175,1.1],
+		[0.079,0,0,0.171,0.174,0.98],[0.085,0,0,0.14,0.138,0.68]],cuff,Finish.BRASS)
+	for i in range(-1,2):
+		_mussel(Vector3(0.089*i,0.072,0.104),Vector3(0.126*i,-0.237,0.119-0.036*absf(i)),
+				0.079,Vector3(0.6*i,0,1))
 	_parts[&"bracer"] = _finish_mesh()
 
 
