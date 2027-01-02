@@ -25,7 +25,7 @@ script = ExtResource("2_supply")
 tier = 1
 
 [node name="FoyerDrink" type="Node3D" parent="Supplies"]
-position = Vector3(0, 0.74, 30)
+position = Vector3(3.2, 0.74, 32)
 script = ExtResource("2_supply")
 tier = 4
 
@@ -45,7 +45,7 @@ script = ExtResource("2_supply")
 tier = 5
 
 [node name="GlazeDrink" type="Node3D" parent="Supplies"]
-position = Vector3(31, 0.74, 15)
+position = Vector3(33, 0.74, 7)
 script = ExtResource("2_supply")
 tier = 4
 
@@ -80,7 +80,7 @@ script = ExtResource("2_supply")
 tier = 5
 
 [node name="CrownDrink" type="Node3D" parent="Supplies"]
-position = Vector3(4, 9.74, -26)
+position = Vector3(2, 9.74, -26)
 script = ExtResource("2_supply")
 tier = 5
 
@@ -121,9 +121,9 @@ script = ExtResource("5_vat")
 capacity = 12
 
 [node name="Glaze" type="StaticBody3D" parent="Vats"]
-position = Vector3(27, 0, 28)
+position = Vector3(26, 0, 27)
 script = ExtResource("5_vat")
-capacity = 6
+capacity = 12
 
 [node name="Cooling" type="StaticBody3D" parent="Vats"]
 position = Vector3(33, 0, 4)
@@ -132,7 +132,7 @@ script = ExtResource("5_vat")
 [node name="High" type="StaticBody3D" parent="Vats"]
 position = Vector3(38, 9, -26)
 script = ExtResource("5_vat")
-capacity = 12
+capacity = 6
 
 [node name="Pump" type="StaticBody3D" parent="Vats"]
 position = Vector3(-9, 0, 13)

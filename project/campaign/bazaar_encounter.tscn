@@ -81,7 +81,7 @@ script = ExtResource("5_vat")
 capacity = 12
 
 [node name="Quay" type="StaticBody3D" parent="Vats"]
-position = Vector3(35, 0, 21)
+position = Vector3(25, 0, 25)
 script = ExtResource("5_vat")
 capacity = 6
 

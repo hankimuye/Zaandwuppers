@@ -8,6 +8,7 @@
 [node name="Guards" type="Node3D"]
 script = ExtResource("2_watch")
 recovery_scale = 0.66
+crossings = PackedVector3Array(-39, 6, -5, -40, 6, -18, 27, 9, -30, 17, 9, -30)
 
 [node name="Fireman" type="CharacterBody3D" parent="."]
 position = Vector3(0, 0, 35)
@@ -113,6 +114,7 @@ notice_range = 10.0
 position = Vector3(33, 9, -33)
 script = ExtResource("1_guard")
 beat = Vector2(4, 0)
+squad = &"Crest"
 notice_range = 10.0
 
 [node name="Bridge" type="CharacterBody3D" parent="."]
@@ -223,16 +225,16 @@ beat = Vector2(0, 2.5)
 notice_range = 11.0
 
 [node name="Shard" type="CharacterBody3D" parent="."]
-position = Vector3(28, 9, -31)
+position = Vector3(39, 9, -23)
 script = ExtResource("1_guard")
 minimum_difficulty = 2
-beat = Vector2(2, 0)
-squad = &"Span"
+beat = Vector2(1.35, 0)
+squad = &"Crest"
 veteran = true
 notice_range = 11.0
 
 [node name="Pot" type="CharacterBody3D" parent="."]
-position = Vector3(6, 3, 1)
+position = Vector3(6, 3, 10)
 script = ExtResource("1_guard")
 minimum_difficulty = 2
 beat = Vector2(-2, 0)

@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Working title · [ZA-SP30.5 · Campaign pursuit and weapon balance](docs/ZA-SP30.5.md)**
+**Working title · [ZA-SP30.6 · Bucket Bazaar and Kiln Steps](docs/ZA-SP30.6.md)**
+
+Drop from the bucket tower and watch the street ahead. On Medium and Hard, one Korrel can chase you while another moves towards the cistern. In Kiln Steps, expect company at the far end of the furnace lane and the high bridge.
+
+Look for **blue barrels with a white wave**. These refill as often as you need. A wooden vat with a number runs out. Dip the nozzle and press **E** by default.
+
+### [ZA-SP30.5 · Campaign pursuit and weapon balance](docs/ZA-SP30.5.md)
 
 Run up Sun Gate’s east stairs with a Korrel on your heels. It can follow you to the gallery. On Medium and Hard, a second guard may move to cut you off. Try breaking sight and doubling back. Loud weapons can draw a guard around a corner even with sound turned down.
 
@@ -417,7 +423,7 @@ The mint-green cans have a sun and a number on the front. A drink stays availabl
 
 ### Where to refill
 
-Turn right at the start. The three numbered vats hold **3, 6 and 12 units of water**. Each badge shows how many units remain. The unnumbered barrel on the left is renewable, so you can always refill an empty pistol.
+Turn right at the start. The three numbered vats hold **3, 6 and 12 units of water**. Each badge shows how many units remain. The blue barrel with a white wave on the left is renewable, so you can always refill an empty pistol.
 
 Walk up, aim down at the water and wait for the nozzle to dip. A ripple and an **E** prompt show when you can refill and how much you can take. Press **E** once. All tips of the double barrel or rotary gun must be in the same vat. Each gun takes only what fits. For example, if you have 10 of 12 units and dip into a full six-unit vat, four units stay in the vat. An empty vat shows a zero and a dry wooden bottom. Refilling never changes drowsiness. Restarting restores all supplies.
 
@@ -458,6 +464,9 @@ Let Godot import the project before running tests that load the island or splash
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Bazaar and Kiln combat](docs/ZA-SP30.6.md#combat-runs) | 19 | 16 direct runs, two Medium sweeps and one [Hard recovery](tests/market_recovery.gd). Eight additional sprints measured exposure. |
+| [Market interceptions](tests/market_interceptions.gd) | 18 | Cross three lanes on each difficulty and check the response at the other end |
+| [Market refills](tests/market_refills.gd) | 17 | Reach a clear rim, dip and take the expected water at every station on both maps |
 | [Campaign pursuit](tests/campaign_pursuit.gd) | 233 | Hard rosters, 88 stairways both ways, moving causeway, interception and noise |
 | [Campaign balance](tests/campaign_balance.gd) | 37 | Six guns and HUD across 20 slots, refills, checkpoint precision and separate trial settings |
 | [Launch](tests/title_launch.gd) | 28 | Artwork, timeout, keyboard, mouse and gamepad skips into a focused menu |
@@ -702,7 +711,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP30.6.** Check the two approaches through Bucket Bazaar and Kiln Steps on Medium and Hard. Try a pistol run and a run with carried equipment. Use the results to tune individual encounters and refill positions. Lost Slippers remains the next new map. ZA-05A waits for the solo campaign.
+**Proposed next · ZA-SP30.7.** Finish the Sand Kingdom pass in Pennant Run and Sandglass. Compare a fresh pistol with carried gear, including a low-water start. Check whether a runner can bypass the final defence and still reach the next hall. Lost Slippers remains the next new map. ZA-05A waits for the solo campaign.
 
 ### Campaign save storage
 

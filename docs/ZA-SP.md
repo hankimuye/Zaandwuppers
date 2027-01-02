@@ -2,7 +2,9 @@
 
 **2 January 2027 · Production proposal**
 
-[ZA-SP30.5](ZA-SP30.5.md) extends Korrel stair pursuit and interception to all seventeen full-size maps. All twenty scored slots use the larger tank and stronger blaster. Sun Gate and Midnight Nursery have fresh combat runs. Traversing every staircase checks movement. The other fifteen maps still need encounter and supply checks in play.
+[ZA-SP30.6](ZA-SP30.6.md) covers Bucket Bazaar and Kiln Steps. Guards can intercept a runner on the Bazaar shortcut and both Kiln approaches. A blue and white wave marks renewable water throughout the game. Both maps have pistol and carried blaster runs on Medium and Hard. Thirteen full-size maps still need encounter and supply checks under the new pursuit rules. Pennant Run and Sandglass are next.
+
+[ZA-SP30.5](ZA-SP30.5.md) extends Korrel stair pursuit and interception to all seventeen full-size maps. All twenty scored slots use the larger tank and stronger blaster. Sun Gate and Midnight Nursery have fresh combat runs. Traversing every staircase checks movement.
 
 [ZA-SP30.4](ZA-SP30.4.md) adds the launch menu, independent saved games, configurable controls, optional controller input and two volume settings. These apply across the campaign.
 

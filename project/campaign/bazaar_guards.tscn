@@ -7,6 +7,7 @@
 [node name="Guards" type="Node3D"]
 script = ExtResource("2_watch")
 recovery_scale = 0.66
+crossings = PackedVector3Array(4, 0, -23, 4, 0, -5)
 
 [node name="Toll" type="CharacterBody3D" parent="."]
 position = Vector3(-3, 0, 29)
@@ -154,19 +155,19 @@ bucket = Color(0.224, 0.522, 0.478, 1)
 patrol_width = 0.85
 
 [node name="Tanner" type="CharacterBody3D" parent="."]
-position = Vector3(-36, 0, 4)
+position = Vector3(-2, 0, -19)
 script = ExtResource("1_guard")
 minimum_difficulty = 1
-beat = Vector2(2.3, 0)
-squad = &"West"
+beat = Vector2(5, 0)
+squad = &"Cistern"
 notice_range = 11.0
 
 [node name="Haul" type="CharacterBody3D" parent="."]
-position = Vector3(40, 0, 4)
+position = Vector3(8, 0, -7)
 script = ExtResource("1_guard")
 minimum_difficulty = 1
-beat = Vector2(0, -2)
-squad = &"Quay"
+beat = Vector2(-3, 0)
+squad = &"Cistern"
 notice_range = 11.0
 
 [node name="Roller" type="CharacterBody3D" parent="."]

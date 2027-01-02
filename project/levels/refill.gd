@@ -12,6 +12,11 @@ const INK := Color("183541")
 const GOLD := Color("e49d38")
 const WOOD := [Color("c27740"), Color("d98c4b"), Color("b76b37"), Color("d47c3d")]
 
+# Renewable water has a painted wave all the way around the barrel. The
+# numbered vats keep bare timber, even when their badge faces away.
+const BLUE := [Color("075699"), Color("064577"), Color("0860a3"), Color("084f88")]
+const TEAL := [Color("099697"), Color("087780"), Color("109890"), Color("0d838a")]
+
 var remaining := -1
 var water_y: float
 var _opening: float
@@ -46,8 +51,13 @@ func _ready() -> void:
 	var grain := StandardMaterial3D.new()
 	grain.vertex_color_use_as_albedo = true
 	timber.surface_begin(Mesh.PRIMITIVE_TRIANGLES, grain)
-	_band(timber, 0.0, radius * 0.92, rim * 0.5, radius)
-	_band(timber, rim * 0.5, radius, rim, radius * 0.96)
+	if capacity == 0:
+		_band(timber, 0.0, radius * 0.92, rim * 0.46, radius, BLUE, 0.0, 0.08)
+		_band(timber, rim * 0.46, radius, rim * 0.54, radius, [Color("c4f5eb")], 0.08, 0.08)
+		_band(timber, rim * 0.54, radius, rim, radius * 0.96, TEAL, 0.08, 0.0)
+	else:
+		_band(timber, 0.0, radius * 0.92, rim * 0.5, radius)
+		_band(timber, rim * 0.5, radius, rim, radius * 0.96)
 	_band(timber, rim, radius * 0.96, rim, _opening)
 	_band(timber, rim, _opening, base - 0.01, _opening)
 	timber.surface_end()
@@ -139,17 +149,20 @@ func show_contact(submerged: bool, tip: Vector3) -> void:
 		_ripple.position.y = water_y + 0.003
 
 
-func _band(mesh: ImmediateMesh, y0: float, r0: float, y1: float, r1: float) -> void:
+func _band(mesh: ImmediateMesh, y0: float, r0: float, y1: float, r1: float,
+		paint := WOOD, low := 0.0, high := 0.0) -> void:
 	for i in STAVES:
 		var angle := TAU * i / STAVES
 		var left := Vector3.BACK.rotated(Vector3.UP, angle - PI / STAVES)
 		var right := Vector3.BACK.rotated(Vector3.UP, angle + PI / STAVES)
-		var a := left * r0 + Vector3.UP * y0
-		var b := left * r1 + Vector3.UP * y1
-		var c := right * r1 + Vector3.UP * y1
-		var d := right * r0 + Vector3.UP * y0
+		var l := sin((angle - PI / STAVES) * 4.0)
+		var r := sin((angle + PI / STAVES) * 4.0)
+		var a := left * r0 + Vector3.UP * (y0 + low * l)
+		var b := left * r1 + Vector3.UP * (y1 + high * l)
+		var c := right * r1 + Vector3.UP * (y1 + high * r)
+		var d := right * r0 + Vector3.UP * (y0 + low * r)
 		mesh.surface_set_normal((d - a).cross(b - a).normalized())
-		mesh.surface_set_color(WOOD[i % WOOD.size()])
+		mesh.surface_set_color(paint[i % paint.size()])
 		for v in [a, b, c, a, c, d]:
 			mesh.surface_add_vertex(v)
 
