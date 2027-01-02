@@ -57,6 +57,7 @@ var _slot := Pistol.STARTER
 var _shot_cost := 1
 var _inventory := 1 << Pistol.STARTER
 var _strength := 0
+var defeat_title := "You fell asleep"
 var _drowsiness := 0.0
 var _sleep_warning := false
 var _reserve := -1
@@ -650,7 +651,7 @@ func _draw() -> void:
 	_gauges()
 	if _drowsiness >= 100:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.68))
-		_line("You fell asleep", center.y - 15, 48, PAPER)
+		_line(defeat_title, center.y - 15, 48, PAPER)
 		_line(Controls.binding(&"retry") + "   Try again" + _hall_hint() + _menu_hint(),
 				center.y + 40, 22, SLEEP)
 		return

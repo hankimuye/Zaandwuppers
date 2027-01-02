@@ -2,6 +2,7 @@
 extends Node3D
 ## The case is centred on the axle, with the dial facing local +Z.
 ## All moving parts are visual. The campaign owns winding and release.
+@export var face_only := false
 const INK := Color("111435")
 const SLATE := Color("222655")
 const BLUE := Color("1f4782")
@@ -48,12 +49,16 @@ func _ready() -> void:
 		var ray := NOON.rotated(-i*TAU/12)
 		_diamond(ray*7.95, ray, 0.12, 0.18, 0.55, Color.WHITE)
 	_finish().material_override = _light
-	_hour = _pointer(4.02, RUBY, 0.63)
-	_minute = _pointer(5.33, CYAN, 0.83)
+	if not face_only:
+		_hour = _pointer(4.02, RUBY, 0.63)
+		_minute = _pointer(5.33, CYAN, 0.83)
 	# Opposite signs mesh adjacent wheels. The pitch stays constant in each train.
 	_wheel(Vector3(0, -3.02, 0.18), 24, 0.086)
 	for s in [-1, 1]:
 		_wheel(Vector3(2.68*s, -1.47, 0.18), -12, 0.086)
+	if face_only:
+		_light.albedo_color = CYAN
+		return
 	_wheel(Vector3(0, -1.24, -0.46), -32, 0.105)
 	for s in [-1, 1]:
 		_wheel(Vector3(4.656*s, -3.169, -0.46), 16, 0.105)
@@ -84,12 +89,16 @@ func advance(delta: float, wound: bool, released: bool) -> void:
 	_minutes = move_toward(_minutes, 720.0 if released else (715.0 if wound else 665.0), delta*16.0)
 	_minute.rotation.z = -TAU*_minutes/60.0
 	_hour.rotation.z = -TAU*_minutes/720.0
-	_phase += delta*(13.0 if wound and not released else 3.2)
-	for i in _gears.size():
-		_gears[i].rotation.z = (_phase + (PI if _teeth[i] < 0 else 0.0)) / _teeth[i]
+	spin(delta*(13.0 if wound and not released else 3.2))
 	var lamp := CYAN if released else (CREAM if wound else TEAL)
 	_aura.visible = released
 	_light.albedo_color = _light.albedo_color.lerp(lamp, 1.0 if delta == 0 else minf(1, delta*7))
+
+
+func spin(amount: float) -> void:
+	_phase += amount
+	for i in _gears.size():
+		_gears[i].rotation.z = (_phase + (PI if _teeth[i] < 0 else 0.0)) / _teeth[i]
 
 
 func _begin() -> void:

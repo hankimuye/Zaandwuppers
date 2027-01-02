@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://campaign/level.tscn" id="1_base"]
+[ext_resource type="Script" path="res://levels/sandman_throne.gd" id="2_yard"]
+[ext_resource type="PackedScene" path="res://campaign/sandman_throne_encounter.tscn" id="3_solo"]
+[ext_resource type="PackedScene" path="res://campaign/sandman_throne_guards.tscn" id="4_guards"]
+[ext_resource type="Shader" path="res://levels/moon_sky.gdshader" id="5_night"]
+
+
+[ext_resource type="Script" path="res://campaign/throne_session.gd" id="6_ride"]
+[ext_resource type="Script" path="res://levels/chime_clock.gd" id="7_face"]
+[ext_resource type="Script" path="res://levels/clock_hand.gd" id="8_hand"]
+
+[sub_resource type="ShaderMaterial" id="Stars"]
+shader = ExtResource("5_night")
+
+[sub_resource type="Sky" id="ClearNight"]
+sky_material = SubResource("Stars")
+
+[sub_resource type="Environment" id="Moonlight"]
+background_mode = 2
+sky = SubResource("ClearNight")
+ambient_light_source = 2
+ambient_light_color = Color(0.6745, 0.7216, 1, 1)
+ambient_light_energy = 0.58
+reflected_light_source = 1
+
+[node name="SandmanThroneTrial" instance=ExtResource("1_base")]
+script = ExtResource("6_ride")
+campaign_combat = true
+encounter_scene = ExtResource("3_solo")
+guard_roster = ExtResource("4_guards")
+
+[node name="Courtyard" parent="." index="0"]
+script = ExtResource("2_yard")
+level_id = &"sandman_throne"
+revision = 1
+
+[node name="Sun" parent="Courtyard" index="1"]
+rotation_degrees = Vector3(-48, -34, 0)
+light_color = Color(0.85, 0.88, 1, 1)
+light_energy = 0.67
+shadow_bias = 0.065
+shadow_normal_bias = 1.65
+directional_shadow_max_distance = 66.0
+
+[node name="Dial" type="Node3D" parent="Courtyard"]
+position = Vector3(0, -6.5, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(3.1, 3.1, 3.1)
+script = ExtResource("7_face")
+face_only = true
+
+[node name="Hand" type="AnimatableBody3D" parent="Courtyard"]
+script = ExtResource("8_hand")
+
+[node name="Refill" parent="Practice" index="0"]
+position = Vector3(-4, 0, 65)
+
+[node name="Yard" parent="Practice/Targets" index="0"]
+position = Vector3(10, 0, 78)
+
+[node name="Gallery" parent="Practice/Targets" index="1"]
+position = Vector3(-10, 0, 78)
+
+[node name="Player" parent="." index="5"]
+position = Vector3(0, 0.01, 66)
+
+[node name="Eyes" parent="Player" index="1"]
+environment = SubResource("Moonlight")
+rotation = Vector3(-0.02, 0, 0)
+far = 310.0
+
+[node name="Overlay" parent="Canvas" index="1"]
+trial_name = "THRONE"
+visual_refill = true
+key_hint = "Ride clock\nVI to XII"
+exit_hint = "Gate behind\nthe throne"

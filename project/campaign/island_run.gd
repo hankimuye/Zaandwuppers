@@ -24,6 +24,7 @@ const LEVELS: Dictionary[int, PackedScene] = {
 	17: preload("res://midnight_nursery_trial.tscn"),
 	18: preload("res://lost_slippers_trial.tscn"),
 	19: preload("res://last_chime_trial.tscn"),
+	20: preload("res://sandman_throne_trial.tscn"),
 }
 const Approach := preload("res://campaign/approach.gd")
 const MODES := ["Easy", "Medium", "Hard"]
@@ -132,3 +133,10 @@ func _hall_key(key: Key) -> void:
 		return
 	if _error != "" and key == KEY_T:
 		_save_bridge()
+
+
+func _commit() -> void:
+	super()
+	if current == Route.TOTAL and _error == "":
+		session.overlay.result_title = "Campaign complete"
+		session.overlay.gateway_news = "Klaas Vaak is asleep"

@@ -2,6 +2,7 @@ extends RefCounted
 ## Short original mono effects. Each waveform is made once on first use.
 ## Keep this generator independent of the physics and gameplay random stream.
 const Pistol := preload("res://player/water_pistol.gd")
+const IMPACT := -4
 const PEAL := -3
 const CHIME := -2
 const DROP := -1
@@ -9,6 +10,7 @@ const FILL := 0
 const RATE := 22050
 # Duration, bubble frequency, strength of the pressure hiss.
 const PATCH := {
+	IMPACT: Vector3(0.69, 54, 0.39),
 	PEAL: Vector3(2.95, 231, 0.025),
 	CHIME: Vector3(0.82, 765, 0),
 	DROP: Vector3(0.13, 660, 0.06),
@@ -53,7 +55,11 @@ static func _render(id: int) -> AudioStreamWAV:
 		low = lerpf(low, noise, 0.075)
 		high = lerpf(high, noise, 0.57)
 		var pulse := _bubble(t, patch.y)
-		if id == PEAL:
+		if id == IMPACT:
+			# A low descending thud with a short spray of dry grains.
+			var phase := TAU * (patch.y * t + 0.78 * (1.0 - exp(-90.0*t)))
+			pulse = (sin(phase) + 0.47 * sin(phase * 2.03) + 2.5 * low) * exp(-8*t) * minf(1, t*600)
+		elif id == PEAL:
 			# Bronze bell. The slower hum and the slightly detuned prime
 			# outlast the bright, inharmonic impact of the clapper.
 			var phase := TAU * patch.y * t
@@ -78,7 +84,9 @@ static func _render(id: int) -> AudioStreamWAV:
 		elif id > 0:
 			pulse += 0.4 * _bubble(t - patch.x * 0.46, patch.y * 1.77)
 		var spray := (high - low) * patch.z * minf(1.0, t * 300) * (1.0 - distance)
-		if id == PEAL:
+		if id == IMPACT:
+			spray *= exp(-4.6*t)
+		elif id == PEAL:
 			spray *= exp(-32 * t)
 		var sample := (0.36 * pulse + spray) * minf(1.0, (1.0 - distance) * 9.0)
 		data.encode_s16(i * 2, roundi(24000 * clampf(sample, -1.0, 1.0)))

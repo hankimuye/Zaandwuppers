@@ -128,7 +128,7 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 			if range_xz < 1.3 or not _visible_player(player):
 				_enter(Phase.CLIMB)
 			elif _age >= _hold:
-				_dive.launch(global_position, player.global_position + Vector3.UP * LOW, get_rid())
+				_dive.launch(global_position, _dive_target(player), get_rid())
 				_enter(Phase.DIVE)
 		Phase.DIVE:
 			_face(_dive.direction, delta, 16.0)
@@ -177,3 +177,7 @@ func _visible_player(player: CharacterBody3D) -> bool:
 		hunt.spotted(player.global_position)
 		return true
 	return false
+
+
+func _dive_target(player: CharacterBody3D) -> Vector3:
+	return player.global_position + Vector3.UP * LOW

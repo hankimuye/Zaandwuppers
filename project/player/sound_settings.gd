@@ -78,6 +78,10 @@ static func chime(host: Node) -> void:
 	_play(host, Clips.CHIME)
 
 
+static func impact(host: Node) -> void:
+	_play(host, Clips.IMPACT)
+
+
 static func peal(host: Node) -> void:
 	_play(host, Clips.PEAL)
 
