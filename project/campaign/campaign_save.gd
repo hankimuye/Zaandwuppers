@@ -9,31 +9,39 @@ const REVISION := "courtyards-v1"
 var id := "a9d303d61ca100c149be4207d69c34d0"
 var store := Store.new()
 var revision := REVISION
+# Island runs bind a character and bridge to every generation. The original
+# gateway and pre-menu campaigns have no profile and retain their exact format.
+var profile := {}
 var route := Route.new()
 var completed: int:
 	get: return route.completed
 var gear: Gear
 var recovered := false
 var generation := 0
-var _digest := ""
+var digest := ""
+var modified := 0
 var _loaded := false
 
 
 func restore() -> String:
+	return _restore(store.read_save(id))
+
+
+func _restore(result: Dictionary) -> String:
 	_loaded = false
-	var result := store.read_save(id)
 	var slot := 0
 	var entry: Gear
 	if result.error == "":
 		var data: Dictionary = result.payload
-		if data.size() != 4 or not data.get("campaign") is String or data.campaign != revision \
+		if data.size() != (4 if profile.is_empty() else 5) or data.get("profile", {}) != profile \
+				or not data.get("campaign") is String or data.campaign != revision \
 				or not data.has("entry") or not data.get("last_level") is String:
 			return "SAVE_UNSUPPORTED"
 		for number in range(1, Route.TOTAL + 1):
 			if data.get("last_level") == Route.code(number):
 				slot = number
 				break
-		if slot == 0:
+		if slot == 0 and (profile.is_empty() or data.last_level != "bridge"):
 			return "SAVE_LEVEL"
 		if slot % Route.PER_WORLD == 0:
 			if data.entry != null:
@@ -47,7 +55,8 @@ func restore() -> String:
 	route.completed = slot
 	gear = entry
 	generation = result.generation
-	_digest = result.digest
+	digest = result.digest
+	modified = result.modified_time
 	recovered = result.recovered
 	_loaded = true
 	return ""
@@ -56,9 +65,24 @@ func restore() -> String:
 func commit(slot: int, entry: Gear) -> String:
 	if not _loaded or slot != completed + 1 or slot > Route.TOTAL:
 		return "SAVE_LEVEL"
+	return _write_checkpoint(slot, entry)
+
+
+# A fresh adventure starts at the practice court. A pre-menu checkpoint can
+# seed a new adventure with the same frontier and gear, leaving its source alone.
+func start(source: RefCounted = null) -> String:
+	if profile.is_empty() or _loaded or generation != 0:
+		return "SAVE_LEVEL"
+	return _write_checkpoint(source.completed, source.gear) if source else _write_checkpoint(0, null)
+
+
+func _write_checkpoint(slot: int, entry: Gear) -> String:
 	if (slot % Route.PER_WORLD == 0) != (entry == null):
 		return "SAVE_GEAR"
-	var payload := {"adventure_id": id, "campaign": revision, "last_level": Route.code(slot), "entry": null}
+	var payload := {"adventure_id": id, "campaign": revision,
+			"last_level": "bridge" if slot == 0 else Route.code(slot), "entry": null}
+	if not profile.is_empty():
+		payload.profile = profile
 	if entry:
 		# Use JSON number types so the store can compare the staged copy exactly.
 		var slots := []
@@ -68,13 +92,15 @@ func commit(slot: int, entry: Gear) -> String:
 				"pack": float(entry.pack), "shield": float(entry.shield), "drowsiness": entry.drowsiness}
 		if _decode(payload.entry) == null:
 			return "SAVE_GEAR"
-	var result := store.write_save(id, payload, generation, _digest)
+	var result := store.write_save(id, payload, generation, digest)
 	if result.error != "":
 		return result.error
-	route.finish(slot)
+	route.completed = slot
 	gear = entry
 	generation = result.generation
-	_digest = result.digest
+	digest = result.digest
+	modified = result.modified_time
+	_loaded = true
 	recovered = false
 	return ""
 

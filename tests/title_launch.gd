@@ -14,7 +14,7 @@ func _check(ok: bool, label: String) -> void:
 
 func _run() -> void:
 	var main: String = ProjectSettings.get_setting("application/run/main_scene")
-	for key in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, MOUSE_BUTTON_LEFT, KEY_NONE]:
+	for key in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, MOUSE_BUTTON_LEFT, JOY_BUTTON_START, KEY_NONE]:
 		if change_scene_to_file(main) != OK:
 			quit(1)
 			return
@@ -34,6 +34,11 @@ func _run() -> void:
 			click.button_index = MOUSE_BUTTON_LEFT
 			click.pressed = true
 			root.push_input(click)
+		elif key == JOY_BUTTON_START:
+			var button := InputEventJoypadButton.new()
+			button.button_index = JOY_BUTTON_START
+			button.pressed = true
+			root.push_input(button)
 		elif key != KEY_NONE:
 			var press := InputEventKey.new()
 			press.keycode = key
@@ -41,13 +46,13 @@ func _run() -> void:
 			press.pressed = true
 			root.push_input(press)
 		var frames := 0
-		while frames < 310 and (not current_scene or current_scene.name != &"IslandRun"):
+		while frames < 310 and (not current_scene or current_scene.name != &"MainMenu"):
 			await process_frame
 			frames += 1
-		var ready: bool = current_scene and current_scene.name == &"IslandRun"
+		var ready: bool = current_scene and current_scene.name == &"MainMenu"
 		_check(ready and (frames < 5 if key != KEY_NONE else frames > 80), "start once after skip or timeout")
 		if ready:
-			var walk = current_scene.session
-			_check(current_scene.bridge == -1 and not walk.paused and not walk._jump
-					and walk.pistol.water == 12, "no early bridge choice, pause, jump or shot")
+			_check(current_scene.page == &"main" and current_scene.run == null
+					and root.gui_get_focus_owner() == current_scene.frame.get_node("NewGame"),
+					"menu is focused without starting a game")
 	quit(1 if failed else 0)

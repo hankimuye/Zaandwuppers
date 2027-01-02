@@ -1,5 +1,6 @@
 extends "res://levels/exit_gate.gd"
 ## A use-operated double door with a clear passage behind it.
+const Controls := preload("res://player/controls.gd")
 var _moving := false
 
 
@@ -31,9 +32,9 @@ func _ready() -> void:
 	_box(_lock, Vector3.BACK * 0.06, Vector3(1.23, 1.23, 0.1), BRASS).rotation.z = PI/4
 	_box(_lock, Vector3.BACK * 0.12, Vector3(0.87, 0.89, 0.08), INK)
 	_sign.position = Vector3.BACK * 0.17
-	_sign.font_size = 110
+	_sign.text = Controls.keycap(&"use")
+	_sign.font_size = mini(110, floori(135.0 / _sign.text.length()))
 	_sign.pixel_size = 0.007
-	_sign.text = "E"
 	_lock.add_child(_sign)
 
 

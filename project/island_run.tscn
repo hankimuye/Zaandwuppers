@@ -25,7 +25,7 @@ sand_gain = 0.95
 [sub_resource type="Resource" id="Hero_urker"]
 script = ExtResource("2_hero")
 id = &"urker_woman"
-display_name = "Naaltjen"
+display_name = "Naatjen"
 portrait = SubResource("Portrait_urker")
 sleeve = Color(0.08, 0.12, 0.25, 1)
 cuff = Color(0.83, 0.06, 0.36, 1)

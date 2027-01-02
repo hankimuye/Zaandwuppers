@@ -150,40 +150,34 @@ func _court() -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var mode := ["easy", "medium", "hard"].find(args[0]) if args.size() else 2
-	if mode < 0 or change_scene_to_file("res://island_run.tscn") != OK:
+	if mode < 0:
 		quit(1)
 		return
-	await scene_changed
-	game = current_scene
-	# Do not read a player checkpoint or assume their adventure is new.
-	game.adventures[mode] = Crypto.new().generate_random_bytes(16).hex_encode()
+	game = preload("res://island_run.tscn").instantiate()
+	game.new_game(int(args.has("woman")))
+	root.add_child(game)
 	walk = game.session
 	player = walk.player
 	eyes = walk.eyes
 	await _wait(95)
 	_check(walk.guards.is_empty() and game.bridge == -1, "peaceful start")
-	var original = walk.hero
-	_check(original.id == &"fisherman" and walk.overlay._choices.size() == 2,
-			"both characters available before crossing")
+	var chosen = walk.hero
+	_check(chosen.id == (&"urker_woman" if args.has("woman") else &"fisherman")
+			and walk.overlay.hero == chosen, "hero chosen before starting")
+	_tap(KEY_V)
+	_check(walk.hero == chosen, "V cannot change character on the quay")
 	if args.has("woman"):
 		var nozzle: Vector3 = walk.view.nozzle(0)
 		_tap(KEY_ESCAPE)
 		_tap(KEY_V)
-		_check(walk.paused and walk.hero == original, "pause blocks changes")
+		_check(walk.paused and walk.hero == chosen, "pause blocks changes")
 		_tap(KEY_ESCAPE)
-		_tap(KEY_V)
-		_check(walk.hero.id == &"urker_woman" and walk.overlay.hero == walk.hero
-				and walk.hero.portrait != original.portrait, "choose the woman")
-		_check(walk.view._cuff.material_override.albedo_color.is_equal_approx(walk.hero.cuff)
+		_check(walk.view._cuff.material_override.albedo_color.is_equal_approx(chosen.cuff)
 				and walk.view.nozzle(0).is_equal_approx(nozzle)
-				and walk.pistol.slot == 1 and walk.pistol.water == 12, "new cuff, same grip and water")
-		_tap(KEY_V)
-		_check(walk.hero == original, "cycle back to the fisherman")
-		_tap(KEY_V)
-	var chosen = walk.hero
+				and walk.pistol.slot == 1 and walk.pistol.water == 12, "chosen cuff, same grip and water")
 	await _cross(mode, args.has("miss"))
 	_tap(KEY_V)
-	_check(walk.hero == chosen and walk.overlay._choices.is_empty(),
+	_check(walk.hero == chosen and walk.overlay.hero == chosen,
 			"finish bridge with chosen portrait")
 	await _court()
 	_key(KEY_SHIFT, true)
@@ -206,5 +200,8 @@ func _run() -> void:
 		await _wait(8)
 		_tap(KEY_V)
 		_check(game.current == 0 and game.bridge == mode and game.session.hero == chosen
-				and game.session.overlay._choices.is_empty(), "return to the hall keeps the character")
+				and game.session.overlay.hero == chosen, "return to the hall keeps the character")
+	for row in game.Library.games():
+		if row.id == game.save.id:
+			game.Library.erase(row)
 	quit(1 if failed else 0)

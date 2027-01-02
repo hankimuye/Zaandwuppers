@@ -2,7 +2,16 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Working title · [ZA-SP30.3 · Water and recovery](docs/ZA-SP30.3.md)**
+**Working title · [ZA-SP30.4 · Main menu and saved games](docs/ZA-SP30.4.md)**
+
+Press **F5** in Godot 4.8. After the splash, use the mouse, arrow keys and Enter, or the D-pad and A. Esc or B goes back. At the main menu it opens a quit confirmation.
+
+- **New Game** lets you choose Grubbelt or Naatjen once. Cross a bridge to lock the difficulty and create the first checkpoint. Two games on Hard can coexist.
+- **Load Game** resumes at the courtyard or the next level. Each row shows the hero, difficulty, destination and save time. Delete asks for confirmation. Opening an earlier bridge save asks for a hero and makes a separate copy.
+- **Settings** lets you change keyboard, mouse and controller bindings, enable a controller and adjust sound effects and music independently. Preview either channel before returning.
+- **About** introduces the story and the Urk 3D project.
+
+### [ZA-SP30.3 · Water and recovery](docs/ZA-SP30.3.md)
 
 In Midnight Nursery the tank holds **24** units. The number beside the selected gun shows how many complete shots you have left, including your pack. Try the blaster for distant Korrels and the double barrel up close. For a drink on the way out, look beside the book stacks on either side of the toy ship.
 
@@ -26,13 +35,13 @@ Open [quilt_gardens_trial.tscn](project/quilt_gardens_trial.tscn) in Godot 4.8 a
 
 All seventeen full-size maps have patrols that call nearby allies on sight. Break their line of sight to hide your movements. They keep searching the area, so approach your old hiding place with care. [Six exits](docs/ZA-SP29-exits.md) have moved into the level. The other nine earlier maps have switches for machinery, escape or optional supplies. Buttons use **E** too, even underwater.
 
-### [ZA-SP28.6 · Grubbelt and Naaltjen](docs/ZA-SP28.6.md)
+### [ZA-SP28.6 · Grubbelt and Naatjen](docs/ZA-SP28.6.md)
 
-<img align="right" width="116" alt="Naaltjen firing the water rocket launcher" src="project/title/Urker.png">
+<img align="right" width="116" alt="Naatjen firing the water rocket launcher" src="project/title/Urker.png">
 
-Press **F5**. On the island, press **V** to switch between **Grubbelt** and **Naaltjen**. The larger portrait with the gold border shows your choice. Crossing a bridge confirms the character for this run and locks the difficulty. Both start with the water pistol. Pause to see the name of your character.
+Choose **Grubbelt** or **Naatjen** under **New Game**. Both start with the water pistol. Pause to check the selected name. Retries, courtyard returns and loading the game keep the same hero.
 
-The [opening painting](project/title/zaandwuppers.png) shows Grubbelt in a yellow Zuidwester alongside Naaltjen. Her [application icon](project/title/Urker.png) shows the water rocket launcher in action. Godot draws the working title separately so the artwork can stay when the game gets its final Urker name.
+The [opening painting](project/title/zaandwuppers.png) shows Grubbelt in a yellow Zuidwester alongside Naatjen. Her [application icon](project/title/Urker.png) shows the water rocket launcher in action. Godot draws the working title separately so the artwork can stay when the game gets its final Urker name.
 
 ### [ZA-SP28.4 · Swimming, crawling and hidden pearls](docs/ZA-SP28.4.md)
 
@@ -46,11 +55,11 @@ In Godot 4.8, press **F5** for the campaign or **F6** on one of the linked scene
 
 Open [skallebieter_trial.tscn](project/skallebieter_trial.tscn) and press **F6** for a quick Medium duel with the World 2 guardian. Walk towards the gold key, then keep moving. Watch the mandibles, reverse after a throw and use the turquoise pillars for cover while refilling.
 
-**F5** opens with a four-second [splash](project/title/splash.tscn). Press Enter, Space, Escape or click to skip. The picture contains no text. Godot draws the temporary title separately so the final Urker name can replace it.
+**F5** opens with a four-second [splash](project/title/splash.tscn). Press Enter, Space, Escape, click or use A, B or Start on a controller to skip to the menu. The picture contains no text. Godot draws the temporary title separately so the final Urker name can replace it.
 
 ### [M1 playtest follow-up · ZA-SP28.2](docs/ZA-SP28.2.md)
 
-Press **F5** for the island. Start a new run to choose a different bridge. All full-size maps have more guards on each higher difficulty. A Korrel that has seen you can leave its beat and chase. On Hard, try reversing direction just as it releases the sand.
+Choose **New Game** for the island. Start a new run to choose a different bridge. All full-size maps have more guards on each higher difficulty. A Korrel that has seen you can leave its beat and chase. On Hard, try reversing direction just as it releases the sand.
 
 For a quick Medium test, open [Sun Gate](project/sun_gate_trial.tscn) with **F6**. Turn around at the start to see the blue exit under the mill. Look for its matching key behind the gold lock. In [Whispering Forks](project/whispering_forks_trial.tscn) the exit is open from the start. Reach it by crossing the pearl bridge.
 
@@ -234,11 +243,11 @@ Open [drulepuul_trial.tscn](project/drulepuul_trial.tscn) in Godot 4.8 and press
 
 ### Campaign · Three bridges from Urk
 
-Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. The offline game starts on [Urk](project/island_run.tscn) using Compatibility and Jolt. Turn around to see the village and the lighthouse. The houses form the edge of the playable area.
+Open [project/project.godot](project/project.godot) in Godot 4.8 stable and press **F5**. Start a new game to explore [Urk](project/island_run.tscn) using Compatibility and Jolt. Turn around to see the village and the lighthouse. The houses form the edge of the playable area.
 
-- **V** switches character before you reach the far bank. Each launch starts with Grubbelt. Choose again when continuing a saved run.
+- Your choice of hero applies from the first step on the island. Start another game to play as the other hero.
 - Take the left bridge for **Easy**, the middle for **Medium** or the broken bridge on the right for **Hard**. For the gap, run with **Shift** and jump with **Space**. A fall puts you back at the bridge entrance.
-- Landing on the castle bank locks the difficulty. Each bridge has its own checkpoint. To resume after relaunch, cross the same bridge and enter the active hall. **Esc** pauses and shows the choice.
+- Landing on the castle bank locks the difficulty and saves your first courtyard checkpoint. The game saves again after each new level you finish. Pause with **Esc** and press **M** to return to the menu. Leaving a level in progress discards that attempt.
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
@@ -406,9 +415,13 @@ Walk up, aim down at the water and wait for the nozzle to dip. A ripple and an *
 
 ### Controls
 
+The table shows keyboard and mouse defaults. Under **Settings → Controls**, select an action and press its new key, mouse button, controller button or trigger. Esc or View cancels capture. Reset bindings affects the selected device. Selecting **Controller** enables gamepad play alongside the keyboard. Select **Keyboard & mouse** to turn it off.
+
+On a controller, move with the left stick and look with the right. Hold LT to run, press A to jump or surface and hold B to crawl or dive. Fire with RT, use or refill with X, and cycle collected weapons with LB and RB. Y retries. Start pauses or resumes. View returns to the menu from pause, defeat or results. On the scorecard, A continues and B returns to the hall.
+
 | Action | Control |
 | --- | --- |
-| Switch character | V on the opening island before completing a bridge |
+| Return to the main menu | M while paused, after defeat or on a scorecard |
 | Move and look | WASD and mouse |
 | Run / jump | Hold Shift / press Space |
 | Crawl on land | Hold C and move under a low opening |
@@ -427,7 +440,7 @@ Switching preserves the delay after a shot. It lasts 0.20 seconds for the pistol
 
 [Encounter placements](project/campaign/encounter.tscn) are separate from the shared courtyard. Clear **Play Encounter** on the main scene root in the editor to practise without the opponents, pickups or objective. The gate stays closed in practice. LAN play is planned for ZA-05.
 
-The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of the illustrated development plan. The Urk spatial mixer can supply a listener, pause and one-shot sounds when the first effects are ready. This trial is silent. The crouch, warning mark and flying sand give the player visual cues.
+The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of the illustrated development plan. The crouch, warning mark and flying sand remain visible with the sound off. **Settings → Sound** has separate sliders for shots and refills, and for music. The current music is a short original menu theme. The levels have no background score yet.
 
 ### Verification
 
@@ -437,7 +450,11 @@ Let Godot import the project before running tests that load the island or splash
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [Launch](tests/title_launch.gd) | 24 | Artwork, timeout, skip input and untouched island state |
+| [Launch](tests/title_launch.gd) | 28 | Artwork, timeout, keyboard, mouse and gamepad skips into a focused menu |
+| [Menu flow](tests/menu_flow.gd) | 20 | Input through the actual menu, settings, new game, pause, load, cancel and delete. Use an empty test profile. |
+| [Saved games](tests/menu_saves.gd) | 23 | Independent checkpoints, fixed heroes, recovery and guarded deletion |
+| [Control settings](tests/player_controls.gd) | 25 | Binding validation, persistence and simulated gamepad play |
+| [Sound settings](tests/menu_sound.gd) | 20 | Mixer, mute, persistence and weapon sounds |
 | [Skallebieter](tests/skallebieter.gd) | 29 | Rise, cover, pause, volleys, interceptions and guardian defeat |
 | [Skallebieter duel](tests/skallebieter_run.gd) | 3 | Starter pistol from the overlook to the gate on each difficulty |
 | [Difficulty rosters](tests/difficulty_rosters.gd) | 51 configurations | Guard counts, score totals, extra patrol clearance and local partners across 17 maps |
@@ -516,7 +533,7 @@ Let Godot import the project before running tests that load the island or splash
 | [Drulepuul](tests/drulepuul.gd) | 25 | Shared meshes, hit zones, warning and sleep poses, pause, collision, shield, recovery, cover, partner reaction and retry |
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
-| [Characters](tests/hero_balance.gd) | 16 | Grubbelt and Naaltjen on the quay and under fire at Sun Gate |
+| [Characters](tests/hero_balance.gd) | 16 | Grubbelt and Naatjen on the quay and under fire at Sun Gate |
 | [Island progression](tests/island_progress.gd) | 283 | Seventeen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1, 3-1 and 4-1, carryover through 4-3 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 24 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
@@ -675,13 +692,15 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP31.** Build Lost Slippers, the third level of the Kingdom of Dreams. Test paired arches across two floors, the unmatched slipper secret and the handoff to 4-4. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP30.5.** Extend the pursuit and weapon work across the campaign. Check Sun Gate’s two routes and Midnight Nursery as early and late examples, then tune the other maps in manageable groups. Lost Slippers remains the next new map. ZA-05A waits for the solo campaign.
 
 ### Campaign save storage
 
+Each new game has its own folder under `user://adventures/`. Back up that whole directory to keep all games. Each checkpoint records the chosen hero, bridge difficulty, completed levels and next entrance gear. The [save browser](project/campaign/save_library.gd) recognises earlier island games and keeps the gateway trial separate.
+
 The [gateway controller](project/campaign/gateway_trial.gd) uses one [campaign checkpoint](project/campaign/campaign_save.gd) in the game's own user folder. The two files are `save_a.json` and `save_b.json` under `user://adventures/a9d303d61ca100c149be4207d69c34d0/`. Keep both together when making a backup. The checkpoint stores the last required exit and next entrance gear. It does not record live combat or the player's position.
 
-The [slot store](project/campaign/slot_store.gd) is identical to [Urk 1832 at dbeff4b](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/framework/persistence/slot_store.gd). Its [original 26 checks](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/persistence/run_slots.gd) passed in a temporary Linux user folder with only the preload path adjusted. The campaign revision is specific to these courtyard trials.
+The [slot store](project/campaign/slot_store.gd) adds guarded deletion to the original implementation from [Urk 1832 at dbeff4b](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/framework/persistence/slot_store.gd). Its [original 26 checks](https://github.com/hankimuye/urk-1832/blob/dbeff4b8110d612e35ec2630a3664562392802b7/project/tests/persistence/run_slots.gd) passed in a temporary Linux user folder with only the preload path adjusted. The campaign revision is specific to these courtyard trials.
 
 ### Source of the movement rules
 

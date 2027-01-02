@@ -26,17 +26,11 @@ func _wait(count: int) -> void:
 		await physics_frame
 
 
-func _sample(switch_hero: bool, label: String, speed: float, handling: float, sand: float) -> void:
-	if change_scene_to_file("res://island_run.tscn") != OK:
-		quit(1)
-		return
-	await scene_changed
-	var game = current_scene
-	game.adventures[1] = Crypto.new().generate_random_bytes(16).hex_encode()
+func _sample(woman: bool, label: String, speed: float, handling: float, sand: float) -> void:
+	var game = preload("res://island_run.tscn").instantiate()
+	game.new_game(int(woman))
+	root.add_child(game)
 	await _wait(8)
-	if switch_hero:
-		_key(KEY_V, true)
-		_key(KEY_V, false)
 	var chosen = game.session.hero
 	var player: CharacterBody3D = game.session.player
 	_check(chosen.display_name == label and game.session.overlay.hero == chosen, label + " on Urk")
@@ -77,9 +71,13 @@ func _sample(switch_hero: bool, label: String, speed: float, handling: float, sa
 			break
 		await physics_frame
 	_check(is_equal_approx(stage.drowsiness, sand), label + " unshielded sand")
+	for row in game.Library.games():
+		if row.id == game.save.id:
+			game.Library.erase(row)
+	game.free()
 
 
 func _run() -> void:
 	await _sample(false, "Grubbelt", 1.0, 1.0, 11.4)
-	await _sample(true, "Naaltjen", 1.04, 1.08, 12.0)
+	await _sample(true, "Naatjen", 1.04, 1.08, 12.0)
 	quit(1 if failed else 0)

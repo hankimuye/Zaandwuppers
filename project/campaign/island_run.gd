@@ -1,5 +1,7 @@
 extends "res://campaign/realm_sequence.gd"
-## Sharing progression never implies sharing a save. A bridge opens one adventure.
+## Launch fixes the character. The bridge fixes the difficulty and creates
+## the first checkpoint. Loading a run restores both before any gameplay.
+const Library := preload("res://campaign/save_library.gd")
 const Hero := preload("res://player/hero.gd")
 const START := preload("res://campaign/approach.tscn")
 const LEVELS: Dictionary[int, PackedScene] = {
@@ -23,15 +25,43 @@ const LEVELS: Dictionary[int, PackedScene] = {
 }
 const Approach := preload("res://campaign/approach.gd")
 const MODES := ["Easy", "Medium", "Hard"]
-var adventures := ["ac82ca0123044db19ec48f84f9229a69", "77186ff0dd934356b26420d83aad9981",
-		"fc16f2dc1a9e483d8a6e4d8d8613fc59"]
 var bridge := -1
 @export var heroes: Array[Hero]
 var _choice := 0
+var _configured := false
+
+
+func new_game(index: int) -> String:
+	if _configured or is_inside_tree() or index < 0 or index >= heroes.size():
+		return "SAVE_PROFILE"
+	_choice = index
+	_configured = true
+	return ""
+
+
+func load_game(row: Dictionary, legacy_hero := -1) -> String:
+	if _configured or is_inside_tree():
+		return "SAVE_PROFILE"
+	var existing := Library.open_game(row)
+	if not existing:
+		return "SAVE_STALE"
+	if row.legacy:
+		var error := Library.begin(save, legacy_hero, row.difficulty, existing)
+		if error != "":
+			return error
+		_choice = legacy_hero
+	else:
+		save = existing
+		route = save.route
+		_choice = row.hero
+	bridge = row.difficulty
+	_configured = true
+	return ""
 
 
 func _ready() -> void:
-	_show(0)
+	_configured = true
+	_show(0 if route.completed % Route.PER_WORLD == 0 else route.completed + 1)
 
 
 func _show_hall() -> void:
@@ -41,9 +71,9 @@ func _show_hall() -> void:
 	walk.bridge_crossed.connect(_lock_bridge, CONNECT_ONE_SHOT)
 	walk.realm_entered.connect(_enter_realm)
 	session = walk
+	if menu_requested.has_connections():
+		walk.menu_requested.connect(menu_requested.emit)
 	add_child(walk)
-	if bridge < 0:
-		walk.overlay.show_choices(heroes)
 	walk.halls.set_progress(route.completed)
 	if _new_gate:
 		walk.overlay.feedback(Route.WORLDS[_new_gate - 1] + " unlocked")
@@ -54,25 +84,17 @@ func _lock_bridge(index: int) -> void:
 	if bridge >= 0:
 		return
 	bridge = index
-	session.overlay.show_choices([])
-	save.id = adventures[index]
-	save.revision = "three-bridges-v1-" + MODES[index].to_lower()
-	_load_bridge()
+	_save_bridge()
 
 
-func _load_bridge() -> void:
-	_error = save.restore()
+func _save_bridge() -> void:
+	_error = Library.begin(save, _choice, bridge)
 	if _error != "":
 		session.overlay.feedback("Checkpoint unavailable    ·    T   Retry")
 		return
 	var walk := session as Approach
 	walk.halls.set_progress(route.completed)
-	var notice: String = MODES[bridge] + "    ·    Locked"
-	if route.completed > 0 and route.completed < Route.TOTAL:
-		notice += "    ·    " + Route.code(route.completed + 1)
-	if save.recovered:
-		notice += "    ·    Recovered"
-	walk.overlay.feedback(notice)
+	walk.overlay.feedback(MODES[bridge] + "    ·    Locked    ·    Saved")
 
 
 func _enter_realm(number: int) -> void:
@@ -100,8 +122,5 @@ func _make_session(slot: int) -> Session:
 func _hall_key(key: Key) -> void:
 	if session.paused:
 		return
-	if bridge < 0 and key == KEY_V:
-		_choice = (_choice + 1) % heroes.size()
-		session.hero = heroes[_choice]
-	elif _error != "" and key == KEY_T:
-		_load_bridge()
+	if _error != "" and key == KEY_T:
+		_save_bridge()

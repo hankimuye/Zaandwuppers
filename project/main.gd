@@ -2,12 +2,15 @@ extends Node3D
 ## The local session applies hits. The courtyard and pistol remain mode-independent.
 signal retry_requested
 signal level_finished
+signal menu_requested
 
+const Controls := preload("res://player/controls.gd")
 const Hero := preload("res://player/hero.gd")
 const Gear := preload("res://campaign/entry_gear.gd")
 const Motor := preload("res://player/motor.gd")
 const Overlay := preload("res://player/overlay.gd")
 const Pistol := preload("res://player/water_pistol.gd")
+const WaterAudio := preload("res://player/sound_settings.gd")
 const Projectile := preload("res://player/water_projectile.gd")
 const Crate := preload("res://levels/wooden_crate.gd")
 const Barrel := preload("res://levels/refill.gd")
@@ -84,6 +87,7 @@ var drowsiness := 0.0:
 		if is_node_ready():
 			_sync_drowsiness()
 var paused := false
+var _sticks := Controls.new()
 var _held := {}
 var _jump := false
 
@@ -97,6 +101,9 @@ func _apply_hero() -> void:
 
 
 func _ready() -> void:
+	Controls.ensure_loaded()
+	overlay.can_return = menu_requested.has_connections()
+	Input.joy_connection_changed.connect(_controller_changed)
 	_apply_hero()
 	overlay.set_capacity(pistol.capacity)
 	player.bind_water($Courtyard)
@@ -189,6 +196,7 @@ func _pause(value: bool) -> void:
 	if objective and objective.complete:
 		return
 	paused = value
+	_sticks.clear()
 	_held.clear()
 	_pending = &""
 	_jump = false
@@ -206,13 +214,41 @@ func _retry() -> void:
 		get_tree().reload_current_scene()
 
 
+func _controller_changed(_device: int, connected: bool) -> void:
+	if Controls.controller and not connected:
+		_pause(true)
+
+
+func _look(turn: Vector2) -> void:
+	player.rotation.y = wrapf(player.rotation.y - turn.x, -PI, PI)
+	eyes.rotation.x = clampf(eyes.rotation.x - turn.y, -PITCH_LIMIT, PITCH_LIMIT)
+
+
+func _cycle_weapon(direction: int) -> void:
+	for step in range(1, SELECT.size()):
+		var slot := wrapi(pistol.slot + step * direction, 1, SELECT.size() + 1)
+		if pistol.owns(slot):
+			_pending = SELECT.find_key(slot)
+			_sequence += 1
+			return
+
+
 func _input(event: InputEvent) -> void:
 	if event.is_echo():
+		return
+	if event is InputEventJoypadMotion:
+		if not Controls.controller or not _sticks.motion(event):
+			return
+	var key := Controls.menu_key(event)
+	if key == KEY_M and (paused or drowsiness >= 100 or (objective and objective.complete)) \
+			and menu_requested.has_connections():
+		get_viewport().set_input_as_handled()
+		menu_requested.emit()
 		return
 	if objective and objective.complete:
 		if event.is_action_pressed(&"retry"):
 			_retry()
-		elif event is InputEventKey and event.pressed and event.keycode == KEY_Q:
+		elif key == KEY_Q:
 			get_tree().quit()
 		return
 	if event.is_action_pressed(&"pause"):
@@ -221,7 +257,7 @@ func _input(event: InputEvent) -> void:
 	if paused:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_pause(false)
-		elif event is InputEventKey and event.pressed and event.keycode == KEY_Q:
+		elif key == KEY_Q:
 			get_tree().quit()
 		return
 	if event.is_action_pressed(&"retry") and play_encounter and (drowsiness >= 100 or objective.results().kills > 0):
@@ -230,9 +266,7 @@ func _input(event: InputEvent) -> void:
 	if drowsiness >= 100:
 		return
 	if event is InputEventMouseMotion:
-		player.rotation.y = wrapf(player.rotation.y - event.screen_relative.x * SENSITIVITY, -PI, PI)
-		eyes.rotation.x = clampf(eyes.rotation.x - event.screen_relative.y * SENSITIVITY,
-				-PITCH_LIMIT, PITCH_LIMIT)
+		_look(event.screen_relative * SENSITIVITY)
 		return
 	# Release cancels repetition, but a tap between ticks still has its first shot.
 	if event.is_action_released(&"fire"):
@@ -240,6 +274,9 @@ func _input(event: InputEvent) -> void:
 		return
 	# Keep the aim at press time. Resolve the request once on the next physics tick.
 	if _pending.is_empty():
+		if event.is_action_pressed(&"previous_weapon") or event.is_action_pressed(&"next_weapon"):
+			_cycle_weapon(-1 if event.is_action_pressed(&"previous_weapon") else 1)
+			return
 		for action in _weapon_actions:
 			if event.is_action_pressed(action):
 				if action == &"fire" and pistol.slot == Pistol.ROTARY and pistol.dip == 0.0:
@@ -264,6 +301,9 @@ func _physics_process(delta: float) -> void:
 	var axis := Vector2(
 			int(_held.has(&"move_right")) - int(_held.has(&"move_left")),
 			int(_held.has(&"move_back")) - int(_held.has(&"move_forward")))
+	if Controls.controller:
+		axis += _sticks.movement()
+		_look(_sticks.look(delta))
 	if _jump or not axis.is_zero_approx():
 		overlay.hints = false
 	var drop := player.simulate(axis, _held.has(&"run"), _jump, delta, 1.0 - 0.6 * _fatigue,
@@ -357,7 +397,7 @@ func _advance_goal(delta: float, previous: Vector3) -> void:
 		overlay.feedback(message)
 	overlay.show_goal(objective.exit_ready, objective.has_first, objective.lever_hint())
 	var control := objective.focus(eyes.global_position, -eyes.global_basis.z)
-	overlay.lever_prompt = ("E   Push button" if control.button else "E   Pull lever") if control else ""
+	overlay.lever_prompt = Controls.binding(&"use") + ("   Push button" if control.button else "   Pull lever") if control else ""
 	if objective.has_key and objective.exit_guard:
 		var guardian := objective.exit_guard
 		overlay.show_guardian(guardian.species, guardian.strength_remaining())
@@ -429,16 +469,16 @@ func _collect_weapon(delta: float, pickup: Node3D) -> void:
 		pickup.hide()
 		_held.erase(&"fire")
 		view.equip(pistol.slot)
-		if slot == Pistol.ROCKET:
-			overlay.feedback("Rocket jump    ·    Aim down and press Space + Fire")
+		if slot in [Pistol.ROCKET, Pistol.LAUNCHER]:
+			var name_text := "Rocket" if slot == Pistol.ROCKET else "Bomb"
+			overlay.feedback("%s jump    ·    Aim down and press %s + %s" % [
+					name_text, Controls.keycap(&"jump"), Controls.keycap(&"fire")])
 		elif slot == Pistol.ROTARY:
 			overlay.feedback("Rotary gun!    ·    Hold fire and sweep")
-		elif slot == Pistol.LAUNCHER:
-			overlay.feedback("Bomb jump    ·    Aim down and press Space + Fire")
 		elif slot == Pistol.TWIN:
 			overlay.feedback("Double barrel!    ·    Land both streams up close")
 		else:
-			overlay.feedback("Pressure blaster found!    ·    2   Equip")
+			overlay.feedback("Pressure blaster found!")
 
 
 func _soak_multiplier() -> int:
@@ -470,6 +510,7 @@ func _act(action: StringName) -> void:
 			return
 		var amount := pistol.refill(ROUND_ID, LIFE_ID, _sequence, _aim)
 		if amount > 0:
+			WaterAudio.refill(self)
 			var left := pistol.source.remaining
 			var note := "Water   +%d" % amount
 			if left >= 0:
@@ -486,11 +527,13 @@ func _act(action: StringName) -> void:
 		if shot.status == "rejected":
 			return
 		if shot.status == "empty":
-			overlay.refill_feedback("Tank empty" if pistol.available() == 0 else "Low water    ·    Press 1 for the pistol")
+			overlay.refill_feedback("Tank empty" if pistol.available() == 0 else
+					"Low water    ·    Switch to the pistol")
 			return
 		if watch and pistol.slot != Pistol.STARTER:
 			watch.noise.emit(player.global_position, 18.0)
 		view.kick()
+		WaterAudio.fire(self, pistol.slot)
 		if shot.status == "projectile":
 			var projectile := Projectile.new()
 			projectiles.add_child(projectile)

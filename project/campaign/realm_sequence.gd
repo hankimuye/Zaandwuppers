@@ -1,7 +1,10 @@
 @abstract
 extends Node
 ## The gateway trial and island run share slot transitions. Each owns its checkpoint.
+signal menu_requested
+
 const Route := preload("res://campaign/world_route.gd")
+const Controls := preload("res://player/controls.gd")
 const Gear := preload("res://campaign/entry_gear.gd")
 const Save := preload("res://campaign/campaign_save.gd")
 const Session := preload("res://main.gd")
@@ -38,6 +41,8 @@ func _show(slot: int) -> void:
 		session = _make_session(current)
 		session.entry_gear = null if replay else save.gear
 		session.retry_requested.connect(_change.bind(current))
+		if menu_requested.has_connections():
+			session.menu_requested.connect(menu_requested.emit)
 		session.level_finished.connect(_finish, CONNECT_ONE_SHOT)
 		add_child(session)
 		var hud := session.overlay
@@ -86,9 +91,11 @@ func _commit() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _changing or not event is InputEventKey or not event.pressed or event.echo:
+	if _changing:
 		return
-	var key: Key = event.keycode if event.keycode else event.physical_keycode
+	var key := Controls.menu_key(event)
+	if key == KEY_NONE:
+		return
 	var enter := key == KEY_ENTER or key == KEY_KP_ENTER
 	if current == 0:
 		_hall_key(key)

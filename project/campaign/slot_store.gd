@@ -44,6 +44,36 @@ func read_save(id: String) -> Dictionary:
 	result.erase("target")
 	return result
 
+func delete_save(id: String, generation: int, digest: String) -> String:
+	if not _writer.try_lock():
+		return "SAVE_BUSY"
+	var error := _delete(id, generation, digest)
+	_writer.unlock()
+	return error
+
+func _delete(id: String, generation: int, digest: String) -> String:
+	var error := _directory_error(id, false)
+	if error != "":
+		return error
+	var current := _select(id)
+	if current.error != "":
+		return current.error
+	if generation != current.generation or digest != current.digest:
+		return "SAVE_STALE"
+	# Delete the backup first so failure leaves the newest checkpoint intact.
+	# Only the two owned files are eligible. Never recurse into this directory.
+	var path := ROOT + id + "/"
+	var folder := DirAccess.open(path)
+	if not folder:
+		return "SAVE_DIRECTORY"
+	var backup: String = current.target
+	for name in [backup, SLOTS[1 - SLOTS.find(backup)]]:
+		if folder.file_exists(name) and folder.remove(name) != OK:
+			return "SAVE_DELETE"
+	if folder.get_files().is_empty() and folder.get_directories().is_empty():
+		DirAccess.remove_absolute(path)
+	return ""
+
 func write_save(id: String, payload: Dictionary, expected_generation: int = 0,
 		expected_digest: String = "") -> Dictionary:
 	if not valid_id(id) or payload.get("adventure_id") != id:

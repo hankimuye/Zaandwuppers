@@ -1,6 +1,7 @@
 extends RefCounted
 ## Read-only pictograms. Contact and the water transfer come from the session.
 const Icons := preload("res://player/weapon_icons.gd")
+const Controls := preload("res://player/controls.gd")
 const INK := Color("071925")
 const WATER := Color("38abff")
 const FOAM := Color("78efff")
@@ -89,7 +90,7 @@ func draw(c: Control, origin: Vector2, meter: Vector2, slot: int, reserve: int) 
 	c.draw_set_transform(at)
 	_barrel(c, -1 if _mode == FIND else reserve)
 	if aiming:
-		# Animate the current weapon into the opening. Only real contact enables E.
+		# Animate the current weapon into the opening. Only real contact enables refill.
 		var lower := 1.0 if _mode == PRESS else smoothstep(0.1, 0.8, pulse)
 		var tip := at + Vector2(1, lerpf(-25, 0, lower))
 		c.draw_set_transform(tip, -0.35 - 0.51 * lower, Vector2.ONE * (1.45 if slot == 1 else 1.25))
@@ -110,8 +111,10 @@ func draw(c: Control, origin: Vector2, meter: Vector2, slot: int, reserve: int) 
 			c.draw_style_box(panel, Rect2(-21, -20, 42, 46))
 			panel.bg_color = GOLD.lerp(Color.WHITE, pulse)
 			c.draw_style_box(panel, Rect2(-21, -22 + 5 * pulse, 42, 42))
-			c.draw_string(ThemeDB.fallback_font, Vector2(-21, 9 + 5 * pulse),
-					"E", HORIZONTAL_ALIGNMENT_CENTER, 42, 30, INK)
+			var cap := Controls.keycap(&"use")
+			var px := clampi(floori(54.0 / cap.length()), 9, 30)
+			c.draw_string(ThemeDB.fallback_font, Vector2(-21, px * 0.3 + 5 * pulse),
+					cap, HORIZONTAL_ALIGNMENT_CENTER, 42, px, INK)
 		FIND:
 			_drop(c, Vector2(0, 6), 11)
 		DRY:

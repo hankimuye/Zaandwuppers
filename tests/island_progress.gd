@@ -1,20 +1,14 @@
 extends SceneTree
 ## Place the player at boundaries for focused checks. island_walk covers the actual journey.
 const Trial := preload("res://island_run.tscn")
-const Store := preload("res://campaign/slot_store.gd")
+const Library := preload("res://campaign/save_library.gd")
 const Pistol := preload("res://player/water_pistol.gd")
 var game
-var ids := []
+var ids := ["", "", ""]
 var failures := 0
 
 
 func _initialize() -> void:
-	for i in 3:
-		var id := Crypto.new().generate_random_bytes(16).hex_encode()
-		if DirAccess.dir_exists_absolute(Store.ROOT + id):
-			quit(1)
-			return
-		ids.append(id)
 	_run.call_deferred()
 
 
@@ -53,12 +47,22 @@ func _launch(lane: int) -> void:
 	if game:
 		game.free()
 	game = Trial.instantiate()
-	game.adventures = ids
+	if not ids[lane].is_empty():
+		for row in Library.games():
+			if row.id == ids[lane] and game.load_game(row) == "":
+				root.add_child(game)
+				await _ticks(4)
+				return
+		_check(false, "load existing campaign")
+		quit(1)
+		return
+	game.new_game(0)
 	root.add_child(game)
 	await _ticks(4)
 	var x := float(lane - 1) * 11
 	await _place(x, -5.5)
 	await _place(x, -6.4)
+	ids[lane] = game.save.id
 
 
 func _door(number: int) -> void:
@@ -378,7 +382,6 @@ func _nursery() -> void:
 	await _tap(KEY_R)
 	_check_nursery("retry Midnight Nursery")
 	await _launch(2)
-	await _door(4)
 	_check_nursery("resume Midnight Nursery from disk")
 	await _place(blaster.x, blaster.z, blaster.y - 0.9)
 	game.session.pistol.water = 17
@@ -389,7 +392,6 @@ func _nursery() -> void:
 			"save Midnight Nursery and offer 4-3")
 	await _replay(17, "Midnight Nursery")
 	await _launch(2)
-	await _door(4)
 	_check(game.current == 18 and game.session.overlay.level_code == "4-3" and game.session.difficulty == 2
 			and game.session.pistol.water == 8 and game.session.pistol.capacity == 12
 			and game.route.completed == 17 and game.session.pistol.slot == Pistol.BLASTER
@@ -454,7 +456,6 @@ func _run() -> void:
 		if slot == 1:
 			_check_bazaar("enter Bucket Bazaar")
 			await _launch(2)
-			await _door(1)
 			_check_bazaar("resume Bucket Bazaar from disk")
 			await _place(4.5, 45)  # Take the double barrel. Finish short of water and tired.
 			game.session.pistol.pack = 0
@@ -463,7 +464,6 @@ func _run() -> void:
 		if slot == 2:
 			_check_steps("enter Kiln Steps")
 			await _launch(2)
-			await _door(1)
 			_check_steps("resume Kiln Steps from disk")
 			await _place(6, 42)
 			_check(game.session.pistol.slot == Pistol.LAUNCHER, "collect launcher before defeat")
@@ -475,7 +475,6 @@ func _run() -> void:
 		if slot == 3:
 			_check_pennant("enter Pennant Run")
 			await _launch(2)
-			await _door(1)
 			_check_pennant("resume Pennant Run from disk")
 			await _place(-12, 43)
 			_check(game.session.pistol.slot == Pistol.ROTARY, "collect rotary gun before defeat")
@@ -493,7 +492,6 @@ func _run() -> void:
 			_check(game.current == 0 and not game.route.unlocked(2)
 					and game.session.player.position.z > -77.8, "1-4 leaves the second door shut")
 			await _launch(2)
-			await _door(1)
 			_check_sandglass("resume Sandglass from disk")
 			await _place(7, 44, 18)
 			_check(game.session.pistol.slot == Pistol.ROCKET, "collect water-rocket launcher before defeat")
@@ -517,7 +515,7 @@ func _run() -> void:
 	await _launch(2)
 	_check(game.route.completed == 5 and game.bridge == 2 and game.route.unlocked(2)
 			and not game.route.unlocked(3) and not game.route.unlocked(4) and game.save.gear == null,
-			"same bridge restores just the first two open realms on relaunch")
+			"loading a world boundary restores just the first two open realms")
 	await _door(2)
 	_check_shaft("resume Chalk Shaft from disk")
 	await _place(1, 42, 18)
@@ -544,7 +542,6 @@ func _run() -> void:
 	await _door(2)
 	_check_rattleworks("enter Rattleworks after replay")
 	await _launch(2)
-	await _door(2)
 	_check_rattleworks("resume Rattleworks from disk")
 	await _place(-5, 43)
 	_check(game.session.pistol.slot == Pistol.LAUNCHER, "collect the Rattleworks launcher before defeat")
@@ -562,7 +559,6 @@ func _run() -> void:
 	await _replay_mine(7, "Rattleworks")
 	_check_forks("enter Whispering Forks after replay")
 	await _launch(2)
-	await _door(2)
 	_check_forks("resume Whispering Forks from disk")
 	await _place(4, 54)
 	_check(game.session.pistol.slot == Pistol.ROTARY, "collect the Whispering Forks rotary gun before defeat")
@@ -580,7 +576,6 @@ func _run() -> void:
 	await _replay_mine(8, "Whispering Forks")
 	_check_vault("enter Lantern Vault after replay")
 	await _launch(2)
-	await _door(2)
 	_check_vault("resume Lantern Vault from disk")
 	await _place(4, 51)
 	_check(game.session.pistol.slot == Pistol.ROCKET, "collect the Lantern Vault rocket launcher before defeat")
@@ -604,7 +599,6 @@ func _run() -> void:
 	_check(game.current == 0 and not game.route.unlocked(3)
 			and game.session.player.position.z > -77.8, "leaving 2-5 unfinished keeps the third door shut")
 	await _launch(2)
-	await _door(2)
 	_check_stien("resume Ommelebommele Stien from disk")
 	game.session.pistol.water = 1
 	game.session.drowsiness = 100.0
@@ -648,7 +642,6 @@ func _run() -> void:
 	await _door(3)
 	_check_breakwater("enter Shell Breakwater after replay")
 	await _launch(2)
-	await _door(3)
 	_check_breakwater("resume Shell Breakwater from disk")
 	var twin: Vector3 = game.session.twin.global_position
 	await _place(twin.x, twin.z, twin.y - 0.9)
@@ -673,7 +666,6 @@ func _run() -> void:
 	await _door(3)
 	_check_foundry("enter Bell Foundry after replay")
 	await _launch(2)
-	await _door(3)
 	_check_foundry("resume Bell Foundry from disk")
 	var launcher: Vector3 = game.session.launcher.global_position
 	await _place(launcher.x, launcher.z, launcher.y - 0.9)
@@ -695,7 +687,6 @@ func _run() -> void:
 	await _door(3)
 	_check_funnel("enter Funnel Court after replay")
 	await _launch(2)
-	await _door(3)
 	_check_funnel("resume Funnel Court from disk")
 	var rotary: Vector3 = game.session.rotary.global_position
 	await _place(rotary.x, rotary.z, rotary.y - 0.9)
@@ -722,7 +713,6 @@ func _run() -> void:
 	_check(game.current == 0 and not game.route.unlocked(4) and game.session.player.position.z > -77.8,
 			"leaving Crown Reef unfinished keeps the fourth door shut")
 	await _launch(2)
-	await _door(3)
 	_check_reef("resume Crown Reef from disk")
 	var rocket: Vector3 = game.session.rocket.global_position
 	await _place(rocket.x, rocket.z, rocket.y - 0.9)
@@ -759,12 +749,8 @@ func _run() -> void:
 	await _replay(16, "Quilt Gardens")
 	await _nursery()
 	game.free()
-	for id in ids:
-		var dir: String = Store.ROOT + id + "/"
-		if DirAccess.dir_exists_absolute(dir):
-			for file in Store.SLOTS:
-				if FileAccess.file_exists(dir + file):
-					DirAccess.remove_absolute(dir + file)
-			DirAccess.remove_absolute(dir)
+	for row in Library.games():
+		if row.id in ids:
+			Library.erase(row)
 	print("Island progression failures: ", failures)
 	quit(1 if failures else 0)

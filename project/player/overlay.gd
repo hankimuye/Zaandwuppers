@@ -1,5 +1,6 @@
 extends Control
 ## Read-only feedback from the local session.
+const Controls := preload("res://player/controls.gd")
 const Hero := preload("res://player/hero.gd")
 const Pistol := preload("res://player/water_pistol.gd")
 const WeaponIcons := preload("res://player/weapon_icons.gd")
@@ -24,7 +25,7 @@ var hero: Hero:
 	set(value):
 		hero = value
 		queue_redraw()
-var _choices: Array[Hero] = []
+var can_return := false
 var hints := true:
 	set(value):
 		if hints != value:
@@ -83,11 +84,6 @@ var gateway_news := ""
 var next_level := ""
 var saved := false
 var save_error := ""
-
-
-func show_choices(available: Array[Hero]) -> void:
-	_choices = available
-	queue_redraw()
 
 
 func encounter(shield: int, seconds: int) -> void:
@@ -416,20 +412,6 @@ func _portrait(profile: Hero, rect: Rect2, selected := true) -> void:
 	draw_texture_rect(profile.portrait, rect, false, Color.WHITE if selected else Color(0.55, 0.65, 0.74))
 
 
-func _choose_hero() -> void:
-	for i in _choices.size():
-		var profile := _choices[i]
-		var selected := profile == hero
-		var side := 56 if selected else 46
-		var center := Vector2(49 + 104 * i, 43)
-		_portrait(profile, Rect2(center - Vector2.ONE * side * 0.5, Vector2.ONE * side), selected)
-		_label(center.x - 46, 93, profile.display_name, 16, ACCENT if selected else PAPER,
-				92, HORIZONTAL_ALIGNMENT_CENTER)
-	draw_rect(Rect2(88, 30, 26, 28), STEEL)
-	draw_rect(Rect2(89, 30, 24, 25), WELL)
-	_label(88, 49, "V", 17, PAPER, 26, HORIZONTAL_ALIGNMENT_CENTER)
-
-
 func _sleep(x: float) -> void:
 	if hero and not _goal.is_empty():
 		_portrait(hero, Rect2(x + 15, 17, 56, 56))
@@ -507,13 +489,9 @@ func _gauges() -> void:
 			draw_circle(Vector2(x, y), 4.5, WELL, true, -1, true)
 			draw_circle(Vector2(x, y), 2.6, Color("b58b53"), true, -1, true)
 			draw_circle(Vector2(x, y - 1), 1.4, ACCENT, true, -1, true)
-	if practice and not _choices.is_empty():
-		_choose_hero()
-		_water(185)
-	else:
-		if practice and hero:
-			_portrait(hero, Rect2(19, 19, 68, 68))
-		_water(95 if practice else 0)
+	if practice and hero:
+		_portrait(hero, Rect2(19, 19, 68, 68))
+	_water(95 if practice else 0)
 	_rack()
 	_sleep(962 if practice else 870)
 	if not practice:
@@ -524,6 +502,23 @@ func _gauges() -> void:
 
 func _percentage(count: int, total: int) -> String:
 	return "%d%%" % floori(100.0 * count / total) if total else "—"
+
+
+func _menu_hint() -> String:
+	if not can_return:
+		return ""
+	return "     ·     " + ("View" if Controls.controller else "M") + "   Main menu"
+
+
+func _hall_hint() -> String:
+	if level_code.is_empty():
+		return ""
+	return "     ·     " + ("B" if Controls.controller else "H") + "   Courtyard"
+
+
+func _replay_hint() -> String:
+	var hint := Controls.binding(&"retry") + "   Replay"
+	return hint + (_menu_hint() if can_return else "     ·     Q   Quit")
 
 
 func _scorecard(center: Vector2) -> void:
@@ -562,16 +557,18 @@ func _scorecard(center: Vector2) -> void:
 	if not save_error.is_empty():
 		var message := "Save failed" if save_error != "SAVE_STALE" else "Save changed in another session"
 		_line(message, center.y + 131, 20, ACCENT)
-		_line("T   Retry save      ·      Q   Quit without saving", center.y + 169, 18, PAPER)
+		_line(("X" if Controls.controller else "T") + "   Retry save      ·      Q   Quit without saving",
+				center.y + 169, 18, PAPER)
 	elif offer:
 		_next_level(center)
 	elif not level_code.is_empty():
 		_line(gateway_news, center.y + 131, 19, PACK)
-		_line("Enter   Hall      ·      R   Replay      ·      Q   Quit", center.y + 169, 18, PAPER)
+		_line(("A" if Controls.controller else "Enter") + "   Hall      ·      " + _replay_hint(),
+				center.y + 169, 18, PAPER)
 	elif trial_stage == 2:
-		_line("Enter   New run      ·      R   Replay      ·      Q   Quit", center.y + 162, 17, PAPER)
+		_line("Enter   New run      ·      " + _replay_hint(), center.y + 162, 17, PAPER)
 	else:
-		_line("R   Play again      ·      Q   Quit", center.y + 162, 18, PAPER)
+		_line(_replay_hint(), center.y + 162, 18, PAPER)
 
 
 func _next_level(center: Vector2) -> void:
@@ -585,9 +582,45 @@ func _next_level(center: Vector2) -> void:
 		WeaponIcons.draw(self, origin + Vector2(5, 5), i + 1, has_weapon(i + 1))
 	_line(gear_summary, center.y + 233, 16, PAPER)
 	var advance := "Enter   Take gear      ·      P   Fresh pistol" if next_level.is_empty() else \
-			"Enter   Continue      ·      H   Hall"
+			("A   Continue      ·      B   Hall" if Controls.controller else "Enter   Continue      ·      H   Hall")
 	_line(advance, center.y + 287, 21, ACCENT)
-	_line("R   Replay      ·      Q   Quit", center.y + 328, 16, PAPER)
+	_line(_replay_hint(), center.y + 328, 16, PAPER)
+
+
+func _pause_view(center: Vector2) -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.62))
+	_panel(Rect2(center - Vector2(394, 224), Vector2(788, 448)))
+	var heading := trial_name
+	if hero:
+		heading += "    ·    " + hero.display_name.to_upper()
+	if difficulty >= 0:
+		heading += "    ·    " + ["Easy", "Medium", "Hard"][difficulty] + " locked"
+	_line(heading, center.y - 175, 16, PACK)
+	_line("Paused", center.y - 113, 48, PAPER)
+	var movement := "Left stick   Move    ·    Right stick   Look"
+	if not Controls.controller:
+		movement = "%s %s %s %s   Move    ·    Mouse   Look" % [
+				Controls.keycap(&"move_forward"), Controls.keycap(&"move_left"),
+				Controls.keycap(&"move_back"), Controls.keycap(&"move_right")]
+	_line(movement, center.y - 56, 20, PAPER)
+	_line("%s   Run    ·    %s   Jump / Surface    ·    %s   Crawl / Dive" % [
+			Controls.binding(&"run"), Controls.binding(&"jump"), Controls.binding(&"crawl")],
+			center.y - 16, 19, PAPER)
+	_line("%s   Fire    ·    %s   Use / Refill" % [Controls.binding(&"fire"), Controls.binding(&"use")],
+			center.y + 24, 19, PAPER)
+	if not _goal.is_empty():
+		var selection := ""
+		if Controls.controller:
+			selection = Controls.binding(&"previous_weapon") + " / " + Controls.binding(&"next_weapon")
+		else:
+			for i in range(1, 7):
+				selection += Controls.keycap("weapon_%d" % i) + " "
+		_line(selection + "   Weapons    ·    " + Controls.binding(&"retry") + "   Retry",
+				center.y + 64, 18, PACK)
+	draw_line(center + Vector2(-313, 96), center + Vector2(313, 96), TRACK, 2)
+	_line(Controls.keycap(&"pause") + "   Resume" + _hall_hint() + _menu_hint(),
+			center.y + 142, 20, ACCENT)
+	_line("Q   Quit", center.y + 181, 16, PAPER)
 
 
 func _draw() -> void:
@@ -596,33 +629,7 @@ func _draw() -> void:
 		_scorecard(center)
 		return
 	if paused:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.82))
-		if visual_refill:
-			var heading := trial_name
-			if hero:
-				heading += "    ·    " + hero.display_name.to_upper()
-			_line(heading, center.y - 159, 16, ACCENT)
-			_line("Paused", center.y - 100, 46, PAPER)
-			if not _choices.is_empty():
-				_line("V   Switch character", center.y - 37, 22, PACK)
-			elif difficulty >= 0:
-				_line(["Easy", "Medium", "Hard"][difficulty] + "    ·    Locked", center.y - 37, 24, PACK)
-			_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump",
-					center.y + 20, 18, PAPER)
-			_line("Left click   Fire     ·     E   Use", center.y + 52, 18, PAPER)
-			_line("C   Crawl / Dive     ·     Space   Surface", center.y + 84, 18, PACK)
-			var hall := "     ·     H   Courtyard" if not level_code.is_empty() else ""
-			_line("Esc   Resume" + hall + "     ·     Q   Quit", center.y + 126, 20, ACCENT)
-			return
-		_line("C O U R T Y A R D", center.y - 100, 16, ACCENT)
-		_line("Paused", center.y - 38, 48, PAPER)
-		_line("WASD   Move     ·     Mouse   Look     ·     Shift   Run     ·     Space   Jump     ·     C   Crawl", center.y + 10, 18, PAPER)
-		_line("Left click   Fire     ·     Aim into the barrel, then press E to refill", center.y + 44, 18, PAPER)
-		if not _goal.is_empty():
-			_line("1   Pistol        2   Blaster        3   Double barrel", center.y + 73, 18, PAPER)
-			_line("4   Water bombs        5   Rotary (hold fire)        6   Water rockets", center.y + 100, 18, PAPER)
-		var hall := "     ·     H for hall" if not level_code.is_empty() else ""
-		_line("Click or press Esc to resume" + hall + "     ·     Q to quit", center.y + 149, 20, ACCENT)
+		_pause_view(center)
 		return
 	if _submerged:
 		_bubbles()
@@ -630,8 +637,8 @@ func _draw() -> void:
 	if _drowsiness >= 100:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.68))
 		_line("You fell asleep", center.y - 15, 48, PAPER)
-		var hall := "     ·     H for hall" if not level_code.is_empty() else ""
-		_line("Press R to try again" + hall, center.y + 40, 22, SLEEP)
+		_line(Controls.binding(&"retry") + "   Try again" + _hall_hint() + _menu_hint(),
+				center.y + 40, 22, SLEEP)
 		return
 	var practice_hit := _message.begins_with("Hit!")
 	var guard_hit := _hit_tint.a > 0.0 and not _message.is_empty()
@@ -662,7 +669,7 @@ func _draw() -> void:
 		if _reserve >= 0:
 			amount = mini(amount, _reserve)
 		var supply := "Unlimited" if _reserve < 0 else "%d in vat" % _reserve
-		_badge("E   Refill +%d    ·    %s" % [amount, supply], prompt_y, PAPER)
+		_badge("%s   Refill +%d    ·    %s" % [Controls.binding(&"use"), amount, supply], prompt_y, PAPER)
 	elif not visual_refill and _near and _reserve == 0:
 		_badge("Empty vat", prompt_y, ACCENT)
 	elif not visual_refill and _near and _remaining < _capacity:
@@ -672,6 +679,8 @@ func _draw() -> void:
 	elif not visual_refill and _remaining == 0 and _pack == 0 and not _near:
 		_badge("Find the water barrel", prompt_y, ACCENT)
 	elif hints and visual_refill and not _goal.is_empty():
-		_badge("Left click   Fire     ·     Esc   Controls", prompt_y, PAPER)
+		_badge("%s   Fire     ·     %s   Controls" % [Controls.binding(&"fire"),
+				Controls.keycap(&"pause")], prompt_y, PAPER)
 	elif hints and not visual_refill:
-		_badge("Left click   Fire     ·     Dip + E   Refill     ·     Esc   Controls", prompt_y, PAPER)
+		_badge("%s   Fire     ·     Dip + %s   Refill     ·     %s   Controls" % [
+				Controls.binding(&"fire"), Controls.binding(&"use"), Controls.keycap(&"pause")], prompt_y, PAPER)
