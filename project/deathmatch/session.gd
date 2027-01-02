@@ -3,13 +3,14 @@ extends Node
 ## controls and render confirmed states, never positions, hits or scores.
 const Arena := preload("res://deathmatch/arena.gd")
 const UrkArena := preload("res://deathmatch/urk_arena.gd")
+const Havenkom := preload("res://deathmatch/havenkom.gd")
 const Battle := preload("res://deathmatch/battle.gd")
 const Snapshot := preload("res://deathmatch/snapshot.gd")
 const Options := preload("res://deathmatch/server_options.gd")
 const Outfit := preload("res://deathmatch/outfit.gd")
 const LocalInput := preload("res://deathmatch/match_input.gd")
 const MatchPanel := preload("res://deathmatch/match_panel.gd")
-const PROTOCOL := "ZA-05C/1 tideworks:2 breakwater:2 ginkies:1 westhaven:1"
+const PROTOCOL := "ZA-05D/1 tideworks:2 breakwater:2 ginkies:1 westhaven:2 havenkom:1"
 const INTERMISSION_MS := 5000
 const CONNECT_MS := 9000
 var settings: Dictionary
@@ -209,7 +210,10 @@ func _build(index: int) -> void:
 	_input_state.clear()
 	if arena:
 		arena.free()
-	arena = UrkArena.new() if index >= 2 else Arena.new()
+	match index:
+		4: arena = Havenkom.new()
+		2, 3: arena = UrkArena.new()
+		_: arena = Arena.new()
 	arena.variant = index
 	arena.auto_recharge = settings.auto_recharge
 	add_child(arena)
@@ -218,7 +222,7 @@ func _build(index: int) -> void:
 			view.free()
 		view = load("res://deathmatch/view.gd").new()
 		add_child(view)
-		view.setup(local_id, arena.pickups, arena.drops)
+		view.setup(local_id, arena.pickups, arena.drops, arena.bonuses)
 		if first_view:
 			_resume()
 

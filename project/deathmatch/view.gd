@@ -2,6 +2,7 @@ extends Node3D
 ## Presentation of confirmed match snapshots. No campaign session or player physics.
 const Battle := preload("battle.gd")
 const FlightView := preload("flight_view.gd")
+const Bonus := preload("bonus_pickup.gd")
 const WaterDrop := preload("water_drop.gd")
 const Actor := preload("match_actor.gd")
 const Hud := preload("match_hud.gd")
@@ -12,12 +13,13 @@ var _hud := Hud.new()
 var _actors: Dictionary[int, Actor] = {}
 var _pickups: Dictionary[int, Pickup] = {}
 var _flights: Dictionary[int, FlightView] = {}
+var _bonuses: Dictionary[int, Bonus] = {}
 var _drops: Dictionary[int, WaterDrop] = {}
 var _heroes: Array
 var _spin := 0.0
 
 
-func setup(local_id: int, placements: Dictionary, drops: Array = []) -> void:
+func setup(local_id: int, placements: Dictionary, drops: Array = [], bonuses: Dictionary = {}) -> void:
 	# Actor poses already interpolate snapshots in render time.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_local = local_id
@@ -40,6 +42,12 @@ func setup(local_id: int, placements: Dictionary, drops: Array = []) -> void:
 		drop.position = drops[i]
 		add_child(drop)
 		_drops[Battle.DROP_ID + i] = drop
+	for key: int in bonuses:
+		var bonus := Bonus.new()
+		bonus.position = bonuses[key]
+		add_child(bonus)
+		bonus.setup(key == Battle.SHIELD_ID)
+		_bonuses[key] = bonus
 	if AudioServer.get_bus_index(Sound.EFFECTS) < 0:
 		Sound.new().load_settings()
 
@@ -50,6 +58,8 @@ func display(players: Dictionary, unavailable: Array, title: String, seconds: in
 		_pickups[slot].visible = slot not in unavailable
 	for key in _drops:
 		_drops[key].visible = key not in unavailable
+	for key in _bonuses:
+		_bonuses[key].visible = key not in unavailable
 	for id in _actors.keys():
 		if not players.has(id):
 			_actors[id].queue_free()
@@ -110,6 +120,11 @@ func filled(id: int) -> void:
 
 func _process(delta: float) -> void:
 	_spin += 1.15 * delta
+	if _actors.has(_local):
+		var eye := _actors[_local]._eyes.global_position
+		for bonus in _bonuses.values():
+			if bonus.visible:
+				bonus.advance(_spin, eye)
 	for drop in _drops.values():
 		if drop.visible:
 			drop.advance(_spin)

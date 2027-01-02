@@ -1,7 +1,7 @@
 extends RefCounted
 ## A self-contained update fits in one ENet packet even with eight players.
 ## Write IDs as integers so the high bits of a random peer ID survive.
-const BYTES := [&"hero", &"colour", &"slot", &"owned", &"water", &"soak"]
+const BYTES := [&"hero", &"colour", &"slot", &"owned", &"water"]
 const FLOATS := [&"eye", &"protection", &"respawn", &"dip"]
 
 
@@ -17,7 +17,11 @@ static func encode(players: Dictionary) -> PackedByteArray:
 		stream.put_u16(p.outfit)
 		for field in BYTES:
 			stream.put_u8(p[field])
-		stream.put_u8(int(p.submerged))
+		# Soak (3 bits), shield (2) and three distinct water flags share one byte.
+		# The timers count whole seconds, each in the range 0–15.
+		stream.put_u8(p.soak | p.shield << 3 | int(p.swimming) << 5 |
+				int(p.underwater) << 6 | int(p.submerged) << 7)
+		stream.put_u8(p.air | p.double_time << 4)
 		for field in FLOATS:
 			stream.put_float(p[field])
 		for value in [p.pos.x, p.pos.y, p.pos.z, p.aim.x, p.aim.y, p.tip.x, p.tip.y, p.tip.z]:
@@ -35,7 +39,15 @@ static func decode(buffer: PackedByteArray) -> Dictionary:
 		p.outfit = stream.get_u16()
 		for field in BYTES:
 			p[field] = stream.get_u8()
-		p.submerged = stream.get_u8() == 1
+		var status := stream.get_u8()
+		p.soak = status & 7
+		p.shield = (status >> 3) & 3
+		p.swimming = (status & 32) != 0
+		p.underwater = (status & 64) != 0
+		p.submerged = (status & 128) != 0
+		var timers := stream.get_u8()
+		p.air = timers & 15
+		p.double_time = timers >> 4
 		for field in FLOATS:
 			p[field] = stream.get_float()
 		p.pos = Vector3(stream.get_float(), stream.get_float(), stream.get_float())

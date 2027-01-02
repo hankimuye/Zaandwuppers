@@ -58,14 +58,19 @@ func _run() -> void:
 		player.gun.collect_weapon(5)
 		player.gun.water = 19
 		player.score = 300 + i
-		player.soak = i % 5
+		player.soak = i % 6
+		player.shield = i % 3
+		player.double_time = 10.0 - i
+		player.air = maxf(0, 12.0 - 2*i)
+		player.swimming = i >= 4
+		player.underwater = i % 4 >= 2
 		player.aim = Vector2(0.35, -0.02)
 		player.gun.submerged = i % 2 == 0
 	var data := battle.snapshot()
 	var bytes := Snapshot.encode(data)
 	_check(bytes.size() <= 1100, "eight players fit in %d bytes before RPC headers" % bytes.size())
 	var decoded := Snapshot.decode(bytes)
-	_check(decoded == data, "round trip IDs, names, outfits, movement, equipment and score")
+	_check(decoded == data, "round trip IDs, names, outfits, movement, equipment, timers, water flags and score")
 	for hero in 2:
 		_check(decoded[2000000001 + hero * 8].outfit == Outfit.defaults(hero)
 				and decoded[2000000001 + (hero + 2) * 8].outfit == 584 + hero,

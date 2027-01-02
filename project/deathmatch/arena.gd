@@ -6,6 +6,9 @@ const Vat := preload("res://levels/refill.gd")
 const SEA := Color("0d8592")
 const EMBER := Color("c74829")
 const SUN := Color("ffb034")
+# Reserved pickup keys shared by maps, the server and views.
+const SHIELD_ID := 200
+const POWER_ID := 201
 
 var variant := 0
 var starts: Array[Vector3] = []
@@ -13,6 +16,7 @@ var pickups: Dictionary = {}
 var auto_recharge := false
 var vats: Array = []
 var drops: Array[Vector3] = []
+var bonuses: Dictionary = {}
 
 
 func _ready() -> void:

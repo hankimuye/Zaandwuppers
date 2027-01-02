@@ -11,7 +11,8 @@ const LIMITS := {"Players": ServerOptions.RANGES["--players"],
 const NAV := {&"ui_up": SIDE_TOP, &"ui_down": SIDE_BOTTOM, &"ui_left": SIDE_LEFT, &"ui_right": SIDE_RIGHT}
 const RULES := ["On", "Auto"]
 const DESCRIPTIONS := ["Tideworks  ·  Two raised galleries", "Breakwater  ·  Central crossing",
-		"Ginkies  ·  Tight village lanes", "Westhaven  ·  Wide harbour quays"]
+		"Ginkies  ·  Tight village lanes", "Westhaven  ·  Quays and swimming",
+		"Havenkom  ·  Lookout and tunnels"]
 const JOIN_NOTE := "Use the host’s LAN address and port. You can join a round in progress."
 var outfit_path := "user://deathmatch_outfits.cfg"
 var _outfits: Array[int]
@@ -61,8 +62,9 @@ func _show(host: bool) -> void:
 		_caption("First arena", 646, 319)
 		for i in ARENAS.size():
 			var index := (ServerOptions.DEFAULT_MAP + i) % ARENAS.size()
-			_menu._button(ARENAS[index], ARENAS[index], Rect2(856 + i % 2 * 158,
-					319 + floori(i / 2.0) * 61, 148, 52), _select_arena.bind(index))
+			var spot := Vector2(856 + i * 158, 319) if i < 2 else Vector2(698 + (i-2) * 158, 380)
+			_menu._button(ARENAS[index], ARENAS[index], Rect2(spot, Vector2(148, 52)),
+					_select_arena.bind(index))
 		_caption("Recharge", 646, 441)
 		for i in RULES.size():
 			_menu._button("Recharge" + RULES[i], RULES[i], Rect2(856 + i * 158, 441, 148, 52),

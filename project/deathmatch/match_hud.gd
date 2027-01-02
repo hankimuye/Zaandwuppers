@@ -1,5 +1,6 @@
 extends "res://player/overlay.gd"
 ## Match-only information around the existing weapon rack and refill cue.
+const Motor := preload("res://player/motor.gd")
 const Actor := preload("match_actor.gd")
 var _gun := Pistol.new(null, 0, 0, true, true)
 var _participants := {}
@@ -34,12 +35,14 @@ func update_board(players: Dictionary, id: int, title: String, seconds: int,
 		if old.is_empty() or p.life != old.life:
 			_hit_time = 0.0
 			_remaining = p.water
-		elif p.soak > old.soak:
+		elif p.soak > old.soak or p.shield < old.shield:
 			_hit_time = 0.24
 		_gun.slot = p.slot
 		_slot = p.slot
 		_inventory = p.owned
-		_strength = _gun.strength()
+		encounter(p.shield, p.double_time)
+		show_air(p.air / Motor.AIR_SECONDS, p.underwater, p.swimming)
+		_strength = _gun.strength() * (2 if _double > 0 else 1)
 		_shot_cost = _gun.shot_cost()
 		set_water(p.water, 0)
 	_participants = players
@@ -73,17 +76,27 @@ func _gauges() -> void:
 	for x: int in [220, 410, 870, 1096]:
 		draw_rect(Rect2(x - 2, 6, 4, 97), WELL)
 		draw_rect(Rect2(x + 2, 6, 1, 97), STEEL)
+	if _submerged or _air < 1:
+		_breath()
 	_water(0)
 	_portrait(hero, Rect2(237, 22, 62, 62))
 	_label(314, 35, "SCORE", 16, ACCENT, 85, HORIZONTAL_ALIGNMENT_CENTER)
 	_label(314, 78, str(p.score), 37, PAPER, 85, HORIZONTAL_ALIGNMENT_CENTER)
 	_rack()
 	var tint := Color("ff9c6e") if p.soak >= 4 else PACK
-	_label(893, 36, "SOAK", 16, PAPER)
-	_label(974, 38, "%d / 5" % p.soak, 22, tint, 98, HORIZONTAL_ALIGNMENT_RIGHT)
+	var y := 32 if _shield else 36
+	_label(893, y, "SOAK", 16, PAPER)
+	_label(974, y + 2, "%d / 5" % p.soak, 22, tint, 98, HORIZONTAL_ALIGNMENT_RIGHT)
+	var bar := 44 if _shield else 54
 	for i in 5:
-		draw_rect(Rect2(893 + 37 * i, 54, 32, 23), tint if i < p.soak else TRACK)
-		draw_rect(Rect2(893 + 37 * i, 54, 32, 3), PAPER if i < p.soak else STEEL)
+		draw_rect(Rect2(893 + 37 * i, bar, 32, 19 if _shield else 23), tint if i < p.soak else TRACK)
+		draw_rect(Rect2(893 + 37 * i, bar, 32, 3), PAPER if i < p.soak else STEEL)
+	if _shield:
+		_label(893, 88, "SHIELD", 16, SHELL_COLORS[2])
+		for i in 2:
+			var pearl := Vector2(1027 + 34 * i, 82)
+			draw_circle(pearl, 11, SHELL_COLORS[2] if i < _shield else STEEL, true, -1, true)
+			draw_circle(pearl, 7, PAPER if i < _shield else WELL, true, -1, true)
 	_label(1097, 37, _title.to_upper(), 16, ACCENT, 183, HORIZONTAL_ALIGNMENT_CENTER)
 	_label(1097, 78, "%d:%02d" % [_seconds / 60, _seconds % 60], 35,
 			Color("ff9c6e") if _seconds < 30 else PAPER, 183, HORIZONTAL_ALIGNMENT_CENTER)
@@ -122,9 +135,11 @@ func _draw() -> void:
 	if p.soak >= 5:
 		_gauges()
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.56))
-		_line("Soaked!", size.y * 0.45, 50, PAPER)
+		_line("Out of air!" if _submerged and _air <= 0 else "Soaked!", size.y * 0.45, 50, PAPER)
 		_line("Back in %d" % maxi(1, ceili(p.respawn)), size.y * 0.45 + 48, 24, PACK)
 	else:
+		if _submerged:
+			draw_rect(Rect2(0, 0, size.x, _bar_top()), Color("035f9338"))
 		super()
 		if _hit_time > 0:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(WATER, _hit_time))

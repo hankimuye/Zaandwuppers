@@ -9,6 +9,7 @@ const JUMP := -2
 const RUN := 1
 const CROUCH := 2
 const REPEAT := 4
+const RISE := 8
 const PITCH := deg_to_rad(85.0)
 var peer: int
 var nickname: String
@@ -19,6 +20,8 @@ var life := 0
 var born := 0
 var score := 0
 var soak := SOAK
+var shield := 0
+var double_time := 0.0
 var protection := 0.0
 var respawn := 0.0
 var gun: Gun
@@ -39,10 +42,22 @@ func spawn(at: Vector3, epoch: int, tick: int, yaw := 0.0) -> void:
 	reset_physics_interpolation()
 	aim = Vector2(yaw, 0)
 	rotation.y = aim.x
+	_eyes.rotation.x = 0.0
 	_eyes.position.y = STANDING_EYE
+	_capsule.shape = _standing
+	_capsule.position.y = _standing.height * 0.5
+	crawling = false
+	swimming = false
+	underwater = false
+	air = AIR_SECONDS
+	_can_boost = false
+	_takeoff_y = NAN
 	collision_layer = 4
 	protection = 1.75
+	respawn = 0.0
 	soak = 0
+	shield = 0
+	double_time = 0.0
 	axis = Vector2.ZERO
 	flags = 0
 	seen = -1
@@ -51,11 +66,20 @@ func spawn(at: Vector3, epoch: int, tick: int, yaw := 0.0) -> void:
 
 
 func receive_soak(amount: int) -> void:
-	soak = mini(SOAK, soak + amount)
-	if soak == SOAK:
-		collision_layer = 0
-		respawn = 2.0
-		orders.clear()
+	var absorbed := mini(amount, shield)
+	shield -= absorbed
+	soak += amount - absorbed
+	if soak >= SOAK:
+		_knockout()
+
+
+func _knockout() -> void:
+	soak = SOAK
+	shield = 0
+	double_time = 0.0
+	collision_layer = 0
+	respawn = 2.0
+	orders.clear()
 
 
 static func valid_aim(angle: Vector2) -> bool:
@@ -68,6 +92,9 @@ static func basis_for(angle: Vector2) -> Basis:
 
 func walk(delta: float, tick: int) -> void:
 	protection = maxf(0.0, protection - delta)
+	double_time = move_toward(double_time, 0.0, delta)
+	if double_time < 0.00001:
+		double_time = 0.0
 	# Expire a dropped release packet and stop an unattended rotary gun.
 	if tick - seen > 24:
 		flags = 0
@@ -78,8 +105,14 @@ func walk(delta: float, tick: int) -> void:
 			jump = true
 	rotation.y = aim.x
 	_eyes.rotation.x = aim.y
-	simulate(axis, flags & RUN != 0, jump, delta, 1.0, flags & CROUCH != 0)
+	simulate(axis, flags & RUN != 0, jump, delta, 1.0, flags & CROUCH != 0, flags & RISE != 0)
+	if underwater and air < 0.00001:
+		# Running out of air bypasses all shields and has no scoring attacker.
+		air = 0.0
+		_knockout()
+		return
 	gun.eye_offset = _eyes.position
+	gun.swim_refill(delta, swimming)
 	gun.advance(delta)
 	gun.update_dip(delta, basis_for(aim))
 
@@ -91,6 +124,8 @@ func state() -> Dictionary:
 			owned |= 1 << slot
 	return {"name": nickname, "hero": hero, "outfit": outfit, "colour": colour,
 		"life": life, "pos": position, "aim": aim,
+		"shield": shield, "double_time": ceili(double_time), "air": ceili(air),
+		"swimming": swimming, "underwater": underwater,
 		"eye": _eyes.position.y, "soak": soak, "score": score, "protection": protection,
 		"respawn": respawn, "slot": gun.slot if gun else 1, "owned": owned,
 		"water": gun.water if gun else 0, "dip": gun.dip if gun else 0.0,

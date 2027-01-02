@@ -8,6 +8,12 @@ const Projectile := preload("res://player/water_projectile.gd")
 const PICKUP_DELAY := 12.0
 const DROP_ID := 100
 const DROP_DELAY := 8.0
+const SHIELD_ID := Arena.SHIELD_ID
+const POWER_ID := Arena.POWER_ID
+const SHIELD_DELAY := 25.0
+const POWER_DELAY := 35.0
+const SHIELD_POINTS := 2
+const DOUBLE_SECONDS := 10.0
 signal shot(peer: int, slot: int, strength: int, streams: Array, hit: int)
 signal launched(serial: int, slot: int, origin: Vector3, velocity: Vector3)
 signal burst(serial: int, point: Vector3, normal: Vector3, shooter: int, hits: Array)
@@ -56,6 +62,8 @@ func join(peer: int, nickname: String, hero: int, outfit := -1) -> void:
 		actor.colour = (actor.colour + 1) % 8
 	fighters[peer] = actor
 	add_child(actor)
+	if arena:
+		actor.bind_water(arena)
 
 
 func depart(peer: int) -> void:
@@ -76,7 +84,7 @@ func move_input(peer: int, life: int, viewed: int, axis: Vector2, angle: Vector2
 		return
 	actor.axis = axis.clamp(Vector2(-1, -1), Vector2.ONE).limit_length()
 	actor.aim = angle
-	actor.flags = flags & (Fighter.RUN | Fighter.CROUCH | Fighter.REPEAT)
+	actor.flags = flags & (Fighter.RUN | Fighter.CROUCH | Fighter.REPEAT | Fighter.RISE)
 	actor.seen = viewed
 
 
@@ -114,6 +122,15 @@ func _spawn(actor: Fighter) -> void:
 
 
 func _pickup(actor: Fighter) -> void:
+	for id: int in arena.bonuses:
+		if unavailable.has(id) or actor.position.distance_squared_to(arena.bonuses[id]) > 1.25:
+			continue
+		if id == SHIELD_ID and actor.shield < SHIELD_POINTS:
+			actor.shield = SHIELD_POINTS
+			unavailable[id] = SHIELD_DELAY
+		elif id == POWER_ID and actor.double_time == 0.0:
+			actor.double_time = DOUBLE_SECONDS
+			unavailable[id] = POWER_DELAY
 	for slot: int in arena.pickups:
 		if unavailable.has(slot) or actor.position.distance_squared_to(arena.pickups[slot]) > 1.25:
 			continue
@@ -155,6 +172,9 @@ func _fire(actor: Fighter, viewed: int, aim: Basis) -> void:
 	if fired.status not in ["shot", "projectile"]:
 		return
 	actor.protection = 0.0
+	# Determine damage on the firing tick, even if a bomb lands after expiry.
+	var multiplier := 2 if actor.double_time > 0 else 1
+	var strength: int = fired.strength * multiplier
 	if fired.status == "projectile":
 		var flight := Flight.new()
 		_serial += 1
@@ -164,8 +184,8 @@ func _fire(actor: Fighter, viewed: int, aim: Basis) -> void:
 		flight.slot = fired.slot
 		_flights[flight.serial] = flight
 		add_child(flight)
-		flight.launch(fired, 1, actor.get_rid(), false)
-		shot.emit(actor.peer, fired.slot, fired.strength, [], 0)
+		flight.launch(fired, multiplier, actor.get_rid(), false)
+		shot.emit(actor.peer, fired.slot, strength, [], 0)
 		launched.emit(flight.serial, fired.slot, fired.muzzle, fired.velocity)
 		return
 	var traces := []
@@ -173,9 +193,9 @@ func _fire(actor: Fighter, viewed: int, aim: Basis) -> void:
 	for stream in fired.streams:
 		traces.append({"point": stream.point, "normal": stream.normal})
 		var target := stream.collider as Fighter
-		if _hit(actor, target, viewed, fired.strength):
+		if _hit(actor, target, viewed, strength):
 			hit = target.peer
-	shot.emit(actor.peer, actor.gun.slot, fired.strength, traces, hit)
+	shot.emit(actor.peer, actor.gun.slot, strength, traces, hit)
 
 
 ## A guest joining mid-flight starts at the current position and velocity.
@@ -251,7 +271,8 @@ func step(delta: float) -> void:
 				_spawn(actor)
 		else:
 			actor.walk(delta, tick)
-			_pickup(actor)
+			if actor.soak < Fighter.SOAK:
+				_pickup(actor)
 	for actor in fighters.values():
 		if actor.soak < Fighter.SOAK:
 			_orders(actor)

@@ -1,5 +1,7 @@
 extends "dm_arena.gd"
 ## Verify the playable streets, slopes and quays in both recharge modes.
+const Match := preload("res://deathmatch/battle.gd")
+const Fighter := preload("res://deathmatch/fighter.gd")
 const Urk := preload("res://deathmatch/urk_arena.gd")
 
 
@@ -44,6 +46,8 @@ func _run() -> void:
 				await _climb(player, arena)
 			if layout == 3:
 				_quay(arena, reached)
+				player.collision_layer = 0
+				await _swim(arena)
 			arena.free()
 	print("Urk arena failures: ", failures)
 	quit(1 if failures else 0)
@@ -71,6 +75,52 @@ func _quay(arena: Urk, reached: Dictionary) -> void:
 		_check(reached.has(_cell(Vector3(34 * side, 0, 15))), "outer pier open")
 		var at := Vector3(8 * side, 1.6, 8)
 		var ray := PhysicsRayQueryParameters3D.create(at, at + Vector3.BACK * 14, STATIC_MASK)
-		_check(not space.intersect_ray(ray).is_empty(), "movement stops at water's edge")
+		_check(space.intersect_ray(ray).is_empty(), "open gap to the water")
 		ray.collision_mask = Gun.SOLIDS
 		_check(space.intersect_ray(ray).is_empty(), "shots cross the slip")
+	_check(reached.has(_cell(arena.bonuses[Match.POWER_ID])), "double damage on the outer pontoon")
+	_check(not reached.has(_cell(arena.bonuses[Match.SHIELD_ID])), "under-pier shield requires swimming")
+	var hull := PhysicsRayQueryParameters3D.create(Vector3(-17, -0.65, 12), Vector3(-17, -0.65, 18), 1)
+	_check(space.intersect_ray(hull).get("collider") == arena.get_node("Botter"), "moored hull is cover")
+	hull.from.y = -2.7
+	hull.to.y = -2.7
+	_check(space.intersect_ray(hull).is_empty(), "space under the keel")
+
+
+func _move(round_state: Match, axis: Vector2, ticks: int, flags := Fighter.RUN) -> void:
+	for i in ticks:
+		await physics_frame
+		var actor := round_state.fighters[1]
+		round_state.move_input(1, actor.life, round_state.tick, axis, Vector2.ZERO, flags)
+		round_state.step(1.0/60)
+
+
+func _swim(arena: Urk) -> void:
+	var battle := Match.new()
+	battle.epoch = 1
+	battle.arena = arena
+	root.add_child(battle)
+	battle.join(1, "Klaas", 0)
+	var actor := battle.fighters[1]
+	# Walk off the north quay, dive beneath the central rocket pier,
+	# collect the shield and surface on the opposite side in one life.
+	actor.spawn(Vector3(-8.4, 0.01, 9.0), 1, 0)
+	actor.gun.water = 0
+	await _move(battle, Vector2.DOWN, 53)
+	await _move(battle, Vector2.ZERO, 73, Fighter.CROUCH)
+	_check(actor.underwater and actor.position.y < -5.3, "enter below the mooring at " + str(actor.position))
+	await _move(battle, Vector2.RIGHT, 180)
+	_check(actor.shield == 2 and actor.gun.water == 24 and actor.position.x > 6,
+			"swim through the shield and refill at " + str(actor.position))
+	await _move(battle, Vector2.ZERO, 63, Fighter.RISE)
+	_check(actor.position.x > 6 and actor.life == 1 and actor.swimming and not actor.underwater and actor.air > 0,
+			"surface in the other slip at " + str(actor.position))
+	for side in [-1, 1]:
+		for north in [true, false]:
+			var x: float = side * (25.8 if north else 6.1)
+			actor.spawn(Vector3(x, -2.22, 15.4 if north else 14.6), 1, battle.tick)
+			await _move(battle, Vector2.UP if north else Vector2.DOWN, 86)
+			_check(not actor.swimming and actor.position.y > -0.06 and
+					(actor.position.z < 10 if north else actor.position.z > 20),
+					"slipway to dry land at " + str(actor.position))
+	battle.free()

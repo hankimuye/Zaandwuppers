@@ -40,7 +40,8 @@ func _run() -> void:
 		var other: int = 142 if id == 1 else 1
 		var view := View.new()
 		root.add_child(view)
-		view.setup(id, {2: Vector3.ZERO, 4: Vector3.LEFT, 6: Vector3.RIGHT}, [Vector3.BACK])
+		var bonuses := {Match.SHIELD_ID: Vector3.LEFT * 2, Match.POWER_ID: Vector3.RIGHT * 2}
+		view.setup(id, {2: Vector3.ZERO, 4: Vector3.LEFT, 6: Vector3.RIGHT}, [Vector3.BACK], bonuses)
 		view.display(match_state.snapshot(), [], "Tideworks", 300, "", 4)
 		await process_frame
 		var local = view._actors[id]
@@ -60,10 +61,35 @@ func _run() -> void:
 		_check(lit and not part.material_overlay, "protection lights and clears the outfit")
 		_check(view._hud.hero.display_name == ("Grubbelt" if id == 1 else "Naatjen"), "hero")
 		_check(view._pickups[2].visible and local._hand.visible, "spawn equipment")
+		var shell := view._bonuses[Match.SHIELD_ID]
+		var power := view._bonuses[Match.POWER_ID]
+		view._process(0.1)
+		_check(shell.visible and power.visible and shell.position == bonuses[Match.SHIELD_ID]
+				and power.position == bonuses[Match.POWER_ID], "bonus pads stay anchored while the art turns")
+		var dive := match_state.snapshot()
+		dive[id].shield = 2
+		dive[id].underwater = true
+		dive[id].swimming = true
+		dive[id].air = 2
+		dive[other].double_time = 8
+		view.display(dive, bonuses.keys(), "Havenkom", 300, "", 4)
+		var hud := view._hud
+		_check(not shell.visible and not power.visible and hud._shield == 2 and hud._double == 0,
+				"both pickups disappear, only the local bonus reaches the HUD")
+		_check(hud._swimming and hud._submerged and hud._air > 0 and hud._air < 0.25,
+				"swimming refill and low air warning")
+		var boost := match_state.snapshot()
+		boost[id].double_time = 9
+		view.display(boost, [Match.POWER_ID], "Havenkom", 299, "", 4)
+		_check(not hud._swimming and not hud._submerged and hud._air == 1 and hud._shield == 0
+				and hud._double == 9 and hud._strength == 2 * hud._gun.strength()
+				and shell.visible and not power.visible, "resurface, clear shield and show double soak countdown")
 		var p := match_state.fighters[id]
 		p.gun.collect_weapon(2)
 		p.gun.water = 21
 		view.display(match_state.snapshot(), [2], "Tideworks", 299, "", 4)
+		_check(power.visible and hud._double == 0 and hud._strength == hud._gun.strength(),
+				"server restores the token and normal strength")
 		view.shot(id, 2, 3, [{"point": rival.position, "normal": Vector3.UP}], other)
 		_check(not view._pickups[2].visible and local._jets[0].visible
 				and view._hud.shots_left() == 7, "blaster jet, available shots and cooldown")

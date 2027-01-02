@@ -1,6 +1,7 @@
 extends "res://deathmatch/arena.gd"
 ## Compressed, fictional layouts inspired by the current village and Westhaven.
 ## West is -X, north is -Z. Sand drifts stand in for sensitive sites.
+const Botter := preload("moored_botter.gd")
 const Quarter := preload("res://deathmatch/urk_quarter.gd")
 const Lighthouse := preload("res://deathmatch/urk_lighthouse.gd")
 const Water := preload("res://levels/lock_water.gdshader")
@@ -12,7 +13,7 @@ var _edge := StaticBody3D.new()
 
 func _ready() -> void:
 	level_id = &"ginkies" if variant == 2 else &"westhaven"
-	revision = 1
+	revision = 1 if variant == 2 else 2
 	_light()
 	_paving()
 	var extent := Vector2(20, 17) if variant == 2 else Vector2(40, 26)
@@ -71,7 +72,7 @@ func _bank(tower: Vector3, yaw: float) -> void:
 	_quarter.heap(tower.x - 3.0, tower.z - 9, 2.18)
 
 
-# All four outer edges and the two inner moorings block even a boosted jump.
+# Keep even a boosted jump inside the outside perimeter.
 func _boundary(at: Vector3, span: Vector3) -> void:
 	var shape := BoxShape3D.new()
 	shape.size = span + Vector3(0.16, 32, 0.16)
@@ -151,10 +152,19 @@ func _steps(foot: Vector3, heading: Vector3) -> void:
 		_slat(at + Vector3.UP * (h - 0.035), Vector3(4.05, 0.07, 0.45), WHITEWASH)
 
 
+func _botter(at: Vector3, yaw: float) -> void:
+	var boat := Botter.new()
+	boat.name = "Botter"
+	boat.position = at
+	boat.rotation.y = yaw
+	add_child(boat)
+
+
 func _westhaven() -> void:
 	_bank(Vector3(-49.5, 0.8, -9), 1.16)
 	var water := ShaderMaterial.new()
 	water.shader = Water
+	water.set_shader_parameter("sea_cut", Vector4(-28, 10, 28, 20))
 	var surface := _block(Vector3(0, -0.91, 0), Vector3(600, 0.1, 600), TEAL)
 	surface.material_override = water
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -175,12 +185,9 @@ func _westhaven() -> void:
 	_rail(Vector3(0, 0, 26), EAST * 80)
 	for side in [-1, 1]:
 		_dock(34 * side, 15, 12, 10)
-		_boundary(Vector3(16 * side, 0, 15), Vector3(24, 0, 10))
-		for z in [10, 20]:
-			_rail(Vector3(16 * side, 0, z), EAST * 24)
-		for x in [4, 28]:
-			_rail(Vector3(x * side, 0, 15), Vector3.BACK * 10)
-		_quarter.cutter(16 * side, 15, LAPIS if side < 0 else EMBER, side > 0)
+	_slips()
+	_botter(Vector3(-17.25, -0.86, 15), 0.0)
+	_quarter.cutter(16, 15, EMBER, true)
 	_quarter.cutter(-33, 39, TEAL, false, false)
 	_quarter.cutter(27, 55, TIMBER, true, false)
 	# Shipyard to the northwest. Shortcuts via the gantry or under it.
@@ -275,3 +282,71 @@ func _boatshed(x: float, z: float, color: Color) -> void:
 		for y in [0.19, 3.92]:
 			_slat(base + Vector3(s * 1.61, y, 4.16), Vector3(3.15, 0.24, 0.14), OIL)
 	_slat(base + Vector3(0, 4.3, 4.09), Vector3(8.3, 0.14, 0.25), WHITEWASH)
+
+
+func _slips() -> void:
+	# Two open basins share one swim volume below the rocket pier.
+	var pool := preload("res://levels/swim_volume.gd").new()
+	add_child(pool.setup(Vector3(-28, -6.2, 10), Vector3(28, -0.86, 20)))
+	_block(Vector3(0, -5.95, 15), Vector3(56, 0.5, 10), SAND, true)
+	for z in [9.78, 20.22]:
+		_block(Vector3(0, -3.1, z), Vector3(56, 5.2, 0.44), LAPIS, true)
+		for y in [-1.52, -3.85]:
+			_slat(Vector3(0, y, z), Vector3(56, 0.2, 0.47), JADE)
+	# A low opening on either side invites a dive. The shield is invisible
+	# from the rocket pad above, with enough clearance to swim either way.
+	_block(Vector3(0, -1.02, 15), Vector3(8, 1, 10), OIL, true)
+	for z in [11.4, 18.6]:
+		_block(Vector3(0, -3.58, z), Vector3(8, 4.24, 2.8), FLOOR, true)
+	for x in [-4, -2, 0, 2, 4]:
+		for z in [12.94, 17.06]:
+			_slat(Vector3(x, -3.59, z), Vector3(0.27, 4.22, 0.25), OAK)
+		_slat(Vector3(x, -1.62, 15), Vector3(0.28, 0.22, 4.4), OAK)
+		_slat(Vector3(x, -1.76, 15), Vector3(0.16, 0.07, 2.9), SUN)
+		if x % 4 == 0 and DisplayServer.get_name() != "headless":
+			var lantern := OmniLight3D.new()
+			lantern.position = Vector3(x, -2.02, 15)
+			lantern.light_color = Color("ffce81") if x == 0 else Color("70f2ff")
+			lantern.omni_range = 5.3
+			lantern.light_energy = 2.6
+			add_child(lantern)
+	for side in [-1, 1]:
+		_block(Vector3(28.21 * side, -3.08, 15), Vector3(0.42, 5.24, 10), OIL, true)
+		# Short runs of rail leave a wide entry at each end. The two
+		# yellow-tipped slipways return to different sides of each basin.
+		for z in [10, 20]:
+			var rail := Vector3(16 * side, 0, z)
+			_rail(rail, EAST*12)
+			var stop := CollisionShape3D.new()
+			stop.position = rail + Vector3.UP*0.49
+			var shape := BoxShape3D.new()
+			shape.size = Vector3(12.12, 0.98, 0.12)
+			stop.shape = shape
+			_edge.add_child(stop)
+		_slipway(25.8 * side, 10, 1)
+		_slipway(6.1 * side, 20, -1)
+	bonuses = {SHIELD_ID: Vector3(0, -5.68, 15), POWER_ID: Vector3(-6, 0, 23)}
+
+
+func _slipway(x: float, z: float, direction: int) -> void:
+	var base := Vector3(x, 0, z)
+	var points := PackedVector3Array()
+	for edge in [-1.55, 1.55]:
+		for far in [0, 1]:
+			var end := Vector3(edge, -2.95 * far, 4.15 * direction * far)
+			points.append(end)
+			points.append(Vector3(end.x, -5.7, end.z))
+	var wedge := ConvexPolygonShape3D.new()
+	wedge.points = points
+	_collision(base, wedge)
+	for j in 18:
+		var middle := (j + 0.5) / 18.0
+		var h := 5.7 - 2.95 * middle
+		var at := base + Vector3(0, h/2 - 5.7, 4.15 * direction * middle)
+		_slat(at, Vector3(3.1, h, 0.235), OAK)
+		for side in [-1, 1]:
+			_slat(at + Vector3(1.38 * side, h/2, 0), Vector3(0.26, 0.07, 0.235), SUN)
+	for side in [-1, 1]:
+		var post := base + Vector3(1.68 * side, 0, -0.15 * direction)
+		_ring(post, 0.31, 1.1, OIL)
+		_ring(post + Vector3.UP*0.5, 0.33, 0.19, SUN)

@@ -2,7 +2,7 @@ extends RefCounted
 ## The host and the guests sample exactly the same controls. Never send a position.
 const Controls := preload("res://player/controls.gd")
 const Fighter := preload("res://deathmatch/fighter.gd")
-const HELD := [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"crawl"]
+const HELD := [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"crawl", &"jump"]
 const ACTIONS := {&"fire": Fighter.FIRE, &"use": Fighter.USE, &"jump": Fighter.JUMP,
 	&"weapon_1": 1, &"weapon_2": 2, &"weapon_3": 3,
 	&"weapon_4": 4, &"weapon_5": 5, &"weapon_6": 6}
@@ -71,4 +71,4 @@ func movement(delta: float) -> Vector2:
 
 func flags() -> int:
 	return int(_held.has(&"run")) * Fighter.RUN + int(_held.has(&"crawl")) * Fighter.CROUCH \
-			+ int(_repeat) * Fighter.REPEAT
+			+ int(_repeat) * Fighter.REPEAT + int(_held.has(&"jump")) * Fighter.RISE

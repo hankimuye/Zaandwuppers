@@ -32,6 +32,8 @@ func _run() -> void:
 			and options.port == 24680 and options.map == 2 and options.hero == 0
 			and not options.auto_recharge, "hosting defaults")
 	await _click("Naatjen")
+	await _click("Havenkom")
+	_check(setup._options().map == 4 and setup._hint.text.contains("tunnels"), "select Havenkom")
 	await _click("Westhaven")
 	await _click("RechargeAuto")
 	_check(setup._options().map == 3 and setup._options().auto_recharge
