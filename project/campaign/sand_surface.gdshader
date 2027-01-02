@@ -36,11 +36,14 @@ void fragment() {
 		float crust = dune(pos * 56.0);
 		float flecks = mix(0.5, hash(floor(pos * 239.0)), near);
 		float tone = broad * 0.41 + crust * 0.36 + flecks * 0.23;
-		vec3 sand = mix(vec3(0.49,0.285,0.125), vec3(1.0,0.797,0.45), smoothstep(0.23,0.82,tone));
+		vec3 sand = mix(vec3(0.73,0.485,0.225), vec3(1.0,0.86,0.56), smoothstep(0.23,0.82,tone));
 		float pits = smoothstep(0.61, 0.74, 0.68*crust + 0.32*mix(0.5, grit, near));
-		sand *= 1.0 - 0.24*pits + (grit - 0.5) * 0.32 * near;
+		sand *= 1.0 - 0.19*pits + (grit - 0.5) * 0.32 * near;
 		sand += vec3(0.38,0.35,0.31) * smoothstep(0.927,1.0,flecks);
-		ALBEDO = sand * light * mix(1.0, 0.50, wet);
+		// Warm reflected light keeps the face and limbs legible in shade.
+		// Keep the wet state darker and leave armour and eyes independent.
+		ALBEDO = sand * mix(0.28, 1.0, light) * mix(1.0, 0.58, wet);
+		EMISSION = ALBEDO * vec3(0.46, 0.40, 0.32);
 		ROUGHNESS = mix(0.93, 0.39, wet);
 		NORMAL = normalize(NORMAL + near * 0.21 * vec3(grit-0.5, flecks-0.5, crust-0.5));
 	} else if (UV2.x < 1.5 || UV2.x > 6.5) {

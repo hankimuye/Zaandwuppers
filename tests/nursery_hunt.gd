@@ -1,5 +1,5 @@
 extends "guard_trial.gd"
-## Staged sight, sound, interception and real body movement on the six Nursery flights.
+## Staged sight, sound, interception and real body movement on the eight Nursery flights.
 const Trial := preload("res://midnight_nursery_trial.tscn")
 const Sentry := preload("res://campaign/patrolling_korrel.gd")
 const Pursuit := preload("res://campaign/korrel_pursuit.gd")
@@ -176,7 +176,7 @@ func _sound() -> void:
 func _run() -> void:
 	await _clear(2)
 	var flights: Array[Vector3] = game.watch.routes._flights
-	_check(flights.size() == 12, "six flights")
+	_check(flights.size() == 16, "six upper flights and two cellar stairs")
 	for i in range(0, flights.size(), 2):
 		await _cross(flights[i], flights[i+1])
 		await _cross(flights[i+1], flights[i])

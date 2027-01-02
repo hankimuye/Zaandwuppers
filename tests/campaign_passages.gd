@@ -17,7 +17,34 @@ func _street(path: PackedVector2Array, index: int) -> Vector3:
 	return Vector3(p.x, 0, p.y)
 
 
-func _walk(player: Motor, path: PackedVector2Array) -> bool:
+# Turn off the running lane to claim a visible offensive boost or a strong
+# shell. Crate contents and pearls in a flooded vault do not count.
+func _reward(level):
+	for item in level.supplies.get_children():
+		if item.visible and item.tier in [0, 2, 3] \
+				and is_equal_approx(item.global_position.y, 0.74 - Gallery.DEPTH):
+			return item
+	return null
+
+
+func _detour(path: PackedVector2Array, prize: Vector3) -> void:
+	var p := Vector2(prize.x, prize.z)
+	var near := path[1]
+	var index := 2
+	for i in range(2, path.size()-1):
+		var via := Geometry2D.get_closest_point_to_segment(p, path[i-1], path[i])
+		if via.distance_squared_to(p) < near.distance_squared_to(p):
+			near = via
+			index = i
+	path.insert(index, near)
+	path.insert(index, p)
+	path.insert(index, near)
+
+
+func _walk(level, path: PackedVector2Array, item = null) -> bool:
+	var player: Motor = level.player
+	if item:
+		_detour(path, item.global_position)
 	var start := _street(path, 0)
 	var end := _street(path, -1)
 	path.insert(0,Vector2(start.x,start.z))
@@ -37,7 +64,17 @@ func _walk(player: Motor, path: PackedVector2Array) -> bool:
 			if tick == budget-1 or player.swimming or player.underwater or drop > 2.0:
 				print("  Blocked at ", player.position, " towards ", target, " drop ", drop)
 				return false
-	return true
+		if item and item.visible and item.in_reach(0, player.global_position):
+			level._collect(0)
+			if item.visible or (level.double_left <= 0 if item.tier == 0 else level.shield != item.tier):
+				return false
+			# Spend the protection and check that standing here cannot renew it.
+			level.shield = 0
+			level.double_left = 0
+			level._collect(0)
+			if level.shield != 0 or level.double_left != 0:
+				return false
+	return not item or not item.visible
 
 
 func _run() -> void:
@@ -53,10 +90,13 @@ func _run() -> void:
 		var path := gallery.path.duplicate()
 		var start := _street(path,0)
 		var end := _street(path,-1)
-		var ok := true
-		for direction in 2:
-			ok = _walk(level.player,path.duplicate()) and ok
-			path.reverse()
+		var item = _reward(level)
+		var ok := _walk(level, path.duplicate())
+		var back := path.duplicate()
+		back.reverse()
+		if not item or not _walk(level, back, item):
+			print("  Could not collect a passage reward in ", level.name)
+			ok = false
 		# Nursery also has an authored surface path between these streets.
 		# Target a bend downstairs so the shortest path cannot avoid the cellar.
 		var routes = level.watch.routes

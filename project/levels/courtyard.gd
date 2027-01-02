@@ -161,9 +161,10 @@ func _stairs() -> void:
 	for i in 16:
 		var y := (i + 1) * 0.1875
 		var z := 2.0 - (i + 0.5) * 0.375
-		_block(Vector3(-6.4, y/2, z), Vector3(3.8, y, 0.375), SAND)
-		_block(Vector3(-6.4, y - 0.032, z + 0.014), Vector3(3.84, 0.065, 0.392), CREAM)
-		_block(Vector3(-8.04, y + 0.002, z), Vector3(0.24, 0.008, 0.37), TEAL)
+		var riser := y - 0.07
+		_block(Vector3(-6.4, riser/2, z), Vector3(3.8, riser, 0.375), SAND)
+		_block(Vector3(-6.4, y - 0.035, z + 0.0125), Vector3(3.84, 0.07, 0.4), CREAM)
+		_block(Vector3(-8.04, y, z), Vector3(0.24, 0.022, 0.37), TEAL)
 
 
 func _details() -> void:

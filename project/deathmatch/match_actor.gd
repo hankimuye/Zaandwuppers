@@ -44,7 +44,9 @@ func setup(colour: int, local: bool, profile: Grip.Hero, nickname: String,
 		var camera := Camera3D.new()
 		camera.fov = 70
 		camera.near = 0.02
-		camera.far = 120
+		# Keep the distant shore and submerged banks in view across Kotter.
+		# Jet range is handled separately by the weapon rules.
+		camera.far = 200
 		add_child(camera)
 		camera.make_current()
 		_eyes = camera

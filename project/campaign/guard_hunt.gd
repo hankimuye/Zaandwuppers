@@ -19,6 +19,8 @@ var _offset := Vector3.ZERO
 var _sector := 0
 var _stalled := 0.0
 var _nearest := INF
+var _sidestep := Vector3.ZERO
+var _sidestep_left := 0.0
 
 
 func finish() -> void:
@@ -27,6 +29,7 @@ func finish() -> void:
 
 
 func advance(delta: float) -> void:
+	_sidestep_left = maxf(0.0, _sidestep_left - delta)
 	remaining = maxf(0.0, remaining - delta)
 	_call_left = maxf(0.0, _call_left - delta)
 	_scan_left = maxf(0.0, _scan_left - delta)
@@ -41,6 +44,8 @@ func range_for(sight: float) -> float:
 
 
 func _mark(point: Vector3) -> void:
+	if last_seen.distance_squared_to(point) > 2.25:
+		_sidestep_left = 0.0
 	remaining = MEMORY[mode]
 	last_seen = point
 	_offset = Vector3.ZERO
@@ -103,15 +108,26 @@ func search_point(actor: CharacterBody3D, delta: float) -> Vector3:
 # Each attempted step still goes through the lane's floor and body checks.
 func approach(actor: CharacterBody3D, lane: Lane, delta: float, pace: float) -> Vector3:
 	var line := (search_point(actor, delta) - actor.global_position).slide(Vector3.UP)
-	var step := line.limit_length(pace * delta)
-	var moved: Vector3 = lane.sweep(actor, step)
-	if moved.length_squared() > step.length_squared() * 0.05:
+	# Keep one short sidestep even across repeated sightings. Probing both
+	# shoulders every tick can swap sides 60 times a second at a stair lip.
+	var stride := pace * delta
+	if _sidestep_left > 0.0:
+		return lane.sweep(actor, _sidestep * stride)
+	var step := line.limit_length(stride)
+	var moved := lane.sweep(actor, step)
+	if step.is_zero_approx() or moved.length_squared() > step.length_squared() * 0.05:
 		return moved
-	var side := step.cross(Vector3.UP)
-	var detour: Vector3 = lane.sweep(actor, side)
-	if detour.is_zero_approx():
-		detour = lane.sweep(actor, -side)
-	return moved + detour
+	_sidestep_left = 0.32
+	_sidestep = Vector3.ZERO
+	var side := step.cross(Vector3.UP).normalized()
+	for direction: Vector3 in [side, -side, -step.normalized()]:
+		if not lane.supported(actor, direction * pace * _sidestep_left, 0.28):
+			continue
+		var detour := lane.sweep(actor, direction * (stride - moved.length()))
+		if not detour.is_zero_approx():
+			_sidestep = direction
+			return moved + detour
+	return moved
 
 
 func search_or_patrol(actor: CharacterBody3D, lane: Lane, delta: float, pace: float) -> Vector3:

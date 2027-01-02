@@ -233,9 +233,8 @@ func _flight(foot: Vector3, heading: Vector3, paint: Color) -> void:
 	for step in 32:
 		var h := (step + 1) * 6.0 / 32
 		var at := foot + heading * (step + 0.5) * 14.0 / 32
-		_slat(at + Vector3.UP * h/2, across.abs() * 6 + Vector3.UP * h + heading.abs() * 0.438,
-				Color("b2814b") if step % 2 else Color("c69862"))
-		_slat(at + Vector3.UP * (h - 0.03), across.abs() * 6.08 + Vector3.UP * 0.064 + heading.abs() * 0.46, SALT)
+		_tread(at, heading, across.abs() * 6 + heading.abs() * (14.0 / 32), h,
+				Color("b2814b") if step % 2 else Color("c69862"), SALT)
 		_slat(at + Vector3.UP * (h - 0.08), across.abs() * 2.26 + Vector3.UP * 0.19 + heading.abs() * 0.47, paint)
 
 

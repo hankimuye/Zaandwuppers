@@ -8,7 +8,7 @@ const GREEN := Color("1b5747")
 
 func _ready() -> void:
 	level_id = &"de_bult"
-	revision = 3
+	revision = 4
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(27, 22))
@@ -34,7 +34,7 @@ func _places() -> void:
 			Vector3(14, 0.01, -19), Vector3(-8.5, 0.01, 19.5), Vector3(0, 0.01, -18.5),
 			Vector3(-19, 0.01, 2.5), Vector3(19, 0.01, -1), Vector3(-9, 4.01, 7),
 			Vector3(10, 4.01, -7)]
-	pickups = {2: Vector3(-7, 0, -13), 3: Vector3(6, 0, 3), 4: Vector3(-11, 0, 14),
+	pickups = {2: Vector3(-7, 0, -13), 3: Vector3(6, 0, 3), 4: Vector3(0, -4, -4),
 			5: Vector3(11, 4, -2), 6: Vector3(1, 7, 0),
 			7: Vector3(2.75, 4, 7)}
 	bonuses = {SHIELD_ID: Vector3(-6.5, 0, 2.25), POWER_ID: Vector3(-19, 6, -5)}
@@ -72,6 +72,7 @@ func _lanes() -> void:
 			_quarter.home(j*6, side*26.2, 8+j*side, false, true)
 	for j in range(-3, 4):
 		_quarter.home(31.2, j*6, 10+j, true, true)
+	_close_alley_ends(27, 22, 21)
 	_block(Vector3(-26.8, 0.5, 0), Vector3(0.4, 1, 44), BRICK, true)
 	_slat(Vector3(-26.8, 1, 0), Vector3(0.54, 0.14, 44), WHITEWASH)
 	_quarter.home(-2, -13.1, 5, true, false, 0.05)
@@ -114,9 +115,7 @@ func _lane_stair(at: Vector3, heading: Vector3, upper := false) -> void:
 	for i in count:
 		var step := at + path*((i+0.5)/count)
 		var h := (i+1)*0.2
-		_slat(step + Vector3.UP*h/2, size + Vector3.UP*h, OAK if upper else BRICK)
-		_slat(step + Vector3.UP*(h-0.045), size + Vector3(0.05, 0.085, 0.05),
-				SALT if upper else WHITEWASH)
+		_tread(step, heading, size, h, OAK if upper else BRICK, SALT if upper else WHITEWASH)
 		for s: int in [-1, 1]:
 			var p := step + across * s * (width/2-0.17) + Vector3.UP * h
 			_slat(p, across.abs()*0.32 + path.abs()/count + Vector3.UP*0.042, GREEN)

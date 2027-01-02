@@ -199,11 +199,9 @@ func _flight(foot: Vector3, heading: Vector3, rise: int, paint: Color) -> void:
 	_stairway(foot, run + Vector3.UP * rise)
 	var count := roundi(rise * 16.0 / 3)
 	for step in count:
-		var h := (step+1) * 0.1875
+		var h := (step+1) * float(rise) / count
 		var at := foot + run * ((step+0.5)/count)
-		var size := across.abs() * 8 + heading.abs() * 0.438
-		_slat(at + Vector3.UP * h/2, size + Vector3.UP * h, BRICK)
-		_slat(at + Vector3.UP * (h-0.035), size + Vector3(0.05, 0.07, 0.05), GLAZE)
+		_tread(at, heading, across.abs() * 8 + run.abs() / count, h, BRICK, GLAZE)
 		for side in [-1, 1]:
 			_slat(at + across * side * 3.32 + Vector3.UP * (h - 0.081),
 					across.abs() * 0.72 + Vector3.UP * 0.19 + heading.abs() * 0.51, paint)

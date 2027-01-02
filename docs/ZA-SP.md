@@ -2,6 +2,8 @@
 
 **2 January 2027 · Production proposal**
 
+[ZA-SP33.1](ZA-SP33.1.md) gives all twenty underground routes a shield or Double Damage. It also improves stair visibility, sand colours and pursuit at landings.
+
 [ZA-SP33](ZA-SP33.md) completes the first set of twenty playable realm maps. In **4-5 · The Sandman's Throne**, ride the moving clock hand under attack and survive Klaas Vaak's sand bombs.
 
 [ZA-SP31](ZA-SP31.md) adds Lost Slippers. The two pairs of arches share a chime with the local guards. Follow each missing slipper to the other floor.

@@ -348,7 +348,7 @@ script = ExtResource("2_supply")
 tier = 0
 
 [node name="Double2" type="Node3D" parent="Supplies"]
-position = Vector3(51, 0.74, -58)
+position = Vector3(-39, -3.26, 12)
 script = ExtResource("2_supply")
 tier = 0
 

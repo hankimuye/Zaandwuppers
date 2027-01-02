@@ -1,9 +1,12 @@
 extends "res://campaign/sand_attack.gd"
 ## Wind-up locks the heading. Only a swept body collision can cause a hit.
+const Lane := preload("res://campaign/guard_lane.gd")
+const RADIUS := 0.45
 const WARNING := 0.95
 const SPEED := 8.5
 const HIT := 15
 const RUN_ON := 1.05
+var lane: Lane
 var direction := Vector3.ZERO
 var wind := 0.0
 var rushing := false
@@ -36,7 +39,13 @@ func advance(delta: float, player: CharacterBody3D) -> int:
 	rushing = true
 	var step := minf(SPEED * delta, _remaining)
 	_remaining -= step
-	var collision := _actor.move_and_collide(direction * step)
+	# A dodge near a drop must leave the crab standing on its own floor.
+	var motion := direction * step
+	if not lane.supported(_actor, motion, RADIUS):
+		rushing = false
+		hide()
+		return 0
+	var collision := _actor.move_and_collide(motion)
 	if collision or _remaining <= 0.0:
 		rushing = false
 		hide()

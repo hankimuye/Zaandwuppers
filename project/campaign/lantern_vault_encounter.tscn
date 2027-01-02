@@ -29,6 +29,10 @@ slot = 6
 
 [node name="Supplies" type="Node3D" parent="."]
 
+[node name="LanternCache" type="Node3D" parent="Supplies"]
+position = Vector3(38, -3.26, -13)
+script = ExtResource("2_supply")
+
 [node name="Shell" type="Node3D" parent="Supplies"]
 position = Vector3(0, 0.74, 52)
 script = ExtResource("2_supply")

@@ -54,7 +54,7 @@ script = ExtResource("2_supply")
 tier = 7
 
 [node name="Crossing" type="Node3D" parent="Supplies"]
-position = Vector3(-1, 0.74, -26)
+position = Vector3(-28, -3.26, -5)
 script = ExtResource("2_supply")
 tier = 0
 

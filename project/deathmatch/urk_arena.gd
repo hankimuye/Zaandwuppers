@@ -13,7 +13,7 @@ var _edge := StaticBody3D.new()
 
 func _ready() -> void:
 	level_id = &"ginkies" if variant == 2 else &"westhaven"
-	revision = 3 if variant == 2 else 5
+	revision = 4 if variant == 2 else 6
 	_light()
 	_paving()
 	var extent := Vector2(20, 17) if variant == 2 else Vector2(40, 26)
@@ -82,6 +82,29 @@ func _boundary(at: Vector3, span: Vector3) -> void:
 	_edge.add_child(collider)
 
 
+# The end houses meet at right angles. Back both rows with stone and
+# finish the narrow opening at the movement limit with a timber gate.
+func _close_alley_ends(east: float, half_depth: float, last_house: float) -> void:
+	var gap := half_depth - last_house
+	_slat(Vector3(east + 4.5, -1.03, 0), Vector3(9, 2, 2*half_depth), TAR)
+	for side: int in [-1, 1]:
+		_slat(Vector3(0, -1.03, (half_depth+4.5)*side), Vector3(2*east+18, 2, 9), TAR)
+		var centre := Vector3(east, 0, (last_house+gap/2)*side)
+		var count := ceili(gap / 0.16)
+		for j in count:
+			var offset := gap*((j+0.5)/count-0.5)
+			var wood := OAK.lightened(0.04*(j%3))
+			_slat(centre + Vector3(0, 0.94, offset), Vector3(0.13, 1.94, gap/count-0.006), wood)
+		for sign_z: int in [-1, 1]:
+			var post := centre + Vector3(-0.02, 1, sign_z*gap/2)
+			_slat(post, Vector3(0.24, 2, 0.19), TAR)
+			_slat(post + Vector3.UP, Vector3(0.27, 0.12, 0.23), WHITEWASH)
+		for y in [0.26, 1.63]:
+			_slat(centre + Vector3(-0.1, y, 0), Vector3(0.1, 0.15, gap), TAR)
+		_slat(centre + Vector3(-0.1, 0.95, 0), Vector3(0.095, 0.12, Vector2(gap, 1.28).length()),
+				TAR, 0, side*atan2(1.28, gap))
+
+
 func _ginkies() -> void:
 	_bank(Vector3(-29.5, 0.65, 0), PI/2)
 	_materials[FLOOR].set_shader_parameter("tint", Color("ba8162"))
@@ -105,6 +128,7 @@ func _ginkies() -> void:
 			_slat(Vector3(j + 0.5, 0.003, 2.37 * side), Vector3(0.97, 0.01, 0.24), SALT)
 	for j in range(-2, 3):
 		_quarter.home(24.12, j * 6, 12 + j, true, true)
+	_close_alley_ends(20, 17, 15)
 	# Offset the houses, leaving a continuous back lane and four cut-throughs.
 	_quarter.home(-10, -7, 0, false, false, 0.0, true)
 	_quarter.home(0, -7.5, 1, false, false, 0.09)
@@ -141,6 +165,7 @@ func _ginkies() -> void:
 	pickups = {2: Vector3(9, 0, 0), 3: Vector3(0, 0, -14), 4: Vector3(-8, 0, 14.5),
 			5: Vector3(18.25, 3, -3.25), 6: Vector3(-16.5, 0, 0),
 			7: Vector3(-5, 0, 0)}
+	bonuses = {SHIELD_ID: Vector3(0, -4, 0)}
 	for at in [Vector3(16, 0, -15), Vector3(-3.8, 0, 13.5),
 			Vector3(-10, 0, -15), Vector3(14.5, 0, 4.5)]:
 		_station(at)
@@ -161,16 +186,20 @@ func _steps(foot: Vector3, heading: Vector3) -> void:
 	for step in 16:
 		var h := (step + 1) * 0.1875
 		var at := foot + run * ((step + 0.5) / 16)
-		_slat(at + Vector3.UP * h/2, Vector3(4, h, 0.438), BRICK)
-		_slat(at + Vector3.UP * (h - 0.035), Vector3(4.05, 0.07, 0.45), WHITEWASH)
+		_tread(at, heading, EAST * 4 + run.abs() / 16, h, BRICK, WHITEWASH)
 
 
 func _botter(at: Vector3, yaw: float) -> void:
+	const SwimVolume := preload("res://levels/swim_volume.gd")
 	var boat := Botter.new()
 	boat.name = "Botter"
 	boat.position = at
 	boat.rotation.y = yaw
 	add_child(boat)
+	var vessels := get_children().filter(func(node): return node is Botter)
+	for child in get_children():
+		if child is SwimVolume and child.surface:
+			Botter.fit_water(child.surface, vessels)
 
 
 func _westhaven() -> void:
@@ -244,7 +273,7 @@ func _westhaven() -> void:
 			Vector3(36, 0.01, 16), Vector3(38, 0.01, -21), Vector3(-37, 0.01, -22),
 			Vector3(17, 0.01, -18), Vector3(-14.5, 0.01, -14), Vector3(-3.25, 0.01, -15),
 			Vector3(-31, 0.01, -3), Vector3(32, 0.01, 3), Vector3(6, 0.01, 22)]
-	pickups = {2: Vector3(0, 0, -19), 3: Vector3(-26, 0, -4), 4: Vector3(26, 0, 2),
+	pickups = {2: Vector3(0, 0, -19), 3: Vector3(0, -4, -4), 4: Vector3(26, 0, 2),
 			5: Vector3(0, 3, -2), 6: Vector3(0, 0, 14),
 			7: Vector3(-28, 0, 23)}
 	for at in [Vector3(-32, 0, -21), Vector3(31, 0, -13), Vector3(-36, 0, 17),

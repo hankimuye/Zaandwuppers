@@ -15,6 +15,26 @@ var _buckets := []
 var _bands := []
 
 
+# The two tile pieces meet edge to edge on the shortened riser. Only
+# the downhill lip projects, keeping the top landing clear.
+func _tread(base: Vector3, heading: Vector3, span: Vector3, height: float,
+		masonry: Color, tile: Color) -> void:
+	const CAP := 0.07
+	const LIP := 0.025
+	var riser := Vector3.UP * (height - CAP)
+	_slat(base + riser * 0.5, span + riser, masonry)
+	# A contrasting edge keeps the individual steps legible looking down.
+	const EDGE := 0.055
+	var depth := span.dot(heading.abs())
+	var tread := Vector3.UP * CAP + heading.cross(Vector3.UP).abs() * 0.05
+	var top := base + Vector3.UP * (height - CAP * 0.5)
+	_slat(top + heading * (EDGE * 0.5), span + tread - heading.abs() * EDGE,
+			tile.lerp(masonry, 0.18))
+	var nose := top - heading * ((depth - EDGE + LIP) * 0.5)
+	_slat(nose, span + tread - heading.abs() * (depth - EDGE - LIP),
+			tile.lerp(masonry, 0.56))
+
+
 func _chest(x: float, z: float) -> void:
 	# Dark iron fittings distinguish fixed cargo chests from breakable crates.
 	_block(Vector3(x, 0.65, z), Vector3(2.5, 1.3, 1.6), OIL, true)

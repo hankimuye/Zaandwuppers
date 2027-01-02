@@ -55,7 +55,7 @@ script = ExtResource("2_supply")
 tier = 2
 
 [node name="Shell4" type="Node3D" parent="Supplies"]
-position = Vector3(40, 0.74, -23)
+position = Vector3(-40, -3.26, -5)
 script = ExtResource("2_supply")
 tier = 2
 

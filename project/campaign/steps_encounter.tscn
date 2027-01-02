@@ -95,7 +95,7 @@ script = ExtResource("2_supply")
 tier = 6
 
 [node name="Stoke" type="Node3D" parent="Supplies"]
-position = Vector3(-39, 0.74, -40)
+position = Vector3(1, -3.26, -18)
 script = ExtResource("2_supply")
 tier = 0
 

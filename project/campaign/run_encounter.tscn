@@ -140,7 +140,7 @@ script = ExtResource("2_supply")
 tier = 7
 
 [node name="Bale" type="Node3D" parent="Supplies"]
-position = Vector3(45, 0.74, -3)
+position = Vector3(20, -3.26, 3)
 script = ExtResource("2_supply")
 tier = 0
 

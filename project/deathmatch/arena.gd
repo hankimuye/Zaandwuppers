@@ -21,7 +21,7 @@ var bonuses: Dictionary = {}
 
 func _ready() -> void:
 	level_id = &"tideworks" if variant == 0 else &"breakwater"
-	revision = 4
+	revision = 5
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(25, 22))
@@ -86,6 +86,8 @@ func _places() -> void:
 	pickups[4] = Vector3(-13, 3, 3) if variant == 0 else Vector3(-11, 0, 11)
 	pickups[6] = Vector3(13, 3, -3) if variant == 0 else Vector3(11, 0, -11)
 	pickups[7] = Vector3(8.25, 0, -12.25) if variant == 0 else Vector3(-10, 3, 0)
+	# Both crossovers meet beneath the central bridge or wheel.
+	bonuses = {SHIELD_ID if variant == 0 else POWER_ID: Vector3(0, -4, 0)}
 	_weapon_marks()
 	for at in [Vector3(3, 0, 12), Vector3(-3, 0, -12), Vector3(23, 0, -4), Vector3(-23, 0, 4)]:
 		_station(at)

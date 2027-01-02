@@ -50,7 +50,7 @@ script = ExtResource("2_supply")
 tier = 7
 
 [node name="Copper" type="Node3D" parent="Supplies"]
-position = Vector3(-32, 0.74, 26)
+position = Vector3(-4, -3.26, 14)
 script = ExtResource("2_supply")
 tier = 2
 

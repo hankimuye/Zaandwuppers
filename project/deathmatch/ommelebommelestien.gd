@@ -9,7 +9,7 @@ const SLIPS := [-34, -20, -5, 5, 16, 29]
 
 func _ready() -> void:
 	level_id = &"ommelebommelestien"
-	revision = 4
+	revision = 5
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(44, 32))
@@ -43,7 +43,7 @@ func _places() -> void:
 			Vector3(-13, 0.01, -21), Vector3(-14, 0.01, 22),
 			Vector3(0, 0.01, 17), Vector3(0, 0.01, -20),
 			Vector3(10, 0.01, -11), Vector3(10, 0.01, 13)]
-	pickups = {2: Vector3(-41, 0, 0), 3: Vector3(24, 0, 0), 4: Vector3(-3, 0, 28),
+	pickups = {2: Vector3(-41, 0, 0), 3: Vector3(24, 0, 0), 4: Vector3(38, -4, 0),
 			5: Vector3(-13, 3, -3), 6: Vector3(0, 0, -6),
 			7: Vector3(-28, 0, 0)}
 	_weapon_marks()
@@ -64,7 +64,7 @@ func _coast() -> void:
 		_boundary(Vector3(0, 0, 32*side), EAST*88)
 		_block(Vector3(-3, -3, 28.5*side), Vector3(70, 5, 7), LAPIS, true)
 		_dock(-3, 28.5*side, 70, 7)
-		_rail(Vector3(-6, 0, 32*side), EAST*76)
+		_rail(Vector3(0, 0, 32*side), EAST*88)
 		_quarter.linden(Vector3(42.4, 0, side*23))
 		for x in SLIPS:
 			_slipway(x, side*25, -side)

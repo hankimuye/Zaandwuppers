@@ -64,14 +64,18 @@ func spawn_yaw(at: Vector3) -> float:
 
 func _sea_room() -> void:
 	add_child(Pool.new().setup(Vector3(-56,SEABED-0.1,-28), Vector3(56,LINE,49),false))
-	_block(Vector3(0,SEABED-0.5,10.5),Vector3(220,1,210),Color("36848c"),true)
+	var bottom := BoxShape3D.new()
+	bottom.size = Vector3(220, 1, 210)
+	_collision(Vector3(0, SEABED-0.5, 10.5), bottom)
 	# The buoy line encloses both the dive under the keel and the highest boost.
 	for s: int in [-1,1]:
 		_limit(Vector3(s*56,0,10.5), Vector3(0.25,74,77.25))
 		_limit(Vector3(0,0,10.5+s*38.5),Vector3(112,74,0.25))
 		for x in Hull.brows(s):
 			_boarding_ramp(x,s)
-		for j in range(-48,49,8):
+		_slat(Vector3(0, LINE+0.12, 10.5+s*38.5), Vector3(112, 0.1, 0.1), SUN)
+		_slat(Vector3(s*56, LINE+0.12, 10.5), Vector3(0.1, 0.1, 77), SUN)
+		for j in range(-56,57,8):
 			_buoy(Vector3(j,LINE,10.5+s*38.5))
 		for j in range(-4,5):
 			_buoy(Vector3(s*56,LINE,10.5+8*j))
@@ -87,6 +91,10 @@ func _limit(at: Vector3, size: Vector3) -> void:
 
 
 func _buoy(at: Vector3) -> void:
+	# Mark the same limit for divers with mooring lines and sinkers.
+	var drop := LINE - SEABED
+	_ring(at + Vector3.DOWN*drop*0.5, 0.088, drop, Color("cda46b"))
+	_ring(at + Vector3.DOWN*(drop-0.21), 0.82, 0.42, TAR)
 	_ring(at,0.86,0.72,EMBER)
 	_ring(at+Vector3.UP*0.4,0.78,0.22,WHITEWASH)
 	_ring(at+Vector3.UP*0.64,0.32,0.4,EMBER)
@@ -155,25 +163,49 @@ func _fore_stair(z: float) -> void:
 	for i in 10:
 		var height := (i+1)*0.2
 		var p := foot+Vector3.RIGHT*(i+0.5)*0.4
-		_slat(p+Vector3.UP*height/2,Vector3(0.4,height,3.4),BLUE)
-		_slat(p+Vector3.UP*(height-0.033),Vector3(0.414,0.075,3.41),WHITEWASH)
+		_tread(p, Vector3.RIGHT, Vector3(0.4,0,3.4), height, BLUE, WHITEWASH)
 		for s in [-1,1]:
 			_slat(p+Vector3(0,height+0.012,s*1.53),Vector3(0.4,0.04,0.31),SUN)
 
 
+func _seabed() -> void:
+	# Continue the bed into a distant underwater background behind the buoys.
+	# The whole enclosure stays within camera range from either swim limit.
+	var sand := ShaderMaterial.new()
+	sand.shader = preload("kotter_seabed.gdshader")
+	sand.set_shader_parameter("seabed", SEABED)
+	sand.set_shader_parameter("waterline", LINE)
+	var bed := _block(Vector3(0, SEABED-0.5, 0), Vector3(180, 1, 164), TAR)
+	bed.material_override = sand
+	var centre := 0.5 * (LINE + SEABED)
+	for side in [-1, 1]:
+		var north := _block(Vector3(0, centre, side * 72), Vector3(162, LINE-SEABED, 1), TAR)
+		var east := _block(Vector3(side * 80, centre, 0), Vector3(1, LINE-SEABED, 146), TAR)
+		north.material_override = sand
+		east.material_override = sand
+
+
 func _shoreline() -> void:
+	_seabed()
 	var water := ShaderMaterial.new()
 	water.shader = preload("kotter_sea.gdshader")
 	var sea := PlaneMesh.new()
 	sea.size = Vector2(1800,1800)
 	sea.material = water
 	var surface := MeshInstance3D.new()
+	surface.name = "SeaSurface"
 	surface.mesh = sea
 	surface.position.y = LINE
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(surface)
+	Botter.fit_water(surface, [$Botter])
 	_quarter.position.y = -2.95
-	_slat(Vector3(0,-5,-85),Vector3(195,4.15,30),TAR)
+	# Carry the quay down to the sand. The houses used to float above the bottom.
+	var height := -2.925 - SEABED
+	_slat(Vector3(0, SEABED + height/2, -85), Vector3(195, height, 30), Color("284b54"))
+	for x in range(-96, 97, 6):
+		_slat(Vector3(x, SEABED + height/2, -69.85), Vector3(0.52, height, 0.66), TAR)
+		_slat(Vector3(x, -3.4, -69.85), Vector3(0.54, 0.38, 0.68), WHITEWASH)
 	_slat(Vector3(0,-3.16,-85),Vector3(195,0.53,30),JADE)
 	for j in range(-15,16):
 		if j in [5,6,7]:

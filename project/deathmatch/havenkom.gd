@@ -9,7 +9,7 @@ const SIGNAL := Color("e6422c")
 
 func _ready() -> void:
 	level_id = &"havenkom"
-	revision = 3
+	revision = 4
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(38, 29))
@@ -43,7 +43,7 @@ func _places() -> void:
 			Vector3(-28, 0.01, -6), Vector3(13.5, 0.01, -12),
 			Vector3(-13.5, 0.01, -12), Vector3(-7, 0.01, -25)]
 	pickups = {2: Vector3(-27, 0, 5), 3: Vector3(0, 0, -12),
-			4: Vector3(-19, 0, 24), 5: Vector3(26, 0, -10), 6: Vector3(9, 5, 11),
+			4: Vector3(-19, 0, 24), 5: Vector3(0, -4, -12.5), 6: Vector3(9, 5, 11),
 			7: Vector3(4, 5, -8.25)}
 	_weapon_marks()
 	# The bonus above the tunnel advertises itself to both approaches.
@@ -78,7 +78,7 @@ func _harbour() -> void:
 		_block(Vector3(24.25*side, -3.25, 7.5), Vector3(0.5, 5.5, 27), FLOOR, true)
 		_boundary(Vector3(38*side, 0, 0), Vector3.BACK*58)
 		_boundary(Vector3(0, 0, 29*side), EAST*76)
-		_rail(Vector3(38*side, 0, 8), Vector3.BACK*42)
+		_rail(Vector3(38*side, 0, 0), Vector3.BACK*58)
 	_rail(Vector3(0, 0, 29), EAST*76)
 	_ice_house(passage)
 	_culvert()
@@ -230,8 +230,7 @@ func _slope(at: Vector3, heading: Vector3, run: float, rise: float, width: float
 		var h := rise*(i+1)/count
 		var p := at + path*((i+0.5)/count)
 		var span := cross_section + path.abs()/count
-		_slat(p + Vector3.UP*h/2, span + Vector3.UP*h, OAK if at.y < 0 else BRICK)
-		_slat(p + Vector3.UP*(h-0.04), span + Vector3.ONE*0.08, WHITEWASH if at.y < 0 else SALT)
+		_tread(p, heading, span, h, OAK if at.y < 0 else BRICK, WHITEWASH if at.y < 0 else SALT)
 		for side: int in [-1, 1]:
 			var last := p + across*(side*(width/2-0.23)) + Vector3.UP*(h-0.025)
 			_slat(last, across.abs()*0.32 + path.abs()/count + Vector3.ONE*0.07, SUN if at.y < 0 else BLUE)

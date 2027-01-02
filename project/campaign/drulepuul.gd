@@ -28,6 +28,7 @@ var _recover := 0.0
 var _charging := false
 var _stride := 0.0
 var _last := Vector3.ZERO
+var _heading := 0.0
 
 
 func _init() -> void:
@@ -41,7 +42,8 @@ func set_difficulty(mode: int) -> void:
 
 func _ready() -> void:
 	super()
-	_shape.radius = 0.45
+	_shape.radius = Rush.RADIUS
+	_rush.lane = _lane
 	_shape.height = 1.12
 	_collider.position.y = 0.56
 	_last = position
@@ -80,6 +82,7 @@ func _attack(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 		_recover = maxf(0.0, _recover - delta)
 	else:
 		_track(delta, player, offset)
+	_heading = rotation.y
 	winding_up = _charging and not _rush.rushing
 	var travel := basis.inverse() * (position - _last)
 	_stride = fposmod(_stride + TAU * travel.length() / 0.71, TAU)
@@ -95,9 +98,13 @@ func _track(delta: float, player: CharacterBody3D, offset: Vector3) -> void:
 	if not seen:
 		_engaged = 0.0
 		if hunt.active():
-			var step := hunt.approach(self, _lane, delta, hunt.PACE[hunt.mode])
-			if not step.is_zero_approx():
-				rotation.y = atan2(step.x, step.z)
+			hunt.approach(self, _lane, delta, hunt.PACE[hunt.mode])
+			# A crab scuttles sideways. Keep watching the last known target,
+			# even while rounding a corner or waiting for the lane to clear.
+			var focus := (hunt.last_seen - global_position).slide(Vector3.UP)
+			rotation.y = _heading
+			if focus.length_squared() > 0.25:
+				rotation.y = rotate_toward(_heading, atan2(focus.x, focus.z), 7.5 * delta)
 			return
 		rotation.y = 0.0
 		var post := _home + Vector3.RIGHT * patrol_width * _pace

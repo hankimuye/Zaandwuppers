@@ -2,7 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses eight dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-SP33 · The Sandman's Throne](docs/ZA-SP33.md) · [ZA-05I · Scoped water rifle](docs/ZA-05I.md)**
+**Working title · [ZA-SP33.1 · Stairs, shorelines and tunnel rewards](docs/ZA-SP33.1.md) · [ZA-SP33 · The Sandman's Throne](docs/ZA-SP33.md) · [ZA-05I · Scoped water rifle](docs/ZA-05I.md)**
+
+**Look for the gold diamond** above the cellar stairs. Every realm map now has a shield or Double Damage in the underground hall. In deathmatch, try the rope store under Westhaven for the double-barrel water gun or the ice store under Havenkom for the rotary gun. **Update the host, dedicated server and guests together** for the new pickup locations.
+
+Sand creatures are lighter in shade. The Drulepuul keeps its footing at the top of a stair. Gates, rails and buoy lines mark the edges of the arenas, and the botters have dry wells.
 
 **The Sandman's Throne** is the final level, **4-5**. Continue from Last Chime or open [sandman_throne_trial.tscn](project/sandman_throne_trial.tscn) and press **F6** for a fresh pistol on Medium. Explore the lofts and the dressing room before boarding. Step onto the moving hand at **VI** and ride it to **XII**. Dodge the three diving Kraolesketers. Falling ends the attempt even with a shield. Press **R** to retry.
 

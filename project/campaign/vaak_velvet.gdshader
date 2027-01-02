@@ -16,10 +16,11 @@ void fragment() {
 	float near = 1.-smoothstep(.006,.026,length(fwidth(local)));
 	float grit = (fleck(local*153.)-.5)*near;
 	float rim = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.);
-	vec3 c = vec3(.91,.53,.18);
+	vec3 c = vec3(1.,.75,.39);
 	float shine = 0.12;
 	ROUGHNESS = 0.8;
 	if (t < .5) {
+		shine=.26;
 		c *= (1.+grit*.52) * (1.-.40*wet);
 		ROUGHNESS = .91-.49*wet;
 	} else if (t < 1.5) {

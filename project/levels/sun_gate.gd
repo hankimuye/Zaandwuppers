@@ -242,8 +242,9 @@ func _rise(x: float) -> void:
 	for i in 25:
 		var h := (i + 1) * 0.20
 		var z := -17 - (i + 0.5) * 0.44
-		_block(Vector3(x, h/2, z), Vector3(6.4, h, 0.44), SAND)
-		_block(Vector3(x, h - 0.035, z), Vector3(6.42, 0.07, 0.46), CREAM)
+		var riser := h - 0.07
+		_block(Vector3(x, riser/2, z), Vector3(6.4, riser, 0.44), SAND)
+		_block(Vector3(x, h - 0.035, z + 0.01), Vector3(6.42, 0.07, 0.46), CREAM)
 		_block(Vector3(x, h - 0.023, z), Vector3(1.85, 0.064, 0.47), CORAL if x < 0 else TEAL)
 
 

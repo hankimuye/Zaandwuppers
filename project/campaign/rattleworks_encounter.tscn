@@ -28,6 +28,10 @@ slot = 4
 
 [node name="Supplies" type="Node3D" parent="."]
 
+[node name="DrumVault" type="Node3D" parent="Supplies"]
+position = Vector3(34, -3.26, 5)
+script = ExtResource("2_supply")
+
 [node name="Shell" type="Node3D" parent="Supplies"]
 position = Vector3(0, 0.74, 42)
 script = ExtResource("2_supply")

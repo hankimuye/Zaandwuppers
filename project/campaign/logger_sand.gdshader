@@ -39,11 +39,11 @@ void fragment() {
 	vec3 cyan = vec3(0.015, 0.84, 0.98);
 	if (id < 0.5) {
 		float dune = smoothstep(0.16, 0.82, 0.44*coarse + 0.34*crust + 0.22*grit);
-		vec3 ochre = mix(vec3(0.60, 0.321, 0.094), vec3(1.0, 0.69, 0.31), dune);
+		vec3 ochre = mix(vec3(0.73, 0.46, 0.18), vec3(1.0, 0.83, 0.48), dune);
 		ochre *= vec3(1.0, 0.80 + 0.20*light, 0.66 + 0.34*light);
 		ochre += vec3(0.33, 0.32, 0.30) * smoothstep(0.924, 0.99, grit);
-		ALBEDO = ochre * (1.0 + speck) * light * mix(1.0, 0.49, wet);
-		EMISSION = ALBEDO * 0.23;
+		ALBEDO = ochre * (1.0 + speck) * mix(0.18, 1.0, light) * mix(1.0, 0.55, wet);
+		EMISSION = ALBEDO * 0.3;
 		ROUGHNESS = mix(0.93, 0.48, wet);
 		NORMAL = normalize(NORMAL + 0.25 * detail * vec3(grit-0.5, crust-0.5, coarse-0.5));
 	} else if (id < 2.5) {

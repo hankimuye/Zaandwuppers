@@ -30,6 +30,11 @@ slot = 6
 
 [node name="Supplies" type="Node3D" parent="."]
 
+[node name="CradleShell" type="Node3D" parent="Supplies"]
+position = Vector3(4, -3.26, -8)
+script = ExtResource("2_supply")
+tier = 3
+
 [node name="Front" type="Node3D" parent="Supplies"]
 position = Vector3(-22, 0.74, 63)
 script = ExtResource("2_supply")

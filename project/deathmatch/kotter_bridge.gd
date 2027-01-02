@@ -67,9 +67,8 @@ func _flight(side: int) -> void:
 	for i in 20:
 		var step := foot + Vector3.LEFT*(0.2+0.4*i)
 		var h := 0.2*(i+1)
-		_ship._slat(step + Vector3.UP*h/2, Vector3(0.4,h,2.8), SEA)
-		_ship._slat(step + Vector3.UP*(h-0.045), Vector3(0.43,0.1,2.86), SALT)
-		_ship._slat(step + Vector3.UP*h + Vector3.RIGHT*0.17, Vector3(0.09,0.02,2.82), BRASS)
+		_ship._tread(step, Vector3.LEFT, Vector3(0.4,0,2.8), h, SEA, SALT)
+		_ship._slat(step + Vector3.UP*h + Vector3.RIGHT*0.17, Vector3(0.09,0.024,2.82), BRASS)
 
 
 func _light(p: Vector3) -> void:
