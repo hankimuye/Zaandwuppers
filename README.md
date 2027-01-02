@@ -1,22 +1,28 @@
 # Attack of the Zaandwuppers
 
-A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses five dedicated arenas. Campaign map reuse remains planned.
+A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses seven dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-05D · Havenkom and Westhaven](docs/ZA-05D.md)**
+**Working title · [ZA-05E · Oilskins, animated players and two new arenas](docs/ZA-05E.md)**
 
-Open **Deathmatch → Host a match → Havenkom**. Fight through the six tunnel mouths, cross the 5 m high bridge or risk the climb to the lookout for ten seconds of double damage. The old botter is moored in both harbours. Its hull blocks shots and swimmers can pass under the keel.
+Open **Deathmatch → Customise player** to try orange or yellow oilskins, a striped shirt under bib trousers, loose hair or plaits. Both heroes have eight natural skin tones. Hair colour includes pink and green. Turn the model to see the back of the *hulle*. Other players now move their legs, arms and head as they run, jump, crouch, swim and fire.
+
+Under **Host a match → First arena**, choose **De Bult** for a fight across a hilltop market and its cellars, or **Ommelebommelestien** to jump across the stone and dive between two botters and two kotters. Update the server and all guests together.
+
+### [ZA-05D · Havenkom and Westhaven](docs/ZA-05D.md)
+
+Open **Deathmatch → Host a match → First arena → Havenkom**. Fight through the six tunnel mouths, cross the 5 m high bridge or risk the climb to the lookout for ten seconds of double damage. The old botter is moored in both harbours. Its hull blocks shots and swimmers can pass under the keel.
 
 Hold **C** to dive and **Space** to rise. Air lasts twelve seconds. Swimming refills your tank in both recharge modes. Look for the yellow ends of the slipways to get out and a hidden shell shield in each harbour. Update the server and all guests together.
 
 ### [ZA-05C · Urker player configurator](docs/ZA-05C.md)
 
-Open **Deathmatch → Customise player** on either tab. Choose Grubbelt or Naatjen and use the four pairs of arrows to dress them. Drag the model to turn it. **Save outfits** remembers both outfits on this computer and selects the player on screen. The host, guests and dedicated server all need the same build.
+Open **Deathmatch → Customise player** on either tab. Choose Grubbelt or Naatjen and use the six pairs of arrows to dress them. Drag the model to turn it. **Save outfits** remembers both outfits on this computer and selects the player on screen. The host, guests and dedicated server all need the same build.
 
 ### [ZA-05B · Urk deathmatch and launcher combat](docs/ZA-05B.md)
 
 Open **Deathmatch** after the splash. Choose **Host a match** to play and host on one machine. Choose the starting map, 2–8 players including yourself, and 1–60 minutes per round. Press **Esc** during play to see the host address and UDP port. Guests choose **Join a match** and enter those details. They can join mid-round. **Tab** shows the scores.
 
-All six water guns are available. Start in the narrow streets of **Ginkies** or on the open quays of **Westhaven**. The server cycles through Ginkies, Westhaven, Havenkom, Tideworks and Breakwater, starting at your chosen map. Five soak points earn the attacker one point. After each round the scoreboard stays up for five seconds.
+All six water guns are available. Start in the narrow streets of **Ginkies** or on the open quays of **Westhaven**. The server cycles through Ginkies, Westhaven, Havenkom, De Bult, Ommelebommelestien, Tideworks and Breakwater, starting at your chosen map. Five soak points earn the attacker one point. After each round the scoreboard stays up for five seconds.
 
 **Recharge On** keeps the blue barrels. Dip the nozzle and press E by default. **Recharge Auto** replaces the barrels with water drops you run through. Either way, walking over a gun you already own refills the tank without switching weapons. Drops return after eight seconds and guns after twelve.
 
@@ -492,6 +498,7 @@ Let Godot import the project before running tests that load the island or splash
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Oilskins, movement and two new arenas](docs/ZA-05E.md#verification) | 330 | Outfit compatibility, animation, menu, network encoding, De Bult and Ommelebommelestien. Separate LAN loopback and dedicated launches. |
 | [Harbour routes](docs/ZA-05D.md#verification) | 376 | Movement, swimming, pickups, damage, input, HUD, menu and protocol. Separate ENet runs cover both underwater routes. |
 | [Player configurator](docs/ZA-05C.md#verification) | 124 | Outfit selection, saved preferences, menu, presentation and protocol. Separate ENet checks cover respawn, map rotation and late joins. |
 | [LAN deathmatch](docs/ZA-05B.md#verification) | 289 | Four arenas, all six guns, both recharge modes, dedicated options, packet size, menu and presentation. [Separate loopback test](tests/dm_network.sh) covers listen and dedicated servers. |

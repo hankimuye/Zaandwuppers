@@ -32,7 +32,7 @@ func _run() -> void:
 	var match_state := Match.new()
 	root.add_child(match_state)
 	for id in [1, 142]:
-		var code := Outfit.pack(1, 5, 2, 1) if id == 1 else Outfit.pack(4, 6, 6, 4)
+		var code := Outfit.pack(1, 5, 9, 6, 2, 6) if id == 1 else Outfit.pack(4, 6, 6, 4, 3, 7)
 		match_state.join(id, "Player " + str(id), int(id == 142), code)
 		var player := match_state.fighters[id]
 		player.spawn(Vector3(0, 0, 5 if id == 1 else -5), 1, 1)
@@ -122,6 +122,7 @@ func _run() -> void:
 		view.display(match_state.snapshot(), [], "Tideworks", 295, "", 4)
 		_check(local.position == p.position and local._hand.visible
 				and view._hud.shots_left() == 24, "snap to fresh life")
+		_motion(rival, match_state.fighters[other].state())
 		var remaining := match_state.snapshot()
 		remaining.erase(other)
 		view.display(remaining, [], "Tideworks", 0, "Round over", 4)
@@ -132,3 +133,64 @@ func _run() -> void:
 	match_state.free()
 	print("Match view failures: ", failures)
 	quit(1 if failures else 0)
+
+
+# Feed a remote actor confirmed poses at 20 Hz. Leave the fighter untouched.
+func _motion(actor: View.Actor, state: Dictionary) -> void:
+	var motion := actor._body.motion
+	var start: Vector3 = state.pos
+	state.grounded = true
+	state.aim = Vector2.ZERO
+	var min_stride := 0.0
+	var max_stride := 0.0
+	var arm_swing := 0.0
+	var connected := true
+	for tick in 17:
+		state.pos += Vector3.FORWARD * 0.34
+		actor.update_pose(state.duplicate())
+		for frame in 3:
+			actor._process(1.0/60)
+			var spread: float = motion.legs[0].rotation.x - motion.legs[1].rotation.x
+			min_stride = minf(min_stride, spread)
+			max_stride = maxf(max_stride, spread)
+			arm_swing = maxf(arm_swing, absf(motion.free_arm.rotation.x))
+			var tip := actor._arm.transform * (Vector3.UP * 0.5)
+			connected = connected and tip.distance_to(actor.to_local(actor._mitt.global_position)) < 0.08
+	_check(min_stride < -0.5 and max_stride > 0.5 and arm_swing > 0.4,
+			"alternating legs and free arm at full pace")
+	_check(connected, "animated shooting sleeve stays attached")
+	state.grounded = false
+	state.aim = Vector2(0, 0.46)
+	actor.update_pose(state.duplicate())
+	actor._process(0.18)
+	_check(motion.shins[0].rotation.x > 0.35 and motion.free_arm.rotation.z > 0.4
+			and motion.neck.rotation.x < -0.1, "jump tucks the legs and follows aim")
+	state.grounded = true
+	actor.update_pose(state.duplicate())
+	actor._process(0.02)
+	_check(motion.position.y < -0.03, "compress on landing")
+	state.eye = 0.67
+	actor.update_pose(state.duplicate())
+	actor._process(0.25)
+	_check(actor._body.scale.y < 0.6 and motion.shins[1].rotation.x > 0.6, "duck below lintel")
+	state.eye = 1.61
+	state.grounded = false
+	state.swimming = true
+	var stroke := 0.0
+	var flutter := 0.0
+	for tick in 16:
+		state.pos += Vector3.FORWARD * 0.24
+		actor.update_pose(state.duplicate())
+		actor._process(0.05)
+		stroke = maxf(stroke, -motion.free_arm.rotation.x)
+		flutter = maxf(flutter, absf(motion.legs[0].rotation.x - motion.legs[1].rotation.x))
+	_check(stroke > 1.7 and flutter > 0.6 and motion.torso.rotation.x > 0.5,
+			"swim stroke and alternating kicks")
+	state.life += 1
+	state.pos = start
+	state.grounded = true
+	state.swimming = false
+	actor.update_pose(state.duplicate())
+	actor._process(0.016)
+	_check(actor.position == start and motion.legs[0].rotation.is_zero_approx()
+			and motion.legs[1].rotation.is_zero_approx(), "respawn resets swim and stride without skating")

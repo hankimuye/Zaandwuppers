@@ -4,9 +4,11 @@ const Model := preload("res://deathmatch/dressed_player.gd")
 var model: Model
 var _stage := SubViewport.new()
 var _dragging := false
+var _elapsed := 0.0
 
 
 func setup(hero: int, code: int, turnable := false) -> void:
+	set_process(turnable)
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mouse_filter = Control.MOUSE_FILTER_STOP if turnable else Control.MOUSE_FILTER_IGNORE
 	if turnable:
@@ -53,6 +55,15 @@ func show_outfit(hero: int, code: int) -> void:
 	model.build(hero, code)
 	model.rotation.y = angle
 	_stage.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+# Keep the small host portraits static. Only animate the open editor.
+func _process(delta: float) -> void:
+	_elapsed += delta
+	if model and _elapsed >= 1.0 / 24:
+		model.motion.idle(_elapsed)
+		_elapsed = 0.0
+		_stage.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _gui_input(event: InputEvent) -> void:

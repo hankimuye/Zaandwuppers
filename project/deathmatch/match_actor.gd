@@ -27,6 +27,8 @@ var _jets: Array[Spray] = []
 var _p := {}
 var _hit := 0.0
 var _recoil := 0.0
+var _pace := 0.0
+var _sway := 0.0
 
 
 static func tint(id: int) -> Color:
@@ -120,6 +122,11 @@ func update_pose(p: Dictionary) -> void:
 		_eyes.position.y = p.eye
 		look(p.aim)
 		_hit = 0.0
+		_recoil = 0.0
+		_sway = 0.0
+		_pace = 0.0
+		if _body:
+			_body.motion.reset()
 	if _p.is_empty() or _p.slot != p.slot:
 		_equip(p.slot)
 	if _hand:
@@ -171,23 +178,37 @@ func flash() -> void:
 func _process(delta: float) -> void:
 	if _p.is_empty():
 		return
-	var t := minf(1.0, delta * 20.0)
+	var t := 1.0 - exp(-27.0 * delta)
+	var previous := position
 	position = position.lerp(_p.pos, t)
+	var velocity := (position - previous) / maxf(delta, 0.00001)
 	_eyes.position.y = lerpf(_eyes.position.y, _p.eye, t)
 	if _hand:
+		# The local camera stays steady. Fade sway completely for a barrel dip.
+		var speed := minf(Vector2(velocity.x, velocity.z).length(), 7.0)
+		var moving := speed if _p.grounded or _p.swimming else 0.0
+		_sway = lerpf(_sway, moving / 7.0, 1.0 - exp(-9.0 * delta))
+		_pace += delta * (5.0 if _p.swimming else 15.0) * _sway
+		_hand.position = Vector3(sin(_pace), cos(2 * _pace) * 0.78, 0) * 0.006 * _sway * (1.0 - _p.dip)
 		_hand.advance(delta, _p.dip, _p.tip)
 	else:
 		look(_p.aim)
 		var height := clampf(_eyes.position.y + 0.19, 0.88, 1.8)
-		_body.scale.y = height / 1.8
+		var low := clampf((1.8 - height) / 0.92, 0.0, 1.0)
+		_body.scale.y = lerpf(1.0, 0.565, low)
+		var motion := _body.motion
+		var travel := Basis(Vector3.UP, PI - rotation.y) * velocity
+		motion.advance(delta, travel, _p.grounded, _p.swimming, low, _eyes.rotation.x,
+				_recoil / 0.085, _hit / 0.17)
 		_tag.position.y = height * 1.1 + 0.16
 		_hit = maxf(0, _hit - delta)
 		_body.flash(0.32 if _p.protection > 0 else _hit * 4.0)
 		_recoil = move_toward(_recoil, 0.0, delta * 0.6)
 		_weapon.position.z = -0.91 + _recoil
 		# Aim and recoil move the mitt, while the shoulder stays on the torso.
-		_shoulder.position = Vector3(0.321, 0.954 * _body.scale.y, 0)
-		_shoulder.rotation.x = _eyes.rotation.x
+		var socket := DressedPlayer.Motion.SHOULDER - DressedPlayer.Motion.WAIST
+		_shoulder.position = to_local(motion.torso.to_global(socket))
+		_shoulder.rotation.x = _eyes.rotation.x + _recoil * 0.85 - _p.dip * 0.46
 		var reach := _shoulder.basis * (_weapon.transform * _mitt.position)
 		_arm.position = _shoulder.position + reach * 0.5
 		_arm.basis = Basis(Quaternion(Vector3.UP, reach.normalized()))

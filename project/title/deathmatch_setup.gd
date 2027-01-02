@@ -10,9 +10,9 @@ const LIMITS := {"Players": ServerOptions.RANGES["--players"],
 		"Minutes": ServerOptions.RANGES["--minutes"], "Port": ServerOptions.RANGES["--port"]}
 const NAV := {&"ui_up": SIDE_TOP, &"ui_down": SIDE_BOTTOM, &"ui_left": SIDE_LEFT, &"ui_right": SIDE_RIGHT}
 const RULES := ["On", "Auto"]
-const DESCRIPTIONS := ["Tideworks  ·  Two raised galleries", "Breakwater  ·  Central crossing",
-		"Ginkies  ·  Tight village lanes", "Westhaven  ·  Quays and swimming",
-		"Havenkom  ·  Lookout and tunnels"]
+const ROUTES := ["Two raised galleries", "Central crossing", "Tight village lanes",
+		"Quays and swimming", "Lookout and tunnels", "Hilltop, roof and cellars",
+		"Botters, kotters and a dive beneath the stone"]
 const JOIN_NOTE := "Use the host’s LAN address and port. You can join a round in progress."
 var outfit_path := "user://deathmatch_outfits.cfg"
 var _outfits: Array[int]
@@ -59,12 +59,11 @@ func _show(host: bool) -> void:
 	if host:
 		_number("Players", "Players incl. you", 197)
 		_number("Minutes", "Round (min)", 258)
-		_caption("First arena", 646, 319)
-		for i in ARENAS.size():
-			var index := (ServerOptions.DEFAULT_MAP + i) % ARENAS.size()
-			var spot := Vector2(856 + i * 158, 319) if i < 2 else Vector2(698 + (i-2) * 158, 380)
-			_menu._button(ARENAS[index], ARENAS[index], Rect2(spot, Vector2(148, 52)),
-					_select_arena.bind(index))
+		_caption("First arena", 646, 332)
+		var select: Choice = _menu._button("Arena", ARENAS[_first] + "   ›",
+				Rect2(856, 323, 306, 70), _arenas)
+		select.accessibility_name = "Choose first arena, " + ARENAS[_first]
+		_menu._label(ROUTES[_first], Rect2(646, 395, 516, 38), 19, Choice.FOAM)
 		_caption("Recharge", 646, 441)
 		for i in RULES.size():
 			_menu._button("Recharge" + RULES[i], RULES[i], Rect2(856 + i * 158, 441, 148, 52),
@@ -79,7 +78,6 @@ func _show(host: bool) -> void:
 		_field("Port", "UDP port", Rect2(646, 416, 516, 52), 5)
 	_hint = _menu._label(JOIN_NOTE, Rect2(50, 570, 1180, 40), 20, Choice.FOAM)
 	if host:
-		_select_arena(_first)
 		_select_recharge(_auto_recharge)
 	_menu._back_button()
 	_menu._button("Play", "Start server" if host else "Join server", Rect2(906, 630, 256, 52), _play)
@@ -114,11 +112,26 @@ func _select_hero(index: int) -> void:
 	_menu.frame.get_node("Nickname").placeholder_text = _menu._heroes[index].display_name
 
 
-func _select_arena(index: int) -> void:
-	_first = index
-	for i in ARENAS.size():
-		_mark(ARENAS[i], ARENAS[i], i == index)
-	_refresh_hint()
+func _arenas() -> void:
+	_menu._clear(&"arenas")
+	_menu._heading("First arena", "Choose where the match starts. The other arenas follow in order.")
+	for row in ARENAS.size():
+		var index := (ServerOptions.DEFAULT_MAP + row) % ARENAS.size()
+		var y := 171 + row*62
+		var title: String = ARENAS[index]
+		var item: Choice = _menu._button(title, title, Rect2(175, y, 352, 52), close_arenas.bind(index))
+		item.accessibility_name = title + ", " + ROUTES[index]
+		_mark(title, title, index == _first)
+		_menu._label(ROUTES[index], Rect2(566, y, 640, 52), 22, Choice.FOAM, HORIZONTAL_ALIGNMENT_LEFT)
+	_menu._back_button()
+	_menu.frame.get_node(ARENAS[_first]).grab_focus()
+
+
+func close_arenas(index := -1) -> void:
+	if index >= 0:
+		_first = index
+	_show(true)
+	_menu.frame.get_node("Arena").grab_focus()
 
 
 func _select_recharge(automatic: bool) -> void:
@@ -138,7 +151,7 @@ func _mark(id: String, title: String, active: bool) -> void:
 func _refresh_hint() -> void:
 	var rule := "Run through water drops to refill." if _auto_recharge else \
 			"Dip the nozzle in a barrel and press %s." % Controls.keycap(&"use")
-	_hint.text = DESCRIPTIONS[_first] + "      /      " + rule if _hosting else JOIN_NOTE
+	_hint.text = rule if _hosting else JOIN_NOTE
 	_hint.add_theme_color_override("font_color", Choice.FOAM)
 
 

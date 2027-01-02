@@ -4,9 +4,9 @@ const Outfit := preload("res://deathmatch/outfit.gd")
 const Preview := preload("outfit_preview.gd")
 const Choice := preload("menu_button.gd")
 const HEROES := ["Grubbelt", "Naatjen"]
-const ROWS := ["Hat", "Skin", "Shirt", "Lower"]
-const TITLES := ["Hat", "Skin", "Shirt", "Pants / apron"]
-const CENTRES := [225, 325, 425, 525]
+const ROWS := ["Hat", "Hair", "Colour", "Skin", "Shirt", "Lower"]
+const TITLES := ["Hat", "Hair", "Hair colour", "Skin", "Shirt / jacket", "Pants / apron"]
+const CENTRES := [216, 286, 356, 426, 496, 566]
 var _menu
 var _hero: int
 var _draft: Array[int]
@@ -49,7 +49,7 @@ func open(menu: Control, hero: int, choices: Array[int]) -> void:
 			arrow.gui_input.connect(_navigate.bind(arrow, part))
 			if part:
 				arrow.focus_neighbor_top = NodePath("../" + ROWS[part-1] + suffix)
-			arrow.focus_neighbor_bottom = NodePath("../" + ROWS[part+1] + suffix) if part < 3 else ^"../Save"
+			arrow.focus_neighbor_bottom = NodePath("../" + ROWS[part+1] + suffix) if part + 1 < ROWS.size() else ^"../Save"
 	_preview.name = "Preview"
 	_preview.size = Vector2(358, 434)
 	_preview.position = Vector2(461, 174)
@@ -133,4 +133,13 @@ func _draw() -> void:
 		var y: int = CENTRES[part]
 		for i in Outfit.OPTIONS[part].size():
 			var selected: bool = Outfit.choice(_draft[_hero], part) == i
-			draw_rect(Rect2(932 + i*24, y+20, 19, 5), Choice.GOLD if selected else Color("39627c"))
+			var x: int = 932 + i*27
+			if part == Outfit.SKIN or part == Outfit.COLOUR:
+				var tint: Color = Outfit.SKINS[i] if part == Outfit.SKIN else Outfit.HAIR_COLOURS[i]
+				if part == Outfit.COLOUR and i == 0:
+					tint = Color("683225") if _hero == 0 else Color("b95324")
+				var dot := Vector2(x+9, y+20)
+				draw_circle(dot, 11, Choice.GOLD if selected else Color("39627c"), true, -1, true)
+				draw_circle(dot, 8, tint, true, -1, true)
+			else:
+				draw_rect(Rect2(x, y+18, 21, 5), Choice.GOLD if selected else Color("39627c"))

@@ -34,25 +34,41 @@ func _run() -> void:
 		_check(server.map == index and server.auto_recharge == bool(index % 2), Options.MAPS[index])
 	var battle := Battle.new()
 	root.add_child(battle)
-	_check(not Outfit.valid(-1) and not Outfit.valid(4095) and not Outfit.valid(4096),
-			"reject invalid outfit codes")
+	_check(Options.parse(["--dedicated", "--map", "de_bult"]).map == 5, "command line hill")
+	_check(not Outfit.valid(-1) and not Outfit.valid(4095) and not Outfit.valid(1 << 19)
+			and not Outfit.valid(10 << 15), "reject invalid outfit codes")
 	var choices := {}
-	for hat in Outfit.OPTIONS[Outfit.HAT].size():
-		for skin in Outfit.OPTIONS[Outfit.SKIN].size():
-			for shirt in Outfit.OPTIONS[Outfit.SHIRT].size():
-				for lower in Outfit.OPTIONS[Outfit.LOWER].size():
-					choices[Outfit.pack(hat, skin, shirt, lower)] = true
-	var exact := choices.size() == 1600
-	for code in 4096:
-		exact = exact and Outfit.valid(code) == choices.has(code)
-	_check(exact, "only the 1600 distinct combinations are accepted")
+	var legacy := 0
+	var exact := true
+	for code in Outfit.CODE_MASK + 1:
+		if not Outfit.valid(code):
+			continue
+		var copy := Outfit.pack(Outfit.choice(code, Outfit.HAT), Outfit.choice(code, Outfit.SKIN),
+				Outfit.choice(code, Outfit.SHIRT), Outfit.choice(code, Outfit.LOWER),
+				Outfit.choice(code, Outfit.HAIR), Outfit.choice(code, Outfit.COLOUR))
+		exact = exact and copy == code
+		choices[copy] = true
+		if code < 4096 and Outfit.choice(code, Outfit.LOWER) < 5:
+			legacy += 1
+			exact = exact and Outfit.choice(code, Outfit.SHIRT) == ((code >> 6) & 7)
+	_check(exact and choices.size() == 100800 and legacy == 1600,
+			"100800 distinct outfits including every original combination")
+	for part in Outfit.OPTIONS.size():
+		var origin := Outfit.pack(4, 7, 9, 6, 3, 8)
+		var changed := Outfit.cycle(origin, part, 1)
+		_check(Outfit.valid(changed) and Outfit.choice(changed, part) == 0
+				and Outfit.cycle(changed, part, -1) == origin, "wrap independently %d" % part)
+	for tone: Color in Outfit.SKINS:
+		_check(tone.r > tone.g and tone.g >= tone.b, "warm skin tone " + tone.to_html(false))
 	for i in 8:
 		# Deliberately use IDs with the same low bits, beyond float32 precision.
 		var id := 2000000001 + i * 8
 		if i < 2:
 			battle.join(id, "𐐀".repeat(16), i)
-		else:
+		elif i < 4:
 			battle.join(id, "𐐀".repeat(16), i % 2, 584 + i % 2)
+		else:
+			battle.join(id, "𐐀".repeat(16), i % 2, Outfit.pack(4, i, 8 + i%2, 6, 2 + i%2, i+1))
 		var player := battle.fighters[id]
 		player.spawn(Vector3(i, 0, i), 12, 123)
 		player.gun.collect_weapon(5)
@@ -67,6 +83,8 @@ func _run() -> void:
 		player.aim = Vector2(0.35, -0.02)
 		player.gun.submerged = i % 2 == 0
 	var data := battle.snapshot()
+	for id in data:
+		data[id].grounded = not data[id].swimming
 	var bytes := Snapshot.encode(data)
 	_check(bytes.size() <= 1100, "eight players fit in %d bytes before RPC headers" % bytes.size())
 	var decoded := Snapshot.decode(bytes)

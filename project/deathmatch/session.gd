@@ -4,13 +4,15 @@ extends Node
 const Arena := preload("res://deathmatch/arena.gd")
 const UrkArena := preload("res://deathmatch/urk_arena.gd")
 const Havenkom := preload("res://deathmatch/havenkom.gd")
+const DeBult := preload("res://deathmatch/de_bult.gd")
+const Stien := preload("res://deathmatch/ommelebommelestien.gd")
 const Battle := preload("res://deathmatch/battle.gd")
 const Snapshot := preload("res://deathmatch/snapshot.gd")
 const Options := preload("res://deathmatch/server_options.gd")
 const Outfit := preload("res://deathmatch/outfit.gd")
 const LocalInput := preload("res://deathmatch/match_input.gd")
 const MatchPanel := preload("res://deathmatch/match_panel.gd")
-const PROTOCOL := "ZA-05D/1 tideworks:2 breakwater:2 ginkies:1 westhaven:2 havenkom:1"
+const PROTOCOL := "ZA-05E/1 tideworks:2 breakwater:2 ginkies:1 westhaven:2 havenkom:1 de_bult:1 ommelebommelestien:1"
 const INTERMISSION_MS := 5000
 const CONNECT_MS := 9000
 var settings: Dictionary
@@ -212,6 +214,8 @@ func _build(index: int) -> void:
 		arena.free()
 	match index:
 		4: arena = Havenkom.new()
+		5: arena = DeBult.new()
+		6: arena = Stien.new()
 		2, 3: arena = UrkArena.new()
 		_: arena = Arena.new()
 	arena.variant = index

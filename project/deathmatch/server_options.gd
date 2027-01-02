@@ -1,7 +1,8 @@
 extends RefCounted
 ## Only the explicit --dedicated launch path bypasses the normal title.
-const USAGE := "Use --dedicated [--port 1024..65535] [--players 2..8] [--minutes 1..60] [--map ginkies|westhaven|havenkom|tideworks|breakwater] [--recharge on|auto]"
-const MAPS := ["Tideworks", "Breakwater", "Ginkies", "Westhaven", "Havenkom"]
+const USAGE := "Use --dedicated [--port 1024..65535] [--players 2..8] [--minutes 1..60] [--map ginkies|westhaven|havenkom|de_bult|ommelebommelestien|tideworks|breakwater] [--recharge on|auto]"
+const MAPS := ["Tideworks", "Breakwater", "Ginkies", "Westhaven", "Havenkom",
+		"De Bult", "Ommelebommelestien"]
 const DEFAULT_MAP := 2
 const RANGES := {"--port": [1024, 65535], "--players": [2, 8], "--minutes": [1, 60]}
 
@@ -25,7 +26,7 @@ static func parse(args: PackedStringArray) -> Dictionary:
 		var value := args[index]
 		index += 1
 		if key == "--map":
-			first = MAPS.find(value.capitalize())
+			first = MAPS.find(value.replace("_", " ").capitalize())
 			if first < 0:
 				return {}
 		elif key == "--recharge" and value in ["on", "auto"]:

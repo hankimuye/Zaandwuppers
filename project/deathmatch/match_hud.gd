@@ -97,7 +97,7 @@ func _gauges() -> void:
 			var pearl := Vector2(1027 + 34 * i, 82)
 			draw_circle(pearl, 11, SHELL_COLORS[2] if i < _shield else STEEL, true, -1, true)
 			draw_circle(pearl, 7, PAPER if i < _shield else WELL, true, -1, true)
-	_label(1097, 37, _title.to_upper(), 16, ACCENT, 183, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(1097, 37, _title.to_upper(), 13 if _title.length() > 14 else 16, ACCENT, 183, HORIZONTAL_ALIGNMENT_CENTER)
 	_label(1097, 78, "%d:%02d" % [_seconds / 60, _seconds % 60], 35,
 			Color("ff9c6e") if _seconds < 30 else PAPER, 183, HORIZONTAL_ALIGNMENT_CENTER)
 	draw_set_transform(Vector2.ZERO)

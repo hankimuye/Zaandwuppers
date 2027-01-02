@@ -125,7 +125,7 @@ func state() -> Dictionary:
 	return {"name": nickname, "hero": hero, "outfit": outfit, "colour": colour,
 		"life": life, "pos": position, "aim": aim,
 		"shield": shield, "double_time": ceili(double_time), "air": ceili(air),
-		"swimming": swimming, "underwater": underwater,
+		"swimming": swimming, "underwater": underwater, "grounded": is_on_floor(),
 		"eye": _eyes.position.y, "soak": soak, "score": score, "protection": protection,
 		"respawn": respawn, "slot": gun.slot if gun else 1, "owned": owned,
 		"water": gun.water if gun else 0, "dip": gun.dip if gun else 0.0,

@@ -2,8 +2,9 @@ extends SceneTree
 ## Each role runs in a separate process. See dm_network.sh.
 const Session := preload("res://deathmatch/session.tscn")
 const Outfit := preload("res://deathmatch/outfit.gd")
-const HOST_OUTFIT := 585
-const GUEST_OUTFIT := 584
+# Long pink hair with orange oilskins, and green plaits with yellow bibs.
+const HOST_OUTFIT := 2 | (1 << 3) | (5 << 9) | (1 << 12) | (2 << 13) | (6 << 15)
+const GUEST_OUTFIT := 4 | (3 << 3) | (6 << 9) | (3 << 13) | (7 << 15)
 const FIRING_LINE := Vector3(0, 0.01, 9)
 var game
 var role: String
