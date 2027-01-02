@@ -2,12 +2,14 @@ extends RefCounted
 ## Short original mono effects. Each waveform is made once on first use.
 ## Keep this generator independent of the physics and gameplay random stream.
 const Pistol := preload("res://player/water_pistol.gd")
+const PEAL := -3
 const CHIME := -2
 const DROP := -1
 const FILL := 0
 const RATE := 22050
 # Duration, bubble frequency, strength of the pressure hiss.
 const PATCH := {
+	PEAL: Vector3(2.95, 231, 0.025),
 	CHIME: Vector3(0.82, 765, 0),
 	DROP: Vector3(0.13, 660, 0.06),
 	FILL: Vector3(0.34, 340, 0.20),
@@ -51,7 +53,16 @@ static func _render(id: int) -> AudioStreamWAV:
 		low = lerpf(low, noise, 0.075)
 		high = lerpf(high, noise, 0.57)
 		var pulse := _bubble(t, patch.y)
-		if id == CHIME:
+		if id == PEAL:
+			# Bronze bell. The slower hum and the slightly detuned prime
+			# outlast the bright, inharmonic impact of the clapper.
+			var phase := TAU * patch.y * t
+			pulse = (0.44 * sin(phase * 0.5) * exp(-1.3 * t)
+					+ (sin(phase) + 0.4 * sin(phase * 1.006)) * exp(-1.8 * t)
+					+ 0.52 * sin(phase * 1.19) * exp(-2.6 * t)
+					+ 0.38 * sin(phase * 2.03) * exp(-3.8 * t)
+					+ 0.39 * sin(phase * 3.77) * exp(-13 * t)) * minf(1, t * 560)
+		elif id == CHIME:
 			# Glass struck once. High partials decay before the bell does.
 			var phase := TAU * patch.y * t
 			pulse = (sin(phase) * exp(-4.3*t) + 0.58*sin(2.71*phase)*exp(-9*t)
@@ -67,6 +78,8 @@ static func _render(id: int) -> AudioStreamWAV:
 		elif id > 0:
 			pulse += 0.4 * _bubble(t - patch.x * 0.46, patch.y * 1.77)
 		var spray := (high - low) * patch.z * minf(1.0, t * 300) * (1.0 - distance)
+		if id == PEAL:
+			spray *= exp(-32 * t)
 		var sample := (0.36 * pulse + spray) * minf(1.0, (1.0 - distance) * 9.0)
 		data.encode_s16(i * 2, roundi(24000 * clampf(sample, -1.0, 1.0)))
 	if id == Pistol.RIFLE:

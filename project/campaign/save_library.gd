@@ -11,7 +11,7 @@ const LEGACY := ["ac82ca0123044db19ec48f84f9229a69", "77186ff0dd934356b26420d83a
 const LEVELS := ["Sun Gate", "Bucket Bazaar", "Kiln Steps", "Pennant Run", "Sandglass",
 		"Chalk Shaft", "Rattleworks", "Whispering Forks", "Lantern Vault", "Stien",
 		"Reed Locks", "Shell Breakwater", "Bell Foundry", "Funnel Court", "Crown Reef",
-		"Quilt Gardens", "Midnight Nursery", "Lost Slippers"]
+		"Quilt Gardens", "Midnight Nursery", "Lost Slippers", "Last Chime"]
 
 
 static func begin(save: Save, hero: int, difficulty: int, source: Save = null) -> String:

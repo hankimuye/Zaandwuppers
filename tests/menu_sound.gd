@@ -82,7 +82,7 @@ func _run() -> void:
 	_check(Clips._cache.has(Clips.FILL) and game.pistol.water == game.pistol.capacity,
 			"water transfer cues the refill")
 	var samples := []
-	for id in range(Clips.CHIME, Clips.Pistol.WEAPONS.size() + 1):
+	for id in range(Clips.PEAL, Clips.Pistol.WEAPONS.size() + 1):
 		var wav := Clips.clip(id)
 		var data := wav.data
 		var peak := 0
