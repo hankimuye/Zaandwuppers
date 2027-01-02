@@ -35,6 +35,7 @@ func _run() -> void:
 	var battle := Battle.new()
 	root.add_child(battle)
 	_check(Options.parse(["--dedicated", "--map", "de_bult"]).map == 5, "command line hill")
+	_check(Options.parse(["--dedicated", "--map", "kotter"]).map == 7, "command line kotter")
 	_check(not Outfit.valid(-1) and not Outfit.valid(4095) and not Outfit.valid(1 << 19)
 			and not Outfit.valid(10 << 15), "reject invalid outfit codes")
 	var choices := {}

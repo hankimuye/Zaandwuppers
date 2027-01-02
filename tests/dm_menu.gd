@@ -46,6 +46,13 @@ func _run() -> void:
 	await _press(KEY_ESCAPE)
 	_check(setup._options().map == 6 and menu.page == &"deathmatch", "cancel keeps first arena")
 	await _click("Arena")
+	_check(menu.frame.get_node("Breakwater").get_rect().end.y < menu.frame.get_node("Back").position.y,
+			"all eight arenas fit above Back")
+	await _press(JOY_BUTTON_DPAD_DOWN, true)
+	await _press(JOY_BUTTON_A, true)
+	_check(setup._options().map == 7 and menu.frame.get_node("Arena").caption.contains("Kotter"),
+			"controller selects Kotter after Ommelebommelestien")
+	await _click("Arena")
 	await _click("Havenkom")
 	_check(setup._options().map == 4 and menu.frame.get_node("Arena").caption.contains("Havenkom"), "select Havenkom")
 	await _click("Arena")

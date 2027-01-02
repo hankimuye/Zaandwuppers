@@ -1,10 +1,14 @@
 # Attack of the Zaandwuppers
 
-A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses seven dedicated arenas. Campaign map reuse remains planned.
+A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses eight dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-05G · Beneath the shipyards](docs/ZA-05G.md) · [ZA-SP30.7 · Pennant Run and Sandglass](docs/ZA-SP30.7.md)**
+**Working title · [ZA-05H · Kotter](docs/ZA-05H.md) · [ZA-SP30.7 · Pennant Run and Sandglass](docs/ZA-SP30.7.md)**
 
-Open **Deathmatch → Host a match → First arena → Westhaven**. Follow the lifebuoys into the green or red shed. The stairs lead to a rope store beneath the shipyard. Cut between the reels, switch aisles behind the ship's wheels and come up on the other side of the harbour yard. All seven arenas now have underground routes. Update hosts, guests and dedicated servers together for **ZA-05G/1**.
+Open **Deathmatch → Host a match → First arena → Kotter**. Fight through the wheelhouse, crew quarters and engine room of the oversized UK-46. Swim to the botter for Double Damage or dive beneath the keel and board from the other side. Start a [dedicated server](docs/ZA-05H.md) with `--map kotter`. Update hosts and guests together for **ZA-05H/1**.
+
+### [ZA-05G · Beneath the shipyards](docs/ZA-05G.md)
+
+Open **Deathmatch → Host a match → First arena → Westhaven**. Follow the lifebuoys into the green or red shed. The stairs lead to a rope store beneath the shipyard. Cut between the reels, switch aisles behind the ship's wheels and come up on the other side of the harbour yard. All seven shore arenas have underground routes.
 
 In the campaign, look for a gold diamond between two coloured posts. All [17 full-size levels](docs/ZA-05G.md#campaign) have optional underground flanks. Korrels can follow you down the stairs. In Pennant Run and Sandglass, a guard who sees you running into a defended crossing can send a partner to cover the far end on Medium and Hard.
 
@@ -34,7 +38,7 @@ Open **Deathmatch → Customise player** on either tab. Choose Grubbelt or Naatj
 
 Open **Deathmatch** after the splash. Choose **Host a match** to play and host on one machine. Choose the starting map, 2–8 players including yourself, and 1–60 minutes per round. Press **Esc** during play to see the host address and UDP port. Guests choose **Join a match** and enter those details. They can join mid-round. **Tab** shows the scores.
 
-All six water guns are available. Start in the narrow streets of **Ginkies** or on the open quays of **Westhaven**. The server cycles through Ginkies, Westhaven, Havenkom, De Bult, Ommelebommelestien, Tideworks and Breakwater, starting at your chosen map. Five soak points earn the attacker one point. After each round the scoreboard stays up for five seconds.
+All six water guns are available. Start in the narrow streets of **Ginkies** or on the open quays of **Westhaven**. The server cycles through Ginkies, Westhaven, Havenkom, De Bult, Ommelebommelestien, Kotter, Tideworks and Breakwater, starting at your chosen map. Five soak points earn the attacker one point. After each round the scoreboard stays up for five seconds.
 
 **Recharge On** keeps the blue barrels. Dip the nozzle and press E by default. **Recharge Auto** replaces the barrels with water drops you run through. Either way, walking over a gun you already own refills the tank without switching weapons. Drops return after eight seconds and guns after twelve.
 
@@ -510,6 +514,7 @@ Let Godot import the project before running tests that load the island or splash
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Kotter](docs/ZA-05H.md#verification) | 210 | Both boats, interior routes, live firing lanes, eight starts, menu and protocol. Separate ENet loopback and dedicated server runs. |
 | [Underground routes](docs/ZA-05G.md#verification) | 558 | Six arena layouts and the protocol. A separate two-process ENet run covered the Westhaven round trip. |
 | [Campaign stairs](docs/ZA-05G.md#verification) | 301 | Guard pursuit including 244 climbs and descents. The player also completed 34 separate passage runs. |
 | [Kotters and the Anchor Hall](docs/ZA-05F.md#verification) | 419 | Both directions across De Bult, boat cover, swimming, quays and protocol. A separate two-process ENet run checked a guest round trip. |

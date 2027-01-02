@@ -1,8 +1,8 @@
 extends RefCounted
 ## Only the explicit --dedicated launch path bypasses the normal title.
-const USAGE := "Use --dedicated [--port 1024..65535] [--players 2..8] [--minutes 1..60] [--map ginkies|westhaven|havenkom|de_bult|ommelebommelestien|tideworks|breakwater] [--recharge on|auto]"
+const USAGE := "Use --dedicated [--port 1024..65535] [--players 2..8] [--minutes 1..60] [--map ginkies|westhaven|havenkom|de_bult|ommelebommelestien|kotter|tideworks|breakwater] [--recharge on|auto]"
 const MAPS := ["Tideworks", "Breakwater", "Ginkies", "Westhaven", "Havenkom",
-		"De Bult", "Ommelebommelestien"]
+		"De Bult", "Ommelebommelestien", "Kotter"]
 const DEFAULT_MAP := 2
 const RANGES := {"--port": [1024, 65535], "--players": [2, 8], "--minutes": [1, 60]}
 

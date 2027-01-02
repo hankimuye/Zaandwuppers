@@ -6,13 +6,14 @@ const UrkArena := preload("res://deathmatch/urk_arena.gd")
 const Havenkom := preload("res://deathmatch/havenkom.gd")
 const DeBult := preload("res://deathmatch/de_bult.gd")
 const Stien := preload("res://deathmatch/ommelebommelestien.gd")
+const Kotter := preload("res://deathmatch/kotter.gd")
 const Battle := preload("res://deathmatch/battle.gd")
 const Snapshot := preload("res://deathmatch/snapshot.gd")
 const Options := preload("res://deathmatch/server_options.gd")
 const Outfit := preload("res://deathmatch/outfit.gd")
 const LocalInput := preload("res://deathmatch/match_input.gd")
 const MatchPanel := preload("res://deathmatch/match_panel.gd")
-const PROTOCOL := "ZA-05G/1 tideworks:3 breakwater:3 ginkies:2 westhaven:4 havenkom:2 de_bult:2 ommelebommelestien:3"
+const PROTOCOL := "ZA-05H/1 tideworks:3 breakwater:3 ginkies:2 westhaven:4 havenkom:2 de_bult:2 ommelebommelestien:3 kotter:1"
 const INTERMISSION_MS := 5000
 const CONNECT_MS := 9000
 var settings: Dictionary
@@ -216,6 +217,7 @@ func _build(index: int) -> void:
 		4: arena = Havenkom.new()
 		5: arena = DeBult.new()
 		6: arena = Stien.new()
+		7: arena = Kotter.new()
 		2, 3: arena = UrkArena.new()
 		_: arena = Arena.new()
 	arena.variant = index

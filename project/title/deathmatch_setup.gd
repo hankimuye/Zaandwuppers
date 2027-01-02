@@ -12,7 +12,7 @@ const NAV := {&"ui_up": SIDE_TOP, &"ui_down": SIDE_BOTTOM, &"ui_left": SIDE_LEFT
 const RULES := ["On", "Auto"]
 const ROUTES := ["Two raised galleries", "Central crossing", "Tight village lanes",
 		"Quays and swimming", "Lookout and tunnels", "Hilltop, roof and cellars",
-		"Botters, kotters and a dive beneath the stone"]
+		"Botters, kotters and a dive beneath the stone", "Wheelhouse, hold and a swim to the botter"]
 const JOIN_NOTE := "Use the host’s LAN address and port. You can join a round in progress."
 var outfit_path := "user://deathmatch_outfits.cfg"
 var _outfits: Array[int]
@@ -117,7 +117,7 @@ func _arenas() -> void:
 	_menu._heading("First arena", "Choose where the match starts. The other arenas follow in order.")
 	for row in ARENAS.size():
 		var index := (ServerOptions.DEFAULT_MAP + row) % ARENAS.size()
-		var y := 171 + row*62
+		var y := 171 + row*57
 		var title: String = ARENAS[index]
 		var item: Choice = _menu._button(title, title, Rect2(175, y, 352, 52), close_arenas.bind(index))
 		item.accessibility_name = title + ", " + ROUTES[index]
