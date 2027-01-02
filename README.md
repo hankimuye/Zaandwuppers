@@ -1,20 +1,22 @@
 # Attack of the Zaandwuppers
 
-A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses two dedicated arenas. Campaign map reuse remains planned.
+A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses four dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-05A · LAN deathmatch](docs/ZA-05A.md)**
+**Working title · [ZA-05B · Urk deathmatch and launcher combat](docs/ZA-05B.md)**
 
 Open **Deathmatch** after the splash. Choose **Host a match** to play and host on one machine. Choose the starting map, 2–8 players including yourself, and 1–60 minutes per round. Press **Esc** during play to see the host address and UDP port. Guests choose **Join a match** and enter those details. They can join mid-round. **Tab** shows the scores.
 
-Try the pistol, pressure blaster, double barrel and rotary gun in **Tideworks** and **Breakwater**. Score a point when an opponent reaches five soak. Both maps have twelve starts and four blue refill barrels. At timeout the scoreboard appears for five seconds, then the server moves everyone to the other map.
+All six water guns are available. Start in the narrow streets of **Ginkies** or on the open quays of **Westhaven**. The server cycles through Ginkies, Westhaven, Tideworks and Breakwater, starting at your chosen map. Five soak points earn the attacker one point. After each round the scoreboard stays up for five seconds.
+
+**Recharge On** keeps the blue barrels. Dip the nozzle and press E by default. **Recharge Auto** replaces the barrels with water drops you run through. Either way, walking over a gun you already own refills the tank without switching weapons. Drops return after eight seconds and guns after twelve.
 
 For a separate dedicated server, run from the imported repository root.
 
 ```bash
-godot --headless --path project -- --dedicated --players 6 --minutes 10 --port 24680 --map tideworks
+godot --headless --path project -- --dedicated --players 6 --minutes 10 --port 24680 --map westhaven --recharge auto
 ```
 
-[Mac command, hosting instructions, weapon values and test results](docs/ZA-05A.md)
+[Mac command, hosting instructions, weapon values and test results](docs/ZA-05B.md)
 
 ### [ZA-SP30.6 · Bucket Bazaar and Kiln Steps](docs/ZA-SP30.6.md)
 
@@ -34,7 +36,7 @@ Press **F5** in Godot 4.8. After the splash, use the mouse, arrow keys and Enter
 
 - **New Game** lets you choose Grubbelt or Naatjen once. Cross a bridge to lock the difficulty and create the first checkpoint. Two games on Hard can coexist.
 - **Load Game** resumes at the courtyard or the next level. Each row shows the hero, difficulty, destination and save time. Delete asks for confirmation. Opening an earlier bridge save asks for a hero and makes a separate copy.
-- **Deathmatch** lets you [host or join a LAN match](docs/ZA-05A.md) without opening a campaign save.
+- **Deathmatch** lets you [host or join a LAN match](docs/ZA-05B.md) without opening a campaign save.
 - **Settings** lets you change keyboard, mouse and controller bindings, enable a controller and adjust sound effects and music independently. Preview either channel before returning.
 - **About** introduces the story and the Urk 3D project.
 - **Quit** asks for confirmation before closing the game. **Cancel** is selected by default and returns you to the previous menu selection.
@@ -480,7 +482,7 @@ Let Godot import the project before running tests that load the island or splash
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
-| [LAN deathmatch](docs/ZA-05A.md#verification) | 112 | Arenas, combat, packet size, dedicated options, menu and presentation. [Separate loopback test](tests/dm_network.sh) covers listen and dedicated servers. |
+| [LAN deathmatch](docs/ZA-05B.md#verification) | 289 | Four arenas, all six guns, both recharge modes, dedicated options, packet size, menu and presentation. [Separate loopback test](tests/dm_network.sh) covers listen and dedicated servers. |
 | [Bazaar and Kiln combat](docs/ZA-SP30.6.md#combat-runs) | 19 | 16 direct runs, two Medium sweeps and one [Hard recovery](tests/market_recovery.gd). Eight additional sprints measured exposure. |
 | [Market interceptions](tests/market_interceptions.gd) | 18 | Cross three lanes on each difficulty and check the response at the other end |
 | [Market refills](tests/market_refills.gd) | 17 | Reach a clear rim, dip and take the expected water at every station on both maps |

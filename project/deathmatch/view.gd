@@ -1,5 +1,8 @@
 extends Node3D
 ## Presentation of confirmed match snapshots. No campaign session or player physics.
+const Battle := preload("battle.gd")
+const FlightView := preload("flight_view.gd")
+const WaterDrop := preload("water_drop.gd")
 const Actor := preload("match_actor.gd")
 const Hud := preload("match_hud.gd")
 const Pickup := preload("res://campaign/blaster_pickup.gd")
@@ -8,11 +11,13 @@ var _local: int
 var _hud := Hud.new()
 var _actors: Dictionary[int, Actor] = {}
 var _pickups: Dictionary[int, Pickup] = {}
+var _flights: Dictionary[int, FlightView] = {}
+var _drops: Dictionary[int, WaterDrop] = {}
 var _heroes: Array
 var _spin := 0.0
 
 
-func setup(local_id: int, placements: Dictionary) -> void:
+func setup(local_id: int, placements: Dictionary, drops: Array = []) -> void:
 	# Actor poses already interpolate snapshots in render time.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_local = local_id
@@ -30,6 +35,11 @@ func setup(local_id: int, placements: Dictionary) -> void:
 		pickup.position = placements[slot] + Vector3.UP * 0.98
 		add_child(pickup)
 		_pickups[slot] = pickup
+	for i in drops.size():
+		var drop := WaterDrop.new()
+		drop.position = drops[i]
+		add_child(drop)
+		_drops[Battle.DROP_ID + i] = drop
 	if AudioServer.get_bus_index(Sound.EFFECTS) < 0:
 		Sound.new().load_settings()
 
@@ -38,6 +48,8 @@ func display(players: Dictionary, unavailable: Array, title: String, seconds: in
 		result: String, limit: int) -> void:
 	for slot in _pickups:
 		_pickups[slot].visible = slot not in unavailable
+	for key in _drops:
+		_drops[key].visible = key not in unavailable
 	for id in _actors.keys():
 		if not players.has(id):
 			_actors[id].queue_free()
@@ -69,6 +81,24 @@ func shot(id: int, slot: int, strength: int, streams: Array, hit: int) -> void:
 		_actors[hit].flash()
 
 
+func launch(serial: int, slot: int, origin: Vector3, velocity: Vector3) -> void:
+	var flight := FlightView.new()
+	_flights[serial] = flight
+	add_child(flight)
+	flight.start(slot, origin, velocity)
+
+
+func burst(serial: int, point: Vector3, normal: Vector3, shooter: int, hits: Array) -> void:
+	if _flights.has(serial):
+		_flights[serial].finish(point, normal)
+		_flights.erase(serial)
+	if shooter == _local and not hits.is_empty():
+		_hud.feedback("Hit!")
+	for id in hits:
+		if _actors.has(id):
+			_actors[id].flash()
+
+
 func notice(message: String) -> void:
 	_hud.announce(message)
 
@@ -80,6 +110,9 @@ func filled(id: int) -> void:
 
 func _process(delta: float) -> void:
 	_spin += 1.15 * delta
+	for drop in _drops.values():
+		if drop.visible:
+			drop.advance(_spin)
 	for item: Pickup in _pickups.values():
 		if item.visible:
 			# The pickup model turns its numbered face towards the supplied point.

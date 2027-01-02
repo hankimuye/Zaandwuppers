@@ -9,7 +9,8 @@ const COLOURS := [Color("e96145"), Color("129aa8"), Color("c8497c"), Color("e995
 		Color("545acc"), Color("5eab49"), Color("2c86ed"), Color("a86fcc")]
 const MODELS := {
 	Pistol.STARTER: Grip.Starter, Pistol.BLASTER: Grip.Blaster,
-	Pistol.TWIN: Grip.Twin, Pistol.ROTARY: Grip.Rotary,
+	Pistol.TWIN: Grip.Twin, Pistol.LAUNCHER: Grip.Launcher,
+	Pistol.ROTARY: Grip.Rotary, Pistol.ROCKET: Grip.Rocket,
 }
 var _eyes: Node3D
 var _hand: Grip

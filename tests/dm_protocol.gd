@@ -17,14 +17,20 @@ func _check(ok: bool, label: String) -> void:
 
 func _run() -> void:
 	var defaults := Options.parse(["--dedicated"])
-	_check(defaults.port == 24680 and defaults.limit == 4 and defaults.seconds == 300, "defaults")
+	_check(defaults.port == 24680 and defaults.limit == 4 and defaults.seconds == 300
+			and defaults.map == 2 and not defaults.auto_recharge, "defaults")
 	var custom := Options.parse(["--dedicated", "--players", "8", "--minutes", "60",
 			"--port", "60000", "--map", "breakwater"])
 	_check(custom.map == 1 and custom.port == 60000 and custom.limit == 8 and
 			custom.seconds == 3600, "dedicated limits")
 	for invalid in [["--players", "9"], ["--minutes", "0"], ["--map", "missing"], ["--port"],
-			["--port", "65536"], ["--players", "4", "--players", "5"]]:
+			["--port", "65536"], ["--recharge", "off"], ["--recharge"],
+			["--recharge", "auto", "--recharge", "on"], ["--players", "4", "--players", "5"]]:
 		_check(Options.parse(["--dedicated"] + invalid).is_empty(), "reject " + str(invalid))
+	for index in Options.MAPS.size():
+		var server := Options.parse(["--dedicated", "--map", Options.MAPS[index].to_lower(),
+				"--recharge", "auto" if index % 2 else "on"])
+		_check(server.map == index and server.auto_recharge == bool(index % 2), Options.MAPS[index])
 	var battle := Battle.new()
 	root.add_child(battle)
 	for i in 8:

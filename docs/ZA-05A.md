@@ -1,5 +1,7 @@
 # ZA-05A · LAN deathmatch
 
+For the current maps, refills, weapons and server options, see [ZA-05B](ZA-05B.md). This page records the first LAN trial.
+
 **2 January 2027 · Godot 4.8 stable · Compatibility · Jolt**
 
 The owner brought forward a multiplayer weapon trial during single-player production. The Deathmatch menu opens its own session. It never loads an adventure, writes a checkpoint or changes a campaign character. Both characters move identically in this mode. Other players appear as coloured capsules holding their current weapon.

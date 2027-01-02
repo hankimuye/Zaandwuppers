@@ -3,8 +3,13 @@ extends Node3D
 const Arena := preload("res://deathmatch/arena.gd")
 const Fighter := preload("res://deathmatch/fighter.gd")
 const Body := preload("res://deathmatch/fighter.tscn")
+const Projectile := preload("res://player/water_projectile.gd")
 const PICKUP_DELAY := 12.0
+const DROP_ID := 100
+const DROP_DELAY := 8.0
 signal shot(peer: int, slot: int, strength: int, streams: Array, hit: int)
+signal launched(serial: int, slot: int, origin: Vector3, velocity: Vector3)
+signal burst(serial: int, point: Vector3, normal: Vector3, shooter: int, hits: Array)
 signal filled(peer: int)
 signal announcement(text: String)
 
@@ -14,6 +19,23 @@ var tick := 0
 var fighters: Dictionary[int, Fighter] = {}
 var unavailable := {}
 var result := ""
+var _serial := 0
+var _flights: Dictionary[int, Flight] = {}
+
+
+class Flight extends Projectile:
+	var serial: int
+	var shooter: int
+	var viewed: int
+	var slot: int
+
+	func state() -> Array:
+		return [serial, slot, point, _velocity]
+
+	func surface_normal() -> Vector3:
+		# Jolt returns a zero normal if the ray starts inside a moving body.
+		# Reserve zero on the wire for silent expiry.
+		return _contact.normal if _contact.normal != Vector3.ZERO else -_velocity.normalized()
 
 
 func join(peer: int, nickname: String, hero: int) -> void:
@@ -91,32 +113,101 @@ func _spawn(actor: Fighter) -> void:
 
 func _pickup(actor: Fighter) -> void:
 	for slot: int in arena.pickups:
-		if unavailable.has(slot) or actor.gun.owns(slot):
+		if unavailable.has(slot) or actor.position.distance_squared_to(arena.pickups[slot]) > 1.25:
 			continue
-		if actor.position.distance_squared_to(arena.pickups[slot]) <= 1.25:
+		unavailable[slot] = PICKUP_DELAY
+		if actor.gun.owns(slot):
+			# A duplicate is water for the shared tank. Keep the equipped gun.
+			_fill(actor)
+		else:
 			actor.gun.collect_weapon(slot)
-			unavailable[slot] = PICKUP_DELAY
+	if not arena.auto_recharge or actor.gun.water == actor.gun.capacity:
+		return
+	for i in arena.drops.size():
+		var id := DROP_ID + i
+		if not unavailable.has(id) and actor.position.distance_squared_to(arena.drops[i]) <= 1.25:
+			unavailable[id] = DROP_DELAY
+			_fill(actor)
+			return
+
+
+func _fill(actor: Fighter) -> void:
+	actor.gun.water = actor.gun.capacity
+	filled.emit(actor.peer)
+
+
+func _hit(actor: Fighter, target: Fighter, viewed: int, power: int) -> bool:
+	if not target or target == actor or target.soak >= Fighter.SOAK or power <= 0 \
+			or target.protection > 0.0 or target.born > viewed:
+		return false
+	target.receive_soak(power)
+	if target.soak == Fighter.SOAK:
+		actor.score += 1
+		announcement.emit("%s soaked %s" % [actor.nickname, target.nickname])
+	return true
 
 
 func _fire(actor: Fighter, viewed: int, aim: Basis) -> void:
 	actor.payment += 1
-	var burst := actor.gun.fire(epoch, actor.life, actor.payment, aim)
-	if burst.status != "shot":
+	var fired := actor.gun.fire(epoch, actor.life, actor.payment, aim)
+	if fired.status not in ["shot", "projectile"]:
 		return
 	actor.protection = 0.0
+	if fired.status == "projectile":
+		var flight := Flight.new()
+		_serial += 1
+		flight.serial = _serial
+		flight.shooter = actor.peer
+		flight.viewed = viewed
+		flight.slot = fired.slot
+		_flights[flight.serial] = flight
+		add_child(flight)
+		flight.launch(fired, 1, actor.get_rid(), false)
+		shot.emit(actor.peer, fired.slot, fired.strength, [], 0)
+		launched.emit(flight.serial, fired.slot, fired.muzzle, fired.velocity)
+		return
 	var traces := []
 	var hit := 0
-	for stream in burst.streams:
+	for stream in fired.streams:
 		traces.append({"point": stream.point, "normal": stream.normal})
 		var target := stream.collider as Fighter
-		if not target or target.soak >= Fighter.SOAK or target.protection > 0.0 or target.born > viewed:
-			continue
-		hit = target.peer
-		target.receive_soak(burst.strength)
-		if target.soak == Fighter.SOAK:
-			actor.score += 1
-			announcement.emit("%s soaked %s" % [actor.nickname, target.nickname])
-	shot.emit(actor.peer, actor.gun.slot, burst.strength, traces, hit)
+		if _hit(actor, target, viewed, fired.strength):
+			hit = target.peer
+	shot.emit(actor.peer, actor.gun.slot, fired.strength, traces, hit)
+
+
+## A guest joining mid-flight starts at the current position and velocity.
+func flights() -> Array:
+	var active := []
+	for flight in _flights.values():
+		active.append(flight.state())
+	return active
+
+
+func _end(flight: Flight, normal := Vector3.ZERO, hits := []) -> void:
+	_flights.erase(flight.serial)
+	burst.emit(flight.serial, flight.point, normal, flight.shooter, hits)
+	flight.queue_free()
+
+
+func _advance_flights(delta: float) -> void:
+	for flight in _flights.values():
+		var actor: Fighter = fighters.get(flight.shooter)
+		if not actor or actor.soak == Fighter.SOAK or actor.born > flight.viewed:
+			_end(flight)
+		elif flight.advance(delta):
+			var hits := []
+			for target in fighters.values():
+				if target == actor:
+					continue
+				var center: Vector3 = target.global_position + Vector3.UP * target.half_height()
+				if _hit(actor, target, flight.viewed, flight.power_at(target, center)):
+					hits.append(target.peer)
+			if flight.can_lift(actor.global_position):
+				actor.boost_jump(flight.point, flight.rocket)
+			_end(flight, flight.surface_normal(), hits)
+		elif flight.is_queued_for_deletion():
+			_end(flight)
 
 
 func _orders(actor: Fighter) -> void:
@@ -162,11 +253,14 @@ func step(delta: float) -> void:
 	for actor in fighters.values():
 		if actor.soak < Fighter.SOAK:
 			_orders(actor)
+	_advance_flights(delta)
 
 
 func finish() -> void:
 	if not result.is_empty():
 		return
+	for flight in _flights.values():
+		_end(flight)
 	var high := -1
 	for actor in fighters.values():
 		if actor.score > high:

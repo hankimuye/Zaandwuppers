@@ -4,7 +4,8 @@ const Controls := preload("res://player/controls.gd")
 const Fighter := preload("res://deathmatch/fighter.gd")
 const HELD := [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"crawl"]
 const ACTIONS := {&"fire": Fighter.FIRE, &"use": Fighter.USE, &"jump": Fighter.JUMP,
-	&"weapon_1": 1, &"weapon_2": 2, &"weapon_3": 3, &"weapon_5": 5}
+	&"weapon_1": 1, &"weapon_2": 2, &"weapon_3": 3,
+	&"weapon_4": 4, &"weapon_5": 5, &"weapon_6": 6}
 
 signal pressed(code: int, angle: Vector2)
 var aim := Vector2.ZERO
@@ -51,8 +52,9 @@ func accept(event: InputEvent, player: Dictionary) -> void:
 			step = 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
 	if step != 0:
 		_repeat = false
-		for i in range(1, 6):
-			var slot := wrapi(player.slot + i * step, 1, 6)
+		var count := Fighter.Gun.WEAPONS.size()
+		for i in range(1, count):
+			var slot := wrapi(player.slot + i * step, 1, count + 1)
 			if player.owned & (1 << slot):
 				pressed.emit(slot, aim)
 				break

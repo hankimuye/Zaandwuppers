@@ -2,12 +2,13 @@ extends Node
 ## A listen server and a headless server run the same battle. Guests send
 ## controls and render confirmed states, never positions, hits or scores.
 const Arena := preload("res://deathmatch/arena.gd")
+const UrkArena := preload("res://deathmatch/urk_arena.gd")
 const Battle := preload("res://deathmatch/battle.gd")
 const Snapshot := preload("res://deathmatch/snapshot.gd")
 const Options := preload("res://deathmatch/server_options.gd")
 const LocalInput := preload("res://deathmatch/match_input.gd")
 const MatchPanel := preload("res://deathmatch/match_panel.gd")
-const PROTOCOL := "ZA-05A/1 tideworks:1 breakwater:1"
+const PROTOCOL := "ZA-05B/1 tideworks:2 breakwater:2 ginkies:1 westhaven:1"
 const INTERMISSION_MS := 5000
 const CONNECT_MS := 9000
 var settings: Dictionary
@@ -37,6 +38,7 @@ var _closed := false
 
 func configure(options: Dictionary) -> void:
 	settings = options.duplicate()
+	settings.auto_recharge = options.get("auto_recharge", false)
 
 
 func _ready() -> void:
@@ -128,7 +130,7 @@ func _request(version: String, nickname: String, hero: int) -> void:
 	battle.join(id, member.name, member.hero)
 	if deadline == 0:
 		deadline = Time.get_ticks_msec() + settings.seconds * 1000
-	_begin.rpc_id(id, epoch, map_index, settings.limit)
+	_begin.rpc_id(id, epoch, map_index, settings.limit, settings.auto_recharge, battle.flights())
 	_announce("%s joined" % member.name)
 	print("DEATHMATCH JOIN ", id, " players=", _members.size())
 
@@ -164,24 +166,29 @@ func _new_round(index: int) -> void:
 	battle.arena = arena
 	add_child(battle)
 	battle.shot.connect(_send_shot)
+	battle.launched.connect(_send_launch)
+	battle.burst.connect(_send_burst)
 	battle.filled.connect(_send_fill)
 	battle.announcement.connect(_announce)
 	for id: int in _members:
 		battle.join(id, _members[id].name, _members[id].hero)
 		if id != 1:
-			_begin.rpc_id(id, epoch, map_index, settings.limit)
+			_begin.rpc_id(id, epoch, map_index, settings.limit, settings.auto_recharge, battle.flights())
 	deadline = 0 if _members.is_empty() else Time.get_ticks_msec() + settings.seconds * 1000
 	print("DEATHMATCH MAP ", Options.MAPS[index], " round=", epoch)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _begin(round_id: int, index: int, limit: int) -> void:
+func _begin(round_id: int, index: int, limit: int, automatic: bool, flights: Array) -> void:
 	if round_id <= epoch or _closed:
 		return
 	epoch = round_id
 	settings.limit = limit
+	settings.auto_recharge = automatic
 	_timeout = 0
 	_build(index)
+	for flight: Array in flights:
+		view.launch.callv(flight)
 
 
 func _build(index: int) -> void:
@@ -193,15 +200,16 @@ func _build(index: int) -> void:
 	_input_state.clear()
 	if arena:
 		arena.free()
-	arena = Arena.new()
+	arena = UrkArena.new() if index >= 2 else Arena.new()
 	arena.variant = index
+	arena.auto_recharge = settings.auto_recharge
 	add_child(arena)
 	if not dedicated:
 		if view:
 			view.free()
 		view = load("res://deathmatch/view.gd").new()
 		add_child(view)
-		view.setup(local_id, arena.pickups)
+		view.setup(local_id, arena.pickups, arena.drops)
 		if first_view:
 			_resume()
 
@@ -227,7 +235,7 @@ func _physics_process(delta: float) -> void:
 				_publish(0)
 				print("DEATHMATCH RESULT ", result)
 			else:
-				_new_round(1 - map_index)
+				_new_round((map_index + 1) % Options.MAPS.size())
 			return
 		if not result.is_empty():
 			if Engine.get_physics_frames() % 12 == 0:
@@ -318,6 +326,34 @@ func _show_shot(round_id: int, id: int, slot: int, strength: int, streams: Array
 		view.shot(id, slot, strength, streams, hit)
 
 
+# Slow projectiles need ordered launch and contact events even if a snapshot
+# is lost. A late join receives the active trajectories once in _begin.
+func _send_launch(serial: int, slot: int, origin: Vector3, velocity: Vector3) -> void:
+	for peer: int in _members:
+		if peer != 1:
+			_show_launch.rpc_id(peer, epoch, serial, slot, origin, velocity)
+	_show_launch(epoch, serial, slot, origin, velocity)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _show_launch(round_id: int, serial: int, slot: int, origin: Vector3, velocity: Vector3) -> void:
+	if view and round_id == epoch:
+		view.launch(serial, slot, origin, velocity)
+
+
+func _send_burst(serial: int, point: Vector3, normal: Vector3, shooter: int, hits: Array) -> void:
+	for peer: int in _members:
+		if peer != 1:
+			_show_burst.rpc_id(peer, epoch, serial, point, normal, shooter, hits)
+	_show_burst(epoch, serial, point, normal, shooter, hits)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _show_burst(round_id: int, serial: int, point: Vector3, normal: Vector3, shooter: int, hits: Array) -> void:
+	if view and round_id == epoch:
+		view.burst(serial, point, normal, shooter, hits)
+
+
 func _send_fill(id: int) -> void:
 	for peer: int in _members:
 		if peer != 1:
@@ -387,7 +423,9 @@ func _pause() -> void:
 			battle.move_input(1, life, _frame, Vector2.ZERO, _input_state.aim, 0)
 		else:
 			_motion.rpc_id(1, epoch, life, _frame, Vector2.ZERO, _input_state.aim, 0)
-	var detail := "The round continues while this menu is open."
+	var detail := "Recharge Auto  ·  Run through drops" if settings.auto_recharge else \
+			"Recharge On  ·  Dip and press %s at barrels" % LocalInput.Controls.keycap(&"use")
+	detail += "      /      The round continues."
 	if hosting:
 		var addresses := []
 		for ip in IP.get_local_addresses():

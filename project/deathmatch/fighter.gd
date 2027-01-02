@@ -1,7 +1,7 @@
 extends "res://player/motor.gd"
 ## Host physics only. Even the listen server's own camera lives in the view.
 const Gun := preload("res://player/water_pistol.gd")
-const SLOTS := [1, 2, 3, 5]
+const SLOTS := [1, 2, 3, 4, 5, 6]
 const SOAK := 5
 const FIRE := 0
 const USE := -1

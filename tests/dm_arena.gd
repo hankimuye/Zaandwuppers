@@ -43,6 +43,12 @@ func _run() -> void:
 		root.add_child(arena)
 		player.position = arena.starts[0]
 		await _ticks(2)
+		for out: Vector3 in DIRECTIONS:
+			var start := out * (23 if out.x else 20) + Vector3.UP * 7
+			var shot := PhysicsRayQueryParameters3D.create(start, start + out * 4, Gun.SOLIDS)
+			var blocked := player.test_move(Transform3D(Basis.IDENTITY, start), out * 4)
+			_check(blocked and arena.get_world_3d().direct_space_state.intersect_ray(shot).is_empty(),
+					"boosted capsule stays in, shots pass above wall " + str(out))
 		var reached := _walking_surface(player)
 		var area := reached.size() * CELL * CELL
 		_check(area > 1500, "%s %.2f m² connected standing area" % [arena.level_id, area])
@@ -54,7 +60,7 @@ func _run() -> void:
 					separate = false
 			_check(separate and reached.has(_cell(start)) and _has_screen(arena, start),
 					"connected start with a screened alternative at " + str(start))
-		for slot in [2, 3, 5]:
+		for slot in [2, 3, 4, 5, 6]:
 			_check(reached.has(_cell(arena.pickups[slot])), "reachable weapon " + str(slot))
 		_check(arena.vats.size() == 4, "four renewable barrels")
 		for vat in arena.vats:

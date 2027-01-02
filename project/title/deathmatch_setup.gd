@@ -1,17 +1,21 @@
 extends RefCounted
 ## Transient LAN choices. Neither tab reads or updates campaign saves.
+const Controls := preload("res://player/controls.gd")
 const Choice := preload("res://title/menu_button.gd")
 const ServerOptions := preload("res://deathmatch/server_options.gd")
 const ARENAS := ServerOptions.MAPS
 const LIMITS := {"Players": ServerOptions.RANGES["--players"],
 		"Minutes": ServerOptions.RANGES["--minutes"], "Port": ServerOptions.RANGES["--port"]}
 const NAV := {&"ui_up": SIDE_TOP, &"ui_down": SIDE_BOTTOM, &"ui_left": SIDE_LEFT, &"ui_right": SIDE_RIGHT}
-const HOST_NOTE := "The limit includes you. Arenas alternate after each round."
+const RULES := ["On", "Auto"]
+const DESCRIPTIONS := ["Tideworks  ·  Two raised galleries", "Breakwater  ·  Central crossing",
+		"Ginkies  ·  Tight village lanes", "Westhaven  ·  Wide harbour quays"]
 const JOIN_NOTE := "Use the host’s LAN address and port. You can join a round in progress."
 var _menu
 var _hosting := true
 var _hero := 0
-var _first := 0
+var _first := ServerOptions.DEFAULT_MAP
+var _auto_recharge := false
 var _values := {"Nickname": "", "Players": "4", "Minutes": "5", "Port": "24680", "Address": ""}
 var _hint: Label
 
@@ -37,12 +41,17 @@ func _show(host: bool) -> void:
 	_field("Nickname", "Player name", Rect2(118, 502, 450, 52), 16)
 	_select_hero(_hero)
 	if host:
-		_number("Players", "Player limit", 207)
-		_number("Minutes", "Round (min)", 304)
-		_caption("First arena", 646, 401)
-		for i in 2:
-			_menu._button(ARENAS[i], ARENAS[i], Rect2(856 + i * 158, 401, 148, 52), _select_arena.bind(i))
-		_select_arena(_first)
+		_number("Players", "Players incl. you", 197)
+		_number("Minutes", "Round (min)", 258)
+		_caption("First arena", 646, 319)
+		for i in ARENAS.size():
+			var index := (ServerOptions.DEFAULT_MAP + i) % ARENAS.size()
+			_menu._button(ARENAS[index], ARENAS[index], Rect2(856 + i % 2 * 158,
+					319 + floori(i / 2.0) * 61, 148, 52), _select_arena.bind(index))
+		_caption("Recharge", 646, 441)
+		for i in RULES.size():
+			_menu._button("Recharge" + RULES[i], RULES[i], Rect2(856 + i * 158, 441, 148, 52),
+					_select_recharge.bind(i == 1))
 		_caption("UDP port", 646, 502)
 		_field("Port", "UDP port", Rect2(856, 502, 306, 52), 5)
 	else:
@@ -51,7 +60,10 @@ func _show(host: bool) -> void:
 		server.placeholder_text = "IP address or host name"
 		_caption("UDP port", 646, 363)
 		_field("Port", "UDP port", Rect2(646, 416, 516, 52), 5)
-	_hint = _menu._label(HOST_NOTE if host else JOIN_NOTE, Rect2(50, 570, 1180, 40), 20, Choice.FOAM)
+	_hint = _menu._label(JOIN_NOTE, Rect2(50, 570, 1180, 40), 20, Choice.FOAM)
+	if host:
+		_select_arena(_first)
+		_select_recharge(_auto_recharge)
 	_menu._back_button()
 	_menu._button("Play", "Start server" if host else "Join server", Rect2(906, 630, 256, 52), _play)
 	(host_tab if host else join_tab).grab_focus()
@@ -72,11 +84,30 @@ func _select_hero(index: int) -> void:
 
 func _select_arena(index: int) -> void:
 	_first = index
-	for i in 2:
-		var item: Choice = _menu.frame.get_node(ARENAS[i])
-		item.active = i == index
-		item.caption = ("✓  " if item.active else "") + ARENAS[i]
-		item.queue_redraw()
+	for i in ARENAS.size():
+		_mark(ARENAS[i], ARENAS[i], i == index)
+	_refresh_hint()
+
+
+func _select_recharge(automatic: bool) -> void:
+	_auto_recharge = automatic
+	for i in RULES.size():
+		_mark("Recharge" + RULES[i], RULES[i], i == int(automatic))
+	_refresh_hint()
+
+
+func _mark(id: String, title: String, active: bool) -> void:
+	var item: Choice = _menu.frame.get_node(id)
+	item.active = active
+	item.caption = ("✓  " if active else "") + title
+	item.queue_redraw()
+
+
+func _refresh_hint() -> void:
+	var rule := "Run through water drops to refill." if _auto_recharge else \
+			"Dip the nozzle in a barrel and press %s." % Controls.keycap(&"use")
+	_hint.text = DESCRIPTIONS[_first] + "      /      " + rule if _hosting else JOIN_NOTE
+	_hint.add_theme_color_override("font_color", Choice.FOAM)
 
 
 func _field(id: String, title: String, rect: Rect2, length: int) -> LineEdit:
@@ -129,8 +160,7 @@ func _number(id: String, title: String, y: int) -> void:
 
 func _edited(text: String, id: String) -> void:
 	_values[id] = text
-	_hint.text = HOST_NOTE if _hosting else JOIN_NOTE
-	_hint.add_theme_color_override("font_color", Choice.FOAM)
+	_refresh_hint()
 
 
 func _step(id: String, delta: int) -> void:
@@ -166,6 +196,7 @@ func _options() -> Dictionary:
 	return {"mode": "host" if _hosting else "join", "port": int(_values.Port),
 			"address": "" if _hosting else address, "limit": int(_values.Players) if _hosting else 4,
 			"seconds": int(_values.Minutes) * 60 if _hosting else 300, "map": _first,
+			"auto_recharge": _hosting and _auto_recharge,
 			"nickname": _values.Nickname.strip_edges(), "hero": _hero}
 
 

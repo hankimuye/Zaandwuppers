@@ -3,6 +3,7 @@ extends Node3D
 const Pistol := preload("res://player/water_pistol.gd")
 const BombView := preload("res://player/bomb_view.gd")
 const RocketView := preload("res://player/rocket_view.gd")
+const BOMB_GRAVITY := Vector3.DOWN * 22.0
 const BOMB_RADII := Vector3(1.15, 2.15, 2.8)
 const ROCKET_RADII := Vector3(1.35, 2.70, 3.60)
 var point: Vector3
@@ -18,11 +19,12 @@ var _view: BombView
 var _contact: Dictionary
 
 
-func launch(shot: Dictionary, multiplier: int, sender: RID) -> void:
+func launch(shot: Dictionary, multiplier: int, sender: RID, show_effects := true) -> void:
 	rocket = shot.slot == Pistol.ROCKET
-	_view = RocketView.new() if rocket else BombView.new()
-	add_child(_view)
-	_gravity = Vector3.ZERO if rocket else Vector3.DOWN * 22.0
+	if show_effects:
+		_view = RocketView.new() if rocket else BombView.new()
+		add_child(_view)
+	_gravity = Vector3.ZERO if rocket else BOMB_GRAVITY
 	_radii = ROCKET_RADII if rocket else BOMB_RADII
 	_power = Vector3i(shot.strength, roundi(shot.strength * 0.5), 1) * multiplier
 	point = shot.muzzle
@@ -32,14 +34,14 @@ func launch(shot: Dictionary, multiplier: int, sender: RID) -> void:
 	_query.collision_mask = Pistol.SOLIDS
 	_query.collide_with_areas = true
 	_query.hit_from_inside = true
-	if _contact.is_empty():
+	if _view and _contact.is_empty():
 		_view.fly(point, _velocity)
 
 
 ## True only on the tick of the first contact, including a blocked nozzle.
 func advance(delta: float) -> bool:
 	if _burst:
-		if _view.fade(delta):
+		if not _view or _view.fade(delta):
 			queue_free()
 		return false
 	if _contact.is_empty():
@@ -48,7 +50,8 @@ func advance(delta: float) -> bool:
 		_contact = get_world_3d().direct_space_state.intersect_ray(_query)
 	if not _contact.is_empty():
 		_burst = true
-		_view.burst(_contact.position, _contact.normal)
+		if _view:
+			_view.burst(_contact.position, _contact.normal)
 		# Start visibility rays just on the wet side of the struck surface.
 		point = _contact.position + _contact.normal * 0.005
 		return true
@@ -58,7 +61,8 @@ func advance(delta: float) -> bool:
 		return false
 	point = _query.to
 	_velocity += _gravity * delta
-	_view.fly(point, _velocity)
+	if _view:
+		_view.fly(point, _velocity)
 	return false
 
 

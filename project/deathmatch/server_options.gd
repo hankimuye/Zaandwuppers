@@ -1,13 +1,15 @@
 extends RefCounted
 ## Only the explicit --dedicated launch path bypasses the normal title.
-const USAGE := "Use --dedicated [--port 1024..65535] [--players 2..8] [--minutes 1..60] [--map tideworks|breakwater]"
-const MAPS := ["Tideworks", "Breakwater"]
+const USAGE := "Use --dedicated [--port 1024..65535] [--players 2..8] [--minutes 1..60] [--map ginkies|westhaven|tideworks|breakwater] [--recharge on|auto]"
+const MAPS := ["Tideworks", "Breakwater", "Ginkies", "Westhaven"]
+const DEFAULT_MAP := 2
 const RANGES := {"--port": [1024, 65535], "--players": [2, 8], "--minutes": [1, 60]}
 
 
 static func parse(args: PackedStringArray) -> Dictionary:
 	var options := {"--port": 24680, "--players": 4, "--minutes": 5}
-	var first := 0
+	var first := DEFAULT_MAP
+	var auto_recharge := false
 	var seen := {}
 	var index := 0
 	while index < args.size():
@@ -26,6 +28,8 @@ static func parse(args: PackedStringArray) -> Dictionary:
 			first = MAPS.find(value.capitalize())
 			if first < 0:
 				return {}
+		elif key == "--recharge" and value in ["on", "auto"]:
+			auto_recharge = value == "auto"
 		elif RANGES.has(key) and value.is_valid_int() and value.length() <= 5:
 			if int(value) < RANGES[key][0] or int(value) > RANGES[key][1]:
 				return {}
@@ -35,4 +39,4 @@ static func parse(args: PackedStringArray) -> Dictionary:
 	if not seen.has("--dedicated"):
 		return {}
 	return {"mode": "dedicated", "port": options["--port"], "limit": options["--players"],
-			"seconds": options["--minutes"] * 60, "map": first}
+			"seconds": options["--minutes"] * 60, "map": first, "auto_recharge": auto_recharge}

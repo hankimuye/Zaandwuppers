@@ -10,16 +10,21 @@ const SUN := Color("ffb034")
 var variant := 0
 var starts: Array[Vector3] = []
 var pickups: Dictionary = {}
+var auto_recharge := false
 var vats: Array = []
+var drops: Array[Vector3] = []
 
 
 func _ready() -> void:
 	level_id = &"tideworks" if variant == 0 else &"breakwater"
-	revision = 1
+	revision = 2
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(25, 22))
 	_court()
+	_ramparts()
+	if DisplayServer.get_name() != "headless":
+		_island_view()
 	if variant == 0:
 		_wheel_house()
 	else:
@@ -73,6 +78,15 @@ func _places() -> void:
 			starts.append(Vector3(24 * s, 0.01, 19 * t))
 			starts.append(Vector3(8 * s, 0.01, 5 * t))
 	pickups = {2: Vector3(0, 0, 11), 3: Vector3(0, 0, -11), 5: Vector3(0, 3 * variant, 0)}
+	# Fight over the side galleries or break away from the bridge to rearm.
+	pickups[4] = Vector3(-13, 3, 3) if variant == 0 else Vector3(-11, 0, 11)
+	pickups[6] = Vector3(13, 3, -3) if variant == 0 else Vector3(11, 0, -11)
+	_weapon_marks()
+	for at in [Vector3(3, 0, 12), Vector3(-3, 0, -12), Vector3(23, 0, -4), Vector3(-23, 0, 4)]:
+		_station(at)
+
+
+func _weapon_marks() -> void:
 	for at: Vector3 in pickups.values():
 		# Inlaid compass roses remain visible when the weapon is gone.
 		for i in 4:
@@ -82,7 +96,12 @@ func _places() -> void:
 			var a := i * TAU / 8
 			_slat(at + Vector3(sin(a) * 0.6, 0.012, cos(a) * 0.6),
 					Vector3(0.35, 0.007, 0.35), GLAZE if i % 2 else BRASS, 0, 0, a + PI/4)
-	for at in [Vector3(3, 0, 12), Vector3(-3, 0, -12), Vector3(23, 0, -4), Vector3(-23, 0, 4)]:
+
+
+func _station(at: Vector3) -> void:
+	if auto_recharge:
+		drops.append(at)
+	else:
 		var vat := Vat.new()
 		vat.position = at
 		add_child(vat)
@@ -113,6 +132,35 @@ func _court() -> void:
 			_slat(Vector3(2.1*t, 0.003, 11*s), Vector3(0.16, 0.008, 22), enamel)
 			_slat(Vector3(2.31*t, 0.003, 11*s), Vector3(0.08, 0.008, 22), GLAZE)
 		_banner(Vector3(0, 5.3, 21.88*s), 2.4, enamel, -s)
+
+
+# Extend just the movement boundary above the six-metre walls for blast jumps.
+func _ramparts() -> void:
+	var rim := StaticBody3D.new()
+	rim.collision_layer = 32
+	rim.collision_mask = 0
+	add_child(rim)
+	for outward: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var box := BoxShape3D.new()
+		box.size = Vector3(1, 26, 46) if outward.x else Vector3(52, 26, 1)
+		var shape := CollisionShape3D.new()
+		shape.shape = box
+		shape.position = outward * (25.5 if outward.x else 22.5) + Vector3.UP * 19
+		rim.add_child(shape)
+
+
+# The castle looks across to Urk's raised western shore. Background only.
+func _island_view() -> void:
+	var bank := preload("res://deathmatch/urk_quarter.gd").new()
+	bank.position = Vector3(-42, 5.5, -8 if variant == 0 else 8)
+	bank.rotation.y = PI/2
+	add_child(bank)
+	bank.add_child(preload("res://deathmatch/urk_lighthouse.gd").new())
+	for i in 4:
+		bank.home(-14 - i*6.2, -0.5*(i%2), 5-i, false, true)
+		bank.home(12 + i*6.2, 0.5*(i%2), 9+i, false, true)
+	bank.finish()
+	_slat(bank.position - Vector3.UP * 3, Vector3(18, 6, 74), Color("8ba551"))
 
 
 # Round-topped water towers behind the perimeter mark the two ends of the court.

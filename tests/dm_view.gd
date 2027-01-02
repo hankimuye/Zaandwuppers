@@ -16,6 +16,17 @@ func _check(ok: bool, label: String) -> void:
 
 
 func _run() -> void:
+	var input := preload("res://deathmatch/match_input.gd").new()
+	input.Controls.ensure_loaded()
+	var codes := []
+	input.pressed.connect(func(code, _aim): codes.append(code))
+	var controls := {"slot": 6, "owned": (1 << 1) | (1 << 4) | (1 << 6)}
+	for action in [&"next_weapon", &"previous_weapon", &"weapon_4", &"weapon_6"]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = true
+		input.accept(event, controls)
+	_check(codes == [1, 4, 4, 6], "launcher bindings, wrap and skip missing slots")
 	var match_state := Match.new()
 	root.add_child(match_state)
 	for id in [1, 142]:
@@ -26,7 +37,7 @@ func _run() -> void:
 		var other: int = 142 if id == 1 else 1
 		var view := View.new()
 		root.add_child(view)
-		view.setup(id, {2: Vector3.ZERO})
+		view.setup(id, {2: Vector3.ZERO, 4: Vector3.LEFT, 6: Vector3.RIGHT}, [Vector3.BACK])
 		view.display(match_state.snapshot(), [], "Tideworks", 300, "", 4)
 		await process_frame
 		var local = view._actors[id]
@@ -42,9 +53,27 @@ func _run() -> void:
 		view.shot(id, 2, 3, [{"point": rival.position, "normal": Vector3.UP}], other)
 		_check(not view._pickups[2].visible and local._jets[0].visible
 				and view._hud.shots_left() == 7, "blaster jet, available shots and cooldown")
+		var drop := view._drops[Match.DROP_ID]
+		_check(drop.visible and view._pickups[4].visible and view._pickups[6].visible, "weapons and water")
+		for slot in [4, 6]:
+			p.gun.collect_weapon(slot)
+			match_state.fighters[other].gun.collect_weapon(slot)
+			view.display(match_state.snapshot(), [slot, Match.DROP_ID], "Ginkies", 298, "", 4)
+			view.shot(id, slot, slot, [], 0)
+			view.launch(slot, slot, Vector3.UP, Vector3.FORWARD * 12)
+			var flight := view._flights[slot]
+			flight._process(0.1)
+			_check(not drop.visible and not view._pickups[slot].visible and flight._point.z < -1.0
+					and (flight._point.y < 1.0) == (slot == 4), "server flight %d" % slot)
+			view.burst(slot, Vector3.ZERO, Vector3.UP, id, [other])
+			_check(view._flights.is_empty() and flight._burst, "single confirmed splash")
+		view.launch(7, 6, Vector3.ZERO, Vector3.UP)
+		var aborted := view._flights[7]
+		view.burst(7, Vector3.ZERO, Vector3.ZERO, id, [])
+		_check(aborted.is_queued_for_deletion() and not aborted._burst, "silent cancellation")
 		p.receive_soak(5)
 		view.display(match_state.snapshot(), [], "Tideworks", 297, "", 4)
-		_check(not local._hand.visible, "hide gun on knockout")
+		_check(not local._hand.visible and drop.visible, "hide gun on knockout, restore drop")
 		p.spawn(Vector3(8, 0, 10), 1, 180)
 		view.display(match_state.snapshot(), [], "Tideworks", 295, "", 4)
 		_check(local.position == p.position and local._hand.visible

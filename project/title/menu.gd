@@ -297,7 +297,9 @@ func _about() -> void:
 	_label("At Urk 3D we make places you can explore. This time we’ve turned\n"
 			+ "a story from our island into a water fight for the whole family.",
 			Rect2(50, 430, 1180, 85), 23)
-	_label("A game in development     ·     Made with Godot", Rect2(50, 538, 1180, 50), 18, FOAM)
+	_label("A game in development     ·     Made with Godot", Rect2(50, 526, 1180, 44), 18, FOAM)
+	_label("Urk arena references     ·     © OpenStreetMap contributors     ·     openstreetmap.org/copyright",
+			Rect2(50, 566, 1180, 40), 17, FOAM)
 	_back_button().grab_focus()
 
 

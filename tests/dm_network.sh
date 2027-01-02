@@ -35,13 +35,14 @@ expect host DUEL
 start_peer overflow full
 wait "$pid"
 expect guest SCORE
+expect guest LAUNCHERS
 wait "$guest"
 expect host VACANCY
 start_peer replacement replacement
 wait "$pid"
 wait "$host"
 port=$((port+1))
-"${engine[@]}" -- --dedicated --players 2 --minutes 1 --map breakwater --port "$port" >"$logs/server" 2>&1 &
+"${engine[@]}" -- --dedicated --players 2 --minutes 1 --map westhaven --recharge on --port "$port" >"$logs/server" 2>&1 &
 pids+=("$!")
 expect server "DEATHMATCH READY"
 start_peer standalone first
