@@ -21,6 +21,8 @@ ambient_light_energy = 0.58
 reflected_light_source = 1
 
 [node name="MidnightNurseryTrial" instance=ExtResource("1_base")]
+large_tank = true
+strong_blaster = true
 encounter_scene = ExtResource("3_solo")
 guard_roster = ExtResource("4_guards")
 

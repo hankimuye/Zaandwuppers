@@ -6,7 +6,7 @@ var mode: int
 
 
 func _vat(id: String) -> void:
-	if game.pistol.water < game.pistol.CAPACITY:
+	if game.pistol.water < game.pistol.capacity:
 		await super._vat(id)
 
 

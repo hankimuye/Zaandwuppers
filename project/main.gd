@@ -31,6 +31,8 @@ const SAFE_DROP := 2.0
 const DROWSINESS_PER_METRE := 5.0
 
 @export var play_encounter := true
+@export var large_tank := false
+@export var strong_blaster := false
 @export var encounter_scene: PackedScene = preload("res://campaign/encounter.tscn")
 @export var guard_roster: PackedScene = preload("res://campaign/korrels.tscn")
 
@@ -39,7 +41,7 @@ const DROWSINESS_PER_METRE := 5.0
 @onready var overlay: Overlay = $Canvas/Overlay
 @onready var _vision: ColorRect = $Canvas/DrowsyVision
 @onready var _underwater: ColorRect = $Canvas/Underwater
-@onready var pistol := Pistol.new(player, ROUND_ID, LIFE_ID)
+@onready var pistol := Pistol.new(player, ROUND_ID, LIFE_ID, large_tank, strong_blaster)
 @onready var view: Node3D = $Player/Eyes/PistolView
 @onready var station: Barrel = $Practice/Refill
 @onready var targets: Node3D = $Practice/Targets
@@ -96,6 +98,7 @@ func _apply_hero() -> void:
 
 func _ready() -> void:
 	_apply_hero()
+	overlay.set_capacity(pistol.capacity)
 	player.bind_water($Courtyard)
 	_vats.append(station)
 	if play_encounter:
@@ -137,7 +140,7 @@ func _ready() -> void:
 		if entry_gear:
 			_restore_gear()
 	get_window().focus_exited.connect(_pause.bind(true))
-	overlay.show_weapon(pistol, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
+	overlay.show_weapon(pistol, pistol.strength() * _soak_multiplier())
 	overlay.set_water(pistol.water, pistol.pack)
 	_sync_drowsiness()
 	_pause(false)
@@ -147,7 +150,7 @@ func _restore_gear() -> void:
 	for slot in entry_gear.slots:
 		pistol.collect_weapon(slot)
 	pistol.slot = entry_gear.selected
-	pistol.water = entry_gear.water
+	pistol.water = entry_gear.water_for(pistol.capacity)
 	pistol.pack = entry_gear.pack
 	shield = entry_gear.shield
 	drowsiness = entry_gear.drowsiness
@@ -155,7 +158,7 @@ func _restore_gear() -> void:
 		if pistol.owns(pickup.slot):
 			pickup.hide()
 	view.equip(pistol.slot)
-	view.set_fill(float(pistol.water) / Pistol.CAPACITY)
+	view.set_fill(float(pistol.water) / pistol.capacity)
 	overlay.encounter(shield, 0)
 
 
@@ -277,7 +280,7 @@ func _physics_process(delta: float) -> void:
 	_underwater.visible = player.underwater
 	overlay.show_air(player.air / Motor.AIR_SECONDS, player.underwater, player.swimming)
 	if pistol.swim_refill(delta, player.swimming) > 0:
-		view.set_fill(float(pistol.water) / Pistol.CAPACITY)
+		view.set_fill(float(pistol.water) / pistol.capacity)
 		overlay.set_water(pistol.water, pistol.pack)
 	if player.underwater and player.air <= 0.0:
 		drowsiness += 25.0 * delta
@@ -310,7 +313,7 @@ func _physics_process(delta: float) -> void:
 			if damage > 0:
 				_sand_hit(damage)
 		overlay.encounter(shield, ceili(double_left))
-		overlay.show_weapon(pistol, Pistol.WEAPONS[pistol.slot].strength * _soak_multiplier())
+		overlay.show_weapon(pistol, pistol.strength() * _soak_multiplier())
 		if drowsiness < 100:
 			_advance_vision(delta)
 			_advance_goal(delta, previous)
@@ -381,7 +384,7 @@ func _show_water(delta: float) -> void:
 		vat.show_contact(pistol.submerged and vat == pistol.source, tip)
 		var gap := player.global_position.distance_to(vat.global_position)
 		if overlay.visual_refill:
-			vat.show_splashes(delta, pistol.water < Pistol.CAPACITY and gap > 1.65 and gap < 14)
+			vat.show_splashes(delta, pistol.water < pistol.capacity and gap > 1.65 and gap < 14)
 		if pistol.source == null and gap < distance:
 			nearby = vat
 			distance = gap
@@ -472,7 +475,7 @@ func _act(action: StringName) -> void:
 			if left >= 0:
 				note += "    ·    Vat empty" if left == 0 else "    ·    %d left" % left
 			overlay.refill_feedback(note)
-		elif pistol.water == Pistol.CAPACITY:
+		elif pistol.water == pistol.capacity:
 			overlay.refill_feedback("Tank full")
 		else:
 			overlay.refill_hint()
@@ -494,7 +497,7 @@ func _act(action: StringName) -> void:
 			projectile.launch(shot, _soak_multiplier(), player.get_rid())
 		else:
 			_fire_streams(shot)
-	view.set_fill(float(pistol.water) / Pistol.CAPACITY)
+	view.set_fill(float(pistol.water) / pistol.capacity)
 	overlay.set_water(pistol.water, pistol.pack)
 
 

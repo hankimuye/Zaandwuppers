@@ -115,13 +115,26 @@ func _run() -> void:
 	elif mode == 2 and not east:
 		await _go(30,-36)
 		_report("Ship")
-		await _go(16,-40)
+		if "keel" in args:
+			await _go(32,-44)
+			_check(not game.supplies.get_node("Keel").visible, "collect the east book stack drink")
+			await _go(30,-42.7)
+			await _go(19,-42.7)
+		else:
+			await _go(16,-40)
 		await _go(8,-46)
 		await _go(-3,-48)
 		# Cut behind the pursuing guard before collecting the shell.
 		await _go(-20,-39)
 		await _go(-28,-38)
+		if "hook" in args:
+			await _go(-33,-40)
+			await _go(-32,-46)
+			_check(not game.supplies.get_node("Hook").visible, "collect the west book stack drink")
 		await _go(-41,-43)
+		_check(game.supplies.get_node("Keel").visible == ("keel" not in args)
+				and game.supplies.get_node("Hook").visible == ("hook" not in args),
+				"only collect drinks at the stacks on a deliberate detour")
 	else:
 		await _go(-31*side,-18)
 		await _go(-31*side,-35)

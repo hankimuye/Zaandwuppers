@@ -190,7 +190,7 @@ script = ExtResource("supply")
 tier = 5
 
 [node name="Keel" type="Node3D" parent="Supplies"]
-position = Vector3(30, 0.74, -36)
+position = Vector3(32, 0.74, -44)
 script = ExtResource("supply")
 tier = 5
 
@@ -220,7 +220,7 @@ script = ExtResource("supply")
 tier = 5
 
 [node name="Hook" type="Node3D" parent="Supplies"]
-position = Vector3(-41, 0.74, -43)
+position = Vector3(-32, 0.74, -46)
 script = ExtResource("supply")
 tier = 5
 

@@ -17,12 +17,18 @@ func _init(gun: Pistol, pearls: int, sleepiness: float) -> void:
 		if gun.owns(slot):
 			slots.append(slot)
 	selected = gun.slot
-	water = maxi(gun.water, MIN_WATER)
+	# Checkpoints store whole twelfths of a tank. Round down before the
+	# ordinary half-full floor so changing tanks cannot create extra shots.
+	water = maxi(floori(float(gun.water) * Pistol.CAPACITY / gun.capacity), MIN_WATER)
 	pack = gun.pack
 	shield = pearls
 	drowsiness = minf(sleepiness, MAX_DROWSINESS)
 
 
-func summary() -> String:
+func water_for(capacity: int) -> int:
+	return floori(float(water) * capacity / Pistol.CAPACITY)
+
+
+func summary(capacity := Pistol.CAPACITY) -> String:
 	return "Water  %d/%d     Pack  +%d     Shield  %d     Drowsiness  %d%%" % [
-			water, Pistol.CAPACITY, pack, shield, floori(drowsiness)]
+			water_for(capacity), capacity, pack, shield, floori(drowsiness)]

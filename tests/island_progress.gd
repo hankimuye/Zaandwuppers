@@ -243,7 +243,7 @@ func _fresh_pistol(stage) -> bool:
 	for pickup in stage._weapon_pickups:
 		if not pickup.visible:
 			return false
-	return stage.pistol.slot == Pistol.STARTER and stage.pistol.water == Pistol.CAPACITY \
+	return stage.pistol.slot == Pistol.STARTER and stage.pistol.water == stage.pistol.capacity \
 			and stage.drowsiness == 0.0 and stage.pistol.pack == 0 and stage.shield == 0
 
 
@@ -347,7 +347,8 @@ func _check_nursery(label: String) -> void:
 			and stage.difficulty == 2 and stage.watch.difficulty == 2 and game.bridge == 2
 			and game.route.completed == 16 and not game.replay, label + " on Hard")
 	_check(stage.pistol.slot == Pistol.ROCKET and stage.pistol.owns(Pistol.ROCKET)
-			and stage.pistol.water == 9 and not stage.rocket.visible,
+			and stage.pistol.capacity == 24 and stage.pistol.water == 18 and game.save.gear.water == 9
+			and not stage.rocket.visible,
 			label + " with Quilt Gardens rocket and water")
 	_check(not stage.pistol.owns(Pistol.BLASTER) and stage.blaster.visible,
 			label + " with the pressure blaster available")
@@ -380,14 +381,17 @@ func _nursery() -> void:
 	await _door(4)
 	_check_nursery("resume Midnight Nursery from disk")
 	await _place(blaster.x, blaster.z, blaster.y - 0.9)
+	game.session.pistol.water = 17
 	await _finish()
 	_check(game.session.objective.complete and game.session.overlay.saved
+			and game.session.overlay.gear_summary.contains("8/12") and game.save.gear.water == 8
 			and game.session.overlay.next_level == "4-3" and game.route.completed == 17,
 			"save Midnight Nursery and offer 4-3")
 	await _replay(17, "Midnight Nursery")
 	await _launch(2)
 	await _door(4)
 	_check(game.current == 18 and game.session.overlay.level_code == "4-3" and game.session.difficulty == 2
+			and game.session.pistol.water == 8 and game.session.pistol.capacity == 12
 			and game.route.completed == 17 and game.session.pistol.slot == Pistol.BLASTER
 			and game.session.pistol.owns(Pistol.ROCKET), "resume 4-3 with both weapons after replay")
 
@@ -749,7 +753,8 @@ func _run() -> void:
 	game.session.pistol.water = 9
 	await _finish()
 	_check(game.session.objective.complete and game.session.overlay.saved
-			and game.session.overlay.next_level == "4-2" and game.route.completed == 16,
+			and game.session.overlay.next_level == "4-2" and game.route.completed == 16
+			and game.session.overlay.gear_summary.contains("18/24") and game.save.gear.water == 9,
 			"save Quilt Gardens after operating both switches and walking through the east gate")
 	await _replay(16, "Quilt Gardens")
 	await _nursery()

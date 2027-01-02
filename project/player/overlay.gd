@@ -11,7 +11,6 @@ const WELL := Color("071925")
 const STEEL := Color("37586b")
 const NAMES := ["Water pistol", "Blaster", "Double barrel", "Water bombs", "Rotary gun", "Rockets"]
 const SHELL_COLORS := [Color("7598ac"), Color("45dfdc"), Color("ff8f82"), Color("ffbd58")]
-const CAPACITY := Pistol.CAPACITY
 const INK := Color("102b38")
 const PAPER := Color("fff7db")
 const ACCENT := Color("ffcd69")
@@ -39,9 +38,11 @@ var _bubble_time := 0.0
 var _air := 1.0
 var _submerged := false
 var _swimming := false
-var _remaining := CAPACITY
+var _capacity := Pistol.CAPACITY
+var _remaining := Pistol.CAPACITY
 var _pack := 0
 var _slot := Pistol.STARTER
+var _shot_cost := 1
 var _inventory := 1 << Pistol.STARTER
 var _strength := 0
 var _drowsiness := 0.0
@@ -137,11 +138,19 @@ func show_weapon(gun: Pistol, strength: int) -> void:
 	for slot: int in Pistol.WEAPONS:
 		if gun.owns(slot):
 			inventory |= 1 << slot
-	if gun.slot != _slot or strength != _strength or inventory != _inventory:
+	var cost := gun.shot_cost()
+	if gun.slot != _slot or strength != _strength or inventory != _inventory or cost != _shot_cost:
 		_inventory = inventory
+		_shot_cost = cost
 		_slot = gun.slot
 		_strength = strength
 		queue_redraw()
+
+
+func set_capacity(amount: int) -> void:
+	# Initialise both before restoring gear so spawning cannot play a refill.
+	_capacity = amount
+	_remaining = amount
 
 
 func set_water(value: int, pack: int) -> void:
@@ -242,7 +251,7 @@ func feedback(message: String) -> void:
 
 func refill_feedback(message: String) -> void:
 	if visual_refill:
-		_refill.feedback(_remaining == CAPACITY)
+		_refill.feedback(_remaining == _capacity)
 	else:
 		feedback(message)
 
@@ -256,7 +265,7 @@ func advance(delta: float, near_station: bool, dipped: bool, reserve: int) -> vo
 		_bubble_time += delta
 		queue_redraw()
 	if visual_refill and _refill.advance(delta, near_station, dipped, reserve,
-			_remaining < CAPACITY, _remaining + _pack == 0):
+			_remaining < _capacity, _remaining + _pack == 0):
 		queue_redraw()
 	if _near != near_station or _dipped != dipped or _reserve != reserve:
 		_reserve = reserve
@@ -343,16 +352,16 @@ func _water(x: float) -> void:
 	draw_circle(p + Vector2(-7, -4), 4, Color.WHITE, true, -1, true)
 	draw_circle(p + Vector2(-3, -12), 1.8, Color.WHITE, true, -1, true)
 	_label(x + 76, 31, "WATER", 15, PAPER)
-	if _swimming and _remaining < CAPACITY:
+	if _swimming and _remaining < _capacity:
 		_label(x + 136, 33, "+", 24, PACK)
 	_label(x + 71, 69, str(_remaining), 38, Color("55caff"), 46, HORIZONTAL_ALIGNMENT_RIGHT)
-	_label(x + 121, 68, "/%d" % CAPACITY, 19, Color("afccdc"))
+	_label(x + 121, 68, "/%d" % _capacity, 19, Color("afccdc"))
 	if _pack > 0:
 		_label(x + 163, 31, "PACK", 14, PACK)
 		_label(x + 164, 62, "+%d" % _pack, 24, PACK)
 		for i in Pistol.PACK_CAPACITY:
 			draw_rect(Rect2(x + 163 + 7 * i, 67, 5, 5), PACK if i < _pack else WELL)
-	_meter(x + 20, float(_remaining) / CAPACITY, WATER, CAPACITY)
+	_meter(x + 20, float(_remaining) / _capacity, WATER, _capacity)
 
 
 func _shell() -> void:
@@ -374,6 +383,10 @@ func _shell() -> void:
 		draw_circle(pearl - Vector2(0.7, 1), 4.5, PAPER if i < _shield else WELL, true, -1, true)
 
 
+func shots_left() -> int:
+	return floori(float(_remaining + _pack) / _shot_cost)
+
+
 func _rack() -> void:
 	for i in NAMES.size():
 		var x := 426 + 72 * i
@@ -383,6 +396,9 @@ func _rack() -> void:
 		draw_rect(Rect2(x + 2, 17, 64, 47), Color("235675") if selected else WELL)
 		WeaponIcons.draw(self, Vector2(x + 9, 31), i + 1, owned)
 		_label(x + 5, 33, str(i + 1), 15, ACCENT if selected else (PAPER if owned else Color("94aabd")))
+		if selected and _capacity == Pistol.LARGE_CAPACITY:
+			var shots := shots_left()
+			_label(x + 25, 31, "×%d" % shots, 15, WATER if shots else ACCENT, 38, HORIZONTAL_ALIGNMENT_RIGHT)
 	var soak := "SOAK  %d" % _strength
 	if _slot == Pistol.LAUNCHER or _slot == Pistol.ROCKET:
 		soak = "MAX  %d" % _strength
@@ -642,14 +658,14 @@ func _draw() -> void:
 	if not _message.is_empty():
 		_badge(_message, prompt_y, tint if hit else PAPER)
 	elif not visual_refill and _dipped:
-		var amount := CAPACITY - _remaining
+		var amount := _capacity - _remaining
 		if _reserve >= 0:
 			amount = mini(amount, _reserve)
 		var supply := "Unlimited" if _reserve < 0 else "%d in vat" % _reserve
 		_badge("E   Refill +%d    ·    %s" % [amount, supply], prompt_y, PAPER)
 	elif not visual_refill and _near and _reserve == 0:
 		_badge("Empty vat", prompt_y, ACCENT)
-	elif not visual_refill and _near and _remaining < CAPACITY:
+	elif not visual_refill and _near and _remaining < _capacity:
 		_badge("Aim down into the barrel", prompt_y, PAPER)
 	elif _sleep_warning:
 		_badge("Falling asleep!    ·    Find an energy drink", prompt_y, SLEEP)

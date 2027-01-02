@@ -51,6 +51,10 @@ func _make_session(slot: int) -> Session:
 	return YARDS[(slot - 1) % Route.PER_WORLD].instantiate()
 
 
+func _entry_capacity(_slot: int) -> int:
+	return Session.Pistol.CAPACITY
+
+
 func _finish() -> void:
 	if replay:
 		session.overlay.result_title = "Replay complete"
@@ -77,7 +81,7 @@ func _commit() -> void:
 			hud.result_title = "World complete"
 			hud.gateway_news = Route.WORLDS[_new_gate - 1] + " unlocked"
 	else:
-		hud.gear_summary = save.gear.summary()
+		hud.gear_summary = save.gear.summary(_entry_capacity(current + 1))
 		hud.next_level = Route.code(current + 1)
 
 

@@ -83,6 +83,11 @@ func _enter_realm(number: int) -> void:
 	_change(first if route.completed >= number * Route.PER_WORLD else route.completed + 1)
 
 
+func _entry_capacity(slot: int) -> int:
+	# The scorecard previews the next level's tank without spawning that level.
+	return Session.Pistol.LARGE_CAPACITY if slot == 17 else Session.Pistol.CAPACITY
+
+
 func _make_session(slot: int) -> Session:
 	var level: Session = LEVELS[slot].instantiate() if LEVELS.has(slot) else super(slot)
 	level.hero = heroes[_choice]

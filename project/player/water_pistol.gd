@@ -2,6 +2,7 @@ extends RefCounted
 ## One refillable supply and an optional reserve per actor life.
 ## The first visible water surface determines the source for this dip.
 const CAPACITY := 12
+const LARGE_CAPACITY := 2 * CAPACITY
 const PACK_CAPACITY := 6
 const STARTER := 1
 const BLASTER := 2
@@ -34,10 +35,12 @@ const SOLIDS := 1 | 2 | 4  # Architecture, practice targets, actors.
 const JET_TARGET := 16
 const JET_MASK := SOLIDS | JET_TARGET
 
-const SWIM_REFILL_RATE := 6.0
+const SWIM_REFILL_SECONDS := 2.0
+var capacity: int
+var _strong_blaster: bool
 var eye_offset := EYE
 var _inflow := 0.0
-var water := CAPACITY
+var water: int
 var pack := 0
 var slot := STARTER
 var _owned := {STARTER: true}
@@ -52,10 +55,28 @@ var _last_action := 0
 var _delay := 0.0
 
 
-func _init(actor: CharacterBody3D, round_id: int, life_id: int) -> void:
+func _init(actor: CharacterBody3D, round_id: int, life_id: int,
+		large_tank := false, strong_blaster := false) -> void:
 	_actor = actor
 	_round = round_id
 	_life = life_id
+	capacity = LARGE_CAPACITY if large_tank else CAPACITY
+	water = capacity
+	_strong_blaster = strong_blaster
+
+
+func strength() -> int:
+	return 3 if slot == BLASTER and _strong_blaster else WEAPONS[slot].strength
+
+
+func shot_cost() -> int:
+	if slot == BLASTER and _strong_blaster:
+		return 3
+	# Keep launcher shots proportional to the tank.
+	var cost: int = WEAPONS[slot].cost
+	if capacity == LARGE_CAPACITY and slot in [LAUNCHER, ROCKET]:
+		return cost * 2
+	return cost
 
 
 func advance(delta: float) -> void:
@@ -64,13 +85,13 @@ func advance(delta: float) -> void:
 
 ## Swimming fills the shared tank only. Preserve the reserve and firing delay.
 func swim_refill(delta: float, swimming: bool) -> int:
-	if not swimming or water == CAPACITY:
+	if not swimming or water == capacity:
 		_inflow = 0.0
 		return 0
-	_inflow += delta * SWIM_REFILL_RATE
-	var amount := mini(floori(_inflow + 0.00001), CAPACITY - water)
+	_inflow += delta * capacity / SWIM_REFILL_SECONDS
+	var amount := mini(floori(_inflow + 0.00001), capacity - water)
 	water += amount
-	_inflow = 0.0 if water == CAPACITY else maxf(0.0, _inflow - amount)
+	_inflow = 0.0 if water == capacity else maxf(0.0, _inflow - amount)
 	return amount
 
 
@@ -136,24 +157,25 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 	if not _valid_aim(aim):
 		return {"status": "rejected"}
 	var weapon: Dictionary = WEAPONS[slot]
-	if available() < weapon.cost:
+	var cost := shot_cost()
+	if available() < cost:
 		return {"status": "empty"}
 
 	# Pay once for the whole shot, even when it spans both supplies.
-	var extra := mini(pack, weapon.cost)
+	var extra := mini(pack, cost)
 	pack -= extra
-	water -= weapon.cost - extra
+	water -= cost - extra
 	_delay = weapon.interval
 	var eye := _actor.global_position + eye_offset
 	if slot == LAUNCHER or slot == ROCKET:
-		return _launch(eye, aim, weapon.strength)
+		return _launch(eye, aim, strength())
 	var streams: Array[Dictionary] = []
 	if slot == TWIN:
 		for side in [-1, 1]:
 			streams.append(_stream(eye, aim, weapon.reach, side))
 	else:
 		streams.append(_stream(eye, aim, weapon.reach, 0))
-	return {"status": "shot", "strength": weapon.strength, "streams": streams}
+	return {"status": "shot", "strength": strength(), "streams": streams}
 
 
 func _launch(eye: Vector3, aim: Basis, strength: int) -> Dictionary:
@@ -236,7 +258,7 @@ func _water_contact(aim: Basis) -> Dictionary:
 
 func update_dip(delta: float, aim: Basis) -> void:
 	var contact := {}
-	if water < CAPACITY and _delay <= 0.00001:
+	if water < capacity and _delay <= 0.00001:
 		contact = _water_contact(aim)
 	var next := contact.get("source") as Barrel
 	if next != null:
@@ -255,7 +277,7 @@ func refill(round_id: int, life_id: int, sequence: int, aim: Basis) -> int:
 	var tip := _actor.global_position + eye_offset + aim * tip_local
 	if _water_contact(aim).get("source") != source or not _tips_inside(source, tip, aim):
 		return 0
-	var amount := source.take_water(CAPACITY - water)
+	var amount := source.take_water(capacity - water)
 	water += amount
 	submerged = false
 	return amount

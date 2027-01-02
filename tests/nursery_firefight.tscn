@@ -1,0 +1,34 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://campaign/nursery_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://campaign/patrolling_korrel.gd" id="korrel"]
+[ext_resource type="Script" path="res://campaign/pinnevoegel.gd" id="wing"]
+
+[node name="Guards" type="Node3D"]
+script = ExtResource("watch")
+recovery_scale = 0.9
+
+[node name="Sailor" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, 34)
+script = ExtResource("korrel")
+veteran = true
+notice_range = 10.5
+beat = Vector2(-2.5, 0)
+
+[node name="SailorWing" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(3.5, 2.55, 34)
+script = ExtResource("wing")
+notice_range = 11.5
+partner = NodePath("../Sailor")
+
+[node name="Port" type="CharacterBody3D" parent="."]
+position = Vector3(-2, 0, 34)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-3, 0)
+
+[node name="Tack" type="CharacterBody3D" parent="."]
+position = Vector3(2, 0, 34)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-3, -1)
+squad = &"Ketch"

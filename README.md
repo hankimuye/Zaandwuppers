@@ -2,7 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Working title · [ZA-SP30.2 · Intelligent pursuit and interception](docs/ZA-SP30.2.md)**
+**Working title · [ZA-SP30.3 · Water and recovery](docs/ZA-SP30.3.md)**
+
+In Midnight Nursery the tank holds **24** units. The number beside the selected gun shows how many complete shots you have left, including your pack. Try the blaster for distant Korrels and the double barrel up close. For a drink on the way out, look beside the book stacks on either side of the toy ship.
+
+### [ZA-SP30.2 · Intelligent pursuit and interception](docs/ZA-SP30.2.md)
 
 In Midnight Nursery a Korrel can now chase you up the stairs. On Medium and Hard, watch the far end of the bridge. A guard who sees you running across can call another Korrel to meet you there. Break sight and change direction to leave them searching the wrong landing. Loud water weapons can bring a curious guard around the toy ship.
 
@@ -344,9 +348,9 @@ The **blue line** shows water remaining. The **purple moon** shows drowsiness. A
 
 ### Choose your water gun
 
-Start with the small translucent blue pistol. Walk over a gun to equip it. The pressure blaster marked **2** is on the right. Select a collected gun with keys **1** to **6**. The HUD shows body hit strength as **SOAK** and peak splash strength as **MAX**. A Korrel needs two points of soak to fall asleep.
+Start with the small translucent blue pistol. Walk over a gun to equip it. The pressure blaster marked **2** is on the right. Select a collected gun with keys **1** to **6**. The HUD shows body hit strength as **SOAK** and peak splash strength as **MAX**. The stationary courtyard Korrel needs two points of soak to fall asleep.
 
-All guns share 12 refillable units. A fresh pack adds six. The last two columns count complete shots, including both streams of the double barrel as one shot.
+The standard tank holds 12 units. [Midnight Nursery](docs/ZA-SP30.3.md) tests a larger tank and a stronger blaster. A fresh pack adds six units in either case. The last two columns count complete shots, including both streams of the double barrel as one shot.
 
 | Gun | Body soak | Head soak | Cost | Reach | Shots | With pack |
 | --- | ---: | ---: | ---: | --- | ---: | ---: |
@@ -439,11 +443,13 @@ Let Godot import the project before running tests that load the island or splash
 | [Difficulty rosters](tests/difficulty_rosters.gd) | 51 configurations | Guard counts, score totals, extra patrol clearance and local partners across 17 maps |
 | [Pursuit](tests/pursuit.gd) | 37 | Closing speed, permanent search, cover, reacquisition and local alarms |
 | [Landings](tests/landings.gd) | 40 | Drop height, jumps, pause, recovery, deep water, defeat and three consecutive steps in Lantern Vault. See the [combat comparison](docs/ZA-SP30.1.md). |
+| [Nursery water](tests/nursery_balance.gd) | 25 | Shots, HUD, reserve, refilling and checkpoint conversion |
+| [Nursery firefight](tests/nursery_firefight.gd) | 28 | Four cooperating enemies, six weapons on Medium and Hard, two tanks and separate blaster comparisons |
 | [Nursery pursuit](tests/nursery_hunt.gd) | 59 | Six stairways both ways, blocked stairs, cover calls, bridge state, sound, pause and lost sight |
 | [Bridge comparison](tests/nursery_pursuit_run.gd) | 6 | Sprint or fight on each difficulty. Includes [measured exposure and one defeat on Hard](docs/ZA-SP30.2.md). |
 | [Midnight Nursery floor](tests/midnight_nursery_floor.gd) | 117 | Both rail positions, three storeys, six stairways, crawl, four pearls, weapons, crates and refill points |
 | [Bed rail](tests/bed_rail.gd) | 31 | Solid approaches, deck and handrails, pause, resume, second use and the chest lid |
-| [Midnight Nursery routes](tests/midnight_nursery_run.gd) | 4 | Pistol finishes on all three difficulties, both orders on Medium |
+| [Midnight Nursery routes](tests/midnight_nursery_run.gd) | 6 | Pistol finishes on all difficulties, both orders on Medium and two Hard drink detours |
 | [Nursery treasure](tests/nursery_treasure.gd) | 1 | Easy pistol finish through the chest crawl, both bridges and all four pearls |
 | [Quilt Gardens floor](tests/quilt_gardens_floor.gd) | 95 | Both states of the loom, supplies, access to the four pearls and a crawl through the seam |
 | [Quilt Gardens routes](tests/quilt_gardens_run.gd) | 3 | Starter pistol on Easy, Medium and Hard, both orders across the runs |

@@ -64,7 +64,11 @@ func _run() -> void:
 	game = load("res://midnight_nursery_trial.tscn").instantiate()
 	var encounter: PackedScene = game.encounter_scene
 	var roster: PackedScene = game.guard_roster
+	var large: bool = game.large_tank
+	var strong: bool = game.strong_blaster
 	game.set_script(Meter)
+	game.large_tank = large
+	game.strong_blaster = strong
 	game.encounter_scene = encounter
 	game.guard_roster = roster
 	game.difficulty = mode
@@ -107,7 +111,7 @@ func _run() -> void:
 		if not p.visible and p.inside_crate == &"":
 			drinks += int(p.relief > 0)
 			packs += int(p.is_pack)
-	var cost: int = game.pistol.CAPACITY + game.pistol.PACK_CAPACITY * packs - game.pistol.available()
+	var cost: int = game.pistol.capacity + game.pistol.PACK_CAPACITY * packs - game.pistol.available()
 	_check(cost == fired, "pistol clicks paid, no refills")
 	var top := 0.0
 	for g in downstairs:
