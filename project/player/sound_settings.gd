@@ -74,6 +74,10 @@ static func refill(host: Node) -> void:
 	_play(host, Clips.FILL)
 
 
+static func chime(host: Node) -> void:
+	_play(host, Clips.CHIME)
+
+
 static func _play(host: Node, id: int) -> void:
 	# A direct F6 launch bypasses the menu.
 	if AudioServer.get_bus_index(EFFECTS) < 0:

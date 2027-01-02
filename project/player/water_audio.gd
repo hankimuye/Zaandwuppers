@@ -2,11 +2,13 @@ extends RefCounted
 ## Short original mono effects. Each waveform is made once on first use.
 ## Keep this generator independent of the physics and gameplay random stream.
 const Pistol := preload("res://player/water_pistol.gd")
+const CHIME := -2
 const DROP := -1
 const FILL := 0
 const RATE := 22050
 # Duration, bubble frequency, strength of the pressure hiss.
 const PATCH := {
+	CHIME: Vector3(0.82, 765, 0),
 	DROP: Vector3(0.13, 660, 0.06),
 	FILL: Vector3(0.34, 340, 0.20),
 	Pistol.STARTER: Vector3(0.14, 540, 0.48),
@@ -49,7 +51,12 @@ static func _render(id: int) -> AudioStreamWAV:
 		low = lerpf(low, noise, 0.075)
 		high = lerpf(high, noise, 0.57)
 		var pulse := _bubble(t, patch.y)
-		if id == FILL:
+		if id == CHIME:
+			# Glass struck once. High partials decay before the bell does.
+			var phase := TAU * patch.y * t
+			pulse = (sin(phase) * exp(-4.3*t) + 0.58*sin(2.71*phase)*exp(-9*t)
+					+ 0.34*sin(4.16*phase)*exp(-26*t)) * minf(1, t*760)
+		elif id == FILL:
 			# A rising series of bubbles as water reaches the top.
 			pulse += _bubble(t - 0.104, 495) + _bubble(t - 0.188, 740) + _bubble(t - 0.252, 1090)
 		elif id == Pistol.TWIN:

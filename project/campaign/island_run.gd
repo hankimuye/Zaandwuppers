@@ -22,6 +22,7 @@ const LEVELS: Dictionary[int, PackedScene] = {
 	15: preload("res://crown_reef_trial.tscn"),
 	16: preload("res://quilt_gardens_trial.tscn"),
 	17: preload("res://midnight_nursery_trial.tscn"),
+	18: preload("res://lost_slippers_trial.tscn"),
 }
 const Approach := preload("res://campaign/approach.gd")
 const MODES := ["Easy", "Medium", "Hard"]

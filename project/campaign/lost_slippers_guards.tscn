@@ -1,0 +1,398 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://campaign/slipper_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://campaign/patrolling_korrel.gd" id="korrel"]
+[ext_resource type="Script" path="res://campaign/beddezeiker.gd" id="roll"]
+[ext_resource type="Script" path="res://campaign/inkel.gd" id="shell"]
+[ext_resource type="Script" path="res://campaign/zaandwupper.gd" id="leap"]
+[ext_resource type="Script" path="res://campaign/kraolesketer.gd" id="dive"]
+
+[node name="Guards" type="Node3D"]
+script = ExtResource("watch")
+recovery_scale = 0.9
+crossings = PackedVector3Array(-9, 0, -1, 9, 0, -1, -8, 6, 1, 8, 6, 1, -8, 6, -40, 8, 6, -40)
+
+[node name="Shears" type="CharacterBody3D" parent="."]
+position = Vector3(-4, 0, 31)
+script = ExtResource("leap")
+beat = Vector2(-3, -1)
+
+[node name="Tailor" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(-18, 0, 34)
+script = ExtResource("shell")
+beat = Vector2(2, 1)
+partner = NodePath("../Button")
+
+[node name="Marble" type="CharacterBody3D" parent="."]
+position = Vector3(-20, 0, 42)
+script = ExtResource("roll")
+beat = Vector2(-2, -1)
+
+[node name="Button" type="CharacterBody3D" parent="."]
+position = Vector3(-17, 0, 27)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-2, 1)
+
+[node name="Hem" type="CharacterBody3D" parent="."]
+position = Vector3(-34, 0, 38)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-2, 1)
+squad = &"Gleam"
+
+[node name="Spark" type="CharacterBody3D" parent="."]
+position = Vector3(-31, 0, 28)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-1, -1)
+squad = &"Gleam"
+flank_posts = PackedVector2Array(-35, 31, -32, 37)
+
+[node name="Spindle" type="CharacterBody3D" parent="."]
+position = Vector3(14, 0, 30)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(3, 1)
+
+[node name="Last" type="CharacterBody3D" parent="."]
+position = Vector3(24, 0, 36)
+script = ExtResource("leap")
+beat = Vector2(-1, -2)
+
+[node name="Buckle" type="CharacterBody3D" parent="."]
+position = Vector3(31, 0, 31)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(2, 1)
+squad = &"Copper"
+
+[node name="Bend" type="CharacterBody3D" parent="."]
+position = Vector3(39, 0, 42)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(3, 1)
+squad = &"Copper"
+
+[node name="Thimble" type="CharacterBody3D" parent="."]
+position = Vector3(41, 4.15, 20)
+script = ExtResource("dive")
+
+[node name="Velour" type="CharacterBody3D" parent="."]
+position = Vector3(-42, 0, 21)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-1, -3)
+
+[node name="Cord" type="CharacterBody3D" parent="."]
+position = Vector3(-31, 0, 3)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-2, -1)
+squad = &"Secret"
+
+[node name="Latch" type="CharacterBody3D" parent="."]
+position = Vector3(-36, 0, -8)
+script = ExtResource("korrel")
+notice_range = 10.5
+veteran = true
+beat = Vector2(2, -1)
+squad = &"Secret"
+
+[node name="GoldenEye" type="CharacterBody3D" parent="."]
+position = Vector3(-41, 4.15, -30)
+script = ExtResource("dive")
+
+[node name="Clasp" type="CharacterBody3D" parent="."]
+position = Vector3(-29, 0, -27)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-3, 1)
+
+[node name="Needle" type="CharacterBody3D" parent="."]
+position = Vector3(29, 0, 0)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(3, -1)
+
+[node name="Loop" type="CharacterBody3D" parent="."]
+position = Vector3(40, 0, -22)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(2, -2)
+
+[node name="Latchkey" type="CharacterBody3D" parent="."]
+position = Vector3(11, 0, 10)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-3, 1)
+
+[node name="Wool" type="CharacterBody3D" parent="."]
+position = Vector3(-11, 0, -4)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-1, 3)
+
+[node name="Felt" type="CharacterBody3D" parent="."]
+position = Vector3(11, 0, 2)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(2, -1)
+
+[node name="Moonstone" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(-4, 0, -14)
+script = ExtResource("shell")
+beat = Vector2(2, -2)
+partner = NodePath("../Wool")
+
+[node name="Spin" type="CharacterBody3D" parent="."]
+position = Vector3(4, 0, -12)
+script = ExtResource("roll")
+beat = Vector2(1, 3)
+
+[node name="Horn" type="CharacterBody3D" parent="."]
+position = Vector3(-7, 0, -32)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-3, 1)
+
+[node name="Dart" type="CharacterBody3D" parent="."]
+position = Vector3(9, 0, -33)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(2, 3)
+
+[node name="Nightcap" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(25, 0, -37)
+script = ExtResource("shell")
+beat = Vector2(3, 2)
+partner = NodePath("../Stem")
+
+[node name="Cotton" type="CharacterBody3D" parent="."]
+position = Vector3(24, 0, -44)
+script = ExtResource("roll")
+beat = Vector2(-1, 2)
+
+[node name="Stem" type="CharacterBody3D" parent="."]
+position = Vector3(37, 0, -38)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-2, -1)
+squad = &"Foot"
+
+[node name="Ember" type="CharacterBody3D" parent="."]
+position = Vector3(-30, 0, -41)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(2, 2)
+
+[node name="Alcove" type="CharacterBody3D" parent="."]
+position = Vector3(-14, 0, -46)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-3, 0)
+
+[node name="Loom" type="CharacterBody3D" parent="."]
+position = Vector3(15, 0, -45)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(1, -1)
+
+[node name="Cuff" type="CharacterBody3D" parent="."]
+position = Vector3(-34, 6, 4)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-2, -1)
+
+[node name="Trimmer" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(-30, 6, -6)
+script = ExtResource("shell")
+beat = Vector2(2, -2)
+partner = NodePath("../Cuff")
+
+[node name="WoodenBall" type="CharacterBody3D" parent="."]
+position = Vector3(-23, 6, -5)
+script = ExtResource("roll")
+beat = Vector2(0, 3)
+
+[node name="Crescent" type="CharacterBody3D" parent="."]
+position = Vector3(-33, 6, -25)
+script = ExtResource("korrel")
+notice_range = 10.5
+veteran = true
+beat = Vector2(0, -3)
+
+[node name="Bobbin" type="CharacterBody3D" parent="."]
+position = Vector3(-24, 6, -31)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-2, 2)
+
+[node name="Hook" type="CharacterBody3D" parent="."]
+position = Vector3(33, 6, 3)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(2, -1)
+
+[node name="Sandal" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
+position = Vector3(31, 6, -8)
+script = ExtResource("shell")
+beat = Vector2(-2, -1)
+partner = NodePath("../Hook")
+
+[node name="Bead" type="CharacterBody3D" parent="."]
+position = Vector3(23, 6, -6)
+script = ExtResource("roll")
+beat = Vector2(1, -1)
+
+[node name="Daylight" type="CharacterBody3D" parent="."]
+position = Vector3(29, 6, -20)
+script = ExtResource("korrel")
+notice_range = 10.5
+veteran = true
+beat = Vector2(2, -1)
+
+[node name="Cog" type="CharacterBody3D" parent="."]
+position = Vector3(23, 6, -29)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(2, 2)
+
+[node name="Satin" type="CharacterBody3D" parent="."]
+position = Vector3(-11, 6, 3)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-2, 0)
+
+[node name="Silk" type="CharacterBody3D" parent="."]
+position = Vector3(11, 6, -1)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(1, 0)
+
+[node name="Fleet" type="CharacterBody3D" parent="."]
+position = Vector3(-28, 6, -38)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-2, -1)
+squad = &"Dawn"
+
+[node name="Shade" type="CharacterBody3D" parent="."]
+position = Vector3(-10, 6, -37)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(0, 2)
+squad = &"Dawn"
+
+[node name="Twilight" type="CharacterBody3D" parent="."]
+position = Vector3(10, 6, -43)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(0, -2)
+squad = &"Dusk"
+
+[node name="Spoke" type="CharacterBody3D" parent="."]
+position = Vector3(24, 6, -45)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(2, 1)
+squad = &"Dusk"
+
+[node name="Crown" type="CharacterBody3D" parent="."]
+position = Vector3(-32, 6, -48)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(2, 0)
+
+[node name="Heel" type="CharacterBody3D" parent="."]
+position = Vector3(34, 6, -41)
+script = ExtResource("korrel")
+notice_range = 10.5
+beat = Vector2(-3, 1)
+
+[node name="Wish" type="CharacterBody3D" parent="."]
+position = Vector3(-2, 10.15, -44)
+script = ExtResource("dive")
+
+[node name="Glint" type="CharacterBody3D" parent="."]
+position = Vector3(-33, 0, 17)
+script = ExtResource("korrel")
+minimum_difficulty = 1
+notice_range = 10.5
+beat = Vector2(-2, 1)
+
+[node name="Glove" type="CharacterBody3D" parent="."]
+position = Vector3(19, 0, 21)
+script = ExtResource("korrel")
+minimum_difficulty = 1
+notice_range = 10.5
+beat = Vector2(-1, -1)
+
+[node name="Knot" type="CharacterBody3D" parent="."]
+position = Vector3(-14, 0, 4)
+script = ExtResource("korrel")
+minimum_difficulty = 1
+notice_range = 10.5
+beat = Vector2(0, 3)
+
+[node name="Tuck" type="CharacterBody3D" parent="."]
+position = Vector3(-36, 0, -35)
+script = ExtResource("korrel")
+minimum_difficulty = 1
+notice_range = 10.5
+beat = Vector2(-3, 1)
+
+[node name="Lace" type="CharacterBody3D" parent="."]
+position = Vector3(-29, 6, 11)
+script = ExtResource("korrel")
+minimum_difficulty = 1
+notice_range = 10.5
+beat = Vector2(0, 2)
+
+[node name="Fleece" type="CharacterBody3D" parent="."]
+position = Vector3(36, 6, -20)
+script = ExtResource("korrel")
+minimum_difficulty = 1
+notice_range = 10.5
+beat = Vector2(-2, 1)
+
+[node name="Nightfall" type="CharacterBody3D" parent="."]
+position = Vector3(34, 0, 41)
+script = ExtResource("korrel")
+minimum_difficulty = 2
+notice_range = 10.5
+beat = Vector2(-2, 1)
+
+[node name="Padding" type="CharacterBody3D" parent="."]
+position = Vector3(-31, 0, -14)
+script = ExtResource("korrel")
+minimum_difficulty = 2
+notice_range = 10.5
+beat = Vector2(-1, 1)
+
+[node name="Jewel" type="CharacterBody3D" parent="."]
+position = Vector3(31, 0, -26)
+script = ExtResource("korrel")
+minimum_difficulty = 2
+notice_range = 10.5
+beat = Vector2(2, 0)
+
+[node name="Thread" type="CharacterBody3D" parent="."]
+position = Vector3(36, 6, -9)
+script = ExtResource("korrel")
+minimum_difficulty = 2
+notice_range = 10.5
+beat = Vector2(1, -2)
+
+[node name="Bow" type="CharacterBody3D" parent="."]
+position = Vector3(-37, 6, -20)
+script = ExtResource("korrel")
+minimum_difficulty = 2
+notice_range = 10.5
+beat = Vector2(-1, -2)
+
+[node name="Keeper" type="CharacterBody3D" parent="."]
+position = Vector3(5, 6, -48)
+script = ExtResource("korrel")
+minimum_difficulty = 2
+notice_range = 10.5
+beat = Vector2(2, 1)
