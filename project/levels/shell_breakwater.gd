@@ -28,7 +28,10 @@ func _platform(x1: int, x2: int, z1: int, z2: int, top := 0) -> void:
 
 
 func _foundations() -> void:
-	_platform(-40, 40, -58, 15)
+	_lower_floor(Rect2(-40, -58, 80, 73), [
+			Vector2(-29, 4), Vector2(-21, 4), Vector2(-7, 4), Vector2(-7, -6),
+			Vector2(11, -6), Vector2(11, -14), Vector2(25, -14), Vector2(33, -14)],
+			Rect2(-7, -13, 18, 14), Gallery.Style.REEF, 2, _sea_surface)
 	_platform(-62, -24, 15, 63)
 	_vault()
 	_platform(-24, -10, 41, 53)

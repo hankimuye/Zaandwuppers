@@ -2,11 +2,17 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses seven dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-05F · Kotters and the Anchor Hall](docs/ZA-05F.md)**
+**Working title · [ZA-05G · Beneath the shipyards](docs/ZA-05G.md) · [ZA-SP30.7 · Pennant Run and Sandglass](docs/ZA-SP30.7.md)**
+
+Open **Deathmatch → Host a match → First arena → Westhaven**. Follow the lifebuoys into the green or red shed. The stairs lead to a rope store beneath the shipyard. Cut between the reels, switch aisles behind the ship's wheels and come up on the other side of the harbour yard. All seven arenas now have underground routes. Update hosts, guests and dedicated servers together for **ZA-05G/1**.
+
+In the campaign, look for a gold diamond between two coloured posts. All [17 full-size levels](docs/ZA-05G.md#campaign) have optional underground flanks. Korrels can follow you down the stairs. In Pennant Run and Sandglass, a guard who sees you running into a defended crossing can send a partner to cover the far end on Medium and Hard.
+
+### [ZA-05F · Kotters and the Anchor Hall](docs/ZA-05F.md)
 
 Open **Deathmatch → Host a match → First arena → De Bult**. Look for the open green house in the southwest or the red house in the northeast. Take the stairs inside, slip around the golden anchor and climb out across town. A bend at each end shields the stairs from anyone watching the hall.
 
-Choose **Ommelebommelestien** to see the green UK-45 and blue UK-46 alongside the two botters. Dive under a keel or use the wheelhouse as cover. Westhaven has a shorter UK-46 between the slipways. Update hosts and guests together for **ZA-05F/1**.
+Choose **Ommelebommelestien** to see the green UK-45 and blue UK-46 alongside the two botters. Dive under a keel or use the wheelhouse as cover. Westhaven has a shorter UK-46 between the slipways.
 
 ### [ZA-05E · Oilskins, animated players and two new arenas](docs/ZA-05E.md)
 
@@ -504,6 +510,8 @@ Let Godot import the project before running tests that load the island or splash
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Underground routes](docs/ZA-05G.md#verification) | 558 | Six arena layouts and the protocol. A separate two-process ENet run covered the Westhaven round trip. |
+| [Campaign stairs](docs/ZA-05G.md#verification) | 301 | Guard pursuit including 244 climbs and descents. The player also completed 34 separate passage runs. |
 | [Kotters and the Anchor Hall](docs/ZA-05F.md#verification) | 419 | Both directions across De Bult, boat cover, swimming, quays and protocol. A separate two-process ENet run checked a guest round trip. |
 | [Oilskins, movement and two new arenas](docs/ZA-05E.md#verification) | 330 | Outfit compatibility, animation, menu, network encoding, De Bult and Ommelebommelestien. Separate LAN loopback and dedicated launches. |
 | [Harbour routes](docs/ZA-05D.md#verification) | 376 | Movement, swimming, pickups, damage, input, HUD, menu and protocol. Separate ENet runs cover both underwater routes. |
@@ -756,7 +764,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Campaign next · ZA-SP30.7.** Finish the Sand Kingdom pass in Pennant Run and Sandglass. Compare a fresh pistol with carried gear, including a low-water start. Check whether a runner can bypass the final defence and still reach the next hall. Lost Slippers remains the next new map.
+**Campaign next · ZA-SP31.** Build [Lost Slippers](docs/ZA-SP.md), level 4-3 of the Kingdom of Dreams. Match slipper arches across two floors and find the one without a partner.
 
 ### Campaign save storage
 

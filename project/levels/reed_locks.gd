@@ -9,6 +9,7 @@ const VERMILION := Color("bd4625")
 const TIDE := Color("1cb6ab")
 const HONEY := Color("edac46")
 const PALE := Color("ffe6af")
+var _marsh := Marsh.new()
 var _limits := StaticBody3D.new()
 
 
@@ -20,7 +21,7 @@ func _ready() -> void:
 	_limits.collision_layer = 32
 	_limits.collision_mask = 0
 	add_child(_limits)
-	add_child(Marsh.new())
+	add_child(_marsh)
 	_banks()
 	_flooded_vault()
 	_chamber()
@@ -60,7 +61,10 @@ func _banks() -> void:
 	_bank(-11, 11, 58, 78)
 	_bank(-56, 56, 34, 58)
 	_bank(-8, 8, -42, 34)
-	_bank(-56, -16, 0, 34)
+	_lower_floor(Rect2(-56, 0, 40, 34), [
+			Vector2(-53, 10), Vector2(-45, 10), Vector2(-37, 10), Vector2(-37, 12),
+			Vector2(-29, 12), Vector2(-21, 12)],
+			Rect2(-43, 5, 12, 12), Gallery.Style.REEF, 1, _marsh.tide)
 	_bank(-32, -16, -42, 0)
 	_bank(16, 56, 26, 34)
 	_bank(16, 34, 4, 26)

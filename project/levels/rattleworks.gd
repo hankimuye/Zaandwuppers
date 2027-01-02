@@ -29,7 +29,10 @@ func _ready() -> void:
 
 func _pit() -> void:
 	$ExitGate.position = Vector3(-26, 0, 48)
-	_block(Vector3(0, -0.25, 0), Vector3(96, 0.5, 96), FLOOR, true)
+	_lower_floor(Rect2(-48, -48, 96, 96), [
+			Vector2(40, 37), Vector2(40, 29), Vector2(40, 7), Vector2(28, 7),
+			Vector2(28, -15), Vector2(28, -23)],
+			Rect2(24, 0, 20, 14), Gallery.Style.MINE)
 	for side in [-1, 1]:
 		_block(Vector3(side * 49, 20, 0), Vector3(2, 40, 96), SHALE, true)
 	_block(Vector3(0, 20, -49), Vector3(100, 40, 2), CHALK, true)

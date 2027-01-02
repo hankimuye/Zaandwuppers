@@ -5,6 +5,7 @@ const LIP := Color("fbedd0")
 const REEF := Color("cb5236")
 const POOL := Color("12908f")
 const SLATE := Color("174359")
+var _sea_surface := ShaderMaterial.new()
 var _limits := StaticBody3D.new()
 
 
@@ -28,7 +29,7 @@ func _sea(sea_cut := Vector4.ZERO) -> void:
 	var ocean := MeshInstance3D.new()
 	var sheet := PlaneMesh.new()
 	sheet.size = Vector2(940, 940)
-	var foam := ShaderMaterial.new()
+	var foam := _sea_surface
 	foam.shader = preload("res://levels/lock_water.gdshader")
 	foam.set_shader_parameter("sea_cut", sea_cut)
 	sheet.material = foam

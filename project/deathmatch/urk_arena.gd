@@ -13,7 +13,7 @@ var _edge := StaticBody3D.new()
 
 func _ready() -> void:
 	level_id = &"ginkies" if variant == 2 else &"westhaven"
-	revision = 1 if variant == 2 else 3
+	revision = 2 if variant == 2 else 4
 	_light()
 	_paving()
 	var extent := Vector2(20, 17) if variant == 2 else Vector2(40, 26)
@@ -85,7 +85,14 @@ func _boundary(at: Vector3, span: Vector3) -> void:
 func _ginkies() -> void:
 	_bank(Vector3(-29.5, 0.65, 0), PI/2)
 	_materials[FLOOR].set_shader_parameter("tint", Color("ba8162"))
-	_block(Vector3(0, -0.5, 0), Vector3(40, 1, 34), FLOOR, true)
+	# A crooked, narrow cellar under the high street. Its double bend lets
+	# players lose a pursuer without a clear shot between the two stairs.
+	var passage := preload("res://levels/underpass.gd").new([
+			Vector2(-10, -9), Vector2(-10, -1), Vector2(-10, 2.7), Vector2(0, 2.7),
+			Vector2(0, -2.7), Vector2(9.5, -2.7), Vector2(9.5, 1), Vector2(9.5, 9)],
+			Color("217867"), Color("bc462b"), 3.2)
+	passage.slab(self, Vector3(0, -0.25, 0), Vector3(40, 0.5, 34), FLOOR)
+	passage.build(self)
 	for side in [-1, 1]:
 		_boundary(Vector3(20 * side, 0, 0), Vector3.BACK * 34)
 		_boundary(Vector3(0, 0, 17 * side), EAST * 40)
@@ -99,12 +106,17 @@ func _ginkies() -> void:
 	for j in range(-2, 3):
 		_quarter.home(24.12, j * 6, 12 + j, true, true)
 	# Offset the houses, leaving a continuous back lane and four cut-throughs.
-	_quarter.home(-10, -7, 0, false, false, -0.13)
+	_quarter.home(-10, -7, 0, false, false, 0.0, true)
 	_quarter.home(0, -7.5, 1, false, false, 0.09)
 	_quarter.home(9.5, -9, 4, true, false, 0.13)
 	_quarter.home(-10, 9, 2, true)
 	_quarter.home(-0.5, 7.5, 6)
-	_quarter.home(9.5, 7, 8)
+	_quarter.home(9.5, 7, 8, false, false, PI, true)
+	for side: int in [-1, 1]:
+		var x := -10.0 if side < 0 else 9.5
+		var perch := Vector3(x, 1.4, 3.38 * side)
+		_lifebuoy(perch, 0.82)
+		_yard_lamp(Vector3(x, 2.45, 7*side), Color("ffd699"))
 	_quarter.linden(Vector3(-16.5, 0, -5))
 	_quarter.linden(Vector3(10, 0, -4.5))
 	_quarter.linden(Vector3(-11, 0, 4.6))
@@ -164,12 +176,20 @@ func _westhaven() -> void:
 	_bank(Vector3(-49.5, 0.8, -9), 1.16)
 	var water := ShaderMaterial.new()
 	water.shader = Water
-	water.set_shader_parameter("sea_cut", Vector4(-28, 10, 28, 20))
+	# Keep the distant decorative sea out of both stairwells as well as the basin.
+	water.set_shader_parameter("sea_cut", Vector4(-28, -24, 28, 20))
 	var surface := _block(Vector3(0, -0.91, 0), Vector3(600, 0.1, 600), TEAL)
 	surface.material_override = water
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_slat(Vector3(0, -1, -30), Vector3(85, 2, 12), OIL)
-	_block(Vector3(0, -0.75, -7), Vector3(80, 1.5, 34), FLOOR, true)
+	# Open both shipyard doors onto the old rope store beneath the gantry.
+	var passage := preload("res://levels/underpass.gd").new([
+			Vector2(-24, -15), Vector2(-24, -7), Vector2(-24, -4), Vector2(-7, -4),
+			Vector2(-7, -14), Vector2(25, -14), Vector2(25, -11), Vector2(25, -3)],
+			Color("177b62"), Color("b63b2e"))
+	passage.slab(self, Vector3(0, -0.25, -7), Vector3(80, 0.5, 34), FLOOR)
+	passage.build(self, Rect2(-11, -17, 22, 16))
+	_rope_store()
 	for j in range(-7, 7):
 		_quarter.home(j * 6 + 3, -28.15, 9 + j, false, true)
 	for side in [-1, 1]:
@@ -191,8 +211,8 @@ func _westhaven() -> void:
 	_quarter.cutter(-33, 39, 45, 0.0, 16.8, true)
 	_quarter.cutter(27, 55, 46, PI, 16.8, true)
 	# Shipyard to the northwest. Shortcuts via the gantry or under it.
-	_boatshed(-24, -13, Color("22544c"))
-	_boatshed(25, -5, Color("713127"))
+	_boatshed(-24, -13, Color("22544c"), -1)
+	_boatshed(25, -5, Color("713127"), 1)
 	_quarter.home(-8, -15.75, 4)
 	_quarter.home(8.5, -14.5, 2, true)
 	_terrace(-12, 12, -6, 2, 3, LAPIS)
@@ -259,11 +279,16 @@ func _cargo(x: float, z: float, tall: bool) -> void:
 		_slat(Vector3(x, h/2, z + s * 0.89), Vector3(3.3, h + 0.085, 0.13), GOLD)
 
 
-func _boatshed(x: float, z: float, color: Color) -> void:
+func _boatshed(x: float, z: float, color: Color, entrance := 0) -> void:
 	var base := Vector3(x, 0, z)
-	_block(base + Vector3.UP * 2.36, Vector3(10, 4.72, 8), color)
-	_quarter.gabled_hull(Transform3D(Basis.IDENTITY, base), 5, 4.8, 2.6)
+	var sill := 4.0 if entrance else 0.0
+	_block(base + Vector3.UP * (2.36+sill/2), Vector3(10, 4.72-sill, 8), color)
+	_quarter.gabled_hull(Transform3D(Basis.IDENTITY, base + Vector3.UP*sill), 5, 4.8-sill, 2.6)
+	if entrance:
+		_open_shed(base, color, entrance)
 	for j in range(-17, 18):
+		if entrance and absi(j) < 8:
+			continue
 		_slat(base + Vector3(j * 0.28, 2.4, 0), Vector3(0.25, 4.8, 8.07), color.lightened(0.023 * (j % 2)))
 	for j in 11:
 		_slat(base + Vector3(0, 4.79 + j * 0.24, 0), Vector3(10 - j * 0.9, 0.25, 8.09), color)
@@ -277,11 +302,106 @@ func _boatshed(x: float, z: float, color: Color) -> void:
 		_slat(base + Vector3(s * 5, 3.3, 0), Vector3(0.13, 1.62, 6.61), WHITEWASH)
 		for j in 8:
 			_slat(base + Vector3(s * 5, 3.3, j * 0.8 - 2.8), Vector3(0.18, 1.35, 0.72), LAPIS)
-		_slat(base + Vector3(s * 1.61, 2.07, 4.09), Vector3(3.14, 4.14, 0.12), OAK)
-		_slat(base + Vector3(s * 1.61, 2.07, 4.16), Vector3(4.83, 0.21, 0.12), OIL, s * 0.91)
+		# Slide the two doors apart on their track at the open sheds.
+		var leaf: float = s * (3.49 if entrance else 1.61)
+		var face := entrance if entrance else 1
+		var width := 2.75 if entrance else 3.14
+		_slat(base + Vector3(leaf, 2.07, 4.09*face), Vector3(width, 4.14, 0.12), OAK)
+		_slat(base + Vector3(leaf, 2.07, 4.16*face), Vector3(4.61 if entrance else 4.83, 0.21, 0.12),
+				OIL, s * (0.97 if entrance else 0.91))
 		for y in [0.19, 3.92]:
-			_slat(base + Vector3(s * 1.61, y, 4.16), Vector3(3.15, 0.24, 0.14), OIL)
-	_slat(base + Vector3(0, 4.3, 4.09), Vector3(8.3, 0.14, 0.25), WHITEWASH)
+			_slat(base + Vector3(leaf, y, 4.16*face), Vector3(width, 0.24, 0.14), OIL)
+	_slat(base + Vector3(0, 4.3, 4.09*(entrance if entrance else 1)),
+			Vector3(10 if entrance else 8.3, 0.14, 0.25), WHITEWASH)
+
+
+func _open_shed(base: Vector3, color: Color, face: int) -> void:
+	_block(base + Vector3(0, 2, -3.87*face), Vector3(10, 4, 0.26), color, true)
+	for side: int in [-1, 1]:
+		_block(base + Vector3(4.79*side, 2, 0), Vector3(0.39, 4, 7.68), color, true)
+		_block(base + Vector3(3.55*side, 2, 3.87*face), Vector3(2.9, 4, 0.26), color, true)
+		_slat(base + Vector3(2.08*side, 2, 4.12*face), Vector3(0.19, 4, 0.46), WHITEWASH)
+		for j in 8:
+			var plank := base + Vector3((2.17 + 0.32*j)*side, 0, 0)
+			_slat(plank, Vector3(0.306, 0.06, 7.68), OAK.lightened((j%3)*0.036))
+		# Coils inside each shed echo the stock in the store below.
+		_reel(base + Vector3(3.49*side, 0, -1.84*face), color)
+	for j in [-3, 0, 3]:
+		_slat(base + Vector3(0, 3.83, j), Vector3(9.4, 0.4, 0.33), OAK)
+	_lifebuoy(base + Vector3(0, 5.39, 4.21*face), 0.77)
+	_lifebuoy(base + Vector3(0, 1.94, -3.59*face), 1.08)
+	_yard_lamp(base + Vector3.UP*3.23, Color("ffce93"))
+
+
+func _lifebuoy(at: Vector3, radius: float) -> void:
+	for i in 24:
+		var a := i*TAU/24
+		var p := at + Vector3.UP.rotated(Vector3.BACK, a)*radius
+		_slat(p, Vector3(0.29, 0.34, 0.32)*radius, WHITEWASH if i%6 < 2 else EMBER, a)
+
+
+func _yard_lamp(at: Vector3, tint: Color) -> void:
+	_ring(at + Vector3.UP*0.25, 0.16, 0.44, OIL)
+	_ring(at + Vector3.UP*0.11, 0.49, 0.16, IRON)
+	_ring(at, 0.34, 0.22, tint)
+	_ring(at + Vector3.DOWN*0.12, 0.46, 0.05, BRASS)
+	if DisplayServer.get_name() != "headless":
+		var lamp := OmniLight3D.new()
+		lamp.position = at + Vector3.DOWN*0.2
+		lamp.light_color = tint
+		lamp.light_energy = 3.4
+		lamp.omni_range = 6.3
+		add_child(lamp)
+
+
+# Heavy spools give low cover while the painted supports stop a standing shot.
+func _reel(base: Vector3, color: Color) -> void:
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.98
+	shape.height = 1.27
+	_collision(base + Vector3.UP*0.635, shape)
+	for y in [0.09, 1.18]:
+		_ring(base + Vector3.UP*y, 1.97, 0.18, color)
+		_ring(base + Vector3.UP*(y + 0.03), 1.99, 0.048, BRASS)
+	for i in 9:
+		_ring(base + Vector3.UP*(0.232 + 0.11*i), 1.61 - 0.045*(i%2), 0.112,
+				SALT.darkened(0.14*(i%2)))
+	_ring(base + Vector3.UP*1.29, 0.38, 0.06, IRON)
+
+
+func _rope_store() -> void:
+	var centre := Vector3(0, -4, -9)
+	_block(centre + Vector3.UP*1.75, Vector3(3, 3.5, 1.8), LAPIS, true)
+	for s: int in [-1, 1]:
+		# Ship's wheel on both faces of the central pier.
+		var hub := centre + Vector3(0, 1.78, s*1.03)
+		for i in 32:
+			var angle := TAU*i/32
+			var spoke := Vector3.UP.rotated(Vector3.BACK, angle)
+			_slat(hub + spoke, Vector3(0.22, 0.18, 0.17), BRASS, angle)
+			if i%4 == 0:
+				_slat(hub + spoke*0.63, Vector3(0.095, 1.26, 0.13), SALT, angle)
+				_slat(hub + spoke*1.26, Vector3(0.14, 0.29, 0.15), SUN, angle)
+		_slat(hub, Vector3(0.51, 0.51, 0.23), BRASS, PI/4)
+		_slat(hub, Vector3(0.28, 0.28, 0.29), SUN, PI/4)
+		# Offset the cover so neither end can watch all four crossings.
+		var tint := Color("177b62") if s < 0 else Color("b63b2e")
+		_reel(centre + Vector3(9.5*s, 0, 2.76*s), tint)
+		_reel(centre + Vector3(9.05*s, 0, 5.19*s), tint)
+		var post := centre + Vector3(4*s, 0, 0)
+		_block(post + Vector3.UP*1.75, Vector3(1.34, 3.5, 1.34), OAK, true)
+		_slat(post + Vector3.UP*3.3, Vector3(0.83, 0.39, 16), OAK)
+		for y in [0.2, 0.51, 2.47, 2.78]:
+			_slat(post + Vector3.UP*y, Vector3(1.45, 0.13, 1.45), BRASS)
+		for side: int in [-1, 1]:
+			var cap := post + Vector3(0, 1.75, side*7.9)
+			_slat(cap, Vector3(0.76, 3.5, 0.24), tint)
+			for edge: int in [-1, 1]:
+				var foot := post if edge < 0 else cap - Vector3.UP*1.75
+				var offset := 1.12*side*(-edge)
+				_slat(foot + Vector3(0, 2.66, offset), Vector3(0.57, 0.36, 2.22),
+						OAK, 0, edge*side*0.6)
+			_yard_lamp(post + Vector3(0, 2.76, side*4.3), Color("ffdd92"))
 
 
 func _slips() -> void:

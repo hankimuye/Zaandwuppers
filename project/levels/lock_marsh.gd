@@ -12,12 +12,12 @@ var _rng := RandomNumberGenerator.new()
 var _clump: ArrayMesh
 var _plants: Array[Transform3D] = []
 var _paint := StandardMaterial3D.new()
+var tide := ShaderMaterial.new()
 
 
 func _ready() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(4200, 4200)
-	var tide := ShaderMaterial.new()
 	tide.shader = preload("res://levels/lock_water.gdshader")
 	tide.set_shader_parameter("sea_cut", Vector4(34, 4, 54, 26))
 	plane.material = tide

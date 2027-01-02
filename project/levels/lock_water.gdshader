@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded;
 // The decorative sea must not slice through a playable body of water.
+uniform vec4 passage_cut = vec4(0.0);
 uniform vec4 sea_cut = vec4(0.0);
 varying vec3 world;
 
@@ -10,6 +11,9 @@ void vertex() {
 
 void fragment() {
 	vec2 p = world.xz;
+	if (p.x > passage_cut.x && p.y > passage_cut.y && p.x < passage_cut.z && p.y < passage_cut.w) {
+		discard;
+	}
 	if (p.x > sea_cut.x && p.y > sea_cut.y && p.x < sea_cut.z && p.y < sea_cut.w) {
 		discard;
 	}

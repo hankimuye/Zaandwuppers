@@ -12,7 +12,7 @@ const Options := preload("res://deathmatch/server_options.gd")
 const Outfit := preload("res://deathmatch/outfit.gd")
 const LocalInput := preload("res://deathmatch/match_input.gd")
 const MatchPanel := preload("res://deathmatch/match_panel.gd")
-const PROTOCOL := "ZA-05F/1 tideworks:2 breakwater:2 ginkies:1 westhaven:3 havenkom:1 de_bult:2 ommelebommelestien:2"
+const PROTOCOL := "ZA-05G/1 tideworks:3 breakwater:3 ginkies:2 westhaven:4 havenkom:2 de_bult:2 ommelebommelestien:3"
 const INTERMISSION_MS := 5000
 const CONNECT_MS := 9000
 var settings: Dictionary

@@ -2,7 +2,9 @@
 
 **2 January 2027 · Production proposal**
 
-[ZA-SP30.6](ZA-SP30.6.md) covers Bucket Bazaar and Kiln Steps. Guards can intercept a runner on the Bazaar shortcut and both Kiln approaches. A blue and white wave marks renewable water throughout the game. Both maps have pistol and carried blaster runs on Medium and Hard. Thirteen full-size maps still need encounter and supply checks under the new pursuit rules. Pennant Run and Sandglass are next.
+[ZA-SP30.7](ZA-SP30.7.md) covers the last two Sand Kingdom levels. Medium and Hard squads can intercept the player on four more crossings. The [underground routes](ZA-05G.md#campaign) give all seventeen full-size maps a second way across part of the ground floor. Eleven maps still await detailed encounter and supply checks after the pursuit changes. The next new map is **4-3 · Lost Slippers**.
+
+[ZA-SP30.6](ZA-SP30.6.md) covers Bucket Bazaar and Kiln Steps. Guards can intercept a runner on the Bazaar shortcut and both Kiln approaches. A blue and white wave marks renewable water throughout the game. Both maps have pistol and carried blaster runs on Medium and Hard.
 
 [ZA-SP30.5](ZA-SP30.5.md) extends Korrel stair pursuit and interception to all seventeen full-size maps. All twenty scored slots use the larger tank and stronger blaster. Sun Gate and Midnight Nursery have fresh combat runs. Traversing every staircase checks movement.
 

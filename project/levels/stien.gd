@@ -25,7 +25,10 @@ func _ready() -> void:
 
 
 func _coast() -> void:
-	_rock_block(-56, 56, -55, 32, 0.5, FLOOR, -0.5)
+	_lower_floor(Rect2(-56, -55, 112, 87), [
+			Vector2(-23, -16), Vector2(-15, -16), Vector2(6, -16), Vector2(6, 0),
+			Vector2(21, 0), Vector2(29, 0)],
+			Rect2(-2, -16, 16, 16), Gallery.Style.MINE)
 	_rock_block(-58, -56, -55, 32, 13.4)
 	_rock_block(56, 58, -55, 32, 8)
 	_rock_block(-58, 58, -57, -55, 8, CHALK)

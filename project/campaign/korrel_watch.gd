@@ -106,9 +106,30 @@ func jet(start: Vector3, end: Vector3) -> void:
 func guide(court: Court) -> void:
 	routes = Routes.new()
 	_passages(court)
+	if court.lower_route:
+		_lower_links(court)
 	noise.connect(_noise)
 	for guard in _guards:
 		route_guard(guard)
+
+
+# Give the guards the same bends as the player. Add intermediate anchors
+# on long stretches so they can pick up the trail halfway down a corridor.
+func _lower_links(court: Court) -> void:
+	var path := court.lower_route.path
+	var lane: Array[Vector3] = []
+	for i in range(1, path.size()-1):
+		var p := path[i]
+		if i == 1 or i == path.size()-2:
+			p += path[0 if i == 1 else -1].direction_to(p)
+		var point := court.to_global(Vector3(p.x, -court.lower_route.DEPTH, p.y))
+		if not lane.is_empty():
+			var last := lane.back() as Vector3
+			var count := ceili(last.distance_to(point) / 12.0)
+			for j in range(1,count):
+				lane.append(last.lerp(point,float(j)/count))
+		lane.append(point)
+	routes.connect_walk(lane)
 
 
 func _passages(court: Court) -> void:

@@ -27,7 +27,10 @@ func _ready() -> void:
 
 func _perimeter() -> void:
 	$ExitGate.position = Vector3(25, 0, 68)
-	_rock_block(-56, 56, -52, 68, 0.5, FLOOR, -0.5)
+	_lower_floor(Rect2(-56, -52, 112, 120), [
+			Vector2(-33, 6), Vector2(-25, 6), Vector2(-16, 6), Vector2(-16, 16),
+			Vector2(9, 16), Vector2(9, 6), Vector2(21, 6), Vector2(29, 6)],
+			Rect2(-13, 10, 18, 12), Gallery.Style.MINE)
 	_rock_block(-58, -56, -52, 38, 32)
 	_rock_block(56, 58, -52, 38, 32)
 	_rock_block(-58, 58, -54, -52, 32, CHALK)

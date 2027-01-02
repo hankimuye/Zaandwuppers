@@ -48,6 +48,10 @@ func _run() -> void:
 				stations.append(vat.position)
 				_check(_refill(actor, vat, reached), "dip and fill at " + str(vat.position))
 			await _climb(arena)
+			await _cross_tunnel(actor, [Vector3(-30, 0, 5), Vector3(-30, -4, -11.5),
+					Vector3(-18, -4, -11.5), Vector3(-18, -4, -15.5), Vector3(0, -4, -15.5),
+					Vector3(0, -4, -9.5), Vector3(18, -4, -9.5), Vector3(18, -4, -11.5),
+					Vector3(30, -4, -11.5), Vector3(30, 0, 5)])
 		await _dive()
 		battle.free()
 		arena.free()

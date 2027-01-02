@@ -114,7 +114,7 @@ script = ExtResource("d")
 notice_range = 8
 
 [node name="Dross" type="CharacterBody3D" parent="." node_paths=PackedStringArray("partner")]
-position = Vector3(-39, 0, 11)
+position = Vector3(-39, 0, 12)
 script = ExtResource("l")
 notice_range = 11
 beat = Vector2(1.2, 0)

@@ -24,7 +24,10 @@ func _ready() -> void:
 
 
 func _bounds() -> void:
-	_rock_block(-57, 57, -54, 62, 0.5, FLOOR, -0.5)
+	_lower_floor(Rect2(-57, -54, 114, 116), [
+			Vector2(26, 21), Vector2(26, 13), Vector2(26, -5), Vector2(36, -5),
+			Vector2(36, -21), Vector2(24, -21), Vector2(24, -33), Vector2(24, -41)],
+			Rect2(29, -21, 14, 16), Gallery.Style.MINE)
 	_rock_block(-59, -57, -54, 36, 30)
 	_rock_block(57, 59, -54, 36, 30)
 	_rock_block(-59, 59, -56, -54, 30, CHALK)

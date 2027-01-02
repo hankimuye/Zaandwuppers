@@ -10,7 +10,10 @@ const GATE_X := -20.0
 
 
 func _ramparts() -> void:
-	_block(Vector3(0, -0.25, 0), Vector3(100, 0.5, 104), FLOOR, true)
+	_lower_floor(Rect2(-50, -52, 100, 104), [
+			Vector2(24, 19), Vector2(24, 11), Vector2(24, 1), Vector2(16, 1),
+			Vector2(16, -9), Vector2(16, -17)],
+			Rect2(12, -5, 16, 12), Gallery.Style.SUN)
 	var bounds := StaticBody3D.new()
 	bounds.collision_layer = 32
 	bounds.collision_mask = 0

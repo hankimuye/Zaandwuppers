@@ -1,10 +1,5 @@
-extends "campaign_run.gd"
-## Input-only climbs and a return under the low pennants. No gear carried in.
-
-
-func _vat(id: String) -> void:
-	if game.pistol.water < game.pistol.CAPACITY:
-		await super._vat(id)
+extends "route_comparison.gd"
+## Both climbs and the gate below the mast by ordinary input.
 
 
 func _muster() -> void:
@@ -25,8 +20,11 @@ func _muster() -> void:
 	_key(KEY_SHIFT, false)
 	await _wait(9)
 	_check(game.shield == 1, "avoid the first landing")
-	await _jumper("Pennon")
-	await _go(-17,30)
+	await _duel("Pennon")
+	await _go(-17, 30)
+	if game.difficulty == Difficulty.HARD:
+		await _duel("Plume")
+	await _duel("Hank")
 
 
 # The sweep enters the stores from the return stairs, crosses beneath both
@@ -46,6 +44,8 @@ func _stores() -> void:
 	await _vat("Stock")
 	await _go(-4,-29.5)
 	await _duel("Knot")
+	if game.difficulty == Difficulty.HARD:
+		await _duel("Weave")
 	await _go(7,-29)
 	await _go(12,-31)
 	await _duel("Hem")
@@ -67,13 +67,18 @@ func _stores() -> void:
 	await _duel("Shuttle")
 	await _go(36,6)
 	await _duel("Twill")
-	await _go(32,3)
-	await _go(32,-2)
+	if game.difficulty == Difficulty.HARD:
+		await _go(36,-3)
+	else:
+		await _go(32,3)
+		await _duel("Vane")
 	await _vat("Cloth")
 	await _go(30,-2)
 	await _go(32,-6)
 	await _go(24,-6)
-	await _jumper("Pennant")
+	await _duel("Pennant")
+	if game.difficulty >= Difficulty.MEDIUM:
+		await _duel("Tassel")
 	await _go(22,2)
 	await _go(22,8)
 	await _go(32,9)
@@ -82,6 +87,8 @@ func _stores() -> void:
 	await _go(30,24)
 	await _go(24,24)
 	await _go(21,28)
+	if game.difficulty == Difficulty.HARD:
+		await _duel("Keel")
 	await _vat("Rope")
 	await _go(19,28)
 	await _go(21,31)
@@ -94,7 +101,6 @@ func _stores() -> void:
 	await _go(-4,40)
 	await _go(-4,33.5)
 	await _go(-10,33.5)
-	await _duel("Hank")
 	await _go(-9,28)
 	await _vat("Rise")
 	await _go(-12,30)
@@ -103,56 +109,76 @@ func _stores() -> void:
 
 func _arcade() -> void:
 	await _go(-20,26)
-	await _go(-27,26)
-	await _vat("Flags")
+	# The blaster can reach both guards from the refill corner.
+	if carry:
+		await _duel("Rally")
+	if game.difficulty != Difficulty.HARD or carry:
+		await _go(-27,26)
+		if carry:
+			await _duel("Spool")
+		await _vat("Flags")
 	await _go(-31,24)
-	await _duel("Rally")
+	if not carry:
+		await _duel("Rally")
+		await _duel("Spool")
 	await _go(-36,22)
-	await _duel("Spool")
 	await _go(-37,17)
 	await _duel("Warp")
 	await _duel("Weft")
 	await _go(-37,8)
 	await _duel("Cord")
 	await _go(-37,3)
-	await _go(-39,1)
-	await _vat("Arch")
+	if game.difficulty != Difficulty.HARD or carry:
+		await _go(-39,1)
+		await _vat("Arch")
 	await _go(-37,-4)
-	await _go(-37,-9)
-	await _duel("Spinner",28)
+	if game.difficulty >= Difficulty.MEDIUM:
+		await _duel("Broker")
+	await _go(-37,-11)
+	await _duel("Spinner")
 	await _go(-37,-25)
 	await _duel("Skein")
 	await _go(-37,-33)
 	await _go(-35,-33)
-	await _vat("Loom")
+	if game.pistol.available() < 12:
+		await _vat("Loom")
 	await _go(-30,-36)
-	await _jumper("Swallow")
+	await _duel("Swallow")
 	await _go(-19,-36)
 	await _duel("Dye")
-	await _go(-11,-37)
-	await _vat("Stair")
+	if game.difficulty != Difficulty.HARD:
+		await _go(-11,-37)
+		await _vat("Stair")
 	await _go(-6,-36,0.16)
 	await _go(7.5,-36,0.21)
-	await _jumper("Salute")
+	await _duel("Salute")
 	await _go(15,-36)
 	await _go(17,-32)
 	await _duel("Sleeve")
 	await _go(20,-30)
-	await _vat("Shade")
-	await _go(25,-30.5)
+	if game.difficulty == Difficulty.HARD:
+		await _duel("Fire")
+	if game.pistol.available() < 12:
+		await _vat("Shade")
+	await _go(27,-31)
 	await _duel("Carillon")
 	await _go(30,-31)
 	await _go(30,-26,0.19)
 	await _go(30,-20,0.25)
 	await _duel("Stripe")
+	# The pressure blaster can stop the jumper from the top of the stairs.
+	if carry:
+		await _duel("Vane")
 	await _go(30,-12)
-	await _jumper("Vane")
-	await _go(30,-8)
-	await _vat("Mast")
+	if not carry:
+		await _duel("Vane")
+	# On Hard the mast can be covered from the other approach. Stay moving.
+	if game.difficulty != Difficulty.HARD:
+		await _go(29,-7)
+		await _vat("Mast")
 
 
 func _bridge() -> void:
-	await _duel("Hank")
 	await _go(-9,28)
 	await _vat("Rise")
 	await _go(-6,29,0.18)
@@ -160,35 +186,43 @@ func _bridge() -> void:
 	await _duel("Jack")
 	await _go(20,29,0.13)
 	await _go(19,33)
-	await _jumper("Streamer")
-	await _go(18,38)
-	await _vat("Top")
+	await _duel("Streamer")
+	if game.difficulty != Difficulty.HARD or not carry:
+		await _go(18,38)
+		await _vat("Top")
 	await _go(21,41)
+	if carry:
+		await _duel("Blue")
 	await _go(30,41)
-	await _duel("Blue")
+	if not carry:
+		await _duel("Blue")
 	await _go(38,41)
+	if carry:
+		await _duel("Flank")
 	await _go(38,34)
-	await _duel("Flank")
-	await _go(40,31)
-	await _vat("Wind")
+	if not carry:
+		await _duel("Flank")
 	await _go(38,24,0.15)
+	if game.difficulty >= Difficulty.MEDIUM:
+		await _duel("Loom")
 	await _go(38,16,0.02)
 	await _duel("Foretop",21)
 	await _go(38,10)
 	await _duel("Gale")
 	await _go(38,6)
-	if game.pistol.water < game.pistol.CAPACITY:
-		await _go(36,6)
-		await _vat("Clew")
-	await _go(32,4)
-	await _jumper("Vane")
+	if game.difficulty == Difficulty.HARD:
+		await _go(36,-3)
+	else:
+		await _go(32,3)
+		await _duel("Vane")
 
 
 func _return_walk(secret := false) -> void:
 	await _go(32,-4,0.07)
 	_check(game.objective.has_key, "mast key")
 	await _go(28,-5)
-	await _duel("Swivel")
+	if game.difficulty != Difficulty.HARD:
+		await _duel("Swivel")
 	await _go(20,-5,-0.13)
 	await _go(12.75,-5,-0.25)
 	_check(absf(player.position.y-6) < 0.05, "drop to the low pennants")
@@ -212,18 +246,9 @@ func _return_walk(secret := false) -> void:
 
 
 func _run() -> void:
-	headshot_reserve = 8
-	var args := OS.get_cmdline_user_args()
-	var route: String = "west" if args.is_empty() else args[0]
-	var mode := ["easy","medium","hard"].find(args[1] if args.size() > 1 else "medium")
-	if mode < 0 or route not in ["west","east","full"]:
-		quit(1)
+	var route := _start_route(preload("res://pennant_run_trial.tscn"))
+	if route.is_empty():
 		return
-	game = load("res://pennant_run_trial.tscn").instantiate()
-	game.difficulty = mode
-	root.add_child(game)
-	player = game.player
-	eyes = game.eyes
 	await _muster()
 	if route == "full":
 		await _stores()
@@ -239,10 +264,6 @@ func _run() -> void:
 	await preload("exit_paths.gd").finish(self, "pennant_run")
 	if route == "full":
 		_check_sweep()
-	_check(game.objective.complete and throws > 0, "finish under attack")
-	_check(game.pistol.slot == 1 and not game.pistol.owns(5), "pistol only")
-	print("RESULT ", route, " mode ", mode, " %.1f s, %.1f m, " % [ticks/60.0,distance],
-			fired, " shots, ", throws, " attacks, peak ", peak, " water ", game.pistol.available(),
-			" score ", game.objective.results(), "/", game.objective.totals())
-	await _wait(72)
-	quit(1 if failed else 0)
+	if not carry:
+		_check(game.pistol.slot == 1 and not game.pistol.owns(5), "pistol only")
+	await _finish_route(route)

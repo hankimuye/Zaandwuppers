@@ -13,7 +13,10 @@ func _ready() -> void:
 	add_child(mill)
 	$ExitGate.unlocked_tick.connect(mill.advance)
 	$Sun.directional_shadow_max_distance = 76
-	_block(Vector3(0, -0.25, 0), Vector3(109, 0.5, 109), FLOOR, true)
+	_lower_floor(Rect2(-54.5, -54.5, 109, 109), [
+			Vector2(-39, 32), Vector2(-31, 32), Vector2(-14, 32), Vector2(-14, 23),
+			Vector2(14, 23), Vector2(14, 30), Vector2(31, 30), Vector2(39, 30)],
+			Rect2(-10, 16, 20, 14), Gallery.Style.SUN)
 	_enclosure()
 	_market()
 	_arcade()

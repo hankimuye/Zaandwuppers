@@ -6,7 +6,7 @@ const Task := preload("res://campaign/korrel_pursuit.gd").Task
 const Watch := preload("res://campaign/korrel_watch.gd")
 const Difficulty := Watch.Difficulty
 # Count dry stairways independently so losing a route cannot silently shrink the test.
-const FLIGHTS := [2, 2, 4, 5, 6, 6, 5, 6, 4, 5, 7, 7, 7, 5, 8, 3, 6]
+const FLIGHTS := [4, 4, 6, 7, 8, 8, 7, 8, 6, 7, 9, 9, 9, 7, 10, 5, 8]
 var traversals := 0
 
 

@@ -20,6 +20,14 @@ var crates: Array[Crate] = []
 # Neutral ground connections in local coordinates. Consecutive pairs mark the
 # foot and crest of the same continuous slope used for player collision.
 var stairs := PackedVector3Array()
+const Gallery := preload("res://levels/buried_gallery.gd")
+var lower_route: Gallery
+
+
+func _lower_floor(bounds: Rect2, path: Array, hall: Rect2, style: Gallery.Style,
+		thickness := 0.5, sea: ShaderMaterial = null) -> void:
+	lower_route = Gallery.new(path, style)
+	lower_route.lay(self, bounds, hall, thickness, sea)
 
 
 func _stairway(foot: Vector3, rise: Vector3) -> void:

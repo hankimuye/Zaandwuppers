@@ -21,7 +21,7 @@ var bonuses: Dictionary = {}
 
 func _ready() -> void:
 	level_id = &"tideworks" if variant == 0 else &"breakwater"
-	revision = 2
+	revision = 3
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(25, 22))
@@ -113,7 +113,7 @@ func _station(at: Vector3) -> void:
 
 
 func _court() -> void:
-	_block(Vector3(0, -0.25, 0), Vector3(50, 0.5, 44), FLOOR, true)
+	_court_passage()
 	var beds := Palms.new()
 	for s in [-1, 1]:
 		var enamel := SEA if s < 0 else EMBER
@@ -136,6 +136,85 @@ func _court() -> void:
 			_slat(Vector3(2.1*t, 0.003, 11*s), Vector3(0.16, 0.008, 22), enamel)
 			_slat(Vector3(2.31*t, 0.003, 11*s), Vector3(0.08, 0.008, 22), GLAZE)
 		_banner(Vector3(0, 5.3, 21.88*s), 2.4, enamel, -s)
+
+
+# Above ground, give players a rim to run against and a pair of tall
+# coloured posts at the shallow end. The stairs themselves remain open.
+func _well(top: Vector3, down: Vector3, paint: Color) -> void:
+	var across := down.cross(Vector3.UP)
+	for side: int in [-1, 1]:
+		var mouth := top + across * (1.66 * side)
+		var edge := mouth + down*3
+		var size := across.abs()*0.32 + down.abs()*6
+		_block(edge + Vector3.UP*0.52, size + Vector3.UP*1.04, BRICK, true)
+		_slat(edge + Vector3.UP, size + Vector3(0.06, 0.12, 0.06), GLAZE)
+		_slat(edge + Vector3.UP*0.81, size + Vector3(0.03, 0.23, 0.03), paint)
+		_block(mouth + Vector3.UP*1.03, Vector3(0.46, 2.06, 0.46), paint, true)
+		for y in [0.19, 1.52, 1.95]:
+			_slat(mouth + Vector3.UP*y, Vector3(0.52, 0.13, 0.52), BRASS)
+		_ring(mouth + Vector3.UP*2.19, 0.33, 0.28, GLAZE)
+		_ring(mouth + Vector3.UP*2.37, 0.57, 0.09, OIL)
+	var back := top + down*6.16
+	var width := down.abs()*0.32 + across.abs()*3.64
+	_block(back + Vector3.UP*0.52, width + Vector3.UP*1.04, BRICK, true)
+	_slat(back + Vector3.UP, width + Vector3(0.06, 0.12, 0.06), GLAZE)
+	_slat(back + Vector3.UP*0.81, width + Vector3(0.03, 0.23, 0.03), paint)
+
+
+func _court_passage() -> void:
+	var path := [
+			Vector2(15.5, -18.75), Vector2(7.5, -18.75), Vector2(4, -18.75), Vector2(4, 0),
+			Vector2(-4, 0), Vector2(-4, 18.75), Vector2(-7.5, 18.75), Vector2(-15.5, 18.75)]
+	if variant == 1:
+		path = [
+				Vector2(-20, -12.5), Vector2(-20, -4.5), Vector2(-20, -3), Vector2(0, -3),
+				Vector2(0, 3), Vector2(20, 3), Vector2(20, 4.5), Vector2(20, 12.5)]
+	var gallery := preload("res://levels/underpass.gd").new(path, SEA, EMBER, 3)
+	gallery.slab(self, Vector3(0, -0.25, 0), Vector3(50, 0.5, 44), FLOOR)
+	if variant == 0:
+		gallery.build(self, Rect2(-7, -7, 14, 14))
+		for s: int in [-1, 1]:
+			_well(Vector3(15.5*s, 0, -18.75*s), -EAST*s, SEA if s > 0 else EMBER)
+			_mill_gear(s)
+	else:
+		gallery.build(self, Rect2(-8, -6, 16, 12))
+		for s: int in [-1, 1]:
+			_well(Vector3(s*20, 0, s*12.5), NORTH*s, SEA if s < 0 else EMBER)
+			_sluice_screen(s)
+
+
+# Tideworks. Two banks of gearing mask a runner changing sides under the axle.
+func _mill_gear(s: int) -> void:
+	var hub := Vector3(0, -2.37, 3*s)
+	_block(hub, Vector3(3.43, 3.26, 1.1), OIL, true)
+	for face: int in [-1, 1]:
+		var drum := hub + Vector3.BACK*0.62*face
+		for i in 16:
+			var a := i*TAU/16
+			var out := Vector3.UP.rotated(Vector3.BACK, a)
+			_slat(drum + out*1.14, Vector3(0.51, 0.26, 0.22), BRASS, a)
+			_slat(drum + out*1.36, Vector3(0.32, 0.24, 0.16), COPPER, a)
+			if i%2 == 0:
+				_slat(drum + out*0.61, Vector3(0.19, 1.02, 0.15), SALT, a)
+		_slat(drum, Vector3(0.56, 0.56, 0.45), IRON, PI/4)
+		_slat(drum, Vector3(0.3, 0.3, 0.52), SUN)
+		_slat(hub + EAST*1.66*face, Vector3(0.24, 3.44, 1.2), LAPIS)
+
+
+# Breakwater. The offset screens leave a fast crossover in the middle
+# and a narrow outside lane behind each set of boards.
+func _sluice_screen(s: int) -> void:
+	var centre := Vector3(s*4, -2.41, -s*1.55)
+	_block(centre, Vector3(0.73, 3.18, 4.9), OIL, true)
+	for j in 9:
+		var step := centre + Vector3.UP*(j-4)*0.35
+		_slat(step, Vector3(0.81, 0.32, 4.86), OAK.lightened(0.04*(j%3)))
+	for t: int in [-1, 1]:
+		var post := centre + Vector3.BACK*2.26*t
+		_slat(post + Vector3.UP*0.15, Vector3(0.92, 3.47, 0.4), SEA if s > 0 else EMBER)
+		for y in [-1.23, 0, 1.28]:
+			_slat(post + Vector3.UP*y, Vector3(1, 0.17, 0.46), BRASS)
+		_slat(centre + EAST*t*0.44, Vector3(0.11, 0.21, 4.98), SALT, 0, t*0.59)
 
 
 # Extend just the movement boundary above the six-metre walls for blast jumps.

@@ -57,7 +57,10 @@ func _reef() -> void:
 
 
 func _shore() -> void:
-	_ridge(-52, 52, 36, 64)
+	_lower_floor(Rect2(-52, 36, 104, 28), [
+			Vector2(-41, 46), Vector2(-33, 46), Vector2(-10, 46), Vector2(-10, 55),
+			Vector2(10, 55), Vector2(10, 52), Vector2(31, 52), Vector2(39, 52)],
+			Rect2(-10, 47, 20, 14), Gallery.Style.REEF, 2, _sea_surface)
 	_ridge(-52, -18, 22, 36)
 	_ridge(18, 52, 16, 36)
 	_ridge(-18, 18, -35, 16)

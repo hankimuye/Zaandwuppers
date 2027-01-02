@@ -11,14 +11,14 @@ var blasts := 0
 var refills := 0
 
 
-func _start_route(scene: PackedScene) -> String:
+func _start_route(scene: PackedScene, first := "west", second := "east") -> String:
 	var args := OS.get_cmdline_user_args()
-	var route: String = "west" if args.is_empty() else args[0]
+	var route: String = first if args.is_empty() else args[0]
 	var difficulty := ["easy", "medium", "hard"].find(args[1] if args.size() > 1 else "medium")
 	var mode: String = args[2] if args.size() > 2 else "pistol"
-	if difficulty < 0 or route not in ["west", "east", "full"] or args.size() > 3 \
+	if difficulty < 0 or route not in [first, second, "full"] or args.size() > 3 \
 			or mode not in ["pistol", "carry", "sprint"] or (route == "full" and mode != "pistol"):
-		printerr("Expected west/east/full, easy/medium/hard, pistol/carry/sprint. Full requires pistol.")
+		printerr("Expected %s/%s/full, easy/medium/hard, pistol/carry/sprint. Full requires pistol." % [first, second])
 		quit(1)
 		return ""
 	game = scene.instantiate()
@@ -80,7 +80,9 @@ func _duel(id: String, delay := 10) -> void:
 			await _wait(1)
 			continue
 		var target := _eyes_of(guard)
-		if guard.species == "Drulepuul":
+		if guard.species == "Zaandwupper":
+			target = guard.position + Vector3.UP * guard._look.head_height()
+		elif guard.species == "Drulepuul":
 			target = guard.position + Vector3.UP * 0.81
 		var to := target - eyes.global_position
 		var change := Vector2(angle_difference(player.rotation.y, atan2(-to.x, -to.z)),

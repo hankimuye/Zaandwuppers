@@ -94,7 +94,10 @@ func _skyline() -> void:
 
 func _enclosure() -> void:
 	$ExitGate.position.z = 52
-	_block(Vector3(0, -0.25, 0), Vector3(100, 0.5, 104), FLOOR, true)
+	_lower_floor(Rect2(-50, -52, 100, 104), [
+			Vector2(-39, -26), Vector2(-31, -26), Vector2(-8, -26), Vector2(-8, -16),
+			Vector2(10, -16), Vector2(10, -24), Vector2(21, -24), Vector2(29, -24)],
+			Rect2(-8, -23, 18, 14), Gallery.Style.SUN)
 	_block(Vector3(0, 7, -52.5), Vector3(102, 14, 1), SAND, true)
 	_block(Vector3(0, 8.5, 52.5), Vector3(2.8, 11, 1), SAND, true)
 	_block(Vector3(0, -0.25, 52.8), Vector3(3.6, 0.5, 1.6), FLOOR, true)

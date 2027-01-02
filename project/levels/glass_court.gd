@@ -9,7 +9,10 @@ const DOME_GOLD := Color("ffc251")
 
 
 func _glass_court() -> void:
-	_block(Vector3(0, -0.25, 0), Vector3(100, 0.5, 104), FLOOR, true)
+	_lower_floor(Rect2(-50, -52, 100, 104), [
+			Vector2(46, 21), Vector2(46, 13), Vector2(46, 7), Vector2(36, 7),
+			Vector2(36, -9), Vector2(44, -9), Vector2(44, -15), Vector2(44, -23)],
+			Rect2(30, -8, 12, 14), Gallery.Style.SUN)
 	var bounds := StaticBody3D.new()
 	bounds.collision_layer = 32
 	bounds.collision_mask = 0

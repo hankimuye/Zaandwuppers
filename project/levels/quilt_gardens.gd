@@ -32,7 +32,10 @@ func _ready() -> void:
 
 
 func _perimeter() -> void:
-	_rock_block(-56, 56, -58, 58, 2, FLOOR, -2)
+	_lower_floor(Rect2(-56, -58, 112, 116), [
+			Vector2(-51, 32), Vector2(-43, 32), Vector2(-28, 32), Vector2(-28, 21),
+			Vector2(8, 21), Vector2(8, 40), Vector2(27, 40), Vector2(35, 40)],
+			Rect2(-20, 13, 20, 16), Gallery.Style.DREAM, 2)
 	_rim(Vector3(-56, 0, 58), Vector3(56, 0, 58))
 	_rim(Vector3(56, 0, 58), Vector3(56, 0, -58))
 	_rim(Vector3(-56, 0, 58), Vector3(-56, 0, 16))

@@ -12,7 +12,10 @@ func _ready() -> void:
 	for paint in [FLOOR, SAND, BRICK]:
 		_materials[paint].set_shader_parameter("court_half_extent", Vector2(50, 64))
 	_sea()
-	_rock_block(-50, 50, -64, 64, 2, FLOOR, -2)
+	_lower_floor(Rect2(-50, -64, 100, 128), [
+			Vector2(-24, 27), Vector2(-24, 19), Vector2(-24, 7), Vector2(-38, 7),
+			Vector2(-38, -17), Vector2(-30, -17), Vector2(-30, -31), Vector2(-30, -39)],
+			Rect2(-45, -15, 14, 20), Gallery.Style.REEF, 2, _sea_surface)
 	_rim(Vector3(-50, 0, -64), Vector3(50, 0, -64))
 	for s in [-1, 1]:
 		_rim(Vector3(50*s, 0, -64), Vector3(50*s, 0, 64))

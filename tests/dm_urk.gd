@@ -44,10 +44,16 @@ func _run() -> void:
 					stations.append(vat.position)
 					_check(_refill(player, vat, reached), "dip and fill at " + str(vat.position))
 				await _climb(player, arena)
+			player.bind_water(arena)
 			if layout == 3:
+				await _rope_store(player, arena, reached)
 				_quay(arena, reached)
 				player.collision_layer = 0
 				await _swim(arena)
+			else:
+				await _cross_tunnel(player, [
+						Vector3(-10, 0, -13), Vector3(-10, -4, 2.7), Vector3(0, -4, 2.7),
+						Vector3(0, -4, -2.7), Vector3(9.5, -4, -2.7), Vector3(9.5, 0, 13)])
 			arena.free()
 	print("Urk arena failures: ", failures)
 	quit(1 if failures else 0)
@@ -61,12 +67,34 @@ func _climb(player: CharacterBody3D, arena: Urk) -> void:
 		player.spawn(foot - aim * 0.6 + Vector3.UP * 0.01, 1, 0)
 		player.axis = Vector2(aim.x, aim.z)
 		player.flags = player.RUN
-		for tick in 87:
+		var ticks := ceili((foot.distance_to(crest)+2.5)*60/Fighter.RUN_SPEED)
+		for tick in ticks:
 			await physics_frame
 			player.seen = tick
 			player.walk(1.0/60, tick)
 		_check(player.position.y > crest.y - 0.05 and (player.position - crest).dot(aim) > 0,
 				"run to landing above " + str(foot))
+
+
+func _rope_store(player: CharacterBody3D, arena: Urk, reached: Dictionary) -> void:
+	var space := arena.get_world_3d().direct_space_state
+	for x in [-7, -2, 2, 7]:
+		var crossing := Vector3(x, -4, -9)
+		var ray := PhysicsRayQueryParameters3D.create(crossing + Gun.EYE + Vector3.FORWARD*5,
+				crossing + Gun.EYE + Vector3.BACK*5, STATIC_MASK)
+		_check(reached.has(_cell(crossing)) and space.intersect_ray(ray).is_empty(),
+				"open aisle in rope store at " + str(crossing))
+	for z in [-9, -4, -14]:
+		var shot := PhysicsRayQueryParameters3D.create(Vector3(-10, -4, z) + Gun.EYE,
+				Vector3(10, -4, z) + Gun.EYE, STATIC_MASK)
+		_check(space.intersect_ray(shot).is_empty() == (z != -9), "cover through store at z=%s" % z)
+	var green := Vector3(-24, 0, -21)
+	var green_bend := Vector3(-24, -4, -4)
+	var red_bend := Vector3(25, -4, -14)
+	var red := Vector3(25, 0, 3.5)
+	await _cross_tunnel(player,
+			[green, green_bend, Vector3(-7, -4, -4), Vector3(-7, -4, -14), red_bend, red],
+			[red, red_bend, Vector3(7, -4, -14), Vector3(7, -4, -4), green_bend, green])
 
 
 func _quay(arena: Urk, reached: Dictionary) -> void:

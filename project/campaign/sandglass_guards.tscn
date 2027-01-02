@@ -9,6 +9,7 @@
 [node name="Guards" type="Node3D"]
 script = ExtResource("2_watch")
 recovery_scale = 0.66
+crossings = PackedVector3Array(-10, 12, -19, 8, 12, -19, 9, 6, -45, 24, 6, -45)
 
 [node name="First" type="CharacterBody3D" parent="."]
 position = Vector3(-10, 18, 40)
@@ -94,7 +95,7 @@ sidestep = Vector2(2, 0)
 notice_range = 12.0
 
 [node name="Piston" type="CharacterBody3D" parent="."]
-position = Vector3(41, 0, 14)
+position = Vector3(38, 0, 16.5)
 script = ExtResource("4_keeper")
 sidestep = Vector2(2, 0)
 notice_range = 11.0
@@ -242,7 +243,7 @@ beat = Vector2(4, 0)
 notice_range = 10.0
 
 [node name="Wind" type="CharacterBody3D" parent="."]
-position = Vector3(-25, 18, 36)
+position = Vector3(-25, 18, 40)
 script = ExtResource("3_imp")
 bucket = Color(0.64, 0.31, 0.19, 1)
 flank_left = true
@@ -308,14 +309,14 @@ approach_seconds = 0.6
 patrol_width = 0.34
 
 [node name="Face" type="CharacterBody3D" parent="."]
-position = Vector3(-32, 12, 5)
+position = Vector3(-32, 12, -3)
 script = ExtResource("1_guard")
 minimum_difficulty = 1
 beat = Vector2(0, -2)
 notice_range = 11.0
 
 [node name="Staff" type="CharacterBody3D" parent="."]
-position = Vector3(14, 12, -18.5)
+position = Vector3(15.25, 12, -18.5)
 script = ExtResource("1_guard")
 minimum_difficulty = 1
 beat = Vector2(-2, 0)
@@ -338,10 +339,10 @@ beat = Vector2(-2, 0)
 notice_range = 11.0
 
 [node name="Glass" type="CharacterBody3D" parent="."]
-position = Vector3(-3, 6, -45)
+position = Vector3(4.25, 6, -47)
 script = ExtResource("1_guard")
 minimum_difficulty = 2
-beat = Vector2(-2, 0)
+beat = Vector2(0, 2)
 veteran = true
 notice_range = 11.0
 

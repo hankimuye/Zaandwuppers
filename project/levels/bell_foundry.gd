@@ -32,7 +32,10 @@ func _floor_slab(x1: int, x2: int, z1: int, z2: int, top := 0) -> void:
 
 
 func _aprons() -> void:
-	_floor_slab(-56, 56, 34, 64)
+	_lower_floor(Rect2(-56, 34, 112, 30), [
+			Vector2(-49, 50), Vector2(-41, 50), Vector2(-21, 50), Vector2(-21, 44),
+			Vector2(9, 44), Vector2(9, 56), Vector2(33, 56), Vector2(41, 56)],
+			Rect2(-15, 37, 18, 14), Gallery.Style.REEF, 2, _sea_surface)
 	_floor_slab(-56, 56, -64, -34)
 	_floor_slab(-56, -28, -34, 34)
 	_floor_slab(28, 56, -34, 34, 6)

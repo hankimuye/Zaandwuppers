@@ -50,7 +50,10 @@ func _upper_bounds() -> void:
 
 
 func _fort() -> void:
-	_block(Vector3(0, -0.25, 0), Vector3(112, 0.5, 110), FLOOR, true)
+	_lower_floor(Rect2(-56, -55, 112, 110), [
+			Vector2(-38, 25), Vector2(-38, 17), Vector2(-38, 3), Vector2(-26, 3),
+			Vector2(-26, -13), Vector2(-40, -13), Vector2(-40, -25), Vector2(-40, -33)],
+			Rect2(-33, -12, 14, 14), Gallery.Style.SUN)
 	_block(Vector3(0, 6, -55.5), Vector3(114, 12, 1), SAND, true)
 	_block(Vector3(0, 7.5, 55.5), Vector3(2.8, 9, 1), SAND, true)
 	_block(Vector3(0, -0.25, 55.8), Vector3(3.6, 0.5, 1.6), FLOOR, true)

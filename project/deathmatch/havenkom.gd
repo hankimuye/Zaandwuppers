@@ -9,7 +9,7 @@ const SIGNAL := Color("e6422c")
 
 func _ready() -> void:
 	level_id = &"havenkom"
-	revision = 1
+	revision = 2
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(38, 29))
@@ -58,20 +58,28 @@ func _harbour() -> void:
 	# to the seabed on all sides, even below the slipway wedges.
 	var sea := ShaderMaterial.new()
 	sea.shader = Water
-	sea.set_shader_parameter("sea_cut", Vector4(-24.1, -6.1, 24.1, 21.1))
+	sea.set_shader_parameter("sea_cut", Vector4(-38, -29, 38, 21.1))
 	var surface := _block(Vector3(0, LINE-0.05, 0), Vector3(600, 0.1, 600), TEAL)
 	surface.material_override = sea
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(Pool.new().setup(Vector3(-24, -6.1, -6), Vector3(24, LINE, 21)))
 	_block(Vector3(0, -6.3, 7.5), Vector3(48, 0.6, 27), SAND, true)
-	_block(Vector3(0, -3, -17.5), Vector3(76, 6, 23), FLOOR, true)
+	var passage := preload("res://levels/underpass.gd").new([
+			Vector2(-30, 1), Vector2(-30, -7), Vector2(-30, -11.5), Vector2(-18, -11.5),
+			Vector2(-18, -15.5), Vector2(0, -15.5), Vector2(0, -9.5), Vector2(18, -9.5),
+			Vector2(18, -11.5), Vector2(30, -11.5), Vector2(30, -7), Vector2(30, 1)],
+			BLUE, SIGNAL, 3.5)
+	passage.slab(self, Vector3(0, -0.25, -17.5), Vector3(76, 0.5, 23), FLOOR)
+	_block(Vector3(0, -3.25, -6.25), Vector3(49, 5.5, 0.5), FLOOR, true)
 	_block(Vector3(0, -3, 25), Vector3(76, 6, 8), FLOOR, true)
 	for side: int in [-1, 1]:
-		_block(Vector3(31*side, -3, 7.5), Vector3(14, 6, 27), FLOOR, true)
+		passage.slab(self, Vector3(31*side, -0.25, 7.5), Vector3(14, 0.5, 27), FLOOR)
+		_block(Vector3(24.25*side, -3.25, 7.5), Vector3(0.5, 5.5, 27), FLOOR, true)
 		_boundary(Vector3(38*side, 0, 0), Vector3.BACK*58)
 		_boundary(Vector3(0, 0, 29*side), EAST*76)
 		_rail(Vector3(38*side, 0, 8), Vector3.BACK*42)
 	_rail(Vector3(0, 0, 29), EAST*76)
+	_ice_house(passage)
 	_culvert()
 	_botter(Vector3(-10, LINE, 6.5), 0.0)
 	_dock(3, 10, 4, 22)
@@ -84,6 +92,35 @@ func _harbour() -> void:
 	_slope(Vector3(-13, -6, 9), -NORTH, 12, 6, 5)
 	# Keep this slip clear of both bridge piers and the southern staircase.
 	_slope(Vector3(13.35, -6, 9), -NORTH, 12, 6, 2.55)
+
+
+# Behind the two double doors the stairwells drop beneath the old vaults.
+# The underwater shield culvert has its own wall on the basin side.
+func _ice_house(passage) -> void:
+	passage.build(self, Rect2(-10, -18, 20, 11))
+	for s: int in [-1, 1]:
+		var enamel := BLUE if s < 0 else SIGNAL
+		_quarter.home(30*s, -1, 4+s, false, false, PI, true)
+		_lifebuoy(Vector3(30*s, 1.53, -4.53), 0.8)
+		_yard_lamp(Vector3(30*s, 2.37, -1), Color("bee7ff"))
+		_lamp(Vector3(7*s, -0.91, -12.5 + 2.5*s), Color("b6edff"), 7)
+		# Two courses of white and blue glazed tile between the old iron piers.
+		for y in [-3.24, -1.32]:
+			for i in range(-9, 10):
+				_slat(Vector3(i, y, -12.5 + s*5.45), Vector3(0.98, 0.35, 0.11),
+						WHITEWASH if i%2 else BLUE)
+		var post := Vector3(s*4.5, -2.25, -12.5)
+		_block(post, Vector3(1.7, 3.5, 1.7), enamel, true)
+		for y in [-1.53, 1.53]:
+			_slat(post + Vector3.UP*y, Vector3(1.94, 0.31, 1.94), IRON)
+		for side in [-1, 1]:
+			_lifebuoy(post + Vector3.BACK*0.91*side, 0.66)
+		# The ice chests screen a crouching player on the short diagonal.
+		var chest := Vector3(7.5*s, -3.4, -12.5 - s*2.85)
+		_block(chest, Vector3(2.8, 1.2, 1.45), OAK, true)
+		for y in [-0.46, 0.09]:
+			_slat(chest + Vector3.UP*y, Vector3(2.91, 0.12, 1.52), enamel)
+		_slat(chest + Vector3.UP*0.51, Vector3(2.96, 0.19, 1.57), WHITEWASH)
 
 
 func _culvert() -> void:
@@ -233,8 +270,7 @@ func _village() -> void:
 	for i in range(-7, 7):
 		_quarter.home(i*6+3, -33.2, 12+i, false, true)
 	for side: int in [-1, 1]:
-		_quarter.home(30*side, -1, 4+side, false, false, 0.09*side)
-		_quarter.linden(Vector3(29*side, 0, 5.5))
+		_quarter.linden(Vector3(34.5*side, 0, 5.5))
 		_quarter.linden(Vector3(32*side, 0, -20))
 		_cargo(9*side, -23, side < 0)
 		_cargo(35*side, -12, side > 0)

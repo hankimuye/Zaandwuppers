@@ -1,6 +1,11 @@
 extends "res://campaign/korrel_watch.gd"
 ## The moving rail and the two paths around the toy hull have authored links.
 func _passages(_court: Court) -> void:
+	# This encounter uses an explicit graph around the toy hull.
+	routes.stairs(Vector3(44, -4, 30), Vector3(44, 0, 40))
+	routes.stairs(Vector3(42, -4, -28), Vector3(42, 0, -38))
+	routes.connect_walk([Vector3(44, 0, 40), Vector3(39, 0, 38)])
+	routes.connect_walk([Vector3(42, 0, -38), Vector3(38, 0, -39)])
 	for s in [-1, 1]:
 		var front := Vector3(23 * s, 0, 35)
 		var rear := Vector3(31 * s, 0, -35)

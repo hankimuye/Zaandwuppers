@@ -50,7 +50,10 @@ func _ready() -> void:
 
 
 func _room() -> void:
-	_rock_block(-52, 52, -54, 54, 1, FLOOR, -1)
+	_lower_floor(Rect2(-52, -54, 104, 108), [
+			Vector2(44, 39), Vector2(44, 31), Vector2(44, 15), Vector2(32, 15),
+			Vector2(32, -9), Vector2(42, -9), Vector2(42, -29), Vector2(42, -37)],
+			Rect2(25, -6, 14, 18), Gallery.Style.DREAM, 1)
 	_rim(Vector3(-52, 0, 54), Vector3(52, 0, 54))
 	for x in [-52, 52]:
 		_rim(Vector3(x, 0, -54), Vector3(x, 0, 54))

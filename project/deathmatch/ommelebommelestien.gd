@@ -9,7 +9,7 @@ const SLIPS := [-34, -20, -5, 5, 16, 29]
 
 func _ready() -> void:
 	level_id = &"ommelebommelestien"
-	revision = 2
+	revision = 3
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(44, 32))
@@ -30,6 +30,9 @@ func _ready() -> void:
 func spawn_yaw(at: Vector3) -> float:
 	if at == starts[0]:
 		return -PI/2
+	# From the crate, face the stair mouth along the north quay.
+	if at == starts[4]:
+		return 1.15
 	return atan2(at.x, at.z)
 
 
@@ -66,17 +69,46 @@ func _coast() -> void:
 			_slipway(x, side*25, -side)
 	_dock(-41, 0, 6, 64)
 	_block(Vector3(-41, -3, 0), Vector3(6, 5, 64), LAPIS, true)
-	_block(Vector3(38, -3, 0), Vector3(12, 6, 64), FLOOR, true)
+	_beacon_cellar()
 	_rail(Vector3(-44, 0, 0), Vector3.BACK*64)
 	_rail(Vector3(44, 0, 0), Vector3.BACK*32)
 	var sea := ShaderMaterial.new()
 	sea.shader = Water
-	sea.set_shader_parameter("sea_cut", Vector4(-38, -25, 32, 25))
+	sea.set_shader_parameter("sea_cut", Vector4(-38, -32, 44, 32))
 	var sheet := _block(Vector3(0, LINE-0.05, 0), Vector3(600, 0.1, 600), TEAL)
 	sheet.material_override = sea
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(Pool.new().setup(Vector3(-38, -6, -25), Vector3(32, LINE, 25)))
 	_block(Vector3(-3, -6, 0), Vector3(70, 0.6, 50), SAND, true)
+
+
+# One dry bypass along the eastern shore. The deep stone retaining wall
+# keeps the new stairwells separate from the water right up to the boardwalk.
+func _beacon_cellar() -> void:
+	var passage := preload("res://levels/underpass.gd").new([
+			Vector2(35.5, -27), Vector2(35.5, -19), Vector2(35.5, -13),
+			Vector2(40.5, -13), Vector2(40.5, 0), Vector2(35.5, 0),
+			Vector2(35.5, 19), Vector2(35.5, 27)], JADE, CORAL, 3)
+	passage.slab(self, Vector3(38, -0.25, 0), Vector3(12, 0.5, 64), FLOOR)
+	_block(Vector3(32.25, -3.25, 0), Vector3(0.5, 5.5, 64), FLOOR, true)
+	passage.build(self, Rect2(33.25, -9, 9.5, 18))
+	# Echo the striped lights along the breakwater. Their matching colours
+	# show which direction leads back to each end of the quay.
+	for s: int in [-1, 1]:
+		var paint := CORAL if s > 0 else JADE
+		_well(Vector3(35.5, 0, s*27), NORTH*s, paint)
+		var foot := Vector3(38, -4, 4*s)
+		var drum := CylinderShape3D.new()
+		drum.radius = 1.27
+		drum.height = 3.5
+		_collision(foot + Vector3.UP*1.75, drum)
+		_ring(foot + Vector3.UP*1.75, 2.54, 3.5, paint)
+		for y in [0.87, 2.18]:
+			_ring(foot + Vector3.UP*y, 2.58, 0.64, WHITEWASH)
+		for y in [0.18, 3.26]:
+			_ring(foot + Vector3.UP*y, 2.74, 0.36, IRON)
+		var light := Vector3(38, -0.96, 7.64*s)
+		_yard_lamp(light, Color("ffa267") if s > 0 else Color("8bddcf"))
 
 
 func _fleet() -> void:
@@ -139,12 +171,12 @@ func _crossings() -> void:
 			_slat(edge + Vector3.UP*0.45, Vector3(0.68, 0.11, 4.98), WHITEWASH)
 	# Offset the net boxes so the long outside loops have sheltered corners.
 	for p in [Vector2(-39.8, -8), Vector2(-42, 18), Vector2(-31, -29.8),
-			Vector2(-8, -27), Vector2(21, -28), Vector2(35, -24),
+			Vector2(-8, -27), Vector2(21, -28), Vector2(39.9, -24),
 			Vector2(24, 26.6), Vector2(3.2, 30), Vector2(-24, 27),
 			Vector2(-23, -1.3), Vector2(28, -1.3), Vector2(11, 5),
 			Vector2(9, -17), Vector2(-11, 17)]:
 		_cargo(p.x, p.y, true)
-	for p in [Vector2(3, -27), Vector2(29, -30), Vector2(34, 23), Vector2(-36, 27)]:
+	for p in [Vector2(3, -27), Vector2(29, -30), Vector2(39.9, 23.5), Vector2(-36, 27)]:
 		_cargo(p.x, p.y, false)
 
 
