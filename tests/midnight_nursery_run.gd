@@ -15,8 +15,21 @@ func _fight(id: String) -> void:
 
 
 func _report(label: String) -> void:
+	# Measure the gap between remembering the player and being close enough
+	# for a pistol fight. This sample never influences movement or aim.
+	var hunting := 0
+	var close := 0
+	var reach: float = game.pistol.WEAPONS[game.pistol.STARTER].reach
+	for guard in game.guards:
+		if guard.sleeping or not guard.hunt.committed:
+			continue
+		hunting += 1
+		var point: Vector3 = guard.splash_center()
+		if point.distance_to(eyes.global_position) <= reach and guard._clear(point, eyes.global_position):
+			close += 1
 	print(label, "  %.2f s  " % (ticks / 60.0), player.position, "  drowsiness ", game.drowsiness,
-			" water ", game.pistol.available(), " shots ", fired, " attacks ", throws)
+			" water ", game.pistol.available(), " shots ", fired, " attacks ", throws,
+			" hunting ", hunting, " clear within pistol reach ", close)
 	_check(game.pistol.slot == game.pistol.STARTER, "only the starter pistol")
 
 
@@ -85,7 +98,21 @@ func _run() -> void:
 		await _go(31,-12)
 	_report("Key")
 	_check(game.objective.has_key and game.objective.exit_ready, "key plus switch releases the exit")
-	if mode == 2 and not east:
+	if mode == 1 and east:
+		# The old 82% drowsiness sprint off the top bunk is now fatal.
+		# Descend both west flights, passing the block on its outside.
+		await _go(-18,2)
+		await _go(-21,2)
+		await _go(-21,18.95)
+		await _go(-33,18.95)
+		await _go(-33,14)
+		await _go(-36.5,12)
+		await _go(-36.5,-12)
+		await _go(-31,-16)
+		await _go(-31,-35)
+		_report("Ship")
+		await _go(-42,-35)
+	elif mode == 2 and not east:
 		await _go(30,-36)
 		_report("Ship")
 		await _go(16,-40)

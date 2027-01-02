@@ -27,6 +27,8 @@ const PITCH_LIMIT := deg_to_rad(85.0)
 const HELD_ACTIONS := [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"crawl", &"jump"]
 const DOUBLE_SECONDS := 15.0
 const DROWSY_THRESHOLD := 90.0
+const SAFE_DROP := 2.0
+const DROWSINESS_PER_METRE := 5.0
 
 @export var play_encounter := true
 @export var encounter_scene: PackedScene = preload("res://campaign/encounter.tscn")
@@ -261,8 +263,16 @@ func _physics_process(delta: float) -> void:
 			int(_held.has(&"move_back")) - int(_held.has(&"move_forward")))
 	if _jump or not axis.is_zero_approx():
 		overlay.hints = false
-	player.simulate(axis, _held.has(&"run"), _jump, delta, 1.0 - 0.6 * _fatigue,
+	var drop := player.simulate(axis, _held.has(&"run"), _jump, delta, 1.0 - 0.6 * _fatigue,
 			_held.has(&"crawl"), _held.has(&"jump"))
+	_jump = false
+	if play_encounter and drop > 0.0:
+		_land(drop)
+		if drowsiness >= 100:
+			# A fatal landing takes precedence over a drink or exit on this tick.
+			_held.clear()
+			_pending = &""
+			return
 	pistol.eye_offset = eyes.position
 	_underwater.visible = player.underwater
 	overlay.show_air(player.air / Motor.AIR_SECONDS, player.underwater, player.swimming)
@@ -271,7 +281,6 @@ func _physics_process(delta: float) -> void:
 		overlay.set_water(pistol.water, pistol.pack)
 	if player.underwater and player.air <= 0.0:
 		drowsiness += 25.0 * delta
-	_jump = false
 
 	pistol.advance(delta)
 	for target in targets.get_children():
@@ -316,6 +325,16 @@ func _physics_process(delta: float) -> void:
 	if second_spray.visible:
 		second_spray.advance(delta, view.nozzle(1), eyes.global_transform, pistol.slot)
 	_show_water(delta)
+
+
+func _land(drop: float) -> void:
+	# Ignore millimetre contact differences at a ledge. Shells block sand only.
+	var excess := snappedf(drop, 0.01) - SAFE_DROP
+	if excess <= 0.0:
+		return
+	var cost := maxi(1, roundi(excess * DROWSINESS_PER_METRE))
+	drowsiness += cost
+	view.land(cost)
 
 
 func _sand_hit(damage: int) -> void:

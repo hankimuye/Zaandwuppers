@@ -2,6 +2,8 @@
 
 **2 January 2027 · Kingdom of Dreams · 4-2**
 
+[ZA-SP30.1](ZA-SP30.1.md) adds a cost to long drops. The original measurements below predate that change. The new Medium key-first run returns by the west stairs.
+
 Midnight Nursery is the seventeenth full-size realm map. Complete Quilt Gardens in the island campaign and continue with the same character, gear and difficulty. For a fresh Medium run, open [midnight_nursery_trial.tscn](../project/midnight_nursery_trial.tscn) in Godot 4.8 and press **F6**.
 
 ## The two bunks

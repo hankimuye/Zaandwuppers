@@ -24,7 +24,7 @@ var crawling := false
 var swimming := false
 var underwater := false
 var air := AIR_SECONDS
-var _takeoff_y := 0.0
+var _takeoff_y := NAN
 var _can_boost := false
 var _pools: Array[Volume] = []
 @onready var _capsule: CollisionShape3D = $Capsule
@@ -91,9 +91,14 @@ func _ready() -> void:
 	floor_snap_length = 0.2
 
 
+## Return the drop in metres once, on dry touchdown. Measure between supporting
+## surfaces so a jump (including a water boost) never adds its own lift.
 func simulate(move_axis: Vector2, running: bool, jump_pressed: bool, delta: float,
-		response := 1.0, low := false, rise := false) -> void:
+		response := 1.0, low := false, rise := false) -> float:
 	var pool := water_at(global_position + Vector3.UP * SWIM_DEPTH)
+	var grounded := is_on_floor()
+	if grounded or is_nan(_takeoff_y):
+		_takeoff_y = global_position.y
 	_posture(low and pool == null, delta)
 	if pool and not crawling:
 		_swim(pool, move_axis, running, low, rise, delta, response)
@@ -107,6 +112,11 @@ func simulate(move_axis: Vector2, running: bool, jump_pressed: bool, delta: floa
 		_can_boost = false
 	underwater = water_at(_eyes.global_position) != null
 	air = move_toward(air, 0.0 if underwater else AIR_SECONDS, delta if underwater else 4.0 * delta)
+	if swimming or pool:
+		_takeoff_y = NAN
+	elif not grounded and is_on_floor():
+		return maxf(0.0, _takeoff_y - global_position.y)
+	return 0.0
 
 
 func _walk(move_axis: Vector2, running: bool, jump_pressed: bool, delta: float,
@@ -131,8 +141,6 @@ func _walk(move_axis: Vector2, running: bool, jump_pressed: bool, delta: float,
 	if grounded:
 		velocity.y = JUMP_SPEED if jump_pressed else 0.0
 		_can_boost = jump_pressed
-		if jump_pressed:
-			_takeoff_y = global_position.y
 	else:
 		velocity.y -= GRAVITY * delta
 	move_and_slide()

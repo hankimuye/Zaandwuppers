@@ -30,6 +30,7 @@ var _next_barrel := 0
 var _turn_left := 0.0
 var _paint := {}
 var _recoil := 0.0
+var _landing := 0.0
 var _angle := Vector3.ZERO
 
 
@@ -139,6 +140,11 @@ func kick() -> void:
 		_recoil = 1.18
 
 
+## A brief dip under the weight of the landing. Leave the aim and camera alone.
+func land(cost: int) -> void:
+	_landing = lerpf(0.5, 1.0, minf(cost / 40.0, 1.0))
+
+
 func advance(delta: float, dip: float, tip: Vector3) -> void:
 	# Finish the third turn even if the player releases the trigger or switches.
 	if _turn_left > 0.0:
@@ -147,6 +153,8 @@ func advance(delta: float, dip: float, tip: Vector3) -> void:
 		_rotary.set_phase((_next_barrel - remaining) * TAU / 3.0)
 	_recoil = move_toward(_recoil, 0.0, delta * 6.0)
 	var rest := MUZZLE + Vector3(0, 0.016, 0.027) * _recoil * _recoil
+	rest.y -= 0.075 * _landing * _landing
+	_landing = move_toward(_landing, 0.0, delta * 4.0)
 	var t := smoothstep(0.0, 1.0, dip)
 	# The ordinary view uses a shrunken model to clear walls. At full reach the
 	# rendered nozzle and the contact point in the water must occupy the same spot.
