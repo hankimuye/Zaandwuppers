@@ -1,5 +1,7 @@
 extends SceneTree
 ## Exercise the same presentation with a host or a guest as local player.
+const Outfit := preload("res://deathmatch/outfit.gd")
+const Model := preload("res://deathmatch/dressed_player.gd")
 const View := preload("res://deathmatch/view.gd")
 const Match := preload("res://deathmatch/battle.gd")
 var failures := 0
@@ -30,7 +32,8 @@ func _run() -> void:
 	var match_state := Match.new()
 	root.add_child(match_state)
 	for id in [1, 142]:
-		match_state.join(id, "Player " + str(id), int(id == 142))
+		var code := Outfit.pack(1, 5, 2, 1) if id == 1 else Outfit.pack(4, 6, 6, 4)
+		match_state.join(id, "Player " + str(id), int(id == 142), code)
 		var player := match_state.fighters[id]
 		player.spawn(Vector3(0, 0, 5 if id == 1 else -5), 1, 1)
 	for id in [1, 142]:
@@ -42,8 +45,19 @@ func _run() -> void:
 		await process_frame
 		var local = view._actors[id]
 		var rival = view._actors[other]
-		_check(root.get_camera_3d() == local._eyes and rival._body.mesh is CapsuleMesh,
+		_check(root.get_camera_3d() == local._eyes and rival._body is Model and not local._body,
 				"only local camera and visible rival")
+		var mine := match_state.fighters[id].outfit
+		var theirs := match_state.fighters[other].outfit
+		_check(rival._body.outfit == theirs and rival._tag.text == "Player " + str(other)
+				and rival._arm.mesh.material == Model.sleeve(Outfit.choice(theirs, Outfit.SHIRT))
+				and local._hand._sleeve.material_override == Model.sleeve(Outfit.choice(mine, Outfit.SHIRT)),
+				"local sleeve and dressed opponent match each player's separate selection")
+		var part: MeshInstance3D = rival._body._parts[0]
+		rival._body.flash(0.32)
+		var lit := part.material_overlay != null
+		rival._body.flash(0)
+		_check(lit and not part.material_overlay, "protection lights and clears the outfit")
 		_check(view._hud.hero.display_name == ("Grubbelt" if id == 1 else "Naatjen"), "hero")
 		_check(view._pickups[2].visible and local._hand.visible, "spawn equipment")
 		var p := match_state.fighters[id]
@@ -59,6 +73,10 @@ func _run() -> void:
 			p.gun.collect_weapon(slot)
 			match_state.fighters[other].gun.collect_weapon(slot)
 			view.display(match_state.snapshot(), [slot, Match.DROP_ID], "Ginkies", 298, "", 4)
+			rival._process(0.05)
+			var end: Vector3 = rival._arm.transform * (Vector3.UP * 0.5)
+			_check(end.distance_to(rival.to_local(rival._mitt.global_position)) < 0.08
+					and rival._body.outfit == theirs, "sleeve still meets mitt after weapon change")
 			view.shot(id, slot, slot, [], 0)
 			view.launch(slot, slot, Vector3.UP, Vector3.FORWARD * 12)
 			var flight := view._flights[slot]

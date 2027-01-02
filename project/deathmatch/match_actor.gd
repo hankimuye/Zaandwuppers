@@ -1,6 +1,8 @@
 extends Node3D
 ## One visible participant. The shooter sees their own grip. Other players
-## see a simple coloured capsule holding the same weapon.
+## see their chosen outfit holding the same weapon.
+const DressedPlayer := preload("dressed_player.gd")
+const Outfit := preload("outfit.gd")
 const Pistol := preload("res://player/water_pistol.gd")
 const Grip := preload("res://player/pistol_view.gd")
 const Spray := preload("res://player/spray.gd")
@@ -14,9 +16,11 @@ const MODELS := {
 }
 var _eyes: Node3D
 var _hand: Grip
-var _body: MeshInstance3D
-var _paint: StandardMaterial3D
+var _body: DressedPlayer
+var _mitt: MeshInstance3D
+var _colour: Color
 var _tag: Label3D
+var _shoulder: Node3D
 var _weapon: Node3D
 var _arm: MeshInstance3D
 var _jets: Array[Spray] = []
@@ -29,7 +33,10 @@ static func tint(id: int) -> Color:
 	return COLOURS[id % COLOURS.size()]
 
 
-func setup(colour: int, local: bool, profile: Grip.Hero, nickname: String) -> void:
+func setup(colour: int, local: bool, profile: Grip.Hero, nickname: String,
+		hero: int, code: int) -> void:
+	var cloth := DressedPlayer.sleeve(Outfit.choice(code, Outfit.SHIRT))
+	_colour = tint(colour)
 	if local:
 		var camera := Camera3D.new()
 		camera.fov = 70
@@ -41,11 +48,11 @@ func setup(colour: int, local: bool, profile: Grip.Hero, nickname: String) -> vo
 		_hand = Grip.new()
 		_hand.scale = Vector3.ONE * 0.3
 		_eyes.add_child(_hand)
-		_hand.wear(profile)
+		_hand.wear(profile, cloth)
 	else:
 		_eyes = Node3D.new()
 		add_child(_eyes)
-		_capsule(tint(colour), nickname)
+		_dress(hero, code, cloth, nickname)
 	for i in 2:
 		var jet := Spray.new()
 		# Spray coordinates are world-space even as the shooter moves.
@@ -54,44 +61,25 @@ func setup(colour: int, local: bool, profile: Grip.Hero, nickname: String) -> vo
 		_jets.append(jet)
 
 
-func _capsule(colour: Color, nickname: String) -> void:
-	var shape := CapsuleMesh.new()
-	shape.radius = 0.34
-	shape.height = 1.8
-	_paint = StandardMaterial3D.new()
-	_paint.albedo_color = colour
-	_paint.emission_enabled = true
-	_paint.emission = Color("7dfaff")
-	shape.material = _paint
-	_body = MeshInstance3D.new()
-	_body.mesh = shape
+func _dress(hero: int, code: int, cloth: Material, nickname: String) -> void:
+	_body = DressedPlayer.new()
+	_body.rotation.y = PI
 	add_child(_body)
-	# The sleeve pivots with the gun. Its rounded ends meet the mitt and body.
+	_body.build(hero, code, true)
+	_shoulder = Node3D.new()
+	add_child(_shoulder)
 	_arm = MeshInstance3D.new()
 	var sleeve := CapsuleMesh.new()
 	sleeve.radius = 0.095
-	sleeve.height = 0.44
-	sleeve.material = _paint
+	sleeve.height = 1.0
+	sleeve.radial_segments = 16
+	sleeve.rings = 6
+	sleeve.material = cloth
 	_arm.mesh = sleeve
-	_arm.position = Vector3(0.26, -0.32, -0.245)
-	_arm.rotation.x = PI * 0.5
-	_eyes.add_child(_arm)
-	# A pair of narrow, cream bands wrap the capsule.
-	for y: float in [-0.36, 0.36]:
-		var band := MeshInstance3D.new()
-		var stripe := CylinderMesh.new()
-		stripe.top_radius = 0.343
-		stripe.bottom_radius = stripe.top_radius
-		stripe.height = 0.065
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Grip.SHELL
-		stripe.material = material
-		band.mesh = stripe
-		band.position.y = y
-		_body.add_child(band)
+	add_child(_arm)
 	_tag = Label3D.new()
 	_tag.text = nickname
-	_tag.font_size = 56
+	_tag.font_size = 44
 	_tag.outline_size = 10
 	_tag.outline_modulate = Grip.SEAL
 	_tag.pixel_size = 0.0039
@@ -107,18 +95,18 @@ func _equip(slot: int) -> void:
 		_weapon.hide()
 		_weapon.queue_free()
 	_weapon = MODELS[slot].new()
-	_eyes.add_child(_weapon)
+	_shoulder.add_child(_weapon)
 	_weapon.scale = Vector3.ONE * (1.7 if slot == Pistol.STARTER else 1.3)
-	_weapon.position = Vector3(0.26, -0.20, -0.83)
-	var mitt := MeshInstance3D.new()
+	_weapon.position = Vector3(0.071, 0.116, -0.91)
+	_mitt = MeshInstance3D.new()
 	var glove := SphereMesh.new()
 	var leather := StandardMaterial3D.new()
-	leather.albedo_color = Grip.SEAL
+	leather.albedo_color = _colour
 	glove.material = leather
-	mitt.mesh = glove
-	mitt.position = Vector3(0, -0.10, 0.25 if slot == Pistol.STARTER else 0.33)
-	mitt.scale = Vector3(0.17, 0.16, 0.26)
-	_weapon.add_child(mitt)
+	_mitt.mesh = glove
+	_mitt.position = Vector3(0, -0.10, 0.25 if slot == Pistol.STARTER else 0.33)
+	_mitt.scale = Vector3(0.17, 0.16, 0.26)
+	_weapon.add_child(_mitt)
 
 
 func look(aim: Vector2) -> void:
@@ -139,7 +127,7 @@ func update_pose(p: Dictionary) -> void:
 		_hand.visible = p.soak < 5
 	else:
 		visible = p.soak < 5
-		_tag.modulate = Color("7dfaff") if p.protection > 0 else Color.WHITE
+		_tag.modulate = Color("7dfaff") if p.protection > 0 else _colour.lightened(0.52)
 	_p = p
 
 
@@ -192,12 +180,18 @@ func _process(delta: float) -> void:
 		look(_p.aim)
 		var height := clampf(_eyes.position.y + 0.19, 0.88, 1.8)
 		_body.scale.y = height / 1.8
-		_body.position.y = height * 0.5
-		_tag.position.y = height + 0.19
+		_tag.position.y = height * 1.1 + 0.16
 		_hit = maxf(0, _hit - delta)
-		_paint.emission_energy_multiplier = 0.6 if _p.protection > 0 else _hit * 7.0
+		_body.flash(0.32 if _p.protection > 0 else _hit * 4.0)
 		_recoil = move_toward(_recoil, 0.0, delta * 0.6)
-		_weapon.position.z = -0.83 + _recoil
+		_weapon.position.z = -0.91 + _recoil
+		# Aim and recoil move the mitt, while the shoulder stays on the torso.
+		_shoulder.position = Vector3(0.321, 0.954 * _body.scale.y, 0)
+		_shoulder.rotation.x = _eyes.rotation.x
+		var reach := _shoulder.basis * (_weapon.transform * _mitt.position)
+		_arm.position = _shoulder.position + reach * 0.5
+		_arm.basis = Basis(Quaternion(Vector3.UP, reach.normalized()))
+		_arm.scale.y = reach.length() + 0.13
 	for i in _jets.size():
 		if _jets[i].visible:
 			_jets[i].advance(delta, _nozzle(i), _eyes.global_transform, _p.slot)

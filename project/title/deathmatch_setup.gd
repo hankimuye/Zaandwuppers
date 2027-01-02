@@ -1,5 +1,7 @@
 extends RefCounted
 ## Transient LAN choices. Neither tab reads or updates campaign saves.
+const Editor := preload("outfit_editor.gd")
+const Preview := preload("outfit_preview.gd")
 const Controls := preload("res://player/controls.gd")
 const Choice := preload("res://title/menu_button.gd")
 const ServerOptions := preload("res://deathmatch/server_options.gd")
@@ -11,6 +13,8 @@ const RULES := ["On", "Auto"]
 const DESCRIPTIONS := ["Tideworks  ·  Two raised galleries", "Breakwater  ·  Central crossing",
 		"Ginkies  ·  Tight village lanes", "Westhaven  ·  Wide harbour quays"]
 const JOIN_NOTE := "Use the host’s LAN address and port. You can join a round in progress."
+var outfit_path := "user://deathmatch_outfits.cfg"
+var _outfits: Array[int]
 var _menu
 var _hosting := true
 var _hero := 0
@@ -22,6 +26,7 @@ var _hint: Label
 
 func open(menu: Control) -> void:
 	_menu = menu
+	_outfits = Editor.load_outfits(outfit_path)
 	_show(_hosting)
 
 
@@ -34,9 +39,19 @@ func _show(host: bool) -> void:
 	host_tab.active = host
 	join_tab.active = not host
 	for i in 2:
-		var card: Choice = _menu._hero_card(i, Rect2(118 + 236 * i, 207, 214, 235), _select_hero)
+		var title: String = _menu._heroes[i].display_name
+		var card: Choice = _menu._button(title, title, Rect2(118 + 236*i, 197, 214, 181),
+				_select_hero.bind(i), Choice.Kind.AVATAR)
+		var portrait := Preview.new()
+		portrait.position = Vector2(4, 1)
+		portrait.size = Vector2(206, 140)
+		card.add_child(portrait)
+		portrait.setup(i, _outfits[i])
+		card.focus_neighbor_bottom = ^"../Customise"
 		if i == 1:
 			card.focus_neighbor_right = ^"../PlayersLess" if host else ^"../Address"
+	var edit: Choice = _menu._button("Customise", "Customise player", Rect2(118, 390, 450, 52), _edit)
+	edit.focus_neighbor_bottom = ^"../Nickname"
 	_caption("Player name", 118, 453)
 	_field("Nickname", "Player name", Rect2(118, 502, 450, 52), 16)
 	_select_hero(_hero)
@@ -67,6 +82,21 @@ func _show(host: bool) -> void:
 	_menu._back_button()
 	_menu._button("Play", "Start server" if host else "Join server", Rect2(906, 630, 256, 52), _play)
 	(host_tab if host else join_tab).grab_focus()
+
+
+func _edit() -> void:
+	_menu._clear(&"outfit")
+	var editor := Editor.new()
+	_menu.frame.add_child(editor)
+	editor.open(_menu, _hero, _outfits)
+
+
+func close_editor(hero := -1, outfits: Array[int] = []) -> void:
+	if hero >= 0:
+		_hero = hero
+		_outfits = outfits
+	_show(_hosting)
+	_menu.frame.get_node("Customise").grab_focus()
 
 
 func _caption(text: String, x: int, y: int) -> void:
@@ -197,7 +227,7 @@ func _options() -> Dictionary:
 			"address": "" if _hosting else address, "limit": int(_values.Players) if _hosting else 4,
 			"seconds": int(_values.Minutes) * 60 if _hosting else 300, "map": _first,
 			"auto_recharge": _hosting and _auto_recharge,
-			"nickname": _values.Nickname.strip_edges(), "hero": _hero}
+			"nickname": _values.Nickname.strip_edges(), "hero": _hero, "outfit": _outfits[_hero]}
 
 
 func _play() -> void:

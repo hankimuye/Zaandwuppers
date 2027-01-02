@@ -92,12 +92,12 @@ func _grip() -> void:
 		part.basis = Basis(Quaternion(Vector3.UP, down))
 
 
-func wear(hero: Hero) -> void:
+func wear(hero: Hero, cloth: Material = null) -> void:
 	# Override this grip only. All six guns keep their original materials.
 	_thumb.material_override = _material(hero.sleeve)
 	_cuff.material_override = _material(hero.cuff)
 	_trim.material_override = _material(hero.trim)
-	_sleeve.material_override = _material(hero.sleeve)
+	_sleeve.material_override = cloth if cloth else _material(hero.sleeve)
 
 
 func _pad(at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:

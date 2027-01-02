@@ -464,6 +464,7 @@ func _back() -> void:
 		&"reset": _controls("Defaults")
 		&"load": _main("LoadGame")
 		&"deathmatch": _main("Deathmatch")
+		&"outfit": match_setup.close_editor()
 		&"settings": _main("Settings")
 		&"controls": _settings()
 		&"sound":

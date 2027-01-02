@@ -2,6 +2,7 @@ extends Node3D
 ## One authoritative round. No input devices, transport, cameras or saves.
 const Arena := preload("res://deathmatch/arena.gd")
 const Fighter := preload("res://deathmatch/fighter.gd")
+const Outfit := preload("res://deathmatch/outfit.gd")
 const Body := preload("res://deathmatch/fighter.tscn")
 const Projectile := preload("res://player/water_projectile.gd")
 const PICKUP_DELAY := 12.0
@@ -38,13 +39,14 @@ class Flight extends Projectile:
 		return _contact.normal if _contact.normal != Vector3.ZERO else -_velocity.normalized()
 
 
-func join(peer: int, nickname: String, hero: int) -> void:
+func join(peer: int, nickname: String, hero: int, outfit := -1) -> void:
 	if fighters.size() >= 8 or fighters.has(peer):
 		return
 	var actor: Fighter = Body.instantiate()
 	actor.peer = peer
 	actor.nickname = nickname
 	actor.hero = hero
+	actor.outfit = Outfit.defaults(hero) if outfit == -1 else outfit
 	# Peer IDs are random. Reserve a distinct colour for each current player.
 	var occupied := {}
 	for rival in fighters.values():

@@ -1,6 +1,6 @@
 extends BaseButton
 ## The same focus ring follows the mouse, arrow keys and gamepad.
-enum Kind { COMMAND, HERO, ROW, BINDING, ACTION }
+enum Kind { COMMAND, HERO, ROW, BINDING, ACTION, AVATAR, STEP }
 const INK := Color("06192c")
 const WELL := Color("0d304b")
 const CREAM := Color("fff5d6")
@@ -52,12 +52,26 @@ func _draw() -> void:
 	var w := size.x
 	var h := size.y
 	var mid := h * 0.5
-	if kind == Kind.HERO:
+	if kind == Kind.STEP:
+		var centre := size * 0.5
+		var direction := 1.0 if caption == "Next" else -1.0
+		draw_circle(centre, 28, accent if focus else WELL, true, -1, true)
+		draw_circle(centre, 28, CREAM if focus else Color("4c92a9"), false, 2, true)
+		draw_polyline([centre + Vector2(-5*direction, -11), centre + Vector2(6*direction, 0),
+				centre + Vector2(-5*direction, 11)], INK if focus else FOAM, 4, true)
+		return
+	if kind == Kind.HERO or kind == Kind.AVATAR:
 		var frame := Rect2(Vector2.ZERO, size)
 		draw_rect(frame.grow(6.0), INK)
-		draw_texture_rect_region(portrait, frame, crop, Color.WHITE if focus or active else Color("bbcedc"))
-		draw_rect(Rect2(0, h-66, w, 66), accent if focus else (FOAM if active else INK))
-		_type(caption, Vector2(0, h-21), w, 33, INK if focus or active else CREAM, HORIZONTAL_ALIGNMENT_CENTER, 1)
+		var lan := kind == Kind.AVATAR
+		if lan:
+			draw_rect(frame, Color("174b64") if active else WELL)
+		else:
+			draw_texture_rect_region(portrait, frame, crop, Color.WHITE if focus or active else Color("bbcedc"))
+		var band := 40 if lan else 66
+		draw_rect(Rect2(0, h-band, w, band), accent if focus else (FOAM if active else INK))
+		_type(caption, Vector2(0, h-(12 if lan else 21)), w, 21 if lan else 33,
+				INK if focus or active else CREAM, HORIZONTAL_ALIGNMENT_CENTER, 1)
 		draw_rect(frame, accent if focus else (FOAM if active else Color("54819c")), false, 5 if focus else 2)
 		if active:
 			draw_circle(Vector2(24, 24), 16, INK)

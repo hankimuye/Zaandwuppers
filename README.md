@@ -2,7 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses four dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-05B · Urk deathmatch and launcher combat](docs/ZA-05B.md)**
+**Working title · [ZA-05C · Urker player configurator](docs/ZA-05C.md)**
+
+Open **Deathmatch → Customise player** on either tab. Choose Grubbelt or Naatjen and use the four pairs of arrows to dress them. Drag the model to turn it. **Save outfits** remembers both outfits on this computer and selects the player on screen. The host, guests and dedicated server all need the same build.
+
+### [ZA-05B · Urk deathmatch and launcher combat](docs/ZA-05B.md)
 
 Open **Deathmatch** after the splash. Choose **Host a match** to play and host on one machine. Choose the starting map, 2–8 players including yourself, and 1–60 minutes per round. Press **Esc** during play to see the host address and UDP port. Guests choose **Join a match** and enter those details. They can join mid-round. **Tab** shows the scores.
 
@@ -482,6 +486,7 @@ Let Godot import the project before running tests that load the island or splash
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Player configurator](docs/ZA-05C.md#verification) | 124 | Outfit selection, saved preferences, menu, presentation and protocol. Separate ENet checks cover respawn, map rotation and late joins. |
 | [LAN deathmatch](docs/ZA-05B.md#verification) | 289 | Four arenas, all six guns, both recharge modes, dedicated options, packet size, menu and presentation. [Separate loopback test](tests/dm_network.sh) covers listen and dedicated servers. |
 | [Bazaar and Kiln combat](docs/ZA-SP30.6.md#combat-runs) | 19 | 16 direct runs, two Medium sweeps and one [Hard recovery](tests/market_recovery.gd). Eight additional sprints measured exposure. |
 | [Market interceptions](tests/market_interceptions.gd) | 18 | Cross three lanes on each difficulty and check the response at the other end |

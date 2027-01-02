@@ -6,9 +6,10 @@ const UrkArena := preload("res://deathmatch/urk_arena.gd")
 const Battle := preload("res://deathmatch/battle.gd")
 const Snapshot := preload("res://deathmatch/snapshot.gd")
 const Options := preload("res://deathmatch/server_options.gd")
+const Outfit := preload("res://deathmatch/outfit.gd")
 const LocalInput := preload("res://deathmatch/match_input.gd")
 const MatchPanel := preload("res://deathmatch/match_panel.gd")
-const PROTOCOL := "ZA-05B/1 tideworks:2 breakwater:2 ginkies:1 westhaven:1"
+const PROTOCOL := "ZA-05C/1 tideworks:2 breakwater:2 ginkies:1 westhaven:1"
 const INTERMISSION_MS := 5000
 const CONNECT_MS := 9000
 var settings: Dictionary
@@ -39,6 +40,8 @@ var _closed := false
 func configure(options: Dictionary) -> void:
 	settings = options.duplicate()
 	settings.auto_recharge = options.get("auto_recharge", false)
+	if settings.mode != "dedicated" and not settings.has("outfit"):
+		settings.outfit = Outfit.defaults(settings.hero)
 
 
 func _ready() -> void:
@@ -52,6 +55,9 @@ func _ready() -> void:
 		_panel.leave.connect(_leave)
 		_input_state.pressed.connect(_button)
 		Input.joy_connection_changed.connect(_controller_changed)
+		if hosting and not Outfit.valid(settings.outfit):
+			_fail("Invalid outfit. Choose another outfit before hosting.")
+			return
 	# Clients only need a connection to the referee. Reserve a few admission
 	# slots to give a full-server message without consuming a player place.
 	multiplayer.server_relay = false
@@ -64,7 +70,7 @@ func _ready() -> void:
 		multiplayer.multiplayer_peer = _peer
 		if not dedicated:
 			local_id = 1
-			_members[1] = _identity(settings.nickname, settings.hero)
+			_members[1] = _identity(settings.nickname, settings.hero, settings.outfit)
 		_new_round(settings.map)
 		print("DEATHMATCH READY port=%d players=%d seconds=%d dedicated=%s" %
 				[settings.port, settings.limit, settings.seconds, dedicated])
@@ -80,7 +86,7 @@ func _ready() -> void:
 		_timeout = Time.get_ticks_msec() + CONNECT_MS
 
 
-func _identity(requested: String, hero: int) -> Dictionary:
+func _identity(requested: String, hero: int, outfit: int) -> Dictionary:
 	var base := ""
 	for letter in requested.left(16):
 		if letter.is_valid_identifier() or letter.is_valid_int() or letter in [" ", "-", "."]:
@@ -98,7 +104,7 @@ func _identity(requested: String, hero: int) -> Dictionary:
 	while used.has(nickname.to_lower()):
 		nickname = "%s %d" % [base.left(14), n]
 		n += 1
-	return {"name": nickname, "hero": hero}
+	return {"name": nickname, "hero": hero, "outfit": outfit}
 
 
 func _incoming(id: int) -> void:
@@ -107,17 +113,19 @@ func _incoming(id: int) -> void:
 
 func _connected() -> void:
 	local_id = multiplayer.get_unique_id()
-	_request.rpc_id(1, PROTOCOL, settings.nickname, settings.hero)
+	_request.rpc_id(1, PROTOCOL, settings.nickname, settings.hero, settings.outfit)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _request(version: String, nickname: String, hero: int) -> void:
+func _request(version: String, nickname: String, hero: int, outfit := -1) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not hosting or not _pending.has(id) or _members.has(id):
 		return
 	var refusal := ""
 	if version != PROTOCOL or hero not in [0, 1]:
 		refusal = "Incompatible game or arena version. Use the same build as the host."
+	elif not Outfit.valid(outfit):
+		refusal = "Invalid outfit. Choose another outfit before joining."
 	elif _members.size() >= settings.limit:
 		refusal = "The match is full. Try again when someone leaves."
 	if not refusal.is_empty():
@@ -125,9 +133,9 @@ func _request(version: String, nickname: String, hero: int) -> void:
 		_pending[id] = Time.get_ticks_msec() + 1000
 		return
 	_pending.erase(id)
-	_members[id] = _identity(nickname, hero)
+	_members[id] = _identity(nickname, hero, outfit)
 	var member: Dictionary = _members[id]
-	battle.join(id, member.name, member.hero)
+	battle.join(id, member.name, member.hero, member.outfit)
 	if deadline == 0:
 		deadline = Time.get_ticks_msec() + settings.seconds * 1000
 	_begin.rpc_id(id, epoch, map_index, settings.limit, settings.auto_recharge, battle.flights())
@@ -171,7 +179,8 @@ func _new_round(index: int) -> void:
 	battle.filled.connect(_send_fill)
 	battle.announcement.connect(_announce)
 	for id: int in _members:
-		battle.join(id, _members[id].name, _members[id].hero)
+		var member: Dictionary = _members[id]
+		battle.join(id, member.name, member.hero, member.outfit)
 		if id != 1:
 			_begin.rpc_id(id, epoch, map_index, settings.limit, settings.auto_recharge, battle.flights())
 	deadline = 0 if _members.is_empty() else Time.get_ticks_msec() + settings.seconds * 1000

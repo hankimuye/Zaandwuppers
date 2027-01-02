@@ -59,7 +59,7 @@ func display(players: Dictionary, unavailable: Array, title: String, seconds: in
 		if not _actors.has(id):
 			var actor := Actor.new()
 			add_child(actor)
-			actor.setup(p.colour, id == _local, _heroes[p.hero], p.name)
+			actor.setup(p.colour, id == _local, _heroes[p.hero], p.name, p.hero, p.outfit)
 			_actors[id] = actor
 			if id == _local:
 				_hud.hero = _heroes[p.hero]

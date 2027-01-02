@@ -14,6 +14,7 @@ static func encode(players: Dictionary) -> PackedByteArray:
 		stream.put_utf8_string(p.name)
 		stream.put_u32(p.life)
 		stream.put_u32(p.score)
+		stream.put_u16(p.outfit)
 		for field in BYTES:
 			stream.put_u8(p[field])
 		stream.put_u8(int(p.submerged))
@@ -31,6 +32,7 @@ static func decode(buffer: PackedByteArray) -> Dictionary:
 	for i in stream.get_u8():
 		var id := stream.get_u32()
 		var p := {"name": stream.get_utf8_string(), "life": stream.get_u32(), "score": stream.get_u32()}
+		p.outfit = stream.get_u16()
 		for field in BYTES:
 			p[field] = stream.get_u8()
 		p.submerged = stream.get_u8() == 1

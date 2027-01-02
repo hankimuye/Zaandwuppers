@@ -13,6 +13,7 @@ const PITCH := deg_to_rad(85.0)
 var peer: int
 var nickname: String
 var hero: int
+var outfit: int
 var colour: int
 var life := 0
 var born := 0
@@ -88,7 +89,8 @@ func state() -> Dictionary:
 	for slot in SLOTS:
 		if gun and gun.owns(slot):
 			owned |= 1 << slot
-	return {"name": nickname, "hero": hero, "colour": colour, "life": life, "pos": position, "aim": aim,
+	return {"name": nickname, "hero": hero, "outfit": outfit, "colour": colour,
+		"life": life, "pos": position, "aim": aim,
 		"eye": _eyes.position.y, "soak": soak, "score": score, "protection": protection,
 		"respawn": respawn, "slot": gun.slot if gun else 1, "owned": owned,
 		"water": gun.water if gun else 0, "dip": gun.dip if gun else 0.0,
