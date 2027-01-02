@@ -70,6 +70,7 @@ func _climb(player: CharacterBody3D, arena: Urk) -> void:
 
 
 func _quay(arena: Urk, reached: Dictionary) -> void:
+	_check_kotter(arena._quarter.get_node("UK46"))
 	var space := arena.get_world_3d().direct_space_state
 	for side in [-1, 1]:
 		_check(reached.has(_cell(Vector3(34 * side, 0, 15))), "outer pier open")

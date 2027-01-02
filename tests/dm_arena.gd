@@ -81,3 +81,19 @@ func _run() -> void:
 		arena.free()
 	print("Arena failures: ", failures)
 	quit(1 if failures else 0)
+
+
+# Probe in vessel coordinates so a reversed mooring gets the same checks.
+# At full eye height the low working deck offers an exposed firing lane.
+func _check_kotter(boat: StaticBody3D) -> void:
+	var space := boat.get_world_3d().direct_space_state
+	for probe: Vector2 in [Vector2(-3.6, 2.45), Vector2(0, 0.6), Vector2(5.2, 0.86),
+			Vector2(0, 2.45), Vector2(0, -1.84)]:
+		var centre := Vector3(probe.x, probe.y, 0)
+		var ray := PhysicsRayQueryParameters3D.create(boat.to_global(centre - Vector3.BACK*2.39),
+				boat.to_global(centre + Vector3.BACK*2.39), Gun.SOLIDS)
+		var hit := space.intersect_ray(ray)
+		if probe.y < 0 or (probe.x == 0 and probe.y > 2):
+			_check(hit.is_empty(), "%s clear passage at %s" % [boat.name, probe])
+		else:
+			_check(hit.get("collider") == boat, "%s stops a jet at %s" % [boat.name, probe])

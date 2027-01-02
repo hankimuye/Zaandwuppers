@@ -9,7 +9,7 @@ const SLIPS := [-34, -20, -5, 5, 16, 29]
 
 func _ready() -> void:
 	level_id = &"ommelebommelestien"
-	revision = 1
+	revision = 2
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(44, 32))
@@ -82,8 +82,8 @@ func _coast() -> void:
 func _fleet() -> void:
 	_botter(Vector3(-27, LINE, -8), 0)
 	_botter(Vector3(22.5, LINE, 8), PI)
-	_quarter.cutter(-27, 8, Color("b83321"), true)
-	_quarter.cutter(22.5, -8, SKY_BLUE, false)
+	_quarter.cutter(-27, 8, 45, PI)
+	_quarter.cutter(22.5, -8, 46, 0.0)
 	for side: int in [-1, 1]:
 		# Four mooring bollards and a white-and-orange lifebuoy on each quay.
 		var x := 22.5 if side == 1 else -27.0

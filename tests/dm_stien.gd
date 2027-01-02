@@ -50,6 +50,7 @@ func _run() -> void:
 			await _climb(arena)
 			await _leap()
 			_hulls(arena)
+			await _swim_under_kotters()
 		await _dive()
 		battle.free()
 		arena.free()
@@ -109,7 +110,20 @@ func _leap() -> void:
 	_check(actor.gun.slot == 6 and not actor.swimming, "reach the launcher after jumping " + str(actor.position))
 
 
+func _swim_under_kotters() -> void:
+	for s: int in [-1, 1]:
+		var x := 22.5 if s > 0 else -27.0
+		actor.spawn(Vector3(x, -2.22, -4.5*s), 1, battle.tick)
+		await _move(Vector2.ZERO, 64, Fighter.CROUCH)
+		await _move(Vector2.UP*s, 90)
+		_check(actor.underwater and -actor.position.z*s > 11, "dive under kotter at x=%s" % x)
+		await _move(Vector2.ZERO, 68, Fighter.RISE)
+		_check(actor.swimming and not actor.underwater and actor.air > 0, "surface beyond the keel")
+
+
 func _hulls(arena: Basin) -> void:
+	_check_kotter(arena._quarter.get_node("UK45"))
+	_check_kotter(arena._quarter.get_node("UK46"))
 	var space := arena.get_world_3d().direct_space_state
 	for x in [-27, 22.5]:
 		for z in [-8, 8]:

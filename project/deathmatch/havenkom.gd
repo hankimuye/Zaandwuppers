@@ -248,5 +248,5 @@ func _village() -> void:
 	_cargo(-26, 23, false)
 	_chest(-27, -21)
 	_chest(25, -19)
-	_quarter.cutter(-23, 41, BLUE, false, false)
-	_quarter.cutter(33, 46, SIGNAL, true, false)
+	_quarter.cutter(-23, 41, 46, 0.0, 16.8, true)
+	_quarter.cutter(33, 46, 45, PI, 16.8, true)

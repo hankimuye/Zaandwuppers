@@ -13,7 +13,7 @@ var _edge := StaticBody3D.new()
 
 func _ready() -> void:
 	level_id = &"ginkies" if variant == 2 else &"westhaven"
-	revision = 1 if variant == 2 else 2
+	revision = 1 if variant == 2 else 3
 	_light()
 	_paving()
 	var extent := Vector2(20, 17) if variant == 2 else Vector2(40, 26)
@@ -187,9 +187,9 @@ func _westhaven() -> void:
 		_dock(34 * side, 15, 12, 10)
 	_slips()
 	_botter(Vector3(-17.25, -0.86, 15), 0.0)
-	_quarter.cutter(16, 15, EMBER, true)
-	_quarter.cutter(-33, 39, TEAL, false, false)
-	_quarter.cutter(27, 55, TIMBER, true, false)
+	_quarter.cutter(16, 15, 46, PI, 15.2)
+	_quarter.cutter(-33, 39, 45, 0.0, 16.8, true)
+	_quarter.cutter(27, 55, 46, PI, 16.8, true)
 	# Shipyard to the northwest. Shortcuts via the gantry or under it.
 	_boatshed(-24, -13, Color("22544c"))
 	_boatshed(25, -5, Color("713127"))

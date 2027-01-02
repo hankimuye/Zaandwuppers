@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses seven dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-05E · Oilskins, animated players and two new arenas](docs/ZA-05E.md)**
+**Working title · [ZA-05F · Kotters and the Anchor Hall](docs/ZA-05F.md)**
+
+Open **Deathmatch → Host a match → First arena → De Bult**. Look for the open green house in the southwest or the red house in the northeast. Take the stairs inside, slip around the golden anchor and climb out across town. A bend at each end shields the stairs from anyone watching the hall.
+
+Choose **Ommelebommelestien** to see the green UK-45 and blue UK-46 alongside the two botters. Dive under a keel or use the wheelhouse as cover. Westhaven has a shorter UK-46 between the slipways. Update hosts and guests together for **ZA-05F/1**.
+
+### [ZA-05E · Oilskins, animated players and two new arenas](docs/ZA-05E.md)
 
 Open **Deathmatch → Customise player** to try orange or yellow oilskins, a striped shirt under bib trousers, loose hair or plaits. Both heroes have eight natural skin tones. Hair colour includes pink and green. Turn the model to see the back of the *hulle*. Other players now move their legs, arms and head as they run, jump, crouch, swim and fire.
 
@@ -498,6 +504,7 @@ Let Godot import the project before running tests that load the island or splash
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Kotters and the Anchor Hall](docs/ZA-05F.md#verification) | 419 | Both directions across De Bult, boat cover, swimming, quays and protocol. A separate two-process ENet run checked a guest round trip. |
 | [Oilskins, movement and two new arenas](docs/ZA-05E.md#verification) | 330 | Outfit compatibility, animation, menu, network encoding, De Bult and Ommelebommelestien. Separate LAN loopback and dedicated launches. |
 | [Harbour routes](docs/ZA-05D.md#verification) | 376 | Movement, swimming, pickups, damage, input, HUD, menu and protocol. Separate ENet runs cover both underwater routes. |
 | [Player configurator](docs/ZA-05C.md#verification) | 124 | Outfit selection, saved preferences, menu, presentation and protocol. Separate ENet checks cover respawn, map rotation and late joins. |

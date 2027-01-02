@@ -8,7 +8,7 @@ const GREEN := Color("1b5747")
 
 func _ready() -> void:
 	level_id = &"de_bult"
-	revision = 1
+	revision = 2
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(27, 22))
@@ -18,6 +18,7 @@ func _ready() -> void:
 	add_child(_edge)
 	_lanes()
 	_cellars()
+	_anchor_hall()
 	_market()
 	_net_loft()
 	_places()
@@ -56,7 +57,13 @@ func spawn_yaw(at: Vector3) -> float:
 
 func _lanes() -> void:
 	_bank(Vector3(-36.5, 0.5, 9), 1.1)
-	_block(Vector3(0, -0.5, 0), Vector3(54, 1, 44), FLOOR, true)
+	# Keep the streets solid over the tunnels. Leave two 4 × 6 m openings
+	# inside the houses, with enough headroom under each rear gable.
+	_block(Vector3(0, -0.25, 0), Vector3(33, 0.5, 44), FLOOR, true)
+	for s: int in [-1, 1]:
+		_block(Vector3(23.75*s, -0.25, 0), Vector3(6.5, 0.5, 44), FLOOR, true)
+		_block(Vector3(18.5*s, -0.25, 6*s), Vector3(4, 0.5, 32), FLOOR, true)
+		_block(Vector3(18.5*s, -0.25, -19*s), Vector3(4, 0.5, 6), FLOOR, true)
 	for side: int in [-1, 1]:
 		_boundary(Vector3(27*side, 0, 0), Vector3.BACK*44)
 		_boundary(Vector3(0, 0, 22*side), EAST*54)
@@ -66,9 +73,7 @@ func _lanes() -> void:
 		_quarter.home(31.2, j*6, 10+j, true, true)
 	_block(Vector3(-26.8, 0.5, 0), Vector3(0.4, 1, 44), BRICK, true)
 	_slat(Vector3(-26.8, 1, 0), Vector3(0.54, 0.14, 44), WHITEWASH)
-	_quarter.home(-18.5, 13.85, 2, true, false, -0.07)
 	_quarter.home(-2, -13.1, 5, true, false, 0.05)
-	_quarter.home(18.45, -13.9, 4, true, false, 0.12)
 	_quarter.home(18, 8.6, 6, false, false, -0.07)
 	_quarter.home(5, 15, 1, true, false, 0.1)
 	for at in [Vector3(-24.6, 0, 9), Vector3(-9.8, 0, 11), Vector3(12, 0, -16),
@@ -116,6 +121,98 @@ func _lane_stair(at: Vector3, heading: Vector3, upper := false) -> void:
 			_slat(p, across.abs()*0.32 + path.abs()/count + Vector3.UP*0.042, GREEN)
 
 
+# A second, dry storey below the original cellars. Opposite stairwells
+# bend into the hall at different corners, screening both flights from fire.
+func _anchor_hall() -> void:
+	_block(Vector3(0, -4.25, 0), Vector3(41, 0.5, 32), FLOOR, true)
+	for s: int in [-1, 1]:
+		_quarter.home(-18.5*s, 14*s, 6 if s > 0 else 5, false, false, PI if s > 0 else 0.0, true)
+		_lane_stair(Vector3(-18.5*s, -4, 8*s), Vector3.BACK*s)
+		# End of the stair, turn and approach to the hall.
+		_passage_wall(-20.75*s, 9*s, 0.5, 14)
+		_passage_wall(-16.25*s, 11*s, 0.5, 10)
+		_passage_wall(-15.25*s, 1.75*s, 10.5, 0.5)
+		_passage_wall(-10.25*s, -2*s, 0.5, 8)
+		_passage_wall(-3.25*s, 6.25*s, 26.5, 0.5)
+		_passage_wall(4*s, 0, 1.4, 1.4)
+		_stair_house(s)
+	_passage_wall(0, 0, 2, 2)
+	# A gilded anchor marks the centre of the vault from either way in.
+	for i in 4:
+		var yaw := i*PI/2
+		_anchor(Vector3.UP*(-2.3) + Vector3.BACK.rotated(Vector3.UP, yaw)*1.02, yaw)
+	for s: int in [-1, 1]:
+		_arch(Vector3(s*2, -2.42, 0), 2.0, 0.79)
+		_lantern(Vector3(0, -0.94, 3.8*s), Color("ffce78"))
+		_slat(Vector3(0, -3.985, 5.57*s), Vector3(20, 0.032, 0.18), BRASS)
+		for t: int in [-1, 1]:
+			var p := Vector3(s*4, -0.59, 3*t)
+			_slat(p, Vector3(1.09, 0.25, 6), OIL)
+			_slat(p, Vector3(0.73, 0.43, 6), OAK)
+			_arch(Vector3(s*4, -3.2, t*3.3), 2.75, 0.51, PI/2)
+			_slat(Vector3(s*4, -2.23, t*5.96), Vector3(0.7, 3.21, 0.16), OAK)
+			_slat(Vector3(s*4, -3.13, t*5.96), Vector3(0.73, 0.13, 0.23), BRASS)
+			_slat(Vector3(7.21*s, -0.71, 2.96*t), Vector3(5.58, 0.29, 0.28), OIL)
+
+
+func _stair_house(s: int) -> void:
+	var paint := Color("15866d") if s > 0 else VERMILION
+	var lamp := Color("85f3df") if s > 0 else Color("ffb480")
+	var x := -18.5*s
+	# Carry each house's colours along the flight, right up to its arch.
+	_slat(Vector3(x, 3.23, 18.09*s), Vector3(3.43, 0.58, 0.23), paint)
+	_slat(Vector3(x, 3.53, 18.08*s), Vector3(3.57, 0.09, 0.36), WHITEWASH)
+	_anchor(Vector3(x, 1.35, 10.36*s), 0.0 if s > 0 else PI)
+	for t: int in [-1, 1]:
+		_slat(Vector3(x + 1.12*t, 3.25, 18.22*s), Vector3(0.26, 0.26, 0.1), SUN, PI/4)
+		_slat(Vector3(x + 1.31*t, 0.011, 17.32*s), Vector3(0.15, 0.03, 2.61), paint)
+		_slat(Vector3(x + 1.94*t, -1.0, 12*s), Vector3(0.14, 0.17, 8.9), paint, 0, -s*atan(0.5))
+		for j in 6:
+			var step := 0.25 + 1.5*j
+			var post := Vector3(x + 1.94*t, 0.5 - step/2, (16 - step)*s)
+			_slat(post, Vector3(0.13, 1.05, 0.13), OAK)
+			_ring(post + Vector3.UP*0.36, 0.17, 0.095, BRASS)
+		for j in [10.26, 15.08]:
+			var post := Vector3(-j*s, -2.35, (4+t*1.91)*s)
+			_slat(post, Vector3(0.42, 3.29, 0.19), paint)
+			for y in [-3.61, -2.28]:
+				_slat(Vector3(post.x, y, post.z), Vector3(0.47, 0.12, 0.25), BRASS)
+		_slat(Vector3(x + 1.97*t, -2.38, 7*s), Vector3(0.22, 3.25, 0.43), paint)
+	_arch(Vector3(x, -2.48, 7*s), 2.04, 0.42)
+	for j in [10.26, 15.08]:
+		_arch(Vector3(-j*s, -2.48, 4*s), 2.04, 0.42, PI/2)
+	_slat(Vector3(x, 0.011, 16.07*s), Vector3(3.95, 0.03, 0.12), BRASS)
+	_slat(Vector3(x, 2.73, 12*s), Vector3(0.11, 0.37, 0.11), OIL)
+	_lantern(Vector3(x, 2.32, 12*s), lamp, 5.2)
+	_lantern(Vector3(x, -0.94, 4*s), Color("ffcf87"), 5.0)
+	_lantern(Vector3(-12.64*s, -0.94, 4*s), lamp, 5.7)
+
+
+func _anchor(at: Vector3, yaw: float) -> void:
+	var along := EAST.rotated(Vector3.UP, yaw)
+	_slat(at, Vector3(1.86, 2.35, 0.064), BRASS, 0, 0, yaw)
+	_slat(at, Vector3(1.77, 2.26, 0.08), INDIGO, 0, 0, yaw)
+	_slat(at, Vector3(0.129, 1.46, 0.16), SUN, 0, 0, yaw)
+	_slat(at + Vector3.UP*0.41, Vector3(1.09, 0.112, 0.16), SUN, 0, 0, yaw)
+	for i in 12:
+		var a := i*PI/6
+		var point := at + along*0.155*sin(a) + Vector3.UP*(0.78+0.155*cos(a))
+		_slat(point, Vector3(0.093, 0.073, 0.161), SUN, -a, 0, yaw)
+	for side: int in [-1, 1]:
+		var arm := at + along*side*0.32 - Vector3.UP*0.63
+		_slat(arm, Vector3(0.8, 0.142, 0.16), SUN, side*0.34, 0, yaw)
+		for i in 5:
+			var fluke := arm + along*side*0.31 + Vector3.UP*(0.14+i*0.05)
+			_slat(fluke, Vector3(0.33-i*0.068, 0.055, 0.16), SUN, 0, 0, yaw)
+
+
+func _passage_wall(x: float, z: float, w: float, d: float) -> void:
+	_block(Vector3(x, -2.25, z), Vector3(w, 3.5, d), BRICK, true)
+	_slat(Vector3(x, -3.81, z), Vector3(w+0.11, 0.38, d+0.11), INDIGO)
+	_slat(Vector3(x, -3.59, z), Vector3(w+0.12, 0.06, d+0.12), SALT)
+	_slat(Vector3(x, -0.63, z), Vector3(w+0.07, 0.26, d+0.07), OIL)
+
+
 func _cellars() -> void:
 	_terrace(-11, 13, -9, 9, 4, GREEN)
 	# Offset entrances force one turn from either street. Four outside
@@ -150,7 +247,7 @@ func _foundation(x1: float, x2: float, z1: float, z2: float) -> void:
 	_slat(base + Vector3.UP*2.9, size + Vector3(0.06, 0.13, 0.06), SALT)
 
 
-func _lantern(at: Vector3, tint: Color) -> void:
+func _lantern(at: Vector3, tint: Color, reach := 6.8) -> void:
 	_ring(at + Vector3.UP*0.21, 0.51, 0.21, OIL)
 	_ring(at, 0.34, 0.29, tint)
 	_ring(at + Vector3.DOWN*0.17, 0.48, 0.08, BRASS)
@@ -159,7 +256,7 @@ func _lantern(at: Vector3, tint: Color) -> void:
 		lamp.position = at + Vector3.DOWN*0.23
 		lamp.light_color = tint
 		lamp.light_energy = 2.9
-		lamp.omni_range = 6.8
+		lamp.omni_range = reach
 		add_child(lamp)
 
 

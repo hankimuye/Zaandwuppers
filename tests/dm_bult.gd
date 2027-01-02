@@ -1,5 +1,5 @@
 extends "dm_arena.gd"
-## Check the three main storeys, both roof approaches and the crawl-only shield.
+## Check the four main storeys, both roof approaches and the crawl-only shield.
 const Hill := preload("res://deathmatch/de_bult.gd")
 const Match := preload("res://deathmatch/battle.gd")
 const Fighter := preload("res://deathmatch/fighter.gd")
@@ -24,7 +24,7 @@ func _run() -> void:
 		await _ticks(2)
 		var reached := _walking_surface(actor)
 		var area := reached.size() * CELL * CELL
-		_check(area > 1300, "%.2f m² connected standing area" % area)
+		_check(area > 2150, "%.2f m² connected standing area" % area)
 		_check(arena.starts.size() == 12, "twelve starts")
 		for start in arena.starts:
 			var clear := true
@@ -39,7 +39,8 @@ func _run() -> void:
 		for slot in [2, 3, 4, 5, 6]:
 			_check(reached.has(_cell(arena.pickups[slot])), "reachable weapon " + str(slot))
 		for point in [Vector3.ZERO, Vector3(1, 4, 0), Vector3(1, 7, 0), Vector3(-13, 4, -5),
-				Vector3(-13, 0, -5), arena.bonuses[Match.POWER_ID]]:
+				Vector3(-13, 0, -5), Vector3(0, -4, -4), Vector3(0, -4, 4),
+				arena.bonuses[Match.POWER_ID]]:
 			_check(reached.has(_cell(point)), "crossing at " + str(point))
 		_check(not reached.has(_cell(arena.bonuses[Match.SHIELD_ID])), "shield requires crawling")
 		if automatic:
@@ -52,6 +53,8 @@ func _run() -> void:
 				stations.append(vat.position)
 				_check(_refill(actor, vat, reached), "dip and fill at " + str(vat.position))
 			await _climb(arena)
+		_check_cover(arena)
+		await _cross_hill()
 		await _crawl()
 		battle.free()
 		arena.free()
@@ -93,3 +96,29 @@ func _crawl() -> void:
 		await _move(Vector2(-s, 0), 15)
 		_check(not actor.crawling and (actor.position.x+6.5)*s < -5.0, "walk out the other side")
 		battle.unavailable.clear()
+
+
+func _check_cover(arena: Hill) -> void:
+	var space := arena.get_world_3d().direct_space_state
+	var base := Vector3(0, -4, 4) + Gun.EYE
+	for point: Vector3 in [base + Vector3.UP*4, base + Vector3.FORWARD*8]:
+		var shot := PhysicsRayQueryParameters3D.create(base, point, STATIC_MASK)
+		_check(not space.intersect_ray(shot).is_empty(), "street and anchor stop fire to " + str(point))
+	var aisle := PhysicsRayQueryParameters3D.create(base - Vector3.RIGHT*17, base + Vector3.RIGHT*8, STATIC_MASK)
+	_check(space.intersect_ray(aisle).is_empty(), "clear shot along south aisle")
+
+
+# No intermediate resets. Run both ways through the open houses, crossing
+# the central row of pillars by a different aisle on the return trip.
+func _cross_hill() -> void:
+	for s: int in [1, -1]:
+		actor.spawn(Vector3(-18.5*s, 0.01, 21*s), 1, battle.tick)
+		for point: Vector3 in [Vector3(-18.5*s, -4, 4*s), Vector3(-7*s, -4, 4*s),
+				Vector3(-7*s, -4, -4*s), Vector3(18.5*s, -4, -4*s), Vector3(18.5*s, 0, -21*s)]:
+			for i in 250:
+				var to := point - actor.position
+				if to.length() < 0.25:
+					break
+				await _move(Vector2(to.x, to.z).normalized(), 1)
+			_check(point.distance_to(actor.position) < 0.25 and not actor.swimming,
+					"run between houses via " + str(point))
