@@ -1,8 +1,22 @@
 # Attack of the Zaandwuppers
 
-A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
+A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses two dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-SP30.6 · Bucket Bazaar and Kiln Steps](docs/ZA-SP30.6.md)**
+**Working title · [ZA-05A · LAN deathmatch](docs/ZA-05A.md)**
+
+Open **Deathmatch** after the splash. Choose **Host a match** to play and host on one machine. Choose the starting map, 2–8 players including yourself, and 1–60 minutes per round. Press **Esc** during play to see the host address and UDP port. Guests choose **Join a match** and enter those details. They can join mid-round. **Tab** shows the scores.
+
+Try the pistol, pressure blaster, double barrel and rotary gun in **Tideworks** and **Breakwater**. Score a point when an opponent reaches five soak. Both maps have twelve starts and four blue refill barrels. At timeout the scoreboard appears for five seconds, then the server moves everyone to the other map.
+
+For a separate dedicated server, run from the imported repository root.
+
+```bash
+godot --headless --path project -- --dedicated --players 6 --minutes 10 --port 24680 --map tideworks
+```
+
+[Mac command, hosting instructions, weapon values and test results](docs/ZA-05A.md)
+
+### [ZA-SP30.6 · Bucket Bazaar and Kiln Steps](docs/ZA-SP30.6.md)
 
 Drop from the bucket tower and watch the street ahead. On Medium and Hard, one Korrel can chase you while another moves towards the cistern. In Kiln Steps, expect company at the far end of the furnace lane and the high bridge.
 
@@ -464,6 +478,7 @@ Let Godot import the project before running tests that load the island or splash
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [LAN deathmatch](docs/ZA-05A.md#verification) | 112 | Arenas, combat, packet size, dedicated options, menu and presentation. [Separate loopback test](tests/dm_network.sh) covers listen and dedicated servers. |
 | [Bazaar and Kiln combat](docs/ZA-SP30.6.md#combat-runs) | 19 | 16 direct runs, two Medium sweeps and one [Hard recovery](tests/market_recovery.gd). Eight additional sprints measured exposure. |
 | [Market interceptions](tests/market_interceptions.gd) | 18 | Cross three lanes on each difficulty and check the response at the other end |
 | [Market refills](tests/market_refills.gd) | 17 | Reach a clear rim, dip and take the expected water at every station on both maps |
@@ -711,7 +726,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP30.7.** Finish the Sand Kingdom pass in Pennant Run and Sandglass. Compare a fresh pistol with carried gear, including a low-water start. Check whether a runner can bypass the final defence and still reach the next hall. Lost Slippers remains the next new map. ZA-05A waits for the solo campaign.
+**Campaign next · ZA-SP30.7.** Finish the Sand Kingdom pass in Pennant Run and Sandglass. Compare a fresh pistol with carried gear, including a low-water start. Check whether a runner can bypass the final defence and still reach the next hall. Lost Slippers remains the next new map.
 
 ### Campaign save storage
 

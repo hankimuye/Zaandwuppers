@@ -1,10 +1,11 @@
 extends Control
-## The launch scene owns navigation. The island alone owns active play.
+## The launch scene owns navigation. A LAN session replaces it on launch.
 const Island := preload("res://island_run.tscn")
 const Library := preload("res://campaign/save_library.gd")
 const Controls := preload("res://player/controls.gd")
 const Sound := preload("res://player/sound_settings.gd")
 const Choice := preload("res://title/menu_button.gd")
+const MatchSetup := preload("res://title/deathmatch_setup.gd")
 const Lettering := preload("res://title/lettering.gd")
 const POSTER := preload("res://title/zaandwuppers.png")
 const ICON := preload("res://title/Urker.png")
@@ -17,6 +18,7 @@ const DESIGN := Vector2(1280, 720)
 @onready var frame: Control = $Frame
 @onready var fanfare: AudioStreamPlayer = $Fanfare
 var sound := Sound.new()
+var match_setup := MatchSetup.new()
 var run: Node
 var page := &""
 var _shade := GradientTexture2D.new()
@@ -146,12 +148,20 @@ func _main(focus := "NewGame") -> void:
 	bevel.shader = preload("res://title/metal.gdshader")
 	logo.material = bevel
 	frame.add_child(logo)
-	var actions := [_choose, _load_list, _settings, _about]
-	var labels := ["New Game", "Load Game", "Settings", "About"]
+	var actions := [_choose, _load_list, match_setup.open.bind(self), _settings, _about]
+	var labels := ["New Game", "Load Game", "Deathmatch", "Settings", "About"]
 	for i in labels.size():
 		_button(labels[i].replace(" ", ""), labels[i], Rect2(81, 249 + 82*i, 392, 68),
 				actions[i], Choice.Kind.COMMAND)
 	frame.get_node(focus).grab_focus()
+
+
+func _hero_card(i: int, rect: Rect2, action: Callable, prefix := "") -> Choice:
+	var title: String = _heroes[i].display_name
+	var card := _button(title, prefix + title, rect, action.bind(i), Choice.Kind.HERO)
+	card.portrait = POSTER if i == 0 else ICON
+	card.crop = Rect2(378, 104, 542, 591) if i == 0 else Rect2(0, 0, 711, 775)
+	return card
 
 
 func _choose() -> void:
@@ -159,11 +169,7 @@ func _choose() -> void:
 	_heading("Choose your hero", "This choice stays with your game." if _picked.is_empty()
 			else "Choose a hero for a new copy. Your original save will stay intact.")
 	for i in 2:
-		var hero = _heroes[i]
-		var card := _button(hero.display_name, "Play as " + hero.display_name,
-				Rect2(238 + i * 428, 186, 376, 410), _play.bind(i), Choice.Kind.HERO)
-		card.portrait = POSTER if i == 0 else ICON
-		card.crop = Rect2(378, 104, 542, 591) if i == 0 else Rect2(0, 0, 711, 775)
+		var card := _hero_card(i, Rect2(238 + i * 428, 186, 376, 410), _play, "Play as ")
 		if i == 0:
 			card.grab_focus()
 	_back_button()
@@ -445,6 +451,7 @@ func _back() -> void:
 		&"delete": _load_list()
 		&"reset": _controls("Defaults")
 		&"load": _main("LoadGame")
+		&"deathmatch": _main("Deathmatch")
 		&"settings": _main("Settings")
 		&"controls": _settings()
 		&"sound":

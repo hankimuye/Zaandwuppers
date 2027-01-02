@@ -28,7 +28,7 @@ var _takeoff_y := NAN
 var _can_boost := false
 var _pools: Array[Volume] = []
 @onready var _capsule: CollisionShape3D = $Capsule
-@onready var _eyes: Camera3D = $Eyes
+@onready var _eyes: Node3D = $Eyes
 @onready var _standing: CapsuleShape3D = _capsule.shape
 @onready var _low := _standing.duplicate() as CapsuleShape3D
 

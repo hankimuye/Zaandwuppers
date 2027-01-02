@@ -55,10 +55,13 @@ func _draw() -> void:
 	if kind == Kind.HERO:
 		var frame := Rect2(Vector2.ZERO, size)
 		draw_rect(frame.grow(6.0), INK)
-		draw_texture_rect_region(portrait, frame, crop, Color.WHITE if focus else Color("bbcedc"))
-		draw_rect(Rect2(0, h-66, w, 66), accent if focus else INK)
-		_type(caption, Vector2(0, h-21), w, 33, INK if focus else CREAM, HORIZONTAL_ALIGNMENT_CENTER, 1)
-		draw_rect(frame, accent if focus else Color("54819c"), false, 5 if focus else 2)
+		draw_texture_rect_region(portrait, frame, crop, Color.WHITE if focus or active else Color("bbcedc"))
+		draw_rect(Rect2(0, h-66, w, 66), accent if focus else (FOAM if active else INK))
+		_type(caption, Vector2(0, h-21), w, 33, INK if focus or active else CREAM, HORIZONTAL_ALIGNMENT_CENTER, 1)
+		draw_rect(frame, accent if focus else (FOAM if active else Color("54819c")), false, 5 if focus else 2)
+		if active:
+			draw_circle(Vector2(24, 24), 16, INK)
+			draw_polyline([Vector2(16, 24), Vector2(22, 30), Vector2(32, 18)], FOAM, 3, true)
 		return
 	if kind == Kind.COMMAND:
 		if focus:
@@ -91,7 +94,7 @@ func _draw() -> void:
 		_type(caption, Vector2(0, mid+8), w, 21, color, HORIZONTAL_ALIGNMENT_CENTER, 1)
 
 
-# A reticle, folder, mixing sliders and information seal.
+# The main actions each have a separate mark.
 func _mark(p: Vector2, color: Color) -> void:
 	draw_set_transform(p)
 	match name:
@@ -100,6 +103,11 @@ func _mark(p: Vector2, color: Color) -> void:
 			draw_circle(Vector2.ZERO, 2.5, color)
 			for axis: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 				draw_line(8 * axis, 18 * axis, color, 3, true)
+		&"Deathmatch":
+			for side in [-1, 1]:
+				var x: int = 9 * side
+				draw_arc(Vector2(x, -6), 5, 0, TAU, 28, color, 2.5, true)
+				draw_arc(Vector2(x, 12), 7, PI, TAU, 24, color, 2.5, true)
 		&"Settings":
 			for i in 3:
 				var y := (i-1) * 11

@@ -3,6 +3,24 @@ extends ColorRect
 const MENU := preload("res://title/menu.tscn")
 
 
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	if "--dedicated" not in args:
+		return
+	set_process_input(false)
+	$Delay.stop()
+	hide()
+	const Options := preload("res://deathmatch/server_options.gd")
+	var settings := Options.parse(args)
+	if settings.is_empty():
+		printerr(Options.USAGE)
+		get_tree().quit(2)
+		return
+	var server = load("res://deathmatch/session.tscn").instantiate()
+	server.configure(settings)
+	get_tree().change_scene_to_node.call_deferred(server)
+
+
 func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
