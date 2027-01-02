@@ -1,5 +1,7 @@
 extends Node3D
 ## Per-encounter coordination. The session supplies its fixed difficulty before the roster enters the tree.
+signal noise(source: Vector3, radius: float)
+
 const Guard := preload("res://campaign/sand_guard.gd")
 const Crab := preload("res://campaign/drulepuul.gd")
 const Sentry := preload("res://campaign/patrolling_korrel.gd")

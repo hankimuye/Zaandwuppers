@@ -2,7 +2,11 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Working title · [ZA-SP30.1 · Landings and combat balance](docs/ZA-SP30.1.md)**
+**Working title · [ZA-SP30.2 · Intelligent pursuit and interception](docs/ZA-SP30.2.md)**
+
+In Midnight Nursery a Korrel can now chase you up the stairs. On Medium and Hard, watch the far end of the bridge. A guard who sees you running across can call another Korrel to meet you there. Break sight and change direction to leave them searching the wrong landing. Loud water weapons can bring a curious guard around the toy ship.
+
+### [ZA-SP30.1 · Landings and combat balance](docs/ZA-SP30.1.md)
 
 In a fight, a drop of up to **2 metres** is safe. Every extra metre adds about **5 points of drowsiness**. Take the stairs when you’re sleepy, or aim for deep water. Jumping with a water rocket and landing on the same floor is safe.
 
@@ -434,7 +438,9 @@ Let Godot import the project before running tests that load the island or splash
 | [Skallebieter duel](tests/skallebieter_run.gd) | 3 | Starter pistol from the overlook to the gate on each difficulty |
 | [Difficulty rosters](tests/difficulty_rosters.gd) | 51 configurations | Guard counts, score totals, extra patrol clearance and local partners across 17 maps |
 | [Pursuit](tests/pursuit.gd) | 37 | Closing speed, permanent search, cover, reacquisition and local alarms |
-| [Landings](tests/landings.gd) | 40 | Drop height, jumps, pause, recovery, deep water, defeat and three consecutive steps in Lantern Vault. See the [combat comparison and current route results](docs/ZA-SP30.1.md). |
+| [Landings](tests/landings.gd) | 40 | Drop height, jumps, pause, recovery, deep water, defeat and three consecutive steps in Lantern Vault. See the [combat comparison](docs/ZA-SP30.1.md). |
+| [Nursery pursuit](tests/nursery_hunt.gd) | 59 | Six stairways both ways, blocked stairs, cover calls, bridge state, sound, pause and lost sight |
+| [Bridge comparison](tests/nursery_pursuit_run.gd) | 6 | Sprint or fight on each difficulty. Includes [measured exposure and one defeat on Hard](docs/ZA-SP30.2.md). |
 | [Midnight Nursery floor](tests/midnight_nursery_floor.gd) | 117 | Both rail positions, three storeys, six stairways, crawl, four pearls, weapons, crates and refill points |
 | [Bed rail](tests/bed_rail.gd) | 31 | Solid approaches, deck and handrails, pause, resume, second use and the chest lid |
 | [Midnight Nursery routes](tests/midnight_nursery_run.gd) | 4 | Pistol finishes on all three difficulties, both orders on Medium |

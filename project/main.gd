@@ -485,6 +485,8 @@ func _act(action: StringName) -> void:
 		if shot.status == "empty":
 			overlay.refill_feedback("Tank empty" if pistol.available() == 0 else "Low water    ·    Press 1 for the pistol")
 			return
+		if watch and pistol.slot != Pistol.STARTER:
+			watch.noise.emit(player.global_position, 18.0)
 		view.kick()
 		if shot.status == "projectile":
 			var projectile := Projectile.new()
@@ -497,6 +499,8 @@ func _act(action: StringName) -> void:
 
 
 func _splash(projectile: Projectile) -> void:
+	if watch:
+		watch.noise.emit(projectile.point, 24.0)
 	var report := Overlay.GuardHits.new()
 	var disc_power := 0
 	for guard in guards:

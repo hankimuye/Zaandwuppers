@@ -3,6 +3,7 @@ extends RefCounted
 const MAX_RUN := 4.5
 const MAX_FLANK := 10.0
 const SEPARATION := 3.0
+var ground_y: float
 var _start: Vector3
 var _end: Vector3
 var _outbound := true
@@ -13,6 +14,7 @@ var _support := PhysicsRayQueryParameters3D.new()
 
 
 func _init(origin: Vector3, span: Vector2) -> void:
+	ground_y = origin.y
 	_start = origin
 	_end = origin + Vector3(span.x, 0, span.y)
 	_support.collision_mask = 1
@@ -27,9 +29,9 @@ func assist(at: Vector3, caller: Vector3) -> void:
 
 # Check the whole approach once when choosing a firing post. A later obstruction
 # can still cut the run short in sweep(), just like an ordinary relief run.
-func can_reach(actor: CharacterBody3D, post: Vector3) -> bool:
+func can_reach(actor: CharacterBody3D, post: Vector3, limit := MAX_FLANK) -> bool:
 	var motion := post - actor.global_position
-	if motion.length() > MAX_FLANK or actor.test_move(actor.global_transform, motion):
+	if motion.length() > limit or actor.test_move(actor.global_transform, motion):
 		return false
 	var steps := maxi(1, ceili(motion.length() / 0.4))
 	for i in range(1, steps + 1):
@@ -94,7 +96,7 @@ func walk(actor: CharacterBody3D, distance: float) -> Vector3:
 # Require level ground at the leading edge before sweeping a body forward.
 func supported(actor: CharacterBody3D, motion: Vector3, margin: float) -> bool:
 	var start := actor.global_position
-	var foot := Vector3(start.x, _start.y, start.z)
+	var foot := Vector3(start.x, ground_y, start.z)
 	var ahead := foot + motion + motion.normalized() * margin
 	_support.from = ahead + Vector3.UP * 0.1
 	_support.to = ahead - Vector3.UP * 0.1
@@ -106,7 +108,7 @@ func sweep(actor: CharacterBody3D, motion: Vector3) -> Vector3:
 	if motion.is_zero_approx() or not supported(actor, motion, 0.28):
 		return Vector3.ZERO
 	var start := actor.global_position
-	var foot := Vector3(start.x, _start.y, start.z)
+	var foot := Vector3(start.x, ground_y, start.z)
 	# Don't clear a low obstacle with the lifted capsule and then land inside it.
 	if start.y > foot.y + 0.001 and actor.test_move(Transform3D(actor.global_basis, foot), motion):
 		return Vector3.ZERO

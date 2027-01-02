@@ -55,16 +55,21 @@ func _check(ok: bool, label: String) -> void:
 
 func _wait(count: int) -> void:
 	for i in count:
-		var previous := player.position
-		await physics_frame
-		distance += previous.distance_to(player.position)
-		ticks += 1
-		peak = maxi(peak, int(game.drowsiness))
-		for g in game.guards:
-			if g.sand.visible and not last_sand.get(g, false):
-				throws += 1
-			last_sand[g] = g.sand.visible
+		await _observe_tick()
 		_check(peak < 100 and not game.paused, "stay awake and active")
+
+
+# Exposure trials can continue sampling until the first sleep frame.
+func _observe_tick() -> void:
+	var previous := player.position
+	await physics_frame
+	distance += previous.distance_to(player.position)
+	ticks += 1
+	peak = maxi(peak, int(game.drowsiness))
+	for g in game.guards:
+		if g.sand.visible and not last_sand.get(g, false):
+			throws += 1
+		last_sand[g] = g.sand.visible
 
 
 func _turn(toward: Vector3, pitch: float) -> void:

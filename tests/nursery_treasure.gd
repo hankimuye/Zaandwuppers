@@ -84,7 +84,8 @@ func _run() -> void:
 	await _wait(72)
 	_check(game.objective.rail.travel == 1 and game.gate.is_open(), "lower rail and unlock exit")
 	await _go(-13, 0)
-	await _go(19, 0)
+	# Aim along the ship side of the bridge to clear the east guard.
+	await _go(19, -1.5)
 	await _go(19, -6)
 	await _go(25, -6)
 	await _go(30, -10)

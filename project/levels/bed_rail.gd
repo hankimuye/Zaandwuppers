@@ -1,6 +1,8 @@
 extends Node3D
 ## Two hinged halves span the gap between the upper mattresses.
 ## Occupants of the middle walk can always pass under the mechanism.
+signal lowered
+
 const PERIOD := 1.15
 const WOOD := Color("754139")
 const GILT := Color("ffbe58")
@@ -80,3 +82,4 @@ func lower(delta: float) -> void:
 	if travel == 1.0:
 		_floor.collision_layer = 1
 		_upright.collision_layer = 0
+		lowered.emit()

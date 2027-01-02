@@ -1,5 +1,5 @@
 [gd_scene format=3]
-[ext_resource type="Script" path="res://campaign/korrel_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://campaign/nursery_watch.gd" id="watch"]
 [ext_resource type="Script" path="res://campaign/patrolling_korrel.gd" id="korrel"]
 [ext_resource type="Script" path="res://campaign/pinnevoegel.gd" id="wing"]
 [ext_resource type="Script" path="res://campaign/zaandwupper.gd" id="jump"]

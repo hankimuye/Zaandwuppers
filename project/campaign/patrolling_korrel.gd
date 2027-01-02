@@ -1,7 +1,8 @@
 extends "res://campaign/korrel.gd"
-## Hunt on the current floor. Keep the assigned posts for patrol and local assists.
+## Hunt on the current floor unless the watch supplies traversable passages.
 const Korrel := preload("res://campaign/korrel.gd")
 const Lane := preload("res://campaign/guard_lane.gd")
+const Pursuit := preload("res://campaign/korrel_pursuit.gd")
 const TAKEOFF := REST + WARNING
 const FLICK_SPEED := 12.0
 const FLICK_HIT := 12
@@ -21,6 +22,7 @@ const MAX_ALIGNMENT := cos(deg_to_rad(12.0))
 @onready var _lane := Lane.new(global_position, beat)
 @onready var _normal_range := notice_range
 
+var pursuit: Pursuit
 var alarm_left := 0.0
 var _shot_origin := Vector3.ZERO
 var _patrol_speed := 1.4
@@ -62,6 +64,10 @@ func alert(origin: Vector3) -> void:
 	if not sleeping:
 		_shot_origin = origin
 		alarm_left = _memory
+
+
+func can_cover(at: Vector3) -> bool:
+	return _time < REST and not _lane.assisting() and _lane.can_reach(self, at, 16.0)
 
 
 func assist(at: Vector3, partner: Korrel = null) -> void:
@@ -139,6 +145,8 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 	var seen := (near or _leader != null) and sees(target + Vector3.UP * 1.16)
 	if near and seen:
 		hunt.spotted(target)
+	if pursuit and _time < REST and _travel(delta, near and seen, player):
+		return
 	if _leader:
 		_coordinate(delta, target, seen)
 	# Finish the approach to a flanking post. A committed guard then hunts
@@ -175,6 +183,30 @@ func advance(delta: float, player: CharacterBody3D) -> void:
 		_look.march(_stride)
 		return
 	_look.animate(_time, Vector3.ONE)
+
+
+# While changing floors the feet follow the actual Jolt body. Resume the
+# normal throwing cycle on the landing using that floor for later hops.
+func _travel(delta: float, seen: bool, player: CharacterBody3D) -> bool:
+	var start := global_position
+	var motion := player.get_real_velocity() if seen else Vector3.ZERO
+	if not pursuit.advance(self, _lane, hunt, seen, motion, delta):
+		return false
+	_leader = null
+	_lane.release()
+	_floor = position.y
+	_lane.ground_y = global_position.y
+	hunt.advance(delta)
+	_model.advance_hit(delta)
+	if not seen:
+		_scan(player)
+	_time = minf(_time + delta, REST - 0.2)
+	var step := global_position - start
+	if not step.is_zero_approx():
+		rotation.y = rotate_toward(rotation.y, atan2(step.x, step.z), 7.5 * delta)
+	_look.animate(_time, Vector3.ONE)
+	_look.combat_step(global_basis.inverse() * step / SIZE, delta)
+	return true
 
 
 # Lead a predictable strafe on Hard. A change of direction after release

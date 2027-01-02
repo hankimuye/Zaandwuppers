@@ -2,6 +2,8 @@
 
 **2 January 2027 · Production proposal**
 
+[ZA-SP30.2](ZA-SP30.2.md) tests pursuit across floors and interception in Midnight Nursery. It keeps the [ZA-SP30.1](ZA-SP30.1.md) landing rules, weapons, supplies and enemy counts fixed. Three ground-floor Korrels followed a Hard runner upstairs. The player could still reach the exit with eleven pistol shots. Compare recovery placement and weapon capacity separately before extending the pilot to other levels.
+
 Finish the offline game before starting ZA-05 LAN work. The four worlds open in order, five levels apiece. [Three bridges](ZA-SP03.md) connect the island to the unscored practice courtyard. The original 21-stage plan includes the island and twenty realm levels. Whether the island earns a separate scorecard remains open. The first three worlds have fifteen full-size prototypes. [Crown Reef](ZA-SP27.md) completes the Sunken World and opens the fourth hall. [Quilt Gardens](ZA-SP29.md) starts the Kingdom of Dreams. [Midnight Nursery](ZA-SP30.md) brings the total to seventeen full-size maps. Slots 4-3 to 4-5 still use temporary encounters. [Moon Court](ZA-SP28.md) introduces the first enemy pairing for Quilt Gardens in a standalone trial. [Bucket Lane](ZA-SP04.md) remains a separate Drulepuul test.
 
 [ZA-SP28.2](ZA-SP28.2.md) marks starts and exits and scales pursuit and opponent counts across the fifteen full-size levels. Select the lock sequence to suit the route. Sun Gate uses two colours and shapes. Whispering Forks has an open exit. [ZA-SP29](ZA-SP29.md) adds persistent local pursuit, changes six exit locations and adds levers and buttons to ten levels.

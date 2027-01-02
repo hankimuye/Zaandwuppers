@@ -118,7 +118,8 @@ func _run() -> void:
 		await _go(16,-40)
 		await _go(8,-46)
 		await _go(-3,-48)
-		await _go(-19,-38)
+		# Cut behind the pursuing guard before collecting the shell.
+		await _go(-20,-39)
 		await _go(-28,-38)
 		await _go(-41,-43)
 	else:
