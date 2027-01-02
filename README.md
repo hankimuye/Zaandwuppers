@@ -2,9 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses eight dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-05H · Kotter](docs/ZA-05H.md) · [ZA-SP30.7 · Pennant Run and Sandglass](docs/ZA-SP30.7.md)**
+**Working title · [ZA-05I · Scoped water rifle](docs/ZA-05I.md) · [ZA-SP30.7 · Pennant Run and Sandglass](docs/ZA-SP30.7.md)**
 
-Open **Deathmatch → Host a match → First arena → Kotter**. Fight through the wheelhouse, crew quarters and engine room of the oversized UK-46. Swim to the botter for Double Damage or dive beneath the keel and board from the other side. Start a [dedicated server](docs/ZA-05H.md) with `--map kotter`. Update hosts and guests together for **ZA-05H/1**.
+Find **weapon 7** at the top of the starboard wheelhouse stairs on Kotter. Hold the **right mouse button** for a 4× scope or click the **right stick** to toggle it. Fire once, then wait **2.2 seconds** for the pump. The jet reaches 120 m. A full tank gives four shots. See [all eight arenas and four campaign locations](docs/ZA-05I.md#where-to-try-it). Update hosts, guests and dedicated servers together for **ZA-05I/1**.
+
+### [ZA-05H · Kotter](docs/ZA-05H.md)
+
+Open **Deathmatch → Host a match → First arena → Kotter**. Fight through the wheelhouse, crew quarters and engine room of the oversized UK-46. Swim to the botter for Double Damage or dive beneath the keel and board from the other side. Start a [dedicated server](docs/ZA-05H.md) with `--map kotter`.
 
 ### [ZA-05G · Beneath the shipyards](docs/ZA-05G.md)
 
@@ -38,7 +42,7 @@ Open **Deathmatch → Customise player** on either tab. Choose Grubbelt or Naatj
 
 Open **Deathmatch** after the splash. Choose **Host a match** to play and host on one machine. Choose the starting map, 2–8 players including yourself, and 1–60 minutes per round. Press **Esc** during play to see the host address and UDP port. Guests choose **Join a match** and enter those details. They can join mid-round. **Tab** shows the scores.
 
-All six water guns are available. Start in the narrow streets of **Ginkies** or on the open quays of **Westhaven**. The server cycles through Ginkies, Westhaven, Havenkom, De Bult, Ommelebommelestien, Kotter, Tideworks and Breakwater, starting at your chosen map. Five soak points earn the attacker one point. After each round the scoreboard stays up for five seconds.
+All seven water guns are available. Start in the narrow streets of **Ginkies** or on the open quays of **Westhaven**. The server cycles through Ginkies, Westhaven, Havenkom, De Bult, Ommelebommelestien, Kotter, Tideworks and Breakwater, starting at your chosen map. Five soak points earn the attacker one point. After each round the scoreboard stays up for five seconds.
 
 **Recharge On** keeps the blue barrels. Dip the nozzle and press E by default. **Recharge Auto** replaces the barrels with water drops you run through. Either way, walking over a gun you already own refills the tank without switching weapons. Drops return after eight seconds and guns after twelve.
 
@@ -371,7 +375,7 @@ An ordinary jump reaches about 0.93 m. A well-timed water rocket takes you about
 
 **Soak a crate.** Press **1** and hit the same dry crate six times. Watch the boards darken, the brace slip and a crack open. On the sixth hit, the boards fly apart and you can walk through. The crate protects anything behind it from that last hit. The next shot can pass through the gap.
 
-All six guns contribute to the same six-point trial threshold. Three pressure blasts, two close double-barrel bursts with both jets landing, two direct bombs, six rotary jets or one direct rocket also do the job. You can mix weapons. A bomb and two pistol shots use exactly six water. Splash weakens with distance. Double damage helps against wood without changing jump height. Crates and their supplies give no points and do not count as secrets or treasure.
+All seven guns contribute to the same six-point trial threshold. Three pressure blasts, two close double-barrel bursts with both jets landing, two direct bombs, six rotary jets or one direct rocket also do the job. You can mix weapons. A bomb and two pistol shots use exactly six water. Splash weakens with distance. Double damage helps against wood without changing jump height. Crates and their supplies give no points and do not count as secrets or treasure.
 
 **Try the last 10% of wakefulness.** Open [mixed_trial.tscn](project/mixed_trial.tscn) and press **F6**. Walk straight to gun 3, stop and let both guards hit you twice without a shield. Two pinches and two direct sandballs take the meter from 0% to 90%. The edges soften and darken, and changing direction takes longer. Back up and run right to the mint-green can marked **20**. The meter drops to 70%, the image clears and normal control returns.
 
@@ -381,7 +385,7 @@ Horizontal acceleration with a movement key held falls to 64% of normal at 90% d
 
 Aim at the Korrel and fire a burst, then turn to face the Zaandkieper. At close range each burst can land both jets on the same guard. Each guard counts for 50% of the kill score. You can also stay at the start and use the pistol, or take the key upstairs and leave without a fight. Open [main.tscn](project/main.tscn) with **F6** for the original two-Korrel courtyard.
 
-**Read the bottom bar.** Water and shell protection sit on the left. The six numbered weapons are in the middle. A grey gun is still out in the courtyard. Collected guns appear in colour and a gold frame marks the one in your hand. On the right, the moon wanes every 25 percentage points of drowsiness. Look beside it for the current objective. Hit messages and refill instructions briefly appear above the bar.
+**Read the bottom bar.** Water and shell protection sit on the left. The seven numbered weapons are in the middle. A grey gun is still out in the courtyard. Collected guns appear in colour and a gold frame marks the one in your hand. On the right, the moon wanes every 25 percentage points of drowsiness. Look beside it for the current objective. Hit messages and refill instructions briefly appear above the bar.
 
 **Shoot a sandball out of the air.** Open [zaandkieper_trial.tscn](project/zaandkieper_trial.tscn) and press **F6**. Stay at the starting position. Follow the sandball with the crosshair as it rises above the pink shell. Fire the pistol near the top of the arc. Look for a blue ring, falling clumps of wet sand and **Sandball stopped!** Check that the shield and drowsiness meters hold steady.
 
@@ -394,6 +398,8 @@ This trial gives you 1.8 seconds to leave a 2.25 m circle. A storm adds 35 perce
 **Try the Zaandkieper.** Open [zaandkieper_trial.tscn](project/zaandkieper_trial.tscn) and press **F6**. Watch the pink shell. The guard raises a sandball for 1.2 seconds, then throws it at your feet. Wait for the release and run sideways with **Shift + D**. A short step can still leave you in the splash. The next throw comes four seconds later. Tall cover blocks the splash. A lob can clear a low wall.
 
 In this trial, a direct hit or a burst within 0.85 m adds 25 points of drowsiness. The outer edge through 1.8 m adds ten. One shield pearl absorbs either hit. The timing and distances are provisional. Try the starter pistol. One body shot and two headshots add up to the five soak points needed to put the Zaandkieper to sleep. Press **R** after the win to try again. Use **F6** on [main.tscn](project/main.tscn) for the usual two Korrels and the exercises below.
+
+**Try the water rifle.** Pick up the gun marked **7**. Hold the right mouse button and fire once at the upstairs target. Keep the scope up to see the blue arc or release it to see the pump. After the latch clicks, press fire again.
 
 **Try the waterpack.** Move left with **A** to collect the red rocket launcher marked **6**. Look a little further left towards the foot of the stairs. Walk over the blue backpack marked **+6**. Press **1** and fire once. The turquoise pack meter drops to five while the blue water line stays full. Press **6** and fire a rocket at the upstairs target. The last five pack units and one regular unit pay for it. You have 11 left.
 
@@ -421,7 +427,7 @@ The **blue line** shows water remaining. The **purple moon** shows drowsiness. A
 
 For the **campaign**, see [water and weapons](docs/ZA-SP30.5.md#water-and-weapons). The examples below use the original **standalone courtyard**.
 
-Start with the small translucent blue pistol. Walk over a gun to equip it. The pressure blaster marked **2** is on the right. Select a collected gun with keys **1** to **6**. The HUD shows body hit strength as **SOAK** and peak splash strength as **MAX**. The stationary courtyard Korrel needs two points of soak to fall asleep.
+Start with the small translucent blue pistol. Walk over a gun to equip it. The pressure blaster marked **2** is on the right. Select a collected gun with keys **1** to **7**. The HUD shows body hit strength as **SOAK** and peak splash strength as **MAX**. The stationary courtyard Korrel needs two points of soak to fall asleep.
 
 The courtyard tank holds 12 units. A fresh pack adds six units. The last two columns count complete shots, including both streams of the double barrel as one shot.
 
@@ -433,6 +439,7 @@ The courtyard tank holds 12 units. A fresh pack adds six units. The last two col
 | 4 · Water-bomb launcher | 4 direct | 4 direct | 4 | Arc depends on aim | 3 | 4 |
 | 5 · Rotary water gun | 1 | 2 | 1 | 14 m | 12 | 18 |
 | 6 · Water-rocket launcher | 6 direct | 6 direct | 6 | 45 m | 2 | 3 |
+| 7 · Water rifle | 5 | 10 | 3 | 120 m | 4 | 6 |
 
 **Why change the pressure blaster?** It could deliver ten body soak points per second at 20 m. A third of a second between shots brings that down to six, while a single body hit still puts a stationary courtyard Korrel to sleep. The rotary gun leads sustained fire at 7.5 points per second. These rates assume perfect timing and aim, without refilling. Against a single courtyard Korrel, a starter headshot saves a unit compared with the blaster. At close range the double barrel can deliver four body points for three units of water.
 
@@ -481,7 +488,7 @@ Walk up, aim down at the water and wait for the nozzle to dip. A ripple and an *
 
 The table shows keyboard and mouse defaults. Under **Settings → Controls**, select an action and press its new key, mouse button, controller button or trigger. Esc or View cancels capture. Reset bindings affects the selected device. Selecting **Controller** enables gamepad play alongside the keyboard. Select **Keyboard & mouse** to turn it off.
 
-On a controller, move with the left stick and look with the right. Hold LT to run, press A to jump or surface and hold B to crawl or dive. Fire with RT, use or refill with X, and cycle collected weapons with LB and RB. Y retries. Start pauses or resumes. View returns to the menu from pause, defeat or results. On the scorecard, A continues and B returns to the hall.
+On a controller, move with the left stick and look with the right. Hold LT to run, press A to jump or surface and hold B to crawl or dive. Fire with RT, use or refill with X, and cycle collected weapons with LB and RB. Click the right stick to toggle the rifle scope. Y retries. Start pauses or resumes. View returns to the menu from pause, defeat or results. On the scorecard, A continues and B returns to the hall.
 
 | Action | Control |
 | --- | --- |
@@ -493,14 +500,15 @@ On a controller, move with the left stick and look with the right. Hold LT to ru
 | Refill while swimming | Automatic at 12 units per second with the campaign tank. The waterpack stays separate. |
 | Fire one shot | Left click |
 | Sustain fire with the rotary gun | Hold the left mouse button |
-| Switch between collected guns | 1 to 6 |
+| Switch between collected guns | 1 to 7 |
+| Use the rifle scope | Hold the right mouse button |
 | Refill the selected gun | Aim into the barrel, then press E with the nozzle underwater |
 | Replay from the results screen / retry after you or a Korrel falls asleep | R |
 | Pause and release the pointer | Escape or switch away from the window |
 | Resume while paused | Click or Escape |
 | Quit while paused or at the results screen | Q |
 
-Switching preserves the delay after a shot. It lasts 0.20 seconds for the pistol, one third of a second for the blaster, 0.65 seconds for the double barrel, 0.85 seconds for the bomb launcher, about 0.133 seconds for the rotary gun and 1.10 seconds for the rocket launcher. Finish dipping before switching. The [shot rules](project/player/water_pistol.gd) check for cover from eye to muzzle. The hit test traces each jet in a straight line. [Bombs and rockets](project/player/water_projectile.gd) check their flight paths each physics tick. The spray is visual. The wooden rim and solid cover block a dip. No gun can shoot during the reach or return. Pausing discards pending input. The resume click cannot fire.
+Switching preserves the delay after a shot. It lasts 0.20 seconds for the pistol, one third of a second for the blaster, 0.65 seconds for the double barrel, 0.85 seconds for the bomb launcher, about 0.133 seconds for the rotary gun and 1.10 seconds for the rocket launcher. The rifle pumps for 2.2 seconds even if you switch. Another gun can fire after 0.32 seconds of recoil. Finish dipping before switching. The [shot rules](project/player/water_pistol.gd) check for cover from eye to muzzle. The hit test traces each jet in a straight line. [Bombs and rockets](project/player/water_projectile.gd) check their flight paths each physics tick. The spray is visual. The wooden rim and solid cover block a dip. No gun can shoot during the reach or return. Pausing discards pending input. The resume click cannot fire.
 
 [Encounter placements](project/campaign/encounter.tscn) are separate from the shared courtyard. Clear **Play Encounter** on the main scene root in the editor to practise without the opponents, pickups or objective. The gate stays closed in practice. LAN play is planned for ZA-05.
 
@@ -514,6 +522,7 @@ Let Godot import the project before running tests that load the island or splash
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Scoped water rifle](docs/ZA-05I.md#verification) | 57 | Optics, range, control profiles, campaign pickups and server timing. Separate two-process ENet duel. |
 | [Kotter](docs/ZA-05H.md#verification) | 210 | Both boats, interior routes, live firing lanes, eight starts, menu and protocol. Separate ENet loopback and dedicated server runs. |
 | [Underground routes](docs/ZA-05G.md#verification) | 558 | Six arena layouts and the protocol. A separate two-process ENet run covered the Westhaven round trip. |
 | [Campaign stairs](docs/ZA-05G.md#verification) | 301 | Guard pursuit including 244 climbs and descents. The player also completed 34 separate passage runs. |

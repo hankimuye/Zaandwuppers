@@ -14,7 +14,7 @@ const BLUE := Color("144ba2")
 
 func _ready() -> void:
 	level_id = &"kotter"
-	revision = 1
+	revision = 2
 	_light()
 	_paving()
 	var planks := ShaderMaterial.new()
@@ -43,7 +43,8 @@ func _places() -> void:
 			Vector3(12,0.01,7), Vector3(19,0.01,-8), Vector3(-26,-3.99,-5.7),
 			Vector3(-15,-3.99,6.6), Vector3(-3,-3.99,-6.5), Vector3(11,-3.99,0)]
 	pickups = {2: Vector3(4,0,-1), 3: Vector3(6,-4,0), 4: Vector3(-3,0,4),
-			5: Vector3(26.5,2,4.6), 6: Vector3(-19,4,0)}
+			5: Vector3(26.5,2,4.6), 6: Vector3(-19,4,0),
+			7: Vector3(-15.75,4,6.5)}
 	_weapon_marks()
 	bonuses = {SHIELD_ID: Vector3(-9,-4,0), POWER_ID: BoardingBotter.POWER}
 	for at in [Vector3(-16.5,0,3.4), Vector3(-33,0,3.8), Vector3(-1,0,-7.2),

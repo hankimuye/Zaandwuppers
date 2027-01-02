@@ -63,7 +63,7 @@ func _run() -> void:
 	await _press(KEY_ESCAPE)
 	await _click("Settings")
 	await _press(KEY_ENTER)
-	_check(menu.page == &"controls" and menu.frame.has_node("weapon_6"), "keyboard controls")
+	_check(menu.page == &"controls" and menu.frame.has_node("weapon_7") and menu.frame.has_node("zoom"), "keyboard controls")
 	await _click("jump")
 	await _press(KEY_F)
 	_check(Controls.binding(&"jump") == "F", "capture a new key")

@@ -13,7 +13,7 @@ var _edge := StaticBody3D.new()
 
 func _ready() -> void:
 	level_id = &"ginkies" if variant == 2 else &"westhaven"
-	revision = 2 if variant == 2 else 4
+	revision = 3 if variant == 2 else 5
 	_light()
 	_paving()
 	var extent := Vector2(20, 17) if variant == 2 else Vector2(40, 26)
@@ -139,7 +139,8 @@ func _ginkies() -> void:
 			Vector3(4.25, 0.01, -10), Vector3(4.5, 0.01, 8), Vector3(-5, 0.01, 9),
 			Vector3(14.5, 0.01, 10), Vector3(-17, 0.01, -15.25), Vector3(1, 0.01, 14)]
 	pickups = {2: Vector3(9, 0, 0), 3: Vector3(0, 0, -14), 4: Vector3(-8, 0, 14.5),
-			5: Vector3(18.25, 3, -3.25), 6: Vector3(-16.5, 0, 0)}
+			5: Vector3(18.25, 3, -3.25), 6: Vector3(-16.5, 0, 0),
+			7: Vector3(-5, 0, 0)}
 	for at in [Vector3(16, 0, -15), Vector3(-3.8, 0, 13.5),
 			Vector3(-10, 0, -15), Vector3(14.5, 0, 4.5)]:
 		_station(at)
@@ -244,7 +245,8 @@ func _westhaven() -> void:
 			Vector3(17, 0.01, -18), Vector3(-14.5, 0.01, -14), Vector3(-3.25, 0.01, -15),
 			Vector3(-31, 0.01, -3), Vector3(32, 0.01, 3), Vector3(6, 0.01, 22)]
 	pickups = {2: Vector3(0, 0, -19), 3: Vector3(-26, 0, -4), 4: Vector3(26, 0, 2),
-			5: Vector3(0, 3, -2), 6: Vector3(0, 0, 14)}
+			5: Vector3(0, 3, -2), 6: Vector3(0, 0, 14),
+			7: Vector3(-28, 0, 23)}
 	for at in [Vector3(-32, 0, -21), Vector3(31, 0, -13), Vector3(-36, 0, 17),
 			Vector3(33, 0, 23), Vector3(1, 0, 6), Vector3(-12, 0, -9)]:
 		_station(at)

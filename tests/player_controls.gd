@@ -40,11 +40,11 @@ func _run() -> void:
 		quit(1)
 		return
 	Controls.load_settings()
-	_check(not Controls.controller and Controls.actions().size() == 17, "keyboard defaults")
+	_check(not Controls.controller and Controls.actions().size() == 19, "keyboard defaults")
 	_check(not Controls.bind(&"jump", _key(KEY_W)).is_empty(), "prevent duplicate binding")
 	_check(not Controls.bind(&"jump", _key(KEY_ESCAPE)).is_empty(), "protect escape")
 	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_RIGHT
+	click.button_index = MOUSE_BUTTON_MIDDLE
 	click.pressed = true
 	_check(Controls.bind(&"fire", click).is_empty() and Controls.bind(&"jump", _key(KEY_F)).is_empty(),
 			"rebind mouse and keyboard")
@@ -63,12 +63,12 @@ func _run() -> void:
 	await _step(3)
 	_check(game.pistol.water == 11 and game.player.velocity.y > 0, "play with rebound controls")
 	root.push_input(_key(KEY_F, false))
-	_check(Controls.set_controller(true).is_empty() and Controls.actions().size() == 9,
+	_check(Controls.set_controller(true).is_empty() and Controls.actions().size() == 10,
 			"select controller")
-	_check(Controls.bind(&"crawl", _pad(JOY_BUTTON_RIGHT_STICK)).is_empty(), "rebind pad")
+	_check(Controls.bind(&"crawl", _pad(JOY_BUTTON_LEFT_STICK)).is_empty(), "rebind pad")
 	_check(not Controls.bind(&"use", _pad(JOY_BUTTON_BACK)).is_empty(), "protect View")
 	Controls.load_settings()
-	_check(Controls.controller and _pad(JOY_BUTTON_RIGHT_STICK).is_action_pressed(&"crawl")
+	_check(Controls.controller and _pad(JOY_BUTTON_LEFT_STICK).is_action_pressed(&"crawl")
 			and not _pad(JOY_BUTTON_B).is_action_pressed(&"crawl")
 			and _key(KEY_F).is_action_pressed(&"jump"), "both layouts survive reload")
 	await _step(42)
@@ -110,10 +110,10 @@ func _run() -> void:
 	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
 	await _step(14)
 	_check(left < 8 and left == game.pistol.water, "rotary release stops automatic fire")
-	root.push_input(_pad(JOY_BUTTON_RIGHT_STICK))
+	root.push_input(_pad(JOY_BUTTON_LEFT_STICK))
 	await _step(3)
 	_check(game.player.crawling, "rebound crawl")
-	root.push_input(_pad(JOY_BUTTON_RIGHT_STICK, false))
+	root.push_input(_pad(JOY_BUTTON_LEFT_STICK, false))
 	_tap(JOY_BUTTON_START)
 	_check(game.paused, "pause")
 	_tap(JOY_BUTTON_BACK)

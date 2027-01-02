@@ -12,10 +12,11 @@ const COLOURS := [Color("e96145"), Color("129aa8"), Color("c8497c"), Color("e995
 const MODELS := {
 	Pistol.STARTER: Grip.Starter, Pistol.BLASTER: Grip.Blaster,
 	Pistol.TWIN: Grip.Twin, Pistol.LAUNCHER: Grip.Launcher,
-	Pistol.ROTARY: Grip.Rotary, Pistol.ROCKET: Grip.Rocket,
+	Pistol.ROTARY: Grip.Rotary, Pistol.ROCKET: Grip.Rocket, Pistol.RIFLE: Grip.Rifle,
 }
 var _eyes: Node3D
 var _hand: Grip
+var _zoomed := false
 var _body: DressedPlayer
 var _mitt: MeshInstance3D
 var _colour: Color
@@ -116,6 +117,13 @@ func look(aim: Vector2) -> void:
 	_eyes.rotation.x = aim.y
 
 
+func set_zoom(zoomed: bool, fov: float) -> void:
+	if _hand:
+		_zoomed = zoomed
+		(_eyes as Camera3D).fov = fov
+		_hand.visible = not zoomed and not _p.is_empty() and _p.soak < 5
+
+
 func update_pose(p: Dictionary) -> void:
 	if _p.is_empty() or _p.life != p.life:
 		position = p.pos
@@ -131,9 +139,12 @@ func update_pose(p: Dictionary) -> void:
 		_equip(p.slot)
 	if _hand:
 		_hand.set_fill(float(p.water) / Pistol.LARGE_CAPACITY)
-		_hand.visible = p.soak < 5
+		_hand.visible = p.soak < 5 and not _zoomed
+		_hand.rifle_reload(p.get("rifle_reload", 0.0))
 	else:
 		visible = p.soak < 5
+		if p.slot == Pistol.RIFLE:
+			_weapon.cycle(1.0 - p.get("rifle_reload", 0.0) / Pistol.RIFLE_INTERVAL)
 		_tag.modulate = Color("7dfaff") if p.protection > 0 else _colour.lightened(0.52)
 	_p = p
 
@@ -165,7 +176,7 @@ func sound(slot: int) -> void:
 		effect.stream = Sound.Clips.clip(slot)
 		effect.bus = Sound.EFFECTS
 		effect.unit_size = 3.0
-		effect.max_distance = 32.0
+		effect.max_distance = 90.0 if slot == Pistol.RIFLE else 32.0
 		effect.finished.connect(effect.queue_free)
 		_eyes.add_child(effect)
 		effect.play()

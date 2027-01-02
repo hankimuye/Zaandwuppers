@@ -115,7 +115,7 @@ func _decode(data: Variant) -> Gear:
 	# Only hero-bound island games accept half steps. Earlier integer
 	# checkpoints keep their fill ratio. Trial data remains strictly integral.
 	var scale := 1.0 if profile.is_empty() else float(Pistol.LARGE_CAPACITY) / Pistol.CAPACITY
-	if not _integer(data.get("selected"), 1, 6) or not _integer(data.get("shield"), 0, 3) \
+	if not _integer(data.get("selected"), 1, Pistol.WEAPONS.size()) or not _integer(data.get("shield"), 0, 3) \
 			or not data.get("water") is float or data.water < Gear.MIN_WATER or data.water > Pistol.CAPACITY \
 			or floorf(data.water * scale) != data.water * scale \
 			or not _integer(data.get("pack"), 0, Pistol.PACK_CAPACITY):
@@ -126,7 +126,7 @@ func _decode(data: Variant) -> Gear:
 	var gun := Pistol.new(null, 0, 0, not profile.is_empty())
 	var previous := 0
 	for slot in data.slots:
-		if not _integer(slot, previous + 1, 6) or not Pistol.WEAPONS.has(int(slot)):
+		if not _integer(slot, previous + 1, Pistol.WEAPONS.size()) or not Pistol.WEAPONS.has(int(slot)):
 			return null
 		previous = int(slot)
 		gun.collect_weapon(previous)

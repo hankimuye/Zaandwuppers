@@ -5,8 +5,9 @@ const Twin := preload("res://player/twin.gd")
 const Launcher := preload("res://player/launcher.gd")
 const Rotary := preload("res://player/rotary.gd")
 const Rocket := preload("res://player/rocket_launcher.gd")
+const Rifle := preload("res://player/rifle.gd")
 const Pistol := preload("res://player/water_pistol.gd")
-@export_enum("Blaster:2", "Double barrel:3", "Launcher:4", "Rotary:5", "Rocket:6") var slot := Pistol.BLASTER
+@export_enum("Blaster:2", "Double barrel:3", "Launcher:4", "Rotary:5", "Rocket:6", "Rifle:7") var slot := Pistol.BLASTER
 var _face := Node3D.new()
 var _time := 0.0
 
@@ -23,12 +24,18 @@ func _ready() -> void:
 			gun = Rotary.new()
 		Pistol.ROCKET:
 			gun = Rocket.new()
+		Pistol.RIFLE:
+			gun = Rifle.new()
 		_:
 			gun = Blaster.new()
 	var angled := slot != Pistol.BLASTER
 	gun.scale = Vector3.ONE * 2.1
 	gun.rotation.y = 2.27 if angled else PI * 0.5 + 0.15
 	gun.position = Vector3(-0.33, 0.08, 0.26) if angled else Vector3(-0.43, 0.08, 0.065)
+	if slot == Pistol.RIFLE:
+		gun.rotation.y = PI*0.5 + 0.38
+		gun.position = -(gun.basis * Vector3.BACK) * 0.285 + Vector3.UP*0.08
+		_piece(gun, Vector3(0,-0.079,0.216), Vector3(0.036,0.056,0.106), Blaster.SEAL)
 	_face.add_child(gun)
 	# The handle slopes back under the tank, behind the orange trigger.
 	_piece(gun, Vector3(0, -0.158, 0.328), Vector3(0.068, 0.168, 0.088), Blaster.SEAL, -0.32)
@@ -39,6 +46,8 @@ func _ready() -> void:
 	_piece(gun, Vector3(0, -0.166, 0.246), Vector3(0.022, 0.016, 0.10), Blaster.SEAL)
 
 	var at := Vector3(-0.24, 0.35, 0.27) if angled else Vector3(-0.30, 0.35, 0.08)
+	if slot == Pistol.RIFLE:
+		at = Vector3(-0.49,0.39,0.28)
 	_disc(_face, at, 0.147, 0.025, TRIM)
 	_disc(_face, at + Vector3.BACK * 0.024, 0.126, 0.015, INK)
 	var number := Label3D.new()

@@ -5,7 +5,7 @@ const Fighter := preload("res://deathmatch/fighter.gd")
 const HELD := [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"crawl", &"jump"]
 const ACTIONS := {&"fire": Fighter.FIRE, &"use": Fighter.USE, &"jump": Fighter.JUMP,
 	&"weapon_1": 1, &"weapon_2": 2, &"weapon_3": 3,
-	&"weapon_4": 4, &"weapon_5": 5, &"weapon_6": 6}
+	&"weapon_4": 4, &"weapon_5": 5, &"weapon_6": 6, &"weapon_7": 7}
 
 signal pressed(code: int, angle: Vector2)
 var aim := Vector2.ZERO
@@ -20,7 +20,17 @@ func clear() -> void:
 	_repeat = false
 
 
+func zoomed() -> bool:
+	return _pad.zoomed
+
+
+func sync_scope(player: Dictionary, active: bool) -> void:
+	if not active or player.slot != Fighter.Gun.RIFLE or player.dip > 0:
+		_pad.zoomed = false
+
+
 func _turn(offset: Vector2) -> void:
+	offset *= _pad.turn_scale()
 	aim.x = wrapf(aim.x - offset.x, -PI, PI)
 	aim.y = clampf(aim.y - offset.y, -Fighter.PITCH, Fighter.PITCH)
 
@@ -30,6 +40,8 @@ func accept(event: InputEvent, player: Dictionary) -> void:
 		_turn(event.screen_relative * 0.002)
 		return
 	if event is InputEventJoypadMotion and (not Controls.controller or not _pad.motion(event)):
+		return
+	if _pad.scope_input(event, player.get("slot") == Fighter.Gun.RIFLE and player.get("dip", 0.0) == 0.0):
 		return
 	for key in HELD:
 		if event.is_action_pressed(key):

@@ -15,6 +15,7 @@ const PATCH := {
 	Pistol.LAUNCHER: Vector3(0.25, 168, 0.42),
 	Pistol.ROTARY: Vector3(0.10, 410, 0.50),
 	Pistol.ROCKET: Vector3(0.37, 145, 0.89),
+	Pistol.RIFLE: Vector3(0.28, 198, 0.95),
 }
 static var _cache: Dictionary[int, AudioStreamWAV] = {}
 
@@ -53,13 +54,36 @@ static func _render(id: int) -> AudioStreamWAV:
 			pulse += _bubble(t - 0.104, 495) + _bubble(t - 0.188, 740) + _bubble(t - 0.252, 1090)
 		elif id == Pistol.TWIN:
 			pulse += 0.8 * _bubble(t - 0.038, 330)
+		elif id == Pistol.RIFLE:
+			# Short, high whistle of the pressure valve over the water jet.
+			pulse += 0.72 * sin(TAU * t * (1720 - t * 2800)) * exp(-16*t)
 		elif id > 0:
 			pulse += 0.4 * _bubble(t - patch.x * 0.46, patch.y * 1.77)
 		var spray := (high - low) * patch.z * minf(1.0, t * 300) * (1.0 - distance)
 		var sample := (0.36 * pulse + spray) * minf(1.0, (1.0 - distance) * 9.0)
 		data.encode_s16(i * 2, roundi(24000 * clampf(sample, -1.0, 1.0)))
+	if id == Pistol.RIFLE:
+		_pump_cycle(data, rng)
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = RATE
 	wav.data = data
 	return wav
+
+
+# Synchronise the pump handle, piston stops and final latch to the reload.
+# Leave silence between strokes and synthesise only their brief transients.
+static func _pump_cycle(data: PackedByteArray, rng: RandomNumberGenerator) -> void:
+	var samples := roundi(RATE * Pistol.RIFLE_INTERVAL)
+	data.resize(samples * 2)
+	# Phase of the stroke, body resonance and impact level.
+	for cue: Vector3 in [Vector3(0.20,420,0.42), Vector3(0.42,185,0.67),
+			Vector3(0.78,230,0.66), Vector3(0.95,710,0.51)]:
+		var start := roundi(samples * cue.x)
+		var count := mini(roundi(RATE * 0.10), samples - start)
+		for i in count:
+			var t := float(i) / RATE
+			var metal := sin(TAU*t*cue.y) + 0.43*sin(TAU*t*cue.y*3.47)
+			var click := metal * 0.44 + rng.randf_range(-0.88,0.88)
+			var sample := click * exp(-62*t) * cue.z
+			data.encode_s16((start+i)*2, roundi(24000*sample))

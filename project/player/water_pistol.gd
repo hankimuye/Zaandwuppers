@@ -10,6 +10,9 @@ const TWIN := 3
 const LAUNCHER := 4
 const ROTARY := 5
 const ROCKET := 6
+const RIFLE := 7
+const RIFLE_INTERVAL := 2.2
+const RIFLE_RECOVERY := 0.32
 const ROCKET_SPEED := 18.0
 const PROJECTILE_LIFE := 2.5
 const ROTARY_INTERVAL := 8.0 / 60.0
@@ -25,6 +28,7 @@ const WEAPONS := {
 	LAUNCHER: {"strength": 4, "cost": 4, "interval": 0.85},
 	ROTARY: {"strength": 1, "cost": 1, "reach": 14.0, "interval": ROTARY_INTERVAL},
 	ROCKET: {"strength": 6, "cost": 6, "interval": 1.10},
+	RIFLE: {"strength": 5, "cost": 3, "reach": 120.0, "interval": RIFLE_INTERVAL},
 }
 const Barrel := preload("res://levels/refill.gd")
 const DIP_REACH := 1.48
@@ -53,6 +57,7 @@ var _round: int
 var _life: int
 var _last_action := 0
 var _delay := 0.0
+var _rifle_time := 0.0
 
 
 func _init(actor: CharacterBody3D, round_id: int, life_id: int,
@@ -72,15 +77,22 @@ func strength() -> int:
 func shot_cost() -> int:
 	if slot == BLASTER and _strong_blaster:
 		return 3
-	# Keep launcher shots proportional to the tank.
+	# Keep heavy weapon shots proportional to the tank.
 	var cost: int = WEAPONS[slot].cost
-	if capacity == LARGE_CAPACITY and slot in [LAUNCHER, ROCKET]:
+	if capacity == LARGE_CAPACITY and slot in [LAUNCHER, ROCKET, RIFLE]:
 		return cost * 2
 	return cost
 
 
 func advance(delta: float) -> void:
 	_delay = maxf(0.0, _delay - delta)
+	_rifle_time = maxf(0.0, _rifle_time - delta)
+
+
+## The pressure chamber cycles independently of water in the shared tank.
+## Swapping out is possible after recoil. Swapping back never skips the cycle.
+func rifle_reload() -> float:
+	return _rifle_time if _rifle_time > 0.00001 else 0.0
 
 
 ## Swimming fills the shared tank only. Preserve the reserve and firing delay.
@@ -96,7 +108,7 @@ func swim_refill(delta: float, swimming: bool) -> int:
 
 
 func ready_to_fire() -> bool:
-	return _delay <= 0.00001 and dip == 0.0
+	return _delay <= 0.00001 and dip == 0.0 and (slot != RIFLE or rifle_reload() == 0.0)
 
 
 func _new_action(round_id: int, life_id: int, sequence: int) -> bool:
@@ -165,7 +177,11 @@ func fire(round_id: int, life_id: int, sequence: int, aim: Basis) -> Dictionary:
 	var extra := mini(pack, cost)
 	pack -= extra
 	water -= cost - extra
-	_delay = weapon.interval
+	if slot == RIFLE:
+		_rifle_time = weapon.interval
+		_delay = RIFLE_RECOVERY
+	else:
+		_delay = weapon.interval
 	var eye := _actor.global_position + eye_offset
 	if slot == LAUNCHER or slot == ROCKET:
 		return _launch(eye, aim, strength())
@@ -258,7 +274,7 @@ func _water_contact(aim: Basis) -> Dictionary:
 
 func update_dip(delta: float, aim: Basis) -> void:
 	var contact := {}
-	if water < capacity and _delay <= 0.00001:
+	if water < capacity and _delay <= 0.00001 and (slot != RIFLE or rifle_reload() == 0.0):
 		contact = _water_contact(aim)
 	var next := contact.get("source") as Barrel
 	if next != null:

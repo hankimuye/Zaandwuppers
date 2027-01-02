@@ -5,8 +5,8 @@ const Campaign := preload("res://campaign/island_run.gd")
 const Island := preload("res://island_run.tscn")
 const Session := preload("res://main.gd")
 const Save := preload("res://campaign/campaign_save.gd")
-const SHOTS := [24, 8, 8, 3, 24, 2]
-const SOAK := [1, 3, 2, 4, 1, 6]
+const SHOTS := [24, 8, 8, 3, 24, 2, 4]
+const SOAK := [1, 3, 2, 4, 1, 6, 5]
 const VATS := {"Small": 3, "Medium": 6, "Large": 12, "GalleryBarrel": 24}
 var failures := 0
 var checks := 0
@@ -63,6 +63,15 @@ func _checkpoints() -> void:
 	_check(save._decode(entry) == null, "gateway retains whole units")
 	save.profile = {"hero": "fisherman", "difficulty": "hard"}
 	_check(save._decode(entry).water_for(24) == 19, "precise odd carry in an island game")
+	entry.slots = [1.0, 7.0]
+	entry.selected = 7.0
+	var rifle := save._decode(entry)
+	_check(rifle != null and rifle.selected == 7 and rifle.slots == [1,7], "keep owned rifle across a checkpoint")
+	entry.slots = [1.0,8.0]
+	_check(save._decode(entry) == null, "reject unrecognised inventory slot")
+	entry.slots = [1.0]
+	_check(save._decode(entry) == null, "reject unowned rifle selection")
+	entry.selected = 1.0
 	for bad in [5.5, 6.25, 12.5, "6"]:
 		entry.water = bad
 		_check(save._decode(entry) == null, "reject malformed water amount %s" % bad)

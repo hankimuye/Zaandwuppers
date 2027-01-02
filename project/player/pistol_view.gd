@@ -8,6 +8,8 @@ const Twin := preload("res://player/twin.gd")
 const Launcher := preload("res://player/launcher.gd")
 const Rotary := preload("res://player/rotary.gd")
 const Rocket := preload("res://player/rocket_launcher.gd")
+const Rifle := preload("res://player/rifle.gd")
+const RIFLE_REST := Vector3(0.162, -0.104, -0.700)
 const MUZZLE := Pistol.MUZZLE
 const SEAL := Blaster.SEAL
 const BLUE := Blaster.BLUE
@@ -26,6 +28,8 @@ var _twin := Twin.new()
 var _launcher := Launcher.new()
 var _rotary := Rotary.new()
 var _rocket := Rocket.new()
+var _rifle := Rifle.new()
+var _cycle_roll := 0.0
 var _next_barrel := 0
 var _turn_left := 0.0
 var _paint := {}
@@ -42,6 +46,7 @@ func _ready() -> void:
 	_body.add_child(_launcher)
 	_body.add_child(_rotary)
 	_body.add_child(_rocket)
+	_body.add_child(_rifle)
 	_body.add_child(_hand)
 	_body.position = MUZZLE
 	_body.scale = Vector3.ONE * 0.84
@@ -57,6 +62,8 @@ func equip(slot: int) -> void:
 	_launcher.visible = slot == Pistol.LAUNCHER
 	_rotary.visible = slot == Pistol.ROTARY
 	_rocket.visible = slot == Pistol.ROCKET
+	_rifle.visible = slot == Pistol.RIFLE
+	_body.position = RIFLE_REST if _rifle.visible else MUZZLE
 	_hand.scale = Vector3.ONE * (0.78 if small else 1.0)
 	_hand.position = Vector3(0, -0.014, -0.010) if small else Vector3.ZERO
 	_angle = Vector3(0.07, 0.44, -0.08) if small else Vector3(0.16, 0.19, 0.0)
@@ -68,6 +75,8 @@ func equip(slot: int) -> void:
 		_angle = Vector3(0.23, 0.19, -0.07)
 	elif _rocket.visible:
 		_angle = Vector3(0.20, 0.13, -0.07)
+	elif _rifle.visible:
+		_angle = Vector3(0.09, 0.17, -0.07)
 	_body.rotation = _angle
 	_recoil = 0.0
 
@@ -93,7 +102,7 @@ func _grip() -> void:
 
 
 func wear(hero: Hero, cloth: Material = null) -> void:
-	# Override this grip only. All six guns keep their original materials.
+	# Override this grip only. All guns keep their original materials.
 	_thumb.material_override = _material(hero.sleeve)
 	_cuff.material_override = _material(hero.cuff)
 	_trim.material_override = _material(hero.trim)
@@ -121,6 +130,14 @@ func set_fill(fraction: float) -> void:
 	_launcher.set_fill(fraction)
 	_rotary.set_fill(fraction)
 	_rocket.set_fill(fraction)
+	_rifle.set_fill(fraction)
+
+
+func rifle_reload(seconds_remaining: float) -> void:
+	if _rifle.visible:
+		var cycle := 1.0 - clampf(seconds_remaining / Pistol.RIFLE_INTERVAL, 0, 1)
+		_rifle.cycle(cycle)
+		_cycle_roll = smoothstep(0.02, 0.26, cycle) - smoothstep(0.77, 1.0, cycle)
 
 
 func nozzle(index: int) -> Vector3:
@@ -138,6 +155,8 @@ func kick() -> void:
 		_turn_left = Pistol.ROTARY_INTERVAL
 	elif _rocket.visible:
 		_recoil = 1.18
+	elif _rifle.visible:
+		_recoil = 1.38
 
 
 ## A brief dip under the weight of the landing. Leave the aim and camera alone.
@@ -152,7 +171,8 @@ func advance(delta: float, dip: float, tip: Vector3) -> void:
 		var remaining := smoothstep(0.0, 0.85, _turn_left / Pistol.ROTARY_INTERVAL)
 		_rotary.set_phase((_next_barrel - remaining) * TAU / 3.0)
 	_recoil = move_toward(_recoil, 0.0, delta * 6.0)
-	var rest := MUZZLE + Vector3(0, 0.016, 0.027) * _recoil * _recoil
+	var rest := RIFLE_REST if _rifle.visible else MUZZLE
+	rest += Vector3(0, 0.016, 0.027) * _recoil * _recoil
 	rest.y -= 0.075 * _landing * _landing
 	_landing = move_toward(_landing, 0.0, delta * 4.0)
 	var t := smoothstep(0.0, 1.0, dip)
@@ -161,6 +181,10 @@ func advance(delta: float, dip: float, tip: Vector3) -> void:
 	_body.position = rest.lerp(tip / scale, t) + Vector3.UP * sin(PI * t) * 0.46
 	var lowered := Pistol.MULTI_DIP if _twin.visible or _rotary.visible else Vector3(-0.46, 0.72, -0.12)
 	_body.rotation = _angle.lerp(lowered, t)
+	if _rifle.visible:
+		# Tilt the receiver towards the player to show the pump cycling.
+		_body.rotation.z -= 0.34 * _cycle_roll
+		_body.rotation.x += 0.015 * _cycle_roll
 	_body.scale = Vector3.ONE * lerpf(0.84, Pistol.DIP_SCALE / scale.x, t)
 
 

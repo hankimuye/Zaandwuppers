@@ -9,7 +9,7 @@ const SLIPS := [-34, -20, -5, 5, 16, 29]
 
 func _ready() -> void:
 	level_id = &"ommelebommelestien"
-	revision = 3
+	revision = 4
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(44, 32))
@@ -44,7 +44,8 @@ func _places() -> void:
 			Vector3(0, 0.01, 17), Vector3(0, 0.01, -20),
 			Vector3(10, 0.01, -11), Vector3(10, 0.01, 13)]
 	pickups = {2: Vector3(-41, 0, 0), 3: Vector3(24, 0, 0), 4: Vector3(-3, 0, 28),
-			5: Vector3(-13, 3, -3), 6: Vector3(0, 0, -6)}
+			5: Vector3(-13, 3, -3), 6: Vector3(0, 0, -6),
+			7: Vector3(-28, 0, 0)}
 	_weapon_marks()
 	bonuses = {SHIELD_ID: Vector3(0, -5.68, 0), POWER_ID: Vector3(38, 6, -2)}
 	for at in [Vector3(-42, 0, -15), Vector3(14, 0, -30), Vector3(-15, 0, -30),

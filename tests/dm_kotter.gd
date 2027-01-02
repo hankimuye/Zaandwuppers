@@ -31,8 +31,7 @@ func _run() -> void:
 			_check(reached.has(_cell(start)) and _has_screen(arena, start)
 					and arena.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(),
 					"connected start with a clear view at " + str(start))
-		for slot in [2, 3, 4, 5, 6]:
-			_check(reached.has(_cell(arena.pickups[slot])), "reachable weapon " + str(slot))
+		_check_weapons(arena, reached)
 		_check(reached.has(_cell(arena.bonuses[Match.SHIELD_ID])), "engine room shield")
 		_check(not reached.has(_cell(arena.bonuses[Match.POWER_ID])), "botter across open water")
 		if automatic:

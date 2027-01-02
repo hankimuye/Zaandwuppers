@@ -9,7 +9,7 @@ const SIGNAL := Color("e6422c")
 
 func _ready() -> void:
 	level_id = &"havenkom"
-	revision = 2
+	revision = 3
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(38, 29))
@@ -43,7 +43,8 @@ func _places() -> void:
 			Vector3(-28, 0.01, -6), Vector3(13.5, 0.01, -12),
 			Vector3(-13.5, 0.01, -12), Vector3(-7, 0.01, -25)]
 	pickups = {2: Vector3(-27, 0, 5), 3: Vector3(0, 0, -12),
-			4: Vector3(-19, 0, 24), 5: Vector3(26, 0, -10), 6: Vector3(9, 5, 11)}
+			4: Vector3(-19, 0, 24), 5: Vector3(26, 0, -10), 6: Vector3(9, 5, 11),
+			7: Vector3(4, 5, -8.25)}
 	_weapon_marks()
 	# The bonus above the tunnel advertises itself to both approaches.
 	# Its counterpart lies in the submerged bypass below the landing.

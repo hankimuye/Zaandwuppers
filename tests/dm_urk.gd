@@ -32,8 +32,7 @@ func _run() -> void:
 						start + Gun.EYE + ahead * 2.5, STATIC_MASK)
 				_check(clear and arena.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(),
 						"connected, facing out at " + str(start))
-			for slot in [2, 3, 4, 5, 6]:
-				_check(reached.has(_cell(arena.pickups[slot])), "reachable weapon " + str(slot))
+			_check_weapons(arena, reached)
 			if automatic:
 				_check(arena.vats.is_empty() and arena.drops == stations, "drops replace barrels")
 				for at in arena.drops:

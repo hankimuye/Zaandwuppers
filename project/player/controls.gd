@@ -9,6 +9,7 @@ const NAMES := {
 	&"weapon_1": "Water pistol", &"weapon_2": "Pressure blaster",
 	&"weapon_3": "Double barrel", &"weapon_4": "Water bombs",
 	&"weapon_5": "Rotary gun", &"weapon_6": "Water rockets",
+	&"weapon_7": "Water rifle", &"zoom": "Hold scope",
 	&"retry": "Retry", &"pause": "Pause",
 }
 # Negative values encode a trigger axis or a mouse button.
@@ -16,15 +17,18 @@ const PAD := {
 	&"run": -JOY_AXIS_TRIGGER_LEFT, &"jump": JOY_BUTTON_A, &"crawl": JOY_BUTTON_B,
 	&"use": JOY_BUTTON_X, &"fire": -JOY_AXIS_TRIGGER_RIGHT,
 	&"previous_weapon": JOY_BUTTON_LEFT_SHOULDER, &"next_weapon": JOY_BUTTON_RIGHT_SHOULDER,
-	&"retry": JOY_BUTTON_Y, &"pause": JOY_BUTTON_START,
+	&"zoom": JOY_BUTTON_RIGHT_STICK, &"retry": JOY_BUTTON_Y, &"pause": JOY_BUTTON_START,
 }
 const BUTTONS := ["A", "B", "X", "Y", "View", "Guide", "Start", "LS", "RS", "LB", "RB",
 		"D-pad Up", "D-pad Down", "D-pad Left", "D-pad Right"]
 const MOUSE := {1: "Left click", 2: "Right click", 3: "Middle click", 8: "Mouse 4", 9: "Mouse 5"}
+const SCOPE_POWER := 4.0
+const BASE_FOV := 70.0
 static var settings_path := "user://controls.cfg"
 static var controller := false
 static var _keys := {}
 static var _pad := {}
+var zoomed := false
 var _move := Vector2.ZERO
 var _aim := Vector2.ZERO
 var _triggers := {}
@@ -37,6 +41,8 @@ static func actions() -> Array[StringName]:
 
 
 static func label(action: StringName) -> String:
+	if action == &"zoom" and controller:
+		return "Toggle scope"
 	if action == &"previous_weapon":
 		return "Previous weapon"
 	if action == &"next_weapon":
@@ -160,10 +166,24 @@ static func _read(config: ConfigFile, defaults: Dictionary, pad: bool) -> Dictio
 	var section := "pad" if pad else "keyboard"
 	var loaded := {}
 	for action: StringName in defaults:
-		var code = config.get_value(section, action, defaults[action])
+		if not config.has_section_key(section, action):
+			continue
+		var code = config.get_value(section, action)
 		if not code is int or not _valid(action, code, pad) or loaded.values().has(code):
 			return defaults
 		loaded[action] = code
+	# Keep previous bindings, even if an older profile already uses the new
+	# defaults for the scope or slot 7. Assign only vacant inputs to new actions.
+	for action: StringName in defaults:
+		if loaded.has(action):
+			continue
+		var choices := [defaults[action]] + defaults.values()
+		for code: int in choices:
+			if not loaded.values().has(code) and _valid(action, code, pad):
+				loaded[action] = code
+				break
+		if not loaded.has(action):
+			return defaults
 	return loaded
 
 
@@ -220,6 +240,7 @@ static func reset() -> String:
 
 
 func clear() -> void:
+	zoomed = false
 	_move = Vector2.ZERO
 	_aim = Vector2.ZERO
 	_triggers.clear()
@@ -255,3 +276,24 @@ func movement() -> Vector2:
 func look(delta: float) -> Vector2:
 	var stick := _stick(_aim)
 	return stick * (0.32 + 0.68 * stick.length()) * Vector2(3.2, 2.4) * delta
+
+
+## Clicking the right stick leaves it free to aim. Mouse or keyboard users hold.
+func scope_input(event: InputEvent, available: bool) -> bool:
+	if not event.is_action(&"zoom"):
+		return false
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		if event.is_action_pressed(&"zoom"):
+			zoomed = available and not zoomed
+	else:
+		zoomed = available and event.is_action_pressed(&"zoom")
+	return true
+
+
+func turn_scale() -> float:
+	return 1.0 / SCOPE_POWER if zoomed else 1.0
+
+
+static func scope_fov(active: bool, normal := BASE_FOV) -> float:
+	# Projection is proportional to cotangent of the half angle.
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(normal * 0.5)) / SCOPE_POWER)) if active else normal

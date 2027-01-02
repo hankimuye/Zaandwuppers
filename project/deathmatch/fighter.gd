@@ -1,7 +1,7 @@
 extends "res://player/motor.gd"
 ## Host physics only. Even the listen server's own camera lives in the view.
 const Gun := preload("res://player/water_pistol.gd")
-const SLOTS := [1, 2, 3, 4, 5, 6]
+const SLOTS := [Gun.STARTER, Gun.BLASTER, Gun.TWIN, Gun.LAUNCHER, Gun.ROTARY, Gun.ROCKET, Gun.RIFLE]
 const SOAK := 5
 const FIRE := 0
 const USE := -1
@@ -128,5 +128,6 @@ func state() -> Dictionary:
 		"swimming": swimming, "underwater": underwater, "grounded": is_on_floor(),
 		"eye": _eyes.position.y, "soak": soak, "score": score, "protection": protection,
 		"respawn": respawn, "slot": gun.slot if gun else 1, "owned": owned,
+		"rifle_reload": gun.rifle_reload() if gun and soak < SOAK else 0.0,
 		"water": gun.water if gun else 0, "dip": gun.dip if gun else 0.0,
 		"tip": gun.tip_local if gun else Gun.MUZZLE, "submerged": gun != null and gun.submerged}

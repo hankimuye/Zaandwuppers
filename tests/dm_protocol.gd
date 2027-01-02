@@ -73,6 +73,8 @@ func _run() -> void:
 		var player := battle.fighters[id]
 		player.spawn(Vector3(i, 0, i), 12, 123)
 		player.gun.collect_weapon(5)
+		if i >= 4:
+			player.gun.collect_weapon(7)
 		player.gun.water = 19
 		player.score = 300 + i
 		player.soak = i % 6
@@ -86,9 +88,16 @@ func _run() -> void:
 	var data := battle.snapshot()
 	for id in data:
 		data[id].grounded = not data[id].swimming
+	# Include the sign bit of the 32-bit packed word in the round trip.
+	var shooter := 2000000001 + 4 * 8
+	data[shooter].rifle_reload = Battle.Fighter.Gun.RIFLE_INTERVAL
+	data[2000000001 + 6 * 8].rifle_reload = 1.0 / 60.0
 	var bytes := Snapshot.encode(data)
 	_check(bytes.size() <= 1100, "eight players fit in %d bytes before RPC headers" % bytes.size())
 	var decoded := Snapshot.decode(bytes)
+	_check(decoded[shooter].slot == 7 and decoded[shooter].owned & (1 << 7)
+			and decoded[shooter].rifle_reload == Battle.Fighter.Gun.RIFLE_INTERVAL,
+			"slot 7 ownership, selected rifle and full reload coexist")
 	_check(decoded == data, "round trip IDs, names, outfits, movement, equipment, timers, water flags and score")
 	for hero in 2:
 		_check(decoded[2000000001 + hero * 8].outfit == Outfit.defaults(hero)

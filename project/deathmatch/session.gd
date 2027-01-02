@@ -13,7 +13,7 @@ const Options := preload("res://deathmatch/server_options.gd")
 const Outfit := preload("res://deathmatch/outfit.gd")
 const LocalInput := preload("res://deathmatch/match_input.gd")
 const MatchPanel := preload("res://deathmatch/match_panel.gd")
-const PROTOCOL := "ZA-05H/1 tideworks:3 breakwater:3 ginkies:2 westhaven:4 havenkom:2 de_bult:2 ommelebommelestien:3 kotter:1"
+const PROTOCOL := "ZA-05I/1 tideworks:4 breakwater:4 ginkies:3 westhaven:5 havenkom:3 de_bult:3 ommelebommelestien:4 kotter:2"
 const INTERMISSION_MS := 5000
 const CONNECT_MS := 9000
 var settings: Dictionary
@@ -301,7 +301,9 @@ func _present(tick: int, data: Dictionary, missing: Array, seconds: int, end: St
 		if not players.has(local_id) or players[local_id].life != me.life:
 			_input_state.clear()
 			_input_state.aim = me.aim
+		_input_state.sync_scope(me, end.is_empty() and me.soak < Battle.Fighter.SOAK)
 		view.display(data, missing, Options.MAPS[map_index], seconds, end, settings.limit)
+		view.set_zoom(_input_state.zoomed())
 		view.look(_input_state.aim)
 	players = data
 
@@ -419,6 +421,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if _playing():
 		_input_state.accept(event, players[local_id])
+		view.set_zoom(_input_state.zoomed())
 		view.look(_input_state.aim)
 
 
@@ -436,6 +439,7 @@ func _pause() -> void:
 	if dedicated or not view or _closed:
 		return
 	_input_state.clear()
+	view.set_zoom(false)
 	if _playing():
 		var life: int = players[local_id].life
 		if hosting:

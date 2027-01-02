@@ -3,6 +3,7 @@ extends Control
 const Controls := preload("res://player/controls.gd")
 const Hero := preload("res://player/hero.gd")
 const Pistol := preload("res://player/water_pistol.gd")
+const Sight := preload("res://player/rifle_sight.gd")
 const WeaponIcons := preload("res://player/weapon_icons.gd")
 const RefillCue := preload("res://player/refill_cue.gd")
 const Moon := preload("res://player/sleep_moon.gd")
@@ -10,7 +11,7 @@ const BAR_WIDTH := 1280.0
 const BAR_HEIGHT := 104.0
 const WELL := Color("071925")
 const STEEL := Color("37586b")
-const NAMES := ["Water pistol", "Blaster", "Double barrel", "Water bombs", "Rotary gun", "Rockets"]
+const NAMES := ["Water pistol", "Blaster", "Double barrel", "Water bombs", "Rotary gun", "Rockets", "Water rifle"]
 const SHELL_COLORS := [Color("7598ac"), Color("45dfdc"), Color("ff8f82"), Color("ffbd58")]
 const INK := Color("102b38")
 const PAPER := Color("fff7db")
@@ -42,6 +43,16 @@ var _swimming := false
 var _capacity := Pistol.CAPACITY
 var _remaining := Pistol.CAPACITY
 var _pack := 0
+var zoomed := false:
+	set(value):
+		if zoomed != value:
+			zoomed = value
+			queue_redraw()
+var rifle_time := 0.0:
+	set(value):
+		if rifle_time != value:
+			rifle_time = value
+			queue_redraw()
 var _slot := Pistol.STARTER
 var _shot_cost := 1
 var _inventory := 1 << Pistol.STARTER
@@ -385,16 +396,16 @@ func shots_left() -> int:
 
 func _rack() -> void:
 	for i in NAMES.size():
-		var x := 426 + 72 * i
+		var x := 426 + 62 * i
 		var selected := _slot == i + 1
 		var owned := has_weapon(i + 1)
-		draw_rect(Rect2(x, 15, 68, 51), ACCENT if selected else STEEL)
-		draw_rect(Rect2(x + 2, 17, 64, 47), Color("235675") if selected else WELL)
-		WeaponIcons.draw(self, Vector2(x + 9, 31), i + 1, owned)
+		draw_rect(Rect2(x, 15, 58, 51), ACCENT if selected else STEEL)
+		draw_rect(Rect2(x + 2, 17, 54, 47), Color("235675") if selected else WELL)
+		WeaponIcons.draw(self, Vector2(x + 2, 32), i + 1, owned)
 		_label(x + 5, 33, str(i + 1), 15, ACCENT if selected else (PAPER if owned else Color("94aabd")))
-		if selected and _capacity == Pistol.LARGE_CAPACITY:
+		if selected and (_capacity == Pistol.LARGE_CAPACITY or _slot == Pistol.RIFLE):
 			var shots := shots_left()
-			_label(x + 25, 31, "×%d" % shots, 15, WATER if shots else ACCENT, 38, HORIZONTAL_ALIGNMENT_RIGHT)
+			_label(x + 16, 31, "×%d" % shots, 15, WATER if shots else ACCENT, 38, HORIZONTAL_ALIGNMENT_RIGHT)
 	var soak := "SOAK  %d" % _strength
 	if _slot == Pistol.LAUNCHER or _slot == Pistol.ROCKET:
 		soak = "MAX  %d" % _strength
@@ -574,8 +585,8 @@ func _scorecard(center: Vector2) -> void:
 func _next_level(center: Vector2) -> void:
 	var destination := "COURTYARD CORNERS" if next_level.is_empty() else "LEVEL " + next_level
 	_line("NEXT    ·    " + destination, center.y + 152, 16, PACK)
-	for i in 6:
-		var origin := center + Vector2(-212 + 72 * i, 166)
+	for i in NAMES.size():
+		var origin := center + Vector2(-248 + 72 * i, 166)
 		draw_rect(Rect2(origin, Vector2(64, 40)), WELL)
 		if i + 1 == _slot:
 			draw_rect(Rect2(origin, Vector2(64, 40)), ACCENT, false, 2)
@@ -606,14 +617,15 @@ func _pause_view(center: Vector2) -> void:
 	_line("%s   Run    ·    %s   Jump / Surface    ·    %s   Crawl / Dive" % [
 			Controls.binding(&"run"), Controls.binding(&"jump"), Controls.binding(&"crawl")],
 			center.y - 16, 19, PAPER)
-	_line("%s   Fire    ·    %s   Use / Refill" % [Controls.binding(&"fire"), Controls.binding(&"use")],
+	_line("%s   Fire    ·    %s   Use / Refill    ·    %s   %s" % [Controls.keycap(&"fire"),
+			Controls.keycap(&"use"), Controls.keycap(&"zoom"), Controls.label(&"zoom")],
 			center.y + 24, 19, PAPER)
 	if not _goal.is_empty():
 		var selection := ""
 		if Controls.controller:
 			selection = Controls.binding(&"previous_weapon") + " / " + Controls.binding(&"next_weapon")
 		else:
-			for i in range(1, 7):
+			for i in range(1, NAMES.size()+1):
 				selection += Controls.keycap("weapon_%d" % i) + " "
 		_line(selection + "   Weapons    ·    " + Controls.binding(&"retry") + "   Retry",
 				center.y + 64, 18, PACK)
@@ -633,6 +645,8 @@ func _draw() -> void:
 		return
 	if _submerged:
 		_bubbles()
+	if zoomed:
+		Sight.draw(self, center, _bar_top(), Controls.SCOPE_POWER)
 	_gauges()
 	if _drowsiness >= 100:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.68))
@@ -644,14 +658,16 @@ func _draw() -> void:
 	var guard_hit := _hit_tint.a > 0.0 and not _message.is_empty()
 	var hit := practice_hit or guard_hit
 	var tint := _hit_tint if guard_hit else ACCENT
-	for i in 4:
+	if _slot == Pistol.RIFLE and rifle_time > 0.0:
+		Sight.reload_arc(self, center, 1.0 - rifle_time / Pistol.RIFLE_INTERVAL)
+	for i in (0 if zoomed and not hit else 4):
 		var axis := Vector2.RIGHT.rotated(PI * (i * 0.5 + (0.25 if hit else 0.0)))
 		var a := center + axis * 7
 		var b := center + axis * (19 if hit else 13)
 		draw_line(a, b, INK, 4.0, true)
 		draw_line(a, b, tint if hit else Color.WHITE, 2.0, true)
-	draw_circle(center, 3.0, INK, true, -1, true)
-	draw_circle(center, 1.8, Color.WHITE, true, -1, true)
+	draw_circle(center, 2.5 if zoomed else 3.0, INK, true, -1, true)
+	draw_circle(center, 1.6 if zoomed else 1.8, ACCENT if zoomed else Color.WHITE, true, -1, true)
 	if not lever_prompt.is_empty():
 		_badge(lever_prompt, _bar_top() - 48.0, ACCENT)
 		return

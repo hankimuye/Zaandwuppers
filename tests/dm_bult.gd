@@ -36,8 +36,7 @@ func _run() -> void:
 			_check(clear and reached.has(_cell(start)) and _has_screen(arena, start)
 					and arena.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(),
 					"connected start with a clear view at " + str(start))
-		for slot in [2, 3, 4, 5, 6]:
-			_check(reached.has(_cell(arena.pickups[slot])), "reachable weapon " + str(slot))
+		_check_weapons(arena, reached)
 		for point in [Vector3.ZERO, Vector3(1, 4, 0), Vector3(1, 7, 0), Vector3(-13, 4, -5),
 				Vector3(-13, 0, -5), Vector3(0, -4, -4), Vector3(0, -4, 4),
 				arena.bonuses[Match.POWER_ID]]:

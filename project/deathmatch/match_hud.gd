@@ -37,6 +37,9 @@ func update_board(players: Dictionary, id: int, title: String, seconds: int,
 			_remaining = p.water
 		elif p.soak > old.soak or p.shield < old.shield:
 			_hit_time = 0.24
+		if p.slot == Pistol.RIFLE and _slot != p.slot:
+			feedback("Water rifle    ·    %s   4× scope" % Controls.keycap(&"zoom"))
+		rifle_time = p.rifle_reload
 		_gun.slot = p.slot
 		_slot = p.slot
 		_inventory = p.owned

@@ -8,7 +8,7 @@ const GREEN := Color("1b5747")
 
 func _ready() -> void:
 	level_id = &"de_bult"
-	revision = 2
+	revision = 3
 	_light()
 	_paving()
 	_materials[FLOOR].set_shader_parameter("court_half_extent", Vector2(27, 22))
@@ -35,7 +35,8 @@ func _places() -> void:
 			Vector3(-19, 0.01, 2.5), Vector3(19, 0.01, -1), Vector3(-9, 4.01, 7),
 			Vector3(10, 4.01, -7)]
 	pickups = {2: Vector3(-7, 0, -13), 3: Vector3(6, 0, 3), 4: Vector3(-11, 0, 14),
-			5: Vector3(11, 4, -2), 6: Vector3(1, 7, 0)}
+			5: Vector3(11, 4, -2), 6: Vector3(1, 7, 0),
+			7: Vector3(2.75, 4, 7)}
 	bonuses = {SHIELD_ID: Vector3(-6.5, 0, 2.25), POWER_ID: Vector3(-19, 6, -5)}
 	_weapon_marks()
 	for at in [Vector3(-25, 0, -9), Vector3(10, 0, -12), Vector3(23, 0, 6),

@@ -82,7 +82,7 @@ func _run() -> void:
 	_check(Clips._cache.has(Clips.FILL) and game.pistol.water == game.pistol.capacity,
 			"water transfer cues the refill")
 	var samples := []
-	for id in range(Clips.DROP, 7):
+	for id in range(Clips.DROP, Clips.Pistol.WEAPONS.size() + 1):
 		var wav := Clips.clip(id)
 		var data := wav.data
 		var peak := 0
@@ -91,6 +91,8 @@ func _run() -> void:
 		_check(peak > 1000 and peak < 32767 and wav == Clips.clip(id) and not samples.has(data),
 				"distinct reusable waveform %d with headroom" % id)
 		samples.append(data)
+	_check(is_equal_approx(Clips.clip(Clips.Pistol.RIFLE).get_length(), Clips.Pistol.RIFLE_INTERVAL),
+			"pump sound spans one complete reload")
 	game.free()
 	print("Menu sound ", checks, " checks, ", failures, " failures")
 	quit(1 if failures else 0)

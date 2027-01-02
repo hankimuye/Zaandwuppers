@@ -5,7 +5,7 @@ const Gear := preload("res://campaign/entry_gear.gd")
 const Nursery := preload("res://midnight_nursery_trial.tscn")
 # Per slot, cost, strength per stream or direct impact, shots dry, shots packed.
 const LOADS := [[1, 1, 24, 30], [3, 3, 8, 10], [3, 2, 8, 10],
-		[8, 4, 3, 3], [1, 1, 24, 30], [12, 6, 2, 2]]
+		[8, 4, 3, 3], [1, 1, 24, 30], [12, 6, 2, 2], [6, 5, 4, 5]]
 
 
 func _spend(slot: int, packed: bool) -> void:
@@ -21,7 +21,7 @@ func _spend(slot: int, packed: bool) -> void:
 	var hud = game.overlay
 	hud.show_weapon(gun, gun.strength())
 	var sequence := 0
-	for tick in 600:
+	for tick in 720:
 		gun.advance(TICK)
 		if not gun.ready_to_fire():
 			continue
@@ -64,7 +64,7 @@ func _run() -> void:
 	var hud = game.overlay
 	_check(game.pistol.capacity == 24 and hud._capacity == 24 and hud._remaining == 24
 			and hud.shots_left() == 24 and hud._refill._flash == 0, "spawn full without refill feedback")
-	for slot in range(1, 7):
+	for slot: int in Pistol.WEAPONS:
 		_spend(slot, false)
 		_spend(slot, true)
 	game.player.position = game.station.position + Vector3(0, 0.01, 1.08)

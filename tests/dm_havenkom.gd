@@ -33,8 +33,7 @@ func _run() -> void:
 			_check(reached.has(_cell(start)) and _has_screen(arena, start)
 					and arena.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(),
 					"connected start with a clear view at " + str(start))
-		for slot in [2, 3, 4, 5, 6]:
-			_check(reached.has(_cell(arena.pickups[slot])), "reachable weapon " + str(slot))
+		_check_weapons(arena, reached)
 		for point in [Vector3(-6, 0, -12), Vector3(9, 5, -12), arena.bonuses[Match.POWER_ID]]:
 			_check(reached.has(_cell(point)), "dry crossing at " + str(point))
 		_check(actor.water_at(arena.bonuses[Match.SHIELD_ID] + Gun.EYE) != null, "shield requires diving")

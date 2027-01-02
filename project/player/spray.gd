@@ -1,5 +1,6 @@
 extends Node3D
 ## Visual water only. The session has already resolved the shot and its impact.
+const Pistol := preload("res://player/water_pistol.gd")
 const LIFE := 0.20
 const EMISSION := 5.0 / 60.0
 const STEPS := 24
@@ -49,6 +50,9 @@ class Pulse:
 
 	func step(delta: float, nozzle: Vector3, aim: Transform3D, weapon: int) -> void:
 		time += delta
+		if slot == Pistol.RIFLE:
+			# The pressure pulse has already hit. Leave both ends in world space.
+			return
 		var shift := eye.distance_to(aim.origin)
 		eye = aim.origin
 		if detached:
@@ -128,12 +132,39 @@ func advance(delta: float, nozzle: Vector3, aim: Transform3D, slot: int) -> void
 		if pulse.time >= LIFE - 0.00001:
 			_pulses.remove_at(i)
 			continue
-		_stream(pulse)
-		_mist(pulse)
+		if pulse.slot == Pistol.RIFLE:
+			_pressure(pulse)
+		else:
+			_stream(pulse)
+			_mist(pulse)
 		if pulse.time >= pulse.flight and not pulse.normal.is_zero_approx():
 			_splash(pulse)
 	_drops.visible_instance_count = _count
 	visible = not _pulses.is_empty()
+
+
+# Two crossing strips keep the straight jet visible from other players' angles.
+# The bright core breaks into a short curl of droplets around the centre line.
+func _pressure(pulse: Pulse) -> void:
+	var start := pulse.eye + pulse.first_tip
+	var path := pulse.impact - start
+	var side := path.cross(pulse.first_tip).normalized()
+	var up := side.cross(path).normalized()
+	var fade := 1.0 - smoothstep(0.04, LIFE, pulse.time)
+	var radius := minf(0.045, 0.003 + path.length() * 0.0016)
+	for edge: Vector3 in [side, up]:
+		_water.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, _paint)
+		for j in [-1,0,1]:
+			_water.surface_set_color(AQUA if j else FOAM)
+			_water.surface_add_vertex(start + edge * 0.002 * j * fade)
+			_water.surface_add_vertex(pulse.impact + edge * radius * j * fade)
+		_water.surface_end()
+	for i in MIST:
+		var t := (i+0.5) / MIST
+		var spin := t*TAU*2.0 + pulse.time*14.0
+		var curl := side*cos(spin) + up*sin(spin)
+		var width := lerpf(0.001,radius,t)
+		_drop(start + path*t + curl*width*(2.5+30.0*pulse.time), width*fade, i)
 
 
 func _stream(pulse: Pulse) -> void:

@@ -2,6 +2,7 @@ extends RefCounted
 ## A self-contained update fits in one ENet packet even with eight players.
 ## Write IDs as integers so the high bits of a random peer ID survive.
 const Outfit := preload("outfit.gd")
+const RELOAD_HZ := 60.0
 const BYTES := [&"slot", &"owned", &"water"]
 const FLOATS := [&"eye", &"protection", &"respawn", &"dip"]
 
@@ -15,9 +16,11 @@ static func encode(players: Dictionary) -> PackedByteArray:
 		stream.put_utf8_string(p.name)
 		stream.put_u32(p.life)
 		stream.put_u32(p.score)
-		# One 32-bit word replaces the old outfit, hero and scoreboard bytes.
-		# A grounded flag disambiguates jump arcs from climbing the steps.
-		stream.put_u32(p.outfit | (p.hero << 19) | (p.colour << 20) | (int(p.grounded) << 23))
+		# The top byte holds the remaining rifle cycle in 60 Hz ticks, even
+		# while the shooter carries another gun. Each update stands alone.
+		var ticks := clampi(roundi(p.rifle_reload * RELOAD_HZ), 0, 255)
+		stream.put_u32(p.outfit | (p.hero << 19) | (p.colour << 20)
+				| (int(p.grounded) << 23) | (ticks << 24))
 		for field in BYTES:
 			stream.put_u8(p[field])
 		# Soak (3 bits), shield (2) and three distinct water flags share one byte.
@@ -44,6 +47,7 @@ static func decode(buffer: PackedByteArray) -> Dictionary:
 		p.hero = (look >> 19) & 1
 		p.colour = (look >> 20) & 7
 		p.grounded = (look & (1 << 23)) != 0
+		p.rifle_reload = (look >> 24) / RELOAD_HZ
 		for field in BYTES:
 			p[field] = stream.get_u8()
 		var status := stream.get_u8()

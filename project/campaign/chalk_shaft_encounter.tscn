@@ -25,6 +25,11 @@ position = Vector3(-22, 18.9, -16)
 script = ExtResource("1_gun")
 slot = 3
 
+[node name="Rifle" type="Node3D" parent="."]
+position = Vector3(-19, 18.9, 5)
+script = ExtResource("1_gun")
+slot = 7
+
 [node name="Supplies" type="Node3D" parent="."]
 
 [node name="Shell" type="Node3D" parent="Supplies"]

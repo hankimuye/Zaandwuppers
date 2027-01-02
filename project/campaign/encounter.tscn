@@ -35,6 +35,11 @@ slot = 6
 position = Vector3(2.34, 0.9, 3.55)
 script = ExtResource("7_blaster")
 
+[node name="Rifle" type="Node3D" parent="."]
+position = Vector3(3.75, 0.9, 8.35)
+script = ExtResource("7_blaster")
+slot = 7
+
 [node name="Supplies" type="Node3D" parent="."]
 
 [node name="CratePack" type="Node3D" parent="Supplies"]

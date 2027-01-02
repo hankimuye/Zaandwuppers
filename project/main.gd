@@ -21,7 +21,7 @@ const Sandball := preload("res://campaign/sandball.gd")
 const SELECT := {
 	&"weapon_1": Pistol.STARTER, &"weapon_2": Pistol.BLASTER,
 	&"weapon_3": Pistol.TWIN, &"weapon_4": Pistol.LAUNCHER,
-	&"weapon_5": Pistol.ROTARY, &"weapon_6": Pistol.ROCKET,
+	&"weapon_5": Pistol.ROTARY, &"weapon_6": Pistol.ROCKET, &"weapon_7": Pistol.RIFLE,
 }
 const ROUND_ID := 1
 const LIFE_ID := 1
@@ -47,6 +47,7 @@ var strong_blaster := false
 
 @onready var player: Motor = $Player
 @onready var eyes: Camera3D = $Player/Eyes
+@onready var _normal_fov := eyes.fov
 @onready var overlay: Overlay = $Canvas/Overlay
 @onready var _vision: ColorRect = $Canvas/DrowsyVision
 @onready var _underwater: ColorRect = $Canvas/Underwater
@@ -71,6 +72,7 @@ var twin: Node3D
 var launcher: Node3D
 var rotary: Node3D
 var rocket: Node3D
+var rifle: Node3D
 var _weapon_pickups: Array[Node3D] = []
 var shield := 0
 var entry_gear: Gear
@@ -141,9 +143,10 @@ func _ready() -> void:
 		launcher = encounter.get_node_or_null("Launcher")
 		rotary = encounter.get_node_or_null("Rotary")
 		rocket = encounter.get_node_or_null("Rocket")
+		rifle = encounter.get_node_or_null("Rifle")
 		supplies = encounter.get_node("Supplies")
 		blaster = encounter.get_node_or_null("Blaster")
-		for pickup in [blaster, twin, launcher, rotary, rocket]:
+		for pickup in [blaster, twin, launcher, rotary, rocket, rifle]:
 			if pickup:
 				_weapon_pickups.append(pickup)
 		objective = encounter.get_node("Objective")
@@ -178,6 +181,8 @@ func _restore_gear() -> void:
 
 
 func _sync_drowsiness() -> void:
+	if drowsiness >= 100:
+		_sync_scope()
 	var warning := play_encounter and drowsiness >= DROWSY_THRESHOLD and drowsiness < 100.0
 	_fatigue = 0.0
 	if warning:
@@ -205,6 +210,7 @@ func _pause(value: bool) -> void:
 		return
 	paused = value
 	_sticks.clear()
+	_sync_scope()
 	_held.clear()
 	_pending = &""
 	_jump = false
@@ -227,7 +233,17 @@ func _controller_changed(_device: int, connected: bool) -> void:
 		_pause(true)
 
 
+func _sync_scope() -> void:
+	if pistol.slot != Pistol.RIFLE or pistol.dip > 0.0 or drowsiness >= 100 or (objective and objective.complete):
+		_sticks.zoomed = false
+	if overlay.zoomed != _sticks.zoomed:
+		eyes.fov = Controls.scope_fov(_sticks.zoomed, _normal_fov)
+		view.visible = not _sticks.zoomed
+		overlay.zoomed = _sticks.zoomed
+
+
 func _look(turn: Vector2) -> void:
+	turn *= _sticks.turn_scale()
 	player.rotation.y = wrapf(player.rotation.y - turn.x, -PI, PI)
 	eyes.rotation.x = clampf(eyes.rotation.x - turn.y, -PITCH_LIMIT, PITCH_LIMIT)
 
@@ -272,6 +288,9 @@ func _input(event: InputEvent) -> void:
 		_retry()
 		return
 	if drowsiness >= 100:
+		return
+	if _sticks.scope_input(event, pistol.slot == Pistol.RIFLE and pistol.dip == 0.0):
+		_sync_scope()
 		return
 	if event is InputEventMouseMotion:
 		_look(event.screen_relative * SENSITIVITY)
@@ -370,6 +389,9 @@ func _physics_process(delta: float) -> void:
 	pistol.update_dip(delta, eyes.global_basis)
 	if pistol.dip > 0.0:
 		_held.erase(&"fire")
+	_sync_scope()
+	view.rifle_reload(pistol.rifle_reload())
+	overlay.rifle_time = pistol.rifle_reload()
 	view.advance(delta, pistol.dip, pistol.tip_local)
 	if spray.visible:
 		spray.advance(delta, view.nozzle(0), eyes.global_transform, pistol.slot)
@@ -481,6 +503,8 @@ func _collect_weapon(delta: float, pickup: Node3D) -> void:
 			var name_text := "Rocket" if slot == Pistol.ROCKET else "Bomb"
 			overlay.feedback("%s jump    ·    Aim down and press %s + %s" % [
 					name_text, Controls.keycap(&"jump"), Controls.keycap(&"fire")])
+		elif slot == Pistol.RIFLE:
+			overlay.feedback("Water rifle    ·    %s   4× scope" % Controls.keycap(&"zoom"))
 		elif slot == Pistol.ROTARY:
 			overlay.feedback("Rotary gun!    ·    Hold fire and sweep")
 		elif slot == Pistol.TWIN:
@@ -505,7 +529,7 @@ func _act(action: StringName) -> void:
 		elif not pistol.owns(requested):
 			var weapons := {Pistol.BLASTER: "pressure blaster", Pistol.TWIN: "double barrel",
 					Pistol.LAUNCHER: "water-bomb launcher", Pistol.ROTARY: "rotary water gun",
-					Pistol.ROCKET: "water-rocket launcher"}
+					Pistol.ROCKET: "water-rocket launcher", Pistol.RIFLE: "water rifle"}
 			overlay.feedback("Find the " + weapons[requested])
 		return
 	if action == &"use":

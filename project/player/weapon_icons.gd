@@ -102,3 +102,18 @@ func _gun(slot: int) -> void:
 			_tube(20, 7, 7, 12, WATER)
 			_tube(29, 7, 7, 12, WATER)
 			_tube(43, 5, 6, 16, ORANGE)
+		7:
+			# Thin brass nozzle, water chamber, telescope and shoulder stock.
+			_tube(2, 13, 25, 4, TEAL)
+			_tube(2, 12, 4, 6, GOLD)
+			_tube(13, 12, 3, 6, GOLD)
+			_tube(16, 11, 23, 8, SHELL)
+			_tube(17, 12, 10, 5, WATER)
+			_tube(29, 11, 12, 8, TEAL)
+			_tube(39, 13, 11, 7, ORANGE)
+			_tube(49, 12, 3, 11, GOLD)
+			_stripe(25, 7, 3, 4, GOLD)
+			_stripe(35, 7, 3, 4, GOLD)
+			_tube(22, 3, 18, 5, TEAL)
+			_tube(19, 2, 5, 7, GOLD)
+			_tube(39, 2, 4, 7, ORANGE)

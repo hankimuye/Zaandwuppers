@@ -7,6 +7,7 @@ const WaterDrop := preload("water_drop.gd")
 const Actor := preload("match_actor.gd")
 const Hud := preload("match_hud.gd")
 const Pickup := preload("res://campaign/blaster_pickup.gd")
+const Controls := preload("res://player/controls.gd")
 const Sound := preload("res://player/sound_settings.gd")
 var _local: int
 var _hud := Hud.new()
@@ -75,6 +76,12 @@ func display(players: Dictionary, unavailable: Array, title: String, seconds: in
 				_hud.hero = _heroes[p.hero]
 		_actors[id].update_pose(p)
 	_hud.update_board(players, _local, title, seconds, result, limit)
+
+
+func set_zoom(active: bool) -> void:
+	if active != _hud.zoomed and _actors.has(_local):
+		_actors[_local].set_zoom(active, Controls.scope_fov(active))
+		_hud.zoomed = active
 
 
 func look(aim: Vector2) -> void:

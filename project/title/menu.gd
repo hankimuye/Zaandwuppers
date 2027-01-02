@@ -324,7 +324,7 @@ func _controls(focus := "", note := "") -> void:
 			tab.caption = "✓  " + tab.caption
 	var actions := Controls.actions()
 	var count := ceili(actions.size() * 0.5)
-	var gap := 59 if pad else 42
+	var gap := 59 if pad else 37
 	for i in actions.size():
 		var action := actions[i]
 		var x := 118 if i < count else 651

@@ -31,6 +31,13 @@ func _refill(player: CharacterBody3D, vat: StaticBody3D, floor_map: Dictionary) 
 	return false
 
 
+func _check_weapons(arena: Arena, reached: Dictionary) -> void:
+	for slot: int in Gun.WEAPONS:
+		if slot != Gun.STARTER:
+			_check(arena.pickups.has(slot) and reached.has(_cell(arena.pickups[slot])),
+					"reachable weapon " + str(slot))
+
+
 func _run() -> void:
 	var yard := preload("res://main.tscn").instantiate()
 	var player: CharacterBody3D = yard.get_node("Player")
@@ -60,8 +67,7 @@ func _run() -> void:
 					separate = false
 			_check(separate and reached.has(_cell(start)) and _has_screen(arena, start),
 					"connected start with a screened alternative at " + str(start))
-		for slot in [2, 3, 4, 5, 6]:
-			_check(reached.has(_cell(arena.pickups[slot])), "reachable weapon " + str(slot))
+		_check_weapons(arena, reached)
 		_check(arena.vats.size() == 4, "four renewable barrels")
 		for vat in arena.vats:
 			_check(_refill(player, vat, reached), "dip and fill at " + str(vat.position))
