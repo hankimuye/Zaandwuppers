@@ -34,8 +34,10 @@ Press **F5** in Godot 4.8. After the splash, use the mouse, arrow keys and Enter
 
 - **New Game** lets you choose Grubbelt or Naatjen once. Cross a bridge to lock the difficulty and create the first checkpoint. Two games on Hard can coexist.
 - **Load Game** resumes at the courtyard or the next level. Each row shows the hero, difficulty, destination and save time. Delete asks for confirmation. Opening an earlier bridge save asks for a hero and makes a separate copy.
+- **Deathmatch** lets you [host or join a LAN match](docs/ZA-05A.md) without opening a campaign save.
 - **Settings** lets you change keyboard, mouse and controller bindings, enable a controller and adjust sound effects and music independently. Preview either channel before returning.
 - **About** introduces the story and the Urk 3D project.
+- **Quit** asks for confirmation before closing the game. **Cancel** is selected by default and returns you to the previous menu selection.
 
 ### [ZA-SP30.3 · Water and recovery](docs/ZA-SP30.3.md)
 
@@ -485,7 +487,7 @@ Let Godot import the project before running tests that load the island or splash
 | [Campaign pursuit](tests/campaign_pursuit.gd) | 233 | Hard rosters, 88 stairways both ways, moving causeway, interception and noise |
 | [Campaign balance](tests/campaign_balance.gd) | 37 | Six guns and HUD across 20 slots, refills, checkpoint precision and separate trial settings |
 | [Launch](tests/title_launch.gd) | 28 | Artwork, timeout, keyboard, mouse and gamepad skips into a focused menu |
-| [Menu flow](tests/menu_flow.gd) | 20 | Input through the actual menu, settings, new game, pause, load, cancel and delete. Use an empty test profile. |
+| [Menu flow](tests/menu_flow.gd) | 27 | Input through the actual menu, settings, new game, pause, load, delete, quit confirmation and focus after cancellation. Use an empty test profile. |
 | [Saved games](tests/menu_saves.gd) | 23 | Independent checkpoints, fixed heroes, recovery and guarded deletion |
 | [Control settings](tests/player_controls.gd) | 25 | Binding validation, persistence and simulated gamepad play |
 | [Sound settings](tests/menu_sound.gd) | 20 | Mixer, mute, persistence and weapon sounds |

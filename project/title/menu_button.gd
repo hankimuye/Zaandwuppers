@@ -118,6 +118,9 @@ func _mark(p: Vector2, color: Color) -> void:
 			draw_arc(Vector2.ZERO, 15, 0, TAU, 44, color, 2.6, true)
 			draw_circle(Vector2(0, -7), 2.3, color)
 			draw_line(Vector2(0, -2), Vector2(0, 9), color, 4)
+		&"Quit":
+			draw_arc(Vector2.ZERO, 14, -PI * 0.32, PI * 1.32, 40, color, 3, true)
+			draw_line(Vector2(0, -17), Vector2(0, 1), color, 3.5, true)
 		_:
 			draw_polyline([Vector2(-15, 11), Vector2(-15, -12), Vector2(-5, -12),
 					Vector2(0, -7), Vector2(14, -7), Vector2(14, -2)], color, 2.6, true)

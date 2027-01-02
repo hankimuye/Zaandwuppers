@@ -21,6 +21,7 @@ var sound := Sound.new()
 var match_setup := MatchSetup.new()
 var run: Node
 var page := &""
+var _quit_focus := "NewGame"
 var _shade := GradientTexture2D.new()
 var _heroes: Array
 var _picked := {}
@@ -148,11 +149,14 @@ func _main(focus := "NewGame") -> void:
 	bevel.shader = preload("res://title/metal.gdshader")
 	logo.material = bevel
 	frame.add_child(logo)
-	var actions := [_choose, _load_list, match_setup.open.bind(self), _settings, _about]
-	var labels := ["New Game", "Load Game", "Deathmatch", "Settings", "About"]
-	for i in labels.size():
-		_button(labels[i].replace(" ", ""), labels[i], Rect2(81, 249 + 82*i, 392, 68),
-				actions[i], Choice.Kind.COMMAND)
+	var actions := {
+		"New Game": _choose, "Load Game": _load_list, "Deathmatch": match_setup.open.bind(self),
+		"Settings": _settings, "About": _about, "Quit": _ask_quit,
+	}
+	var y := 222
+	for title: String in actions:
+		_button(title.replace(" ", ""), title, Rect2(81, y, 392, 62), actions[title], Choice.Kind.COMMAND)
+		y += 74
 	frame.get_node(focus).grab_focus()
 
 
@@ -439,10 +443,16 @@ func _adjust(amount: float, channel: int, value: Label) -> void:
 			_music()
 
 
+func _ask_quit() -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	_quit_focus = String(focused.name) if focused and focused.get_parent() == frame else "NewGame"
+	_confirm("Quit game?", "Close Attack of the Zaandwuppers?", "Quit", get_tree().quit, &"quit")
+
+
 func _back() -> void:
 	match page:
-		&"main":
-			_confirm("Quit game?", "Close Attack of the Zaandwuppers?", "Quit", get_tree().quit, &"quit")
+		&"main": _ask_quit()
+		&"quit": _main(_quit_focus)
 		&"heroes":
 			if _picked.is_empty():
 				_main()
