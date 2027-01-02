@@ -134,7 +134,7 @@ func _mask() -> void:
 			var r := 0.011 if closed else 0.091
 			_loft([[-0.148,0,0,0.03,0.003,0.24],[-0.09,0,0,0.099,r*0.8,0.84],
 					[0.025,0,0,0.146,r,0.98],[0.109,0,0.008,0.118,r*0.87,0.74],
-					[0.171,0,0.02,0.062,0.009,0.58]],eye,Finish.SAND if closed else Finish.AMBER,16)
+					[0.171,0,0.02,0.062,0.009,0.58]],eye,Finish.SAND if closed else Finish.IRIS,16)
 		_parts[&"closed" if closed else &"eyes"] = _finish_mesh()
 
 

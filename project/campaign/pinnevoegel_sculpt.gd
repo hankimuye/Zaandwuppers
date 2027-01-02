@@ -132,7 +132,7 @@ func _mask() -> void:
 			var eye := _frame(Vector3(0.192 * s, 0, 0.246), Vector3(s, 0.46, -0.74))
 			_loft([[-0.122, 0, 0, 0.056, 0.002, 0.71], [-0.07, 0, 0, 0.093, r * 0.76, 1.22],
 					[0.041, 0, 0, 0.116, r, 1.09], [0.16, 0, 0.039, 0.077, 0.009, 0.74]],
-					eye, Finish.SAND if shut else Finish.AMBER)
+					eye, Finish.SAND if shut else Finish.IRIS)
 		_parts[&"closed" if shut else &"eyes"] = _finish_mesh()
 
 

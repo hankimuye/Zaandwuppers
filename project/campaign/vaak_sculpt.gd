@@ -7,6 +7,8 @@ static var _parts := {}
 
 func meshes() -> Dictionary:
 	if _parts.is_empty():
+		# Tailoring and jewels already have dense, specialised profiles.
+		_refine = false
 		_robes()
 		_portrait()
 		_sleeves()

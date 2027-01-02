@@ -2,7 +2,9 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses eight dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-SP33.1 · Stairs, shorelines and tunnel rewards](docs/ZA-SP33.1.md) · [ZA-SP33 · The Sandman's Throne](docs/ZA-SP33.md) · [ZA-05I · Scoped water rifle](docs/ZA-05I.md)**
+**Working title · [ZA-SP33.2 · Sculpted sand creatures](docs/ZA-SP33.2.md) · [ZA-SP33.1 · Stairs, shorelines and tunnel rewards](docs/ZA-SP33.1.md) · [ZA-SP33 · The Sandman's Throne](docs/ZA-SP33.md) · [ZA-05I · Scoped water rifle](docs/ZA-05I.md)**
+
+Look closely at the Korrel in Sun Gate and the Zaandwupper in Pennant Walk. Both have newly sculpted faces. Fine layers of sand, curved shell ridges and amber eyes carry through the campaign. Watch the sand darken after a hit.
 
 **Look for the gold diamond** above the cellar stairs. Every realm map now has a shield or Double Damage in the underground hall. In deathmatch, try the rope store under Westhaven for the double-barrel water gun or the ice store under Havenkom for the rotary gun. **Update the host, dedicated server and guests together** for the new pickup locations.
 

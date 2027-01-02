@@ -6,8 +6,11 @@ static var _parts := {}
 
 func meshes() -> Dictionary:
 	if _parts.is_empty():
+		# Nineteen copies of the ribs and legs. Concentrate detail on the head.
+		_refine = false
 		_corslet()
 		_limbs()
+		_refine = true
 		_casque()
 		_jaws()
 		_whisker()
@@ -97,7 +100,7 @@ func _casque() -> void:
 			var h := 0.022 if shut else 0.133
 			_loft([[-0.33,0,0,0.02,0.007,0.4],[-0.164,0,-0.062,0.065,h*0.83,1.06],
 					[0,0,-0.07,0.08,h,1.35],[0.187,0,-0.054,0.054,h*0.85,1.16],
-					[0.368,0,0.036,0.01,0.015,0.6]],at,Finish.SAND if shut else Finish.AMBER,12)
+					[0.368,0,0.036,0.01,0.015,0.6]],at,Finish.SAND if shut else Finish.IRIS,12)
 		_parts[&"closed" if shut else &"eyes"] = _finish_mesh()
 
 

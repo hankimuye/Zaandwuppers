@@ -20,7 +20,7 @@ func _ready() -> void:
 	_piece(_crest, &"vanes")
 	if not _cloth:
 		_cloth = StandardMaterial3D.new()
-		_cloth.albedo_color = Color("b23d20")
+		_cloth.vertex_color_use_as_albedo = true
 		_cloth.roughness = 0.93
 	_piece(_body, &"scarf").material_override = _cloth
 	for i in 2:

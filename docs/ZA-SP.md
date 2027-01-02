@@ -2,6 +2,8 @@
 
 **2 January 2027 · Production proposal**
 
+[ZA-SP33.2](ZA-SP33.2.md) reshapes the Korrel and Zaandwupper and refines the shared creature materials. The Ouwe logger and the Drulepuul's worn bucket set the level of detail.
+
 [ZA-SP33.1](ZA-SP33.1.md) gives all twenty underground routes a shield or Double Damage. It also improves stair visibility, sand colours and pursuit at landings.
 
 [ZA-SP33](ZA-SP33.md) completes the first set of twenty playable realm maps. In **4-5 · The Sandman's Throne**, ride the moving clock hand under attack and survive Klaas Vaak's sand bombs.
