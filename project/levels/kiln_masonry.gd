@@ -193,6 +193,7 @@ func _flight(foot: Vector3, heading: Vector3, rise: int, paint: Color) -> void:
 		points.append(edge + run + Vector3.UP * rise)
 	wedge.points = points
 	_collision(foot, wedge)
+	_stairway(foot, run + Vector3.UP * rise)
 	var count := roundi(rise * 16.0 / 3)
 	for step in count:
 		var h := (step+1) * 0.1875

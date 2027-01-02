@@ -87,8 +87,8 @@ func _run() -> void:
 	for amount in range(25):
 		gun.water = amount
 		var gear := Gear.new(gun, 1, 0)
-		stable = stable and gear.water == maxi(6, floori(amount / 2.0)) and gear.pack == 5 \
+		stable = stable and gear.water == maxf(6, amount / 2.0) and gear.pack == 5 \
 				and gear.water_for(24) == 2 * gear.water and gear.selected == Pistol.BLASTER
-	_check(stable, "all fill levels fit old checkpoints with the half-full floor")
+	_check(stable, "all 25 amounts retain exact units above the half-full floor")
 	print("Nursery balance ", checks, " checks, ", failures, " failures")
 	quit(1 if failures else 0)

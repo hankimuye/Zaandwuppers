@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://main.tscn" id="1_session"]
+[ext_resource type="PackedScene" path="res://campaign/level.tscn" id="1_session"]
 [ext_resource type="Script" path="res://levels/sun_gate.gd" id="2_level"]
 [ext_resource type="PackedScene" path="res://campaign/sun_gate_encounter.tscn" id="3_solo"]
 [ext_resource type="PackedScene" path="res://campaign/sun_gate_guards.tscn" id="4_guards"]

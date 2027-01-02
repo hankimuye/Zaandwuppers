@@ -6,7 +6,7 @@ const MAX_DROWSINESS := 50.0
 
 var slots: Array[int] = []
 var selected: int
-var water: int
+var water: float
 var pack: int
 var shield: int
 var drowsiness: float
@@ -17,9 +17,9 @@ func _init(gun: Pistol, pearls: int, sleepiness: float) -> void:
 		if gun.owns(slot):
 			slots.append(slot)
 	selected = gun.slot
-	# Checkpoints store whole twelfths of a tank. Round down before the
-	# ordinary half-full floor so changing tanks cannot create extra shots.
-	water = maxi(floori(float(gun.water) * Pistol.CAPACITY / gun.capacity), MIN_WATER)
+	# Keep the checkpoint scale at twelve. Half steps preserve odd amounts
+	# in a campaign tank. Round down only when converting to a smaller tank.
+	water = maxf(float(gun.water) * Pistol.CAPACITY / gun.capacity, MIN_WATER)
 	pack = gun.pack
 	shield = pearls
 	drowsiness = minf(sleepiness, MAX_DROWSINESS)

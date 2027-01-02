@@ -88,6 +88,7 @@ func _steps(foot: Vector3, heading: Vector3, paint: Color) -> void:
 		_collision(foot, fence)
 	hull.points = points
 	_collision(foot, hull)
+	_stairway(foot, slope)
 	for j in 32:
 		var at := foot + slope * ((j + 0.5) / 32.0)
 		var width := cross.abs() * 8 + heading.abs() * 0.44

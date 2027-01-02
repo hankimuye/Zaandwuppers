@@ -2,7 +2,13 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Working title · [ZA-SP30.4 · Main menu and saved games](docs/ZA-SP30.4.md)**
+**Working title · [ZA-SP30.5 · Campaign pursuit and weapon balance](docs/ZA-SP30.5.md)**
+
+Run up Sun Gate’s east stairs with a Korrel on your heels. It can follow you to the gallery. On Medium and Hard, a second guard may move to cut you off. Try breaking sight and doubling back. Loud weapons can draw a guard around a corner even with sound turned down.
+
+All **17 full-size maps** now use stair pursuit. In every scored campaign slot you carry **24 water units** plus an optional six-unit pack. That gives you 24 pistol shots or eight pressure blasts from a full tank. [See the six guns and route results](docs/ZA-SP30.5.md#water-and-weapons). The peaceful practice yard and the separate gateway trial retain their original settings.
+
+### [ZA-SP30.4 · Main menu and saved games](docs/ZA-SP30.4.md)
 
 Press **F5** in Godot 4.8. After the splash, use the mouse, arrow keys and Enter, or the D-pad and A. Esc or B goes back. At the main menu it opens a quit confirmation.
 
@@ -357,9 +363,11 @@ The **blue line** shows water remaining. The **purple moon** shows drowsiness. A
 
 ### Choose your water gun
 
+For the **campaign**, see [water and weapons](docs/ZA-SP30.5.md#water-and-weapons). The examples below use the original **standalone courtyard**.
+
 Start with the small translucent blue pistol. Walk over a gun to equip it. The pressure blaster marked **2** is on the right. Select a collected gun with keys **1** to **6**. The HUD shows body hit strength as **SOAK** and peak splash strength as **MAX**. The stationary courtyard Korrel needs two points of soak to fall asleep.
 
-The standard tank holds 12 units. [Midnight Nursery](docs/ZA-SP30.3.md) tests a larger tank and a stronger blaster. A fresh pack adds six units in either case. The last two columns count complete shots, including both streams of the double barrel as one shot.
+The courtyard tank holds 12 units. A fresh pack adds six units. The last two columns count complete shots, including both streams of the double barrel as one shot.
 
 | Gun | Body soak | Head soak | Cost | Reach | Shots | With pack |
 | --- | ---: | ---: | ---: | --- | ---: | ---: |
@@ -426,7 +434,7 @@ On a controller, move with the left stick and look with the right. Hold LT to ru
 | Run / jump | Hold Shift / press Space |
 | Crawl on land | Hold C and move under a low opening |
 | Swim | WASD and mouse, Shift for speed, C to dive, Space to rise |
-| Refill while swimming | Automatic at six units per second. The waterpack stays separate. |
+| Refill while swimming | Automatic at 12 units per second with the campaign tank. The waterpack stays separate. |
 | Fire one shot | Left click |
 | Sustain fire with the rotary gun | Hold the left mouse button |
 | Switch between collected guns | 1 to 6 |
@@ -450,6 +458,8 @@ Let Godot import the project before running tests that load the island or splash
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
+| [Campaign pursuit](tests/campaign_pursuit.gd) | 233 | Hard rosters, 88 stairways both ways, moving causeway, interception and noise |
+| [Campaign balance](tests/campaign_balance.gd) | 37 | Six guns and HUD across 20 slots, refills, checkpoint precision and separate trial settings |
 | [Launch](tests/title_launch.gd) | 28 | Artwork, timeout, keyboard, mouse and gamepad skips into a focused menu |
 | [Menu flow](tests/menu_flow.gd) | 20 | Input through the actual menu, settings, new game, pause, load, cancel and delete. Use an empty test profile. |
 | [Saved games](tests/menu_saves.gd) | 23 | Independent checkpoints, fixed heroes, recovery and guarded deletion |
@@ -692,7 +702,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP30.5.** Extend the pursuit and weapon work across the campaign. Check Sun Gate’s two routes and Midnight Nursery as early and late examples, then tune the other maps in manageable groups. Lost Slippers remains the next new map. ZA-05A waits for the solo campaign.
+**Proposed next · ZA-SP30.6.** Check the two approaches through Bucket Bazaar and Kiln Steps on Medium and Hard. Try a pistol run and a run with carried equipment. Use the results to tune individual encounters and refill positions. Lost Slippers remains the next new map. ZA-05A waits for the solo campaign.
 
 ### Campaign save storage
 

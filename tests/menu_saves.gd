@@ -65,7 +65,7 @@ func _run() -> void:
 	_check(menus == 2, "scored level can return to menu")
 	var gun = run.session.pistol
 	gun.collect_weapon(2)
-	gun.water = 10
+	gun.water = 20
 	var gear := Gear.new(gun, 2, 31.5)
 	_check(run.save.commit(1, gear) == "", "autosave the next entrance")
 	run.free()
@@ -78,7 +78,7 @@ func _run() -> void:
 	_check(run.load_game(updated) == "", "load the level checkpoint")
 	root.add_child(run)
 	_check(run.current == 2 and run.session.hero == run.heroes[1] and run.session.pistol.slot == 2
-			and run.session.pistol.water == 10 and run.session.shield == 2 and run.session.drowsiness == 31.5,
+			and run.session.pistol.water == 20 and run.session.shield == 2 and run.session.drowsiness == 31.5,
 			"restore the exact next entrance without crossing the island again")
 	run.free()
 

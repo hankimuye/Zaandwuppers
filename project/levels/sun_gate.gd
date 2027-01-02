@@ -235,6 +235,7 @@ func _rise(x: float) -> void:
 		points.append(Vector3(edge, 5, -28))
 	wedge.points = points
 	_collision(Vector3.ZERO, wedge)
+	_stairway(Vector3(x, 0, -17), Vector3(0, 5, -11))
 	for i in 25:
 		var h := (i + 1) * 0.20
 		var z := -17 - (i + 0.5) * 0.44

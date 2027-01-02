@@ -64,11 +64,9 @@ func _run() -> void:
 	game = load("res://midnight_nursery_trial.tscn").instantiate()
 	var encounter: PackedScene = game.encounter_scene
 	var roster: PackedScene = game.guard_roster
-	var large: bool = game.large_tank
-	var strong: bool = game.strong_blaster
+	var combat: bool = game.campaign_combat
 	game.set_script(Meter)
-	game.large_tank = large
-	game.strong_blaster = strong
+	game.campaign_combat = combat
 	game.encounter_scene = encounter
 	game.guard_roster = roster
 	game.difficulty = mode
@@ -78,6 +76,8 @@ func _run() -> void:
 	for guard in game.guards:
 		if guard is Sentry and guard.position.y == 0:
 			downstairs.append(guard)
+	_check(game.watch.routes != null and not downstairs.is_empty() and downstairs[0].pursuit != null,
+			"meter keeps campaign pursuit active")
 	await _wait(8)
 	await _go(0, 40)
 	if args[1] == "fight":

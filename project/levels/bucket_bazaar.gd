@@ -226,6 +226,7 @@ func _flight(foot: Vector3, heading: Vector3, paint: Color) -> void:
 		points.append(edge + heading * 14 + Vector3.UP * 6)
 	wedge.points = points
 	_collision(foot, wedge)
+	_stairway(foot, heading * 14 + Vector3.UP * 6)
 	for step in 32:
 		var h := (step + 1) * 6.0 / 32
 		var at := foot + heading * (step + 0.5) * 14.0 / 32

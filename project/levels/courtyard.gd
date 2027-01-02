@@ -17,6 +17,14 @@ const TIMBER := Color("884532")
 
 var _materials := {}
 var crates: Array[Crate] = []
+# Neutral ground connections in local coordinates. Consecutive pairs mark the
+# foot and crest of the same continuous slope used for player collision.
+var stairs := PackedVector3Array()
+
+
+func _stairway(foot: Vector3, rise: Vector3) -> void:
+	stairs.append(foot)
+	stairs.append(foot + rise)
 
 
 func _ready() -> void:

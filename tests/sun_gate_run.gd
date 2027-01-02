@@ -1,5 +1,33 @@
 extends "campaign_run.gd"
-## Sun Gate routes and patrol demonstration. Both approaches lead to gold A, then blue B.
+## West uses only the pistol. East takes the blaster. Pass "single" after
+## difficulty to skip topping up at the stairs and on the gallery.
+## Pass "drink" on the west route to take the gallery recovery detour.
+var single_refill := false
+var drink := false
+var refills := 0
+var used := 0
+var blaster_shots := 0
+var climbers := {}
+var lower: Array[Node3D] = []
+
+
+func _observe_tick() -> void:
+	var before: int = game.pistol.available()
+	await super()
+	var spent: int = before - game.pistol.available()
+	if spent > 0:
+		used += spent
+		blaster_shots += int(game.pistol.slot == game.pistol.BLASTER)
+	for guard in lower:
+		if guard.position.y >= 4.95:
+			climbers[guard.name] = true
+
+
+func _refill(vat: Node3D) -> void:
+	if game.pistol.water == game.pistol.capacity or (single_refill and refills > 0):
+		return
+	await super(vat)
+	refills += 1
 
 
 func _fight(id: String, delay := 12, sidestep := false) -> void:
@@ -18,7 +46,7 @@ func _fight(id: String, delay := 12, sidestep := false) -> void:
 	else:
 		await _wait(delay)
 	# Start at the chest. Aim for the eyes in the wind-up or after two hits.
-	# Conserve a half tank and use the blaster's range on the east approach.
+	# Conserve the last six units and use the blaster's range on the east approach.
 	var careful: bool = game.pistol.available() <= 6 or game.pistol.slot == 2
 	for i in 210:
 		if guard.sleeping:
@@ -30,7 +58,9 @@ func _fight(id: String, delay := 12, sidestep := false) -> void:
 		var mouse := InputEventMouseMotion.new()
 		mouse.screen_relative = -(change * 0.62).limit_length(0.095) / game.SENSITIVITY
 		root.push_input(mouse)
-		if change.length() < 0.026 and game.pistol.ready_to_fire() and game.pistol.available() > 0 and to.length() < (19.9 if game.pistol.slot == 2 else 9.95):
+		if change.length() < 0.026 and game.pistol.ready_to_fire() \
+				and game.pistol.available() >= game.pistol.shot_cost() \
+				and to.length() < (19.9 if game.pistol.slot == 2 else 9.95):
 			_click()
 		await _wait(1)
 	_check(guard.sleeping, "soak " + id + " at " + str(guard.position))
@@ -129,7 +159,15 @@ func _east_pearl() -> void:
 
 
 func _west(full: bool) -> void:
-	await _go(-2, 26, 0.055)
+	if not full and game.difficulty == 2:
+		# Take the coral shell through the lane behind the west awnings.
+		await _go(-2, 32.5)
+		await _go(-42, 32.5)
+		_check(game.shield == 2, "take the coral shell for the market")
+		await _go(-32, 32.5)
+		await _go(-32, 26)
+	else:
+		await _go(-2, 26, 0.055)
 	if not game.watch.get_node("SunCourt").sleeping:
 		await _fight("SunCourt")
 	if full and game.difficulty == 2:
@@ -147,12 +185,14 @@ func _west(full: bool) -> void:
 			if game.drowsiness > 0:
 				break
 			await _wait(1)
+	if not full and game.difficulty == 2:
+		await _fight("Dyer", 0)
 	await _fight("MarketBend")
 	if full and game.difficulty > 0:
 		await _fight("Dyer", 0)
 	await _go(-27, -6)
 	await _fight("WestStairs")
-	if full and game.difficulty == 2:
+	if game.difficulty == 2:
 		await _fight("Mint", 0)
 	await _go(-32, -11)
 	await _refill(game.get_node("Encounter/Vats/Medium"))
@@ -164,6 +204,9 @@ func _west(full: bool) -> void:
 		await _west_store()
 		await _rear_loop()
 	else:
+		if drink:
+			await _go(-28, -36)
+			_check(not game.supplies.get_node("Drink40").visible, "recover on the gallery")
 		await _go(-12, -33)
 		await _fight("SunDial")
 
@@ -178,8 +221,12 @@ func _east() -> void:
 	await _fight("EastStalls")
 	await _go(33, 23)
 	await _go(33, 8)
+	if game.difficulty == 2:
+		await _fight("Turner", 0)
 	await _go(33, -4)
 	await _fight("EastStairs")
+	if game.difficulty == 2:
+		await _fight("Lancer", 0)
 	await _go(27, -12.15)
 	await _refill(game.get_node("Encounter/Vats/Small"))
 
@@ -246,7 +293,7 @@ func _combat(route: String) -> void:
 	var full := route == "full"
 	await _go(3.5, 41, 0.045)
 	_check(game.shield == 1, "take the entrance shell")
-	await _fight("Welcome", 114)
+	await _fight("Welcome", 0 if game.difficulty == 2 else 114)
 	_check(game.shield == 0 and peak == 0, "absorb the opening throw")
 	if game.difficulty == 2:
 		# Deal with the second veteran before turning our back to open a crate.
@@ -317,7 +364,7 @@ func _watch_demo() -> void:
 	await _aim(_eyes_of(first))
 	_click()
 	await _wait(26)
-	_check(first.sleeping and game.pistol.water == 9, "second headshot finishes the Medium veteran")
+	_check(first.sleeping and game.pistol.water == game.pistol.capacity - 3, "second headshot finishes the Medium veteran")
 	await _aim(partner.splash_center())
 	await _wait(58)
 	_check(partner.sand.visible, "partner actually throws")
@@ -331,7 +378,7 @@ func _watch_demo() -> void:
 	_check(cue._mode == cue.PRESS and game.pistol.submerged, "show E only in the water")
 	_press(KEY_E)
 	await _wait(22)
-	_check(cue._mode == cue.FILLED and game.pistol.water == 12, "refill three units")
+	_check(cue._mode == cue.FILLED and game.pistol.water == game.pistol.capacity, "refill three units")
 	await _wait(58)
 	await _turn(Vector3.FORWARD, -0.02)
 	await _wait(38)
@@ -355,7 +402,9 @@ func _watch_demo() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
+	single_refill = "single" in args
 	var route: String = "west" if args.is_empty() else args[0]
+	drink = "drink" in args
 	# A fixture can choose the initial encounter before it enters the tree.
 	# The actual campaign gets that value only from the crossed bridge.
 	game = load("res://sun_gate_trial.tscn").instantiate()
@@ -370,6 +419,9 @@ func _run() -> void:
 	root.add_child(game)
 	player = game.player
 	eyes = game.eyes
+	for guard in game.guards:
+		if guard.position.y < 0.1:
+			lower.append(guard)
 	_check(game.watch.difficulty == game.difficulty, "initial difficulty")
 	if route == "watch":
 		await _watch_demo()
@@ -390,7 +442,13 @@ func _run() -> void:
 		_check(fired == 0 and game.objective.results() == {"kills": 0, "secrets": 0, "treasure": 0},
 				"objective only")
 	else:
-		_check(game.objective.results() == {"kills": 7, "secrets": 0, "treasure": 0}, "direct score")
+		var expected := 9 if game.difficulty == 2 else 7
+		_check(game.objective.results() == {"kills": expected, "secrets": 0, "treasure": 0}, "direct score")
+	if single_refill:
+		_check(refills == 1, "one recharge at the entrance")
+	_check(used == fired + blaster_shots * (game.pistol.shot_cost() - 1), "each shot paid once")
+	print("RESOURCES ", used, " spent, refills ", refills, ", blaster shots ", blaster_shots, ", ",
+			"exit ", game.drowsiness, " climbers ", climbers.keys())
 	print("RESULT ", route, " %.1f s, %.1f m, " % [ticks / 60.0, distance],
 			fired, " shots, ", throws, " throws, peak ", peak, " water ", game.pistol.available(),
 			" score ", game.objective.results(), "/", game.objective.totals())

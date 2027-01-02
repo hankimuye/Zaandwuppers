@@ -105,13 +105,19 @@ func _enter_realm(number: int) -> void:
 	_change(first if route.completed >= number * Route.PER_WORLD else route.completed + 1)
 
 
-func _entry_capacity(slot: int) -> int:
+func _entry_capacity(_slot: int) -> int:
 	# The scorecard previews the next level's tank without spawning that level.
-	return Session.Pistol.LARGE_CAPACITY if slot == 17 else Session.Pistol.CAPACITY
+	return Session.Pistol.LARGE_CAPACITY
 
 
 func _make_session(slot: int) -> Session:
-	var level: Session = LEVELS[slot].instantiate() if LEVELS.has(slot) else super(slot)
+	var level: Session
+	if LEVELS.has(slot):
+		level = LEVELS[slot].instantiate()
+	else:
+		# Temporary encounters also serve the independent twelve-unit gateway trial.
+		level = super(slot)
+		level.campaign_combat = true
 	level.hero = heroes[_choice]
 	level.difficulty = bridge as Session.Watch.Difficulty
 	var hud := level.get_node("Canvas/Overlay")

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Shared by one encounter. Points are feet positions. A flight is traversable
 ## in either direction and predicts a landing even if sight is lost halfway.
+var link_landings := false
 var _graph := AStar3D.new()
 var _ids := {}
 var _leaders := {}
@@ -14,6 +15,10 @@ func reserve(actor: CharacterBody3D, entry: Vector3, exit: Vector3) -> bool:
 	for landing in [entry, exit]:
 		var leader: CharacterBody3D = _leaders.get(landing)
 		if is_instance_valid(leader) and leader.collision_layer != 0:
+			return false
+		# A flight can end on a moving deck. Check both ends at the
+		# moment of commitment, including when descending to a lower floor.
+		if not _floor(actor, landing):
 			return false
 	_leaders[entry] = actor
 	return true
@@ -82,7 +87,38 @@ func clear(actor: CharacterBody3D, a: Vector3, b: Vector3) -> bool:
 	return actor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
+func _floor(actor: CharacterBody3D, at: Vector3) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.1, at - Vector3.UP * 0.1, 1)
+	var hit := actor.get_world_3d().direct_space_state.intersect_ray(ray)
+	return not hit.is_empty() and hit.normal.y > 0.99 and absf(hit.position.y - at.y) < 0.02
+
+
+# Link nearby flights across a common landing once, on the first physics
+# query. A clear sightline across a shaft does not make it walkable.
+func _link_walks(actor: CharacterBody3D) -> void:
+	link_landings = false
+	var points := _ids.keys()
+	for i in points.size():
+		var a: Vector3 = points[i]
+		for j in i:
+			var b: Vector3 = points[j]
+			if absf(a.y - b.y) > 0.1 or a.distance_squared_to(b) > 25.0 * 25.0:
+				continue
+			if _graph.are_points_connected(_ids[a], _ids[b]) or not clear(actor, a, b):
+				continue
+			var steps := ceili(a.distance_to(b) / 0.75)
+			var supported := true
+			for k in range(steps + 1):
+				if not _floor(actor, a.lerp(b, float(k) / steps)):
+					supported = false
+					break
+			if supported:
+				connect_walk([a, b])
+
+
 func path(actor: CharacterBody3D, start: Vector3, end: Vector3) -> PackedVector3Array:
+	if link_landings:
+		_link_walks(actor)
 	var a := _anchor(actor, start)
 	var b := _anchor(actor, end)
 	if a == -1 or b == -1:
@@ -114,6 +150,12 @@ func audible(actor: CharacterBody3D, start: Vector3, source: Vector3, radius: fl
 		return PackedVector3Array([source])
 	var via := path(actor, start, source)
 	if via.is_empty():
+		# A short turn between two open streets needs no authored waypoint.
+		# Check both legs at the instant of the shot, including doors and crates.
+		if absf(source.x - start.x) + absf(source.z - start.z) <= radius:
+			for corner: Vector3 in [Vector3(start.x, start.y, source.z), Vector3(source.x, start.y, start.z)]:
+				if clear(actor, start, corner) and clear(actor, corner, source) and _floor(actor, corner):
+					return PackedVector3Array([corner, source])
 		return via
 	via.append(source)
 	for point in via:

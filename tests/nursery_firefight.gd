@@ -82,7 +82,9 @@ func _run() -> void:
 	var slot := args[1].to_int()
 	game = load("res://midnight_nursery_trial.tscn").instantiate()
 	var encounter: PackedScene = game.encounter_scene
+	var combat: bool = game.campaign_combat
 	game.set_script(Meter)
+	game.campaign_combat = combat
 	game.encounter_scene = encounter
 	game.large_tank = args[2] in ["tank", "both"]
 	game.strong_blaster = args[2] in ["blaster", "both"]

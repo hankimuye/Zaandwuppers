@@ -38,7 +38,7 @@ func _vault() -> void:
 	_check(not player.swimming and pistol.water == 0, "no refill on the bank")
 	_key(KEY_W, true)
 	await _ticks(90)
-	_check(player.swimming and not player.underwater and pistol.water in range(1, 7),
+	_check(player.swimming and not player.underwater and pistol.water in range(1, 13),
 			"wading into the lock starts a gradual refill before diving")
 	_key(KEY_C, true)
 	await _ticks(105)
@@ -47,7 +47,7 @@ func _vault() -> void:
 	_key(KEY_C, false)
 	_check(player.underwater and not player.crawling and player.air < 12,
 			"diving spends air without shrinking the capsule")
-	_check(pistol.water == 12 and pistol.pack == 3 and session.overlay._remaining == 12,
+	_check(pistol.water == 24 and pistol.pack == 3 and session.overlay._remaining == 24,
 			"automatic refill caps the tank and preserves the pack")
 	await _hold(KEY_D, 265)
 	var score: Dictionary = session.objective.results()
@@ -98,7 +98,7 @@ func _air_limit() -> void:
 	await _hold(KEY_C, 46)
 	var air: float = player.air
 	var water: int = pistol.water
-	_check(air > 11 and air < 12 and water == 4, "six units per second and air starts at eye depth")
+	_check(air > 11 and air < 12 and water == 9, "twelve units per second and air starts at eye depth")
 	session._pause(true)
 	await _ticks(80)
 	_check(player.air == air and pistol.water == water, "pause freezes both meters")

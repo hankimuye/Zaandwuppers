@@ -108,8 +108,10 @@ func advance(actor: CharacterBody3D, lane: Lane, hunt: Hunt, seen: bool, motion:
 	if _stall > 0.28:
 		direction = (direction * 0.25 + direction.cross(Vector3.UP) * _side).normalized()
 	var pace: float = Hunt.PACE[hunt.mode]
-	# Sound can cross a gap. An investigator must stay on the floor.
-	if task == Task.LISTEN and not lane.supported(actor, direction * pace * delta, 0.28):
+	# Check level approaches as well as sound investigations. Only the
+	# committed incline itself may change height under the actor.
+	var on_flight := task == Task.FOLLOW and _next == _path.size() - 1
+	if not on_flight and not lane.supported(actor, direction * pace * delta, 0.28):
 		_finish()
 		return false
 	actor.velocity = direction * pace + Vector3.DOWN * 1.0

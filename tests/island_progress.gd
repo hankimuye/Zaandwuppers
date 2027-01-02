@@ -110,7 +110,7 @@ func _check_bazaar(label: String) -> void:
 	_check(scout.rest_adjustment < 0 and toll.rest_adjustment == 0
 			and toll.recovery_seconds < 0.95, label + " with distinct rush and throw recovery")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.slot == Pistol.BLASTER
-			and stage.pistol.water == 9 and stage.pistol.pack == Pistol.PACK_CAPACITY
+			and stage.pistol.water == 18 and stage.pistol.pack == Pistol.PACK_CAPACITY
 			and stage.shield == 2 and stage.drowsiness == 23.0, label + " with Sun Gate gear")
 
 
@@ -120,7 +120,7 @@ func _check_steps(label: String) -> void:
 			and stage.difficulty == 2 and stage.watch.difficulty == 2
 			and stage.overlay.difficulty == 2 and stage.overlay.level_code == "1-3", label + " on Hard")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
-			and stage.pistol.slot == Pistol.TWIN and stage.pistol.water == 6
+			and stage.pistol.slot == Pistol.TWIN and stage.pistol.water == 12
 			and stage.pistol.pack == 0 and stage.shield == 2 and stage.drowsiness == 50.0,
 			label + " with Bazaar gear and entry limits")
 	_check(not stage.pistol.owns(Pistol.LAUNCHER) and stage.launcher != null and stage.launcher.visible,
@@ -137,7 +137,7 @@ func _check_pennant(label: String) -> void:
 			label + " with shorter jumper recovery")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
 			and stage.pistol.owns(Pistol.LAUNCHER) and stage.pistol.slot == Pistol.LAUNCHER
-			and stage.pistol.water == 6 and stage.shield == 2 and stage.drowsiness == 50.0,
+			and stage.pistol.water == 12 and stage.shield == 2 and stage.drowsiness == 50.0,
 			label + " with Kiln Steps gear")
 	_check(not stage.pistol.owns(Pistol.ROTARY) and stage.rotary != null and stage.rotary.visible,
 			label + " with the rotary gun available to collect")
@@ -151,7 +151,7 @@ func _check_sandglass(label: String) -> void:
 			label + " on Hard with the second realm locked")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
 			and stage.pistol.owns(Pistol.LAUNCHER) and stage.pistol.owns(Pistol.ROTARY)
-			and stage.pistol.slot == Pistol.ROTARY and stage.pistol.water == 6
+			and stage.pistol.slot == Pistol.ROTARY and stage.pistol.water == 12
 			and stage.shield == 2 and stage.drowsiness == 50.0, label + " with Pennant Run gear")
 	_check(not stage.pistol.owns(Pistol.ROCKET) and stage.rocket != null and stage.rocket.visible,
 			label + " with the water-rocket launcher available to collect")
@@ -169,7 +169,7 @@ func _check_shaft(label: String) -> void:
 	for weapon: int in Pistol.WEAPONS:
 		if stage.pistol.owns(weapon) != (weapon == Pistol.STARTER):
 			starter_only = false
-	_check(starter_only and stage.pistol.slot == Pistol.STARTER and stage.pistol.water == Pistol.CAPACITY
+	_check(starter_only and stage.pistol.slot == Pistol.STARTER and stage.pistol.water == Pistol.LARGE_CAPACITY
 			and stage.pistol.pack == 0 and stage.shield == 0 and stage.drowsiness == 0.0
 			and stage.blaster.visible and stage.twin.visible, label + " with a fresh pistol and floor pickups")
 
@@ -185,7 +185,7 @@ func _check_rattleworks(label: String) -> void:
 	_check(spindle.species == "Beddezeiker" and is_equal_approx(spindle._exposure, 0.80),
 			label + " with Hard recovery for the first roller")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.slot == Pistol.BLASTER
-			and stage.pistol.water == 8 and stage.drowsiness == 50.0 and not stage.blaster.visible,
+			and stage.pistol.water == 16 and stage.drowsiness == 50.0 and not stage.blaster.visible,
 			label + " with the Chalk Shaft blaster, water and capped drowsiness")
 	_check(not stage.pistol.owns(Pistol.LAUNCHER) and stage.launcher.visible and stage.twin.visible,
 			label + " with the launcher and double barrel still available")
@@ -202,7 +202,7 @@ func _check_forks(label: String) -> void:
 	_check(rasp.species == "Oorwurm" and is_equal_approx(rasp._speed, 12.5)
 			and is_equal_approx(rasp._heave, 0.20), label + " with a Hard burrow and warning")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.LAUNCHER)
-			and stage.pistol.slot == Pistol.LAUNCHER and stage.pistol.water == 6
+			and stage.pistol.slot == Pistol.LAUNCHER and stage.pistol.water == 12
 			and stage.drowsiness == 50.0 and not stage.blaster.visible,
 			label + " with Rattleworks gear and entry limits")
 	_check(not stage.pistol.owns(Pistol.ROTARY) and stage.rotary.visible and stage.twin.visible,
@@ -221,7 +221,7 @@ func _check_vault(label: String) -> void:
 			and is_equal_approx(dawn._dive.speed, 18.5), label + " with Hard hover and dive timing")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.LAUNCHER)
 			and stage.pistol.owns(Pistol.ROTARY) and stage.pistol.slot == Pistol.ROTARY
-			and stage.pistol.water == 10 and stage.drowsiness == 30.0 and not stage.blaster.visible,
+			and stage.pistol.water == 20 and stage.drowsiness == 30.0 and not stage.blaster.visible,
 			label + " with Whispering Forks gear")
 	_check(not stage.pistol.owns(Pistol.ROCKET) and stage.rocket.visible and stage.twin.visible,
 			label + " with the water-rocket launcher and double barrel still available")
@@ -236,7 +236,7 @@ func _check_stien(label: String) -> void:
 			label + " on Hard with the third realm locked")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.LAUNCHER)
 			and stage.pistol.owns(Pistol.ROTARY) and stage.pistol.owns(Pistol.ROCKET)
-			and stage.pistol.slot == Pistol.ROCKET and stage.pistol.water == 8
+			and stage.pistol.slot == Pistol.ROCKET and stage.pistol.water == 16
 			and stage.drowsiness == 36.0, label + " with Lantern Vault gear")
 
 
@@ -276,7 +276,7 @@ func _check_breakwater(label: String) -> void:
 	_check(not bearers.is_empty() and is_equal_approx(bearers[0]._hold, 0.48)
 			and is_equal_approx(bearers[0]._exposure, 0.72), label + " with Hard shell timing")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.slot == Pistol.BLASTER
-			and stage.pistol.water == 6 and stage.drowsiness == 50.0 and not stage.blaster.visible,
+			and stage.pistol.water == 12 and stage.drowsiness == 50.0 and not stage.blaster.visible,
 			label + " with the Reed Locks blaster and entry limits")
 	_check(not stage.pistol.owns(Pistol.TWIN) and stage.twin.visible, label + " with the double barrel available")
 
@@ -293,7 +293,7 @@ func _check_foundry(label: String) -> void:
 			and is_equal_approx(loggers[0]._exposure, 0.86), label + " with Hard slam timing")
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
 			and stage.pistol.slot == Pistol.TWIN and not stage.blaster.visible and not stage.twin.visible
-			and stage.pistol.water == 9 and stage.drowsiness == 50.0,
+			and stage.pistol.water == 16 and stage.drowsiness == 50.0,
 			label + " with both guns, the dive refill and the drowsiness limit")
 	_check(not stage.pistol.owns(Pistol.LAUNCHER) and stage.launcher.visible, label + " with the launcher available")
 
@@ -311,7 +311,7 @@ func _check_funnel(label: String) -> void:
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
 			and stage.pistol.owns(Pistol.LAUNCHER) and stage.pistol.slot == Pistol.LAUNCHER
 			and not stage.blaster.visible and not stage.twin.visible and not stage.launcher.visible
-			and stage.pistol.water == 9 and stage.drowsiness == 32.0, label + " with Bell Foundry gear")
+			and stage.pistol.water == 18 and stage.drowsiness == 32.0, label + " with Bell Foundry gear")
 	_check(not stage.pistol.owns(Pistol.ROTARY) and stage.rotary.visible, label + " with the rotary available")
 
 
@@ -330,7 +330,7 @@ func _check_reef(label: String) -> void:
 	_check(stage.pistol.owns(Pistol.BLASTER) and stage.pistol.owns(Pistol.TWIN)
 			and stage.pistol.owns(Pistol.LAUNCHER) and stage.pistol.owns(Pistol.ROTARY)
 			and stage.pistol.slot == Pistol.ROTARY and not stage.rotary.visible
-			and stage.pistol.water == 6 and stage.drowsiness == 50.0,
+			and stage.pistol.water == 12 and stage.drowsiness == 50.0,
 			label + " with the Funnel Court rotary and entry limits")
 	_check(not stage.pistol.owns(Pistol.ROCKET) and stage.rocket.visible, label + " with the rocket available")
 
@@ -387,13 +387,13 @@ func _nursery() -> void:
 	game.session.pistol.water = 17
 	await _finish()
 	_check(game.session.objective.complete and game.session.overlay.saved
-			and game.session.overlay.gear_summary.contains("8/12") and game.save.gear.water == 8
+			and game.session.overlay.gear_summary.contains("17/24") and game.save.gear.water == 8.5
 			and game.session.overlay.next_level == "4-3" and game.route.completed == 17,
 			"save Midnight Nursery and offer 4-3")
 	await _replay(17, "Midnight Nursery")
 	await _launch(2)
 	_check(game.current == 18 and game.session.overlay.level_code == "4-3" and game.session.difficulty == 2
-			and game.session.pistol.water == 8 and game.session.pistol.capacity == 12
+			and game.session.pistol.water == 17 and game.session.pistol.capacity == 24
 			and game.route.completed == 17 and game.session.pistol.slot == Pistol.BLASTER
 			and game.session.pistol.owns(Pistol.ROCKET), "resume 4-3 with both weapons after replay")
 
@@ -441,7 +441,7 @@ func _run() -> void:
 	await _place(2.5, 26)  # Blaster
 	await _place(43, -44)  # Waterpack
 	await _place(-42, 32)  # Coral shield
-	game.session.pistol.water = 9
+	game.session.pistol.water = 18
 	game.session.drowsiness = 23.0
 	for slot in range(1, 6):
 		await _finish()
@@ -525,7 +525,7 @@ func _run() -> void:
 	await _tap(KEY_R)
 	_check_shaft("retry Chalk Shaft")
 	await _place(1, 42, 18)
-	game.session.pistol.water = 8
+	game.session.pistol.water = 16
 	game.session.drowsiness = 61.0
 	await _finish()
 	_check(game.session.objective.complete and game.session.overlay.saved
@@ -567,7 +567,7 @@ func _run() -> void:
 	await _tap(KEY_R)
 	_check_forks("retry Whispering Forks")
 	await _place(4, 54)
-	game.session.pistol.water = 10
+	game.session.pistol.water = 20
 	game.session.drowsiness = 30.0
 	await _finish()
 	_check(game.session.objective.complete and game.session.overlay.saved
@@ -584,7 +584,7 @@ func _run() -> void:
 	await _tap(KEY_R)
 	_check_vault("retry Lantern Vault")
 	await _place(4, 51)
-	game.session.pistol.water = 8
+	game.session.pistol.water = 16
 	game.session.drowsiness = 36.0
 	await _finish()
 	_check(game.session.objective.complete and game.session.overlay.saved
@@ -657,9 +657,9 @@ func _run() -> void:
 	_check(game.session.objective.complete and game.session.overlay.saved
 			and game.session.overlay.next_level == "3-3" and game.route.completed == 12
 			and not game.route.unlocked(4), "Shell Breakwater saves 3-2 and offers 3-3")
-	# The key staging in _finish holds the player underwater for 60 physics ticks.
-	_check(game.session.pistol.water == 9 and game.save.gear.water == 9,
-			"save the three carried units and six gained during the dive")
+	# _finish spends five swimming ticks at the lever and sixty at the key.
+	_check(game.session.pistol.water == 16 and game.save.gear.water == 8,
+			"save the three carried units and thirteen gained during the dive")
 	await _replay(12, "Shell Breakwater")
 	await _door(4)
 	_check(game.current == 0 and game.session.player.position.z > -77.8, "3-2 leaves the fourth door shut")
@@ -675,7 +675,7 @@ func _run() -> void:
 	await _tap(KEY_R)
 	_check_foundry("retry Bell Foundry")
 	await _place(launcher.x, launcher.z, launcher.y - 0.9)
-	game.session.pistol.water = 9
+	game.session.pistol.water = 18
 	game.session.drowsiness = 32.0
 	await _finish()
 	_check(game.session.objective.complete and game.session.overlay.saved
@@ -740,7 +740,7 @@ func _run() -> void:
 	var loom_rocket: Vector3 = game.session.rocket.global_position
 	await _place(loom_rocket.x, loom_rocket.z, loom_rocket.y - 0.9)
 	_check(game.session.pistol.slot == Pistol.ROCKET, "collect the Quilt Gardens rocket")
-	game.session.pistol.water = 9
+	game.session.pistol.water = 18
 	await _finish()
 	_check(game.session.objective.complete and game.session.overlay.saved
 			and game.session.overlay.next_level == "4-2" and game.route.completed == 16

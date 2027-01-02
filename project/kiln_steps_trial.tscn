@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://main.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://campaign/level.tscn" id="1_base"]
 [ext_resource type="Script" path="res://levels/kiln_steps.gd" id="2_steps"]
 [ext_resource type="PackedScene" path="res://campaign/steps_encounter.tscn" id="3_solo"]
 [ext_resource type="PackedScene" path="res://campaign/steps_guards.tscn" id="4_guards"]

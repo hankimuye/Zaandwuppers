@@ -38,7 +38,7 @@ func _precision(front, rear) -> void:
 	_check(rear.sand.visible and rear.position.z - post.z > 2.8,
 			"partner completes its approach and throws after the caller falls")
 	await _track(rear, 90)
-	_check(peak >= 12 and game.pistol.water == 9, "holding position costs drowsiness")
+	_check(peak >= 12 and game.pistol.water == game.pistol.capacity - 3, "holding position costs drowsiness")
 	print("RESULT precision ", elapsed, " ticks between first and last shot, ", fired,
 			" shots, enemy throws ", throws, ", peak ", peak)
 	quit(1 if failed else 0)
@@ -111,6 +111,7 @@ func _run() -> void:
 	_key(KEY_W, false)
 	await _track(rear, 12)
 	for i in 5:
+		await _aim(rear.splash_center())
 		await _body(rear)
 		if i == 3:
 			_key(KEY_D, true)
@@ -118,7 +119,7 @@ func _run() -> void:
 		if i == 3:
 			_key(KEY_D, false)
 	await _wait(46)
-	_check(rear.sleeping and game.pistol.water == 2 and game.objective.results().kills == 2,
-			"two veterans cost ten of twelve water")
+	_check(rear.sleeping and game.pistol.water == game.pistol.capacity - 10 and game.objective.results().kills == 2,
+			"two veterans cost ten units of water")
 	print("RESULT pair ", ticks, " ticks, ", fired, " shots, enemy throws ", throws, ", peak ", peak)
 	quit(1 if failed else 0)

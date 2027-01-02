@@ -34,8 +34,14 @@ const SAFE_DROP := 2.0
 const DROWSINESS_PER_METRE := 5.0
 
 @export var play_encounter := true
-@export var large_tank := false
-@export var strong_blaster := false
+# Separate overrides allow controlled weapon comparisons before a session starts.
+var large_tank := false
+var strong_blaster := false
+@export var campaign_combat := false:
+	set(value):
+		campaign_combat = value
+		large_tank = value
+		strong_blaster = value
 @export var encounter_scene: PackedScene = preload("res://campaign/encounter.tscn")
 @export var guard_roster: PackedScene = preload("res://campaign/korrels.tscn")
 
@@ -120,6 +126,8 @@ func _ready() -> void:
 			watch.difficulty = difficulty
 		encounter.add_child(roster)
 		add_child(encounter)
+		if campaign_combat and watch:
+			watch.guide($Courtyard)
 		guards.assign(roster.get_children())
 		if watch or overlay.visual_refill:
 			overlay.difficulty = difficulty

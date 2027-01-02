@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://main.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://campaign/level.tscn" id="1_base"]
 [ext_resource type="Script" path="res://levels/midnight_nursery.gd" id="2_yard"]
 [ext_resource type="PackedScene" path="res://campaign/midnight_nursery_encounter.tscn" id="3_solo"]
 [ext_resource type="PackedScene" path="res://campaign/midnight_nursery_guards.tscn" id="4_guards"]
@@ -21,8 +21,6 @@ ambient_light_energy = 0.58
 reflected_light_source = 1
 
 [node name="MidnightNurseryTrial" instance=ExtResource("1_base")]
-large_tank = true
-strong_blaster = true
 encounter_scene = ExtResource("3_solo")
 guard_roster = ExtResource("4_guards")
 

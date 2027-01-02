@@ -1,14 +1,6 @@
 extends "res://campaign/korrel_watch.gd"
-## Only the Nursery pilot uses the passages. Geometry and pickups are
-## independent of the solo watch. All assignments belong to this attempt.
-const Routes := preload("res://campaign/guard_passages.gd")
-const Pursuit := preload("res://campaign/korrel_pursuit.gd")
-var routes := Routes.new()
-var _posts := {}
-
-
-func _ready() -> void:
-	super()
+## The moving rail and the two paths around the toy hull have authored links.
+func _passages(_court: Court) -> void:
 	for s in [-1, 1]:
 		var front := Vector3(23 * s, 0, 35)
 		var rear := Vector3(31 * s, 0, -35)
@@ -39,80 +31,7 @@ func _ready() -> void:
 		routes.crossing(Vector3(-9, 0, z), Vector3(9, 0, z))
 		routes.connect_walk([Vector3(-9, 0, z), Vector3(0, 0, z), Vector3(9, 0, z)])
 	get_node("../Objective/Rail").lowered.connect(_open_rail)
-	noise.connect(_noise)
-	for guard in _guards:
-		route_guard(guard)
-
-
-func route_guard(guard: Sentry) -> void:
-	guard.pursuit = Pursuit.new(routes)
-	guard.pursuit.crossing.connect(_cover.bind(guard))
-	guard.floor_snap_length = 0.2
-	guard.floor_constant_speed = true
 
 
 func _open_rail() -> void:
 	routes.crossing(Vector3(-10, 12, 0), Vector3(10, 12, 0))
-
-
-# Ask one guard already on the destination floor to cover a shoulder of
-# the landing. The call travels up the stairs and stops at closed geometry.
-func _cover(entry: Vector3, exit: Vector3, sighting: Vector3, caller: Sentry) -> void:
-	if difficulty == Difficulty.EASY:
-		return
-	var current: Sentry = _posts.get(exit)
-	if current and not current.sleeping and current.pursuit.task == Pursuit.Task.COVER:
-		return
-	var here := caller.global_position
-	if not routes.clear(caller, here, entry) or not routes.clear(caller, entry, exit):
-		return
-	var best: Sentry
-	var post := Vector3.ZERO
-	var budget := (34.0 if difficulty == Difficulty.MEDIUM else 39.0) - here.distance_to(entry) - entry.distance_to(exit)
-	for other in _guards:
-		if other == caller or other.sleeping or other.pursuit.task != Pursuit.Task.LOCAL:
-			continue
-		var at := other.global_position
-		var gap := at.distance_to(exit)
-		if absf(at.y - exit.y) > 0.1 or gap >= budget or not routes.clear(other, at, exit):
-			continue
-		var side := (exit - entry).cross(Vector3.UP).normalized()
-		if side.dot(at - exit) < 0:
-			side = -side
-		var shoulder := exit + side * 2.45
-		if other.can_cover(shoulder):
-			post = shoulder
-			budget = gap
-			best = other
-	if best:
-		best.hunt.heard(sighting)
-		best.pursuit.cover(post, 3.0 if difficulty == Difficulty.MEDIUM else 4.0)
-		_posts[exit] = best
-
-
-# Reports of a loud discharge or impact do not identify a moving player.
-# Route one free sentry around a corner. Never relay an investigation.
-func _noise(source: Vector3, radius: float) -> void:
-	var listener: Sentry
-	var route := PackedVector3Array()
-	var budget: float = radius * [0.65, 1.0, 1.25][difficulty]
-	for guard in _guards:
-		if guard.sleeping or guard.hunt.active() or guard.pursuit.task != Pursuit.Task.LOCAL:
-			continue
-		var at := guard.global_position
-		if absf(at.y - source.y) > 1.75:
-			continue
-		var point := Vector3(source.x, at.y, source.z)
-		var steps := routes.audible(guard, at, point, budget)
-		if steps.is_empty():
-			continue
-		var distance := 0.0
-		for p in steps:
-			distance += p.distance_to(at)
-			at = p
-		listener = guard
-		route = steps
-		budget = distance
-	if listener:
-		listener.hunt.heard(route[-1])
-		listener.pursuit.listen(route)

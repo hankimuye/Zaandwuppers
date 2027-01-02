@@ -5,6 +5,7 @@
 
 [node name="Guards" type="Node3D"]
 script = ExtResource("2_watch")
+crossings = PackedVector3Array(-9, 5, -32, 9, 5, -32, 0, 5, -28, 0, 5, -10)
 
 [node name="Welcome" type="CharacterBody3D" parent="."]
 position = Vector3(1, 0, 37)
