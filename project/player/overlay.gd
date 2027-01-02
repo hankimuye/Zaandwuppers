@@ -455,7 +455,13 @@ func _objective() -> void:
 	var stage := "LEVEL %d / 2" % trial_stage if trial_stage else trial_name
 	if not level_code.is_empty():
 		stage = "LEVEL " + level_code
-	_label(1143, 35, "GATE OPEN" if _exit_ready else stage, 15, ink)
+	var title := "GATE OPEN" if _exit_ready else stage
+	var font_size := 15
+	# Standalone level names share the same space as the short campaign code.
+	while font_size > 11 and ThemeDB.fallback_font.get_string_size(title,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > 125:
+		font_size -= 1
+	_label(1143, 35, title, font_size, ink)
 	draw_multiline_string(ThemeDB.fallback_font, Vector2(1104, 62), _goal,
 			HORIZONTAL_ALIGNMENT_CENTER, 161, 19, 2, PAPER)
 

@@ -340,6 +340,58 @@ func _check_dreams(label: String) -> void:
 	_check(game.save.gear == null and _fresh_pistol(stage), label + " with a fresh pistol")
 
 
+func _check_nursery(label: String) -> void:
+	var stage = game.session
+	_check(game.current == 17 and stage.get_node("Courtyard").level_id == &"midnight_nursery"
+			and stage.overlay.level_code == "4-2" and stage.overlay.difficulty == 2
+			and stage.difficulty == 2 and stage.watch.difficulty == 2 and game.bridge == 2
+			and game.route.completed == 16 and not game.replay, label + " on Hard")
+	_check(stage.pistol.slot == Pistol.ROCKET and stage.pistol.owns(Pistol.ROCKET)
+			and stage.pistol.water == 9 and not stage.rocket.visible,
+			label + " with Quilt Gardens rocket and water")
+	_check(not stage.pistol.owns(Pistol.BLASTER) and stage.blaster.visible,
+			label + " with the pressure blaster available")
+	var goal = stage.objective
+	_check(not goal.handle.pulled and goal.rail.travel == 0.0 and not goal.has_key
+			and goal.get_node("GalleryKey").visible and not goal.exit_ready and not stage.gate.is_open(),
+			label + " with reset lever, raised rail, unclaimed key and closed exit")
+
+
+func _nursery() -> void:
+	await _door(4)
+	_check_nursery("enter Midnight Nursery after replay")
+	var blaster: Vector3 = game.session.blaster.global_position
+	await _place(blaster.x, blaster.z, blaster.y - 0.9)
+	_check(game.session.pistol.slot == Pistol.BLASTER and not game.session.blaster.visible,
+			"collect the Nursery pressure blaster before defeat")
+	var goal = game.session.objective
+	var key: Vector3 = goal.get_node("GalleryKey").global_position
+	await _place(key.x, key.z, key.y - 1.15)
+	_check(goal.has_key and not goal.exit_ready, "east bunk key alone leaves the gate shut")
+	_check(await preload("pull_controls.gd").engage(game.session), "operate the west bunk lever after the key")
+	await _ticks(74)
+	_check(goal.rail.travel == 1.0 and game.session.gate.is_open() and not goal.complete,
+			"fully lower the bed rail and open the exit without advancing the checkpoint")
+	game.session.pistol.water = 1
+	game.session.drowsiness = 100.0
+	await _tap(KEY_R)
+	_check_nursery("retry Midnight Nursery")
+	await _launch(2)
+	await _door(4)
+	_check_nursery("resume Midnight Nursery from disk")
+	await _place(blaster.x, blaster.z, blaster.y - 0.9)
+	await _finish()
+	_check(game.session.objective.complete and game.session.overlay.saved
+			and game.session.overlay.next_level == "4-3" and game.route.completed == 17,
+			"save Midnight Nursery and offer 4-3")
+	await _replay(17, "Midnight Nursery")
+	await _launch(2)
+	await _door(4)
+	_check(game.current == 18 and game.session.overlay.level_code == "4-3" and game.session.difficulty == 2
+			and game.route.completed == 17 and game.session.pistol.slot == Pistol.BLASTER
+			and game.session.pistol.owns(Pistol.ROCKET), "resume 4-3 with both weapons after replay")
+
+
 func _replay(slot: int, title: String) -> void:
 	var saved: int = game.save.generation
 	var code: String = game.session.overlay.level_code
@@ -691,11 +743,16 @@ func _run() -> void:
 	await _launch(2)
 	await _door(4)
 	_check_dreams("resume 4-1 from disk")
+	var loom_rocket: Vector3 = game.session.rocket.global_position
+	await _place(loom_rocket.x, loom_rocket.z, loom_rocket.y - 0.9)
+	_check(game.session.pistol.slot == Pistol.ROCKET, "collect the Quilt Gardens rocket")
+	game.session.pistol.water = 9
 	await _finish()
 	_check(game.session.objective.complete and game.session.overlay.saved
 			and game.session.overlay.next_level == "4-2" and game.route.completed == 16,
 			"save Quilt Gardens after operating both switches and walking through the east gate")
 	await _replay(16, "Quilt Gardens")
+	await _nursery()
 	game.free()
 	for id in ids:
 		var dir: String = Store.ROOT + id + "/"

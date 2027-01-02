@@ -2,11 +2,17 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. The same levels should later support deathmatch.
 
-**Working title · [ZA-SP29 · Quilt Gardens](docs/ZA-SP29.md)**
+**Working title · [ZA-SP30 · Midnight Nursery](docs/ZA-SP30.md)**
+
+Open [midnight_nursery_trial.tscn](project/midnight_nursery_trial.tscn) in Godot 4.8 and press **F6** for a fresh Medium run. In the **F5** campaign, finish Quilt Gardens and press **Enter** on the scorecard to continue with the same equipment and difficulty.
+
+From the rocking horse, follow the red stairs to the west bunk or the blue stairs to the east. Find the lever on one top bunk and the key on the other. Press **E** to lower the bed rails. They meet in the middle to form a shortcut. The lower walk stays open throughout. Look beyond the toy ship for the exit. For the hidden compartment, hold **C** at the brass latch under the east bunk.
+
+### [ZA-SP29 · Quilt Gardens](docs/ZA-SP29.md)
 
 Open [quilt_gardens_trial.tscn](project/quilt_gardens_trial.tscn) in Godot 4.8 and press **F6** to play 4-1 on Medium. Follow the rose stitching uphill to the moon or the teal path to the star. Walk up to the red handle, face it and press **E**. When the medallion turns turquoise, look for its partner across the bridge. The loom opens once both are lit. Find the key beyond it and explore the east end of the garden for the exit.
 
-All sixteen full-size maps have patrols that call nearby allies on sight. Break their line of sight to hide your movements. They keep searching the area, so approach your old hiding place with care. [Six exits](docs/ZA-SP29-exits.md) have moved into the level. The other nine earlier maps have switches for machinery, escape or optional supplies. Buttons use **E** too, even underwater.
+All seventeen full-size maps have patrols that call nearby allies on sight. Break their line of sight to hide your movements. They keep searching the area, so approach your old hiding place with care. [Six exits](docs/ZA-SP29-exits.md) have moved into the level. The other nine earlier maps have switches for machinery, escape or optional supplies. Buttons use **E** too, even underwater.
 
 ### [ZA-SP28.6 · Grubbelt and Naaltjen](docs/ZA-SP28.6.md)
 
@@ -22,7 +28,7 @@ In Godot 4.8, press **F5** for the campaign or **F6** on one of the linked scene
 
 - [Sun Gate](project/sun_gate_trial.tscn) and [Chalk Shaft](project/chalk_shaft_trial.tscn) have new low passages. Hold **C** and move. Release it in the tunnel and you’ll stand as soon as the ceiling clears.
 - Try the east lock in [Reed Locks](project/reed_locks_trial.tscn) before tackling the required dive at [Shell Breakwater](project/shell_breakwater_trial.tscn). Swim with **WASD** and the mouse. Hold **C** to descend or **Space** to rise. Your tank refills automatically, even while floating.
-- The bubbles above the water gauge show your remaining air. Surface within **12 seconds** to avoid getting sleepy. All 16 full-size levels now have **four** optional treasure pearls each.
+- The bubbles above the water gauge show your remaining air. Surface within **12 seconds** to avoid getting sleepy. All 17 full-size levels now have **four** optional treasure pearls each.
 
 ### [ZA-SP28.3 · Skallebieter and the opening screen](docs/ZA-SP28.3.md)
 
@@ -52,7 +58,7 @@ Press **Enter** after Funnel Court to bring your gear. For a separate Medium run
 
 At [Crown Reef](docs/ZA-SP27.md), follow the red stairs up the terraces or dodge shell bearers along the turquoise passage. Watch for the Korrel beside the Ouwe logger at the crown. Take the key, look behind the arch for a stair into the vault, then follow the gold bands down to the rising causeway. Across the lagoon, follow the blue quay east around the coral terrace to the seaward gate.
 
-In the island campaign, finishing 3-5 opens the fourth hall. Press **Enter** to return to the courtyard. The Kingdom of Dreams starts with a fresh pistol at the difficulty chosen on the island. Quilt Gardens leads to four temporary encounters.
+In the island campaign, finishing 3-5 opens the fourth hall. Press **Enter** to return to the courtyard. The Kingdom of Dreams starts with a fresh pistol at the difficulty chosen on the island. Quilt Gardens leads to Midnight Nursery and three temporary encounters.
 
 ### Funnel Court · Sunken World 3-4
 
@@ -110,7 +116,7 @@ Press **Enter** after Lantern Vault or open [stien_trial.tscn](project/stien_tri
 
 In [Ommelebommele Stien](docs/ZA-SP19.md), follow the underground rails out to the stone. Climb the copper stairs on the left or take the turquoise cut on the right. Both lead to the golden key on the far side. The key wakes [Skallebieter](docs/ZA-SP28.3.md). Soak the guardian to open the exit. When the surf rises, head down the middle ramp to the gate. For treasure, look for the matching scallop below the overlook.
 
-Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to Shell Breakwater, Bell Foundry, Funnel Court and Crown Reef. The fifth exit opens the fourth hall. Quilt Gardens is 4-1. The next temporary encounter is 4-2.
+Finish 2-5 in the island campaign to open the third hall. The Sunken World starts with a fresh pistol and the difficulty chosen on the island. Reed Locks leads to Shell Breakwater, Bell Foundry, Funnel Court and Crown Reef. The fifth exit opens the fourth hall. Quilt Gardens and Midnight Nursery are 4-1 and 4-2. The next temporary encounter is 4-3.
 
 ### Lantern Vault · Underground Labyrinth 2-4
 
@@ -198,7 +204,7 @@ In [Kiln Steps](docs/ZA-SP07.md) the sunburst marks the lever terrace nine metre
 
 Open [kiln_trial.tscn](project/kiln_trial.tscn) and press **F6** for the [Kiln Yard encounter](docs/ZA-SP06.md) on Medium. Keep walking sideways through the first lob. On the next one, change direction as the ball leaves the hand. Try stopping the third with a pistol jet. The scallop crest and raised sandball distinguish the Zaandkieper from the patrolling Korrel behind it.
 
-The sixteen full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
+The seventeen full campaign maps use the quicker, lighter Korrel pinch. Kiln Yard is a separate practice scene with no checkpoints.
 
 ### Bucket Bazaar · Sand Kingdom 1-2
 
@@ -224,7 +230,7 @@ Open [project/project.godot](project/project.godot) in Godot 4.8 stable and pres
 - Follow the shared road and use **E** at the castle door. Try the three targets and the water barrel at your own pace. There are no enemies until you step through the Sand Kingdom portal.
 - **Enter** on the scorecard continues the realm. After the fifth level it returns you to the courtyard with the next hall unlocked. **H** from pause or a scorecard goes back to the courtyard.
 
-**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The Sand Kingdom, Underground Labyrinth and Sunken World have fifteen full-size prototypes. Quilt Gardens opens the Kingdom of Dreams. The last four realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
+**Prototype scope.** The [opening and four halls](docs/ZA-SP03.md) are playable. The Sand Kingdom, Underground Labyrinth and Sunken World have fifteen full-size prototypes. Quilt Gardens and Midnight Nursery open the Kingdom of Dreams. The last three realm slots reuse test encounters to exercise progression while their maps and enemies are in development. The original gateway trial keeps its own files.
 
 ### Standalone Sun Gate · Sand Kingdom 1-1
 
@@ -415,15 +421,19 @@ The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of
 
 **Automated Linux · Godot 4.8 stable `6b1d9928d`**
 
-Let Godot import the project before running tests that load the island or splash. The table records results at each development step. See [ZA-SP29](docs/ZA-SP29.md) for current coverage of the controls, pursuit, rerouted exits and 4-1. See [character and icon checks](docs/ZA-SP28.6.md), [exploration and swimming checks](docs/ZA-SP28.4.md) for the latest routes and [ZA-SP28.2](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
+Let Godot import the project before running tests that load the island or splash. The table records results at each development step. See [ZA-SP30](docs/ZA-SP30.md) for Midnight Nursery, its two routes and the checkpoint at 4-3. See [ZA-SP29](docs/ZA-SP29.md) for coverage of the controls, pursuit, rerouted exits and 4-1. See [character and icon checks](docs/ZA-SP28.6.md), [exploration and swimming checks](docs/ZA-SP28.4.md) for the latest routes and [ZA-SP28.2](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
 | [Launch](tests/title_launch.gd) | 24 | Artwork, timeout, skip input and untouched island state |
 | [Skallebieter](tests/skallebieter.gd) | 29 | Rise, cover, pause, volleys, interceptions and guardian defeat |
 | [Skallebieter duel](tests/skallebieter_run.gd) | 3 | Starter pistol from the overlook to the gate on each difficulty |
-| [Difficulty rosters](tests/difficulty_rosters.gd) | 48 configurations | Guard counts, score totals, extra patrol clearance and local partners across 16 maps |
+| [Difficulty rosters](tests/difficulty_rosters.gd) | 51 configurations | Guard counts, score totals, extra patrol clearance and local partners across 17 maps |
 | [Pursuit](tests/pursuit.gd) | 37 | Closing speed, permanent search, cover, reacquisition and local alarms |
+| [Midnight Nursery floor](tests/midnight_nursery_floor.gd) | 117 | Both rail positions, three storeys, six stairways, crawl, four pearls, weapons, crates and refill points |
+| [Bed rail](tests/bed_rail.gd) | 31 | Solid approaches, deck and handrails, pause, resume, second use and the chest lid |
+| [Midnight Nursery routes](tests/midnight_nursery_run.gd) | 4 | Pistol finishes on all three difficulties, both orders on Medium |
+| [Nursery treasure](tests/nursery_treasure.gd) | 1 | Easy pistol finish through the chest crawl, both bridges and all four pearls |
 | [Quilt Gardens floor](tests/quilt_gardens_floor.gd) | 95 | Both states of the loom, supplies, access to the four pearls and a crawl through the seam |
 | [Quilt Gardens routes](tests/quilt_gardens_run.gd) | 3 | Starter pistol on Easy, Medium and Hard, both orders across the runs |
 | [Loom controls](tests/loom_controls.gd) | 12 | Reach, cover, pausing, opening and fresh attempts |
@@ -490,7 +500,7 @@ Let Godot import the project before running tests that load the island or splash
 | [Bucket Lane](tests/drulepuul_run.gd) | 3 | Two pistol approaches and one double-barrel route to full scores. [Results and commands](docs/ZA-SP04.md) |
 | [Three bridges](tests/island_walk.gd) | 3 | All modes through the castle door, shooting, refill and entry into 1-1. Includes a failed Hard crossing. |
 | [Characters](tests/hero_balance.gd) | 16 | Grubbelt and Naaltjen on the quay and under fire at Sun Gate |
-| [Island progression](tests/island_progress.gd) | 260 | Sixteen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1, 3-1 and 4-1, save and replay through 4-1 |
+| [Island progression](tests/island_progress.gd) | 283 | Seventeen maps, retry, locked difficulty, replay isolation, world exits, fresh gear at 2-1, 3-1 and 4-1, carryover through 4-3 |
 | [Sun Gate patrols](tests/sun_gate_watch.gd) | 24 | Hit thresholds, shared geometry, patrol endpoints, alert response and expiry, cover, difficulty, retry and reset |
 | [Sun Gate routes](tests/sun_gate_run.gd) | 7 | West, east, zero-shot finish, three full pistol runs and the patrol and refill demonstration. [Updated full routes](docs/ZA-SP06.md) |
 | [Sun Gate floor and gate](tests/sun_gate.gd) | 20 | Guard clearance, connected area, both staircases, two locks, storeroom, pearls and exit |
@@ -648,7 +658,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/courtyard.gd
 
 [ZA-01 requirements](docs/ZA-01.md) · [ZA-02 design and plan](docs/ZA-02.md#6-proposed-implementation-rounds)
 
-**Proposed next · ZA-SP29.** Build Quilt Gardens, the first full-size Kingdom of Dreams level. Test both approaches to the key, the loose-seam secret and the handoff to 4-2. ZA-05A waits until the complete solo campaign is playable and polished.
+**Proposed next · ZA-SP31.** Build Lost Slippers, the third level of the Kingdom of Dreams. Test paired arches across two floors, the unmatched slipper secret and the handoff to 4-4. ZA-05A waits until the complete solo campaign is playable and polished.
 
 ### Campaign save storage
 
