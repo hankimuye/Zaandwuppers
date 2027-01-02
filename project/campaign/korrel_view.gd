@@ -9,6 +9,7 @@ var _palms: Array[Node3D] = []
 var _grip: MeshInstance3D
 var _step_phase := 0.0
 var _airborne := false
+var _gather := 0.0
 
 
 func _ready() -> void:
@@ -61,8 +62,10 @@ func _bend_arm(i: int) -> void:
 func _foot(i: int, reach: float, lift: float, pitch: float, lateral := 0.0) -> void:
 	var side := i * 2 - 1
 	var foot := _feet[i]
-	foot.position = Vector3(side * 0.324 + lateral,0.153 + lift,0.081 + reach)
-	foot.rotation = Vector3(pitch,side*0.19,0.0)
+	# The torso can twist over the planted sole without dragging it.
+	var at := Vector3(side * 0.324 + lateral, 0.153 * _body.scale.y + lift, 0.081 + reach)
+	foot.position = _body.transform.affine_inverse() * at
+	foot.rotation = Vector3(pitch, side * 0.19 - _body.rotation.y, 0.0)
 	_bend_knee(i)
 
 
@@ -88,10 +91,16 @@ func animate(time: float, pose_scale: Vector3, crouch := 0.0, wind := 0.0,
 	_airborne = flight > 0.0
 	var warning := wind > 0 and wind < 1.0
 	var holding := wind > 0 and flight < release_at
-	_body.position = Vector3.ZERO
-	_body.scale = pose_scale
+	# Lead with the hip, unwind for the release tick, then follow the
+	# throwing hand across the chest. The release socket stays on its arc.
+	_gather = smoothstep(0.0, 0.49, wind)
+	var wind_back := _gather * (1.0 - smoothstep(0.0, release_at, flight)) if release_at > 0 else 0.0
+	var follow := smoothstep(release_at + 0.05, release_at + 0.29, flight) * (1.0 - smoothstep(0.73, 1.0, flight))
+	var twist := wind_back - follow
+	_body.transform = Transform3D(Basis(Vector3.UP, 0.29 * twist).scaled_local(pose_scale),
+			Vector3(0.083 * twist, 0, -0.07 * wind_back + 0.10 * follow))
 	_crest.rotation.x = 0.35*crouch + 0.135*leap
-	_crest.rotation.z = sin(time*5.7)*0.056
+	_crest.rotation.z = sin(time*5.7)*0.056 + 0.16 * twist
 	_pinch.visible = holding
 	_sand.set_shader_parameter("brace", 0.45+0.55*crouch if warning else 0.0)
 	# Draw back through the crouch. The sand leaves this fist on the guard's release tick.
@@ -106,7 +115,8 @@ func animate(time: float, pose_scale: Vector3, crouch := 0.0, wind := 0.0,
 	palm += Vector3(0.133, 0.84, -0.412) * load_up
 	palm += Vector3(-0.267, 0, 0.71) * sweep
 	_arm(1,palm,0.87-1.61*load_up+1.09*sweep,-0.29+0.39*load_up)
-	_arm(0,Vector3(-0.706-0.28*leap,0.399-idle+0.26*leap,0.257+0.257*crouch),0.84,-0.19)
+	_arm(0, Vector3(-0.706 - 0.28 * leap, 0.399 - idle + 0.26 * leap + 0.16 * wind_back,
+			0.257 + 0.257 * crouch - 0.28 * follow), 0.84, -0.19)
 	_foot(0,0.179*leap,0.107*leap,-0.81*leap)
 	_foot(1,-0.242*leap,0.115*leap,0.87*leap)
 
@@ -121,37 +131,38 @@ func combat_step(local_motion: Vector3, delta: float) -> void:
 	var dir := local_motion / travel
 	var half_stride := lerpf(STRIDE * 0.5, 0.42, absf(dir.x))
 	_step_phase = fposmod(_step_phase + travel / half_stride, 2.0)
-	var beat := sin(PI * _step_phase)
-	var bob := 0.059 * beat * beat
-	_body.position.y = bob
-	_crest.rotation.z += 0.145 * beat
+	# Blend into the existing crouch as the guard plants its feet to throw.
+	_stride(_step_phase, dir, half_stride, 1.0 - _gather)
+
+
+func _stride(phase: float, dir: Vector3, length: float, drive: float) -> void:
+	var beat := sin(PI * phase)
+	var push := sin(PI * (phase - 0.12))
+	_body.position += Vector3(-0.066 * beat, 0.084 * push * push, 0.027 * push) * drive
+	_body.rotation.y -= 0.16 * cos(PI * phase) * drive
+	_crest.rotation.z += 0.24 * push * drive
 	for i in 2:
-		var step := fposmod(_step_phase + i, 2.0)
-		var swing := maxf(0.0, step - 1.0)
-		var lift := sin(PI * swing)
-		var reach := (0.5 - step + 2.0 * smoothstep(0.0, 1.0, swing)) * half_stride
-		var spread := (2*i - 1) * 0.105 * absf(dir.x)
-		_foot(i, dir.z * reach, 0.18 * lift - bob, -0.40 * lift, dir.x * reach + spread)
+		var side := 2 * i - 1
+		var step := fposmod(phase + i, 2.0)
+		var arc := _step_arc(step, 0.94)
+		var spread := side * 0.105 * absf(dir.x) * drive
+		var reach := arc.x * length * drive
+		_foot(i, dir.z * reach, 0.205 * arc.y * drive, -0.55 * arc.y * drive, dir.x * reach + spread)
+		# Pump opposite the advancing foot. Leave the gathering hand free.
+		var swing := cos(PI * step)
+		var palm := Vector3(side * 0.703, 0.40 + 0.10 * swing * swing, 0.18 - swing * 0.32)
+		var grip := _palms[i]
+		_arm(i, grip.position.lerp(palm, drive), lerpf(grip.rotation.x, 0.95 + swing * 0.55, drive),
+				lerpf(side * grip.rotation.y, -0.29, drive))
 
 
 func march(phase: float) -> void:
-	_body.scale = Vector3.ONE
-	_crest.rotation.x = 0
+	_body.transform = Transform3D.IDENTITY
+	_crest.rotation = Vector3.ZERO
 	_grip.rotation.z = 0
 	_pinch.hide()
 	_sand.set_shader_parameter("brace", 0.0)
-	var bounce := 0.043 * sin(phase) * sin(phase)
-	_body.position.y = bounce
-	_crest.rotation.z = 0.173 * sin(phase - 0.4)
-	for i in 2:
-		# The planted foot travels backwards at ground speed. Its partner swings past.
-		var step := fposmod(phase / PI + i, 2.0)
-		var swing := maxf(0.0, step - 1.0)
-		var reach := 0.5 - step + 2.0 * smoothstep(0.0,1.0,swing)
-		var lift := sin(PI * swing)
-		_foot(i,reach*STRIDE*0.5,0.174*lift-bounce,-0.47*lift)
-		var arc := cos(PI*step)
-		_arm(i,Vector3((i*2-1)*0.703,0.403+absf(arc)*0.062,0.172-arc*0.324),0.95+arc*0.55,-0.29)
+	_stride(phase / PI, Vector3.BACK, STRIDE * 0.5, 1.0)
 
 
 func release_point() -> Vector3:
@@ -171,6 +182,7 @@ func settle(time: float) -> void:
 	_body.scale = Vector3(1.16,0.373+0.014*sin(time*3.2),1.11)
 	if not _last_pose.is_empty():
 		_body.position = Vector3.ZERO
+		_body.rotation = Vector3.ZERO
 		_grip.rotation.z = 0
 		_crest.rotation = Vector3(0.79,0,0.29)
 		for i in 2:

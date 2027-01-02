@@ -4,10 +4,16 @@ extends "res://campaign/sand_guard_view.gd"
 const Sculpt := preload("res://campaign/logger_sculpt.gd")
 const PAW_HEIGHT := 0.38
 const HIND_HEIGHT := 0.26
+const STRIDE := 1.95
+const STANCE := 0.625
 var _paws: Array[Node3D] = []
 var _legs: Array[Node3D] = []
 var _kick := 0.0
 var _flash := 0.0
+var _touchdown := -1.0
+var _last_time := 0.0
+var _direction := Vector3.ZERO
+var _pace := 0.0
 
 
 func _ready() -> void:
@@ -72,7 +78,7 @@ func _front(i: int, step: Vector3, lift: float, slam: float, sleep := 0.0) -> vo
 	paw.position.z += sin(lift * PI) * 1.03 * (1.0 - slam)
 	paw.position.x += s * sin(lift * PI) * 0.30 * (1.0 - slam)
 	paw.position = paw.position.lerp(Vector3(1.09 * s, PAW_HEIGHT, 1.03), sleep)
-	paw.rotation = Vector3(0.48 * step.y - 1.29 * lift * (1.0 - slam), s * 0.17, 0)
+	paw.rotation = Vector3(0.48 * step.y * (1.0 - lift) - 1.29 * lift * (1.0 - slam), s * 0.17, 0)
 	var wrist := paw.transform * Vector3(0, 0.24, -0.16)
 	var axis := shoulder.direction_to(wrist)
 	var pole := Vector3(s * 0.68, -0.32, -0.92).slide(axis).normalized()
@@ -94,30 +100,73 @@ func _hind(i: int, step: Vector3, brace: float) -> void:
 	_link(_legs[2*i+1], hock, ankle, 0.68)
 
 
-func _stride(phase: float, motion: Vector3) -> Vector3:
-	var pace := minf(1.0, motion.length() * 0.58)
-	var stride := clampf(sin(phase) * 1.23, -1, 1)
-	return (motion.normalized() * 0.39 * stride + Vector3.UP * 0.21 * maxf(0, cos(phase))) * pace
+# Front and opposite hind legs follow one another. Each paw spends most
+# of the stride on the floor, moving backwards at the speed of the root.
+func _stride(cycle: float, height: float) -> Vector3:
+	var phase := fposmod(cycle, 1.0)
+	var swing := maxf(0.0, (phase - STANCE) / (1.0 - STANCE))
+	var reach := STANCE * 0.5 - phase + smoothstep(0.0, 1.0, swing)
+	var arc := 4.0 * swing * (1.0 - swing)
+	return _direction * (reach * STRIDE) + Vector3.UP * height * arc * arc
+
+
+# The paws stop at the wave centre. Let the chest continue down, take
+# the load on the elbows and settle before the vulnerable window opens.
+func _compression(time: float, lift: float, slam: float) -> float:
+	if lift < 1.0 or slam < 1.0:
+		_touchdown = -1.0
+		return -0.22 * slam if lift == 1.0 else 0.0
+	if _touchdown < 0.0 or time < _touchdown:
+		_touchdown = time
+	var t := time - _touchdown
+	return -0.22 + 0.41 * smoothstep(0.0, 0.085, t) - 0.244 * smoothstep(0.085, 0.21, t) \
+			+ 0.054 * smoothstep(0.21, 0.35, t)
 
 
 func animate(time: float, travel: float, motion: Vector3, lift: float, slam: float, exposed: float) -> void:
 	var rise := lift * (1.0 - slam)
 	var low := lift * slam
-	var pace := minf(1.0, motion.length() * 0.58) * (1.0 - lift)
-	var phase := travel * TAU / 1.95
+	# Keep the last footprint when braking into a lift. An abrupt change
+	# of heading should not swap two paw positions in a single frame.
+	var dt := maxf(0.0, time - _last_time)
+	_last_time = time
+	var flat := motion.slide(Vector3.UP)
+	var moving := flat.length_squared() > 0.0001
+	if moving:
+		var axis := flat.normalized()
+		_direction = axis if time == 0.0 else _direction.move_toward(axis, 9.0 * dt)
+	_pace = move_toward(_pace, minf(1.0, flat.length() * 0.78), 8.0 * dt)
+	var pace := _pace * (1.0 - lift)
+	var cycle := travel / STRIDE
+	var phase := cycle * TAU
 	var breathe := sin(3.4 * time) * 0.027
-	var sway := sin(phase - 0.85) * pace
+	# Roll the shoulders towards the supporting forepaw, with a shorter
+	# downward stroke as the load transfers. The head counters the roll.
+	var sway := -sin(phase - 0.25) * pace
+	var turn := cos(phase + 0.16) * pace
+	var dip := (0.5 - cos(2 * phase - 1.1) * 0.5) * pace
+	var load_up := smoothstep(0.0, 0.09, lift) * (1.0 - smoothstep(0.09, 0.54, lift)) * (1.0 - slam)
+	var press := _compression(time, lift, slam)
 	var hit := _kick + _flash * 0.18
-	_body.rotation = Vector3(0.12 * low - 0.82 * rise - 0.09 * hit, 0.091 * sway,
-			0.060 * sway + 0.063 * _hit_side * hit)
-	_body.position = Vector3(0.068 * sway, 1.32 + breathe + 0.054 * sin(2 * phase) * pace
-			+ 0.79 * rise - 0.12 * low, -0.39 * rise + 0.11 * low - 0.054 * hit)
-	_head.position = Vector3(0, -0.06 + 0.13 * low - 0.16 * rise, 1.23 - 0.092 * hit)
-	_head.rotation = Vector3(1.04 * rise - 0.17 * low - 0.16 * hit,
-			-0.09 * sway + 0.045 * sin(2.42 * time), _hit_side * 0.14 * hit)
+	_body.rotation = Vector3(0.12 * low - 0.82 * rise - 0.09 * hit + 0.43 * press + 0.12 * load_up,
+			0.127 * turn, -0.10 * sway + 0.063 * _hit_side * hit)
+	_body.position = Vector3(0.118 * sway, 1.32 + breathe + 0.132 * dip - 0.074 * pace
+			+ 0.79 * rise - 0.12 * low - 0.225 * load_up - press,
+			-0.39 * rise + 0.11 * low - 0.054 * hit - 0.18 * load_up + 0.31 * press)
+	_head.position = Vector3(0, -0.06 + 0.13 * low - 0.16 * rise - 0.052 * dip, 1.23 - 0.092 * hit)
+	_head.rotation = Vector3(1.04 * rise - 0.17 * low - 0.16 * hit - 0.19 * press,
+			-0.123 * turn + 0.045 * sin(2.42 * time), _hit_side * 0.14 * hit + 0.075 * sway)
 	for i in 2:
-		_front(i, _stride(phase + PI * i, motion), lift, slam)
-		_hind(i, _stride(phase + PI * (1-i), motion), rise)
+		var step := _stride(cycle + 0.5 * i, 0.257 * pace)
+		var reach := lift
+		if slam == 1.0:
+			# Recover one paw at a time instead of sliding both along the ground.
+			reach = smoothstep(0.34 * i, 0.66 + 0.34 * i, lift)
+			step.y = 0.66 * reach
+		elif slam == 0.0:
+			reach = smoothstep(0.10, 1.0, lift)
+		_front(i, step, reach, slam)
+		_hind(i, _stride(cycle + 0.5 * (1-i) - 0.12, 0.173 * pace if moving else 0.0), rise)
 	_sand.set_shader_parameter("charge", rise)
 	_sand.set_shader_parameter("exposed", exposed)
 

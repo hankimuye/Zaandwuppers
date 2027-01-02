@@ -77,6 +77,14 @@ func _place_segment(part: Node3D, base: Vector3, tip: Vector3, hinge: Vector3,
 	part.transform = Transform3D(Basis(hinge * width, y * width, axis / length), base)
 
 
+# A cycle spans two steps. The sole travels back at ground speed until
+# toe-off. A stance longer than one step leaves both feet down briefly.
+# X is reach in step lengths, Y is the fraction of peak clearance.
+func _step_arc(phase: float, stance: float) -> Vector2:
+	var swing := clampf((phase - stance) / (2.0 - stance), 0.0, 1.0)
+	return Vector2(stance * 0.5 - phase + 2.0 * smoothstep(0, 1, swing), sin(PI * swing))
+
+
 func _fold_from_pose(t: float) -> void:
 	if t >= 1.0:
 		_last_pose.clear()

@@ -4,6 +4,7 @@ const Sculpt := preload("res://campaign/kiln_keeper_sculpt.gd")
 const HALF_STRIDE := 0.36
 var _step_phase := 0.0
 var _braced := false
+var _clock := 0.0
 var _thighs: Array[Node3D] = []
 var _shins: Array[Node3D] = []
 
@@ -39,8 +40,9 @@ func _ready() -> void:
 
 func _foot(i: int, offset: Vector3, pitch: float) -> void:
 	var side := 2*i - 1
-	_feet[i].position = Vector3(0.349 * side, 0.19, 0.05) + offset
-	_feet[i].rotation.x = pitch
+	var at := Vector3(0.349 * side, 0.19 * _body.scale.y, 0.05) + offset
+	_feet[i].position = _body.transform.affine_inverse() * at
+	_feet[i].rotation = Vector3(pitch, 0.21 * side - _body.rotation.y, 0)
 	_bend_knee(i)
 
 
@@ -52,18 +54,24 @@ func _bend_knee(i: int) -> void:
 
 
 func _plant() -> void:
-	_body.position = Vector3.ZERO
 	for i in 2:
 		_foot(i, Vector3.ZERO, 0.0)
 
 
 func pose(time: float, pose_scale: Vector3, crouch: float, leap: float, warning: bool, holding: bool) -> void:
-	_plant()
+	_clock = time
 	_braced = warning or holding
 	super.pose(time, pose_scale, crouch, leap, warning, holding)
-	# Counterbalance the raised fist. Keep the throwing side of the lip behind it.
-	_crest.rotation.z = 0.065 + 0.10 * crouch + 0.014 * sin(time * 5.5)
-	_crest.rotation.x = -0.17 * crouch
+	# Sit back under the load, pass through neutral at release, then
+	# catch the weight on the opposite side. The high fan trails the chest.
+	var after := smoothstep(3.045, 3.26, time) * (1.0 - smoothstep(3.26, 3.86, time))
+	var load_side := crouch - after
+	_body.rotation.y = 0.245 * load_side
+	_body.position = Vector3(0.087 * load_side, -0.042 * after, -0.108 * load_side)
+	_plant()
+	_crest.rotation.z = 0.065 + 0.21 * load_side + 0.014 * sin(time * 5.5)
+	_crest.rotation.x = -0.21 * crouch + 0.23 * after
+	_crest.rotation.y = -0.12 * load_side
 	_sand.set_shader_parameter("brace", 0.42 + 0.58 * crouch if warning else 0.0)
 
 
@@ -74,18 +82,23 @@ func combat_step(local_motion: Vector3, delta: float) -> void:
 		return
 	var dir := local_motion / travel
 	_step_phase = fposmod(_step_phase + travel / HALF_STRIDE, 2.0)
-	# Shift the heavy crest over the supporting foot. Subtract the torso
-	# motion at each ankle so the planted sole stays at floor height.
+	# Both soles stay down for the first 18% of the step. The chest
+	# sinks as the foot takes the load, then the fan rocks past it.
 	var beat := sin(PI * _step_phase)
-	_body.position = Vector3(-0.047 * beat, 0.035 * beat * beat, 0)
-	_crest.rotation.z += 0.115 * beat
+	var dip := pow(cos(PI * (_step_phase - 0.12)), 4.0)
+	var stride := 1.0 - smoothstep(1.61, 1.8, _clock) + smoothstep(3.4, 3.58, _clock)
+	_body.position += Vector3(-0.094 * beat, 0.028 - 0.061 * dip, 0) * stride
+	_body.rotation.y -= 0.14 * cos(PI * _step_phase) * dir.z * stride
+	_crest.rotation.z += 0.21 * sin(PI * (_step_phase - 0.22)) * stride
+	_crest.rotation.x += 0.09 * sin(TAU * (_step_phase - 0.15)) * stride
 	for i in 2:
 		var step := fposmod(_step_phase + i, 2.0)
-		var swing := maxf(0.0, step - 1.0)
-		var lift := sin(PI * swing)
-		var reach := (0.5 - step + 2.0 * smoothstep(0.0, 1.0, swing)) * HALF_STRIDE
+		var arc := _step_arc(step, 1.18)
+		var lift := arc.y * arc.y
 		var spread := (2*i - 1) * 0.11 * absf(dir.x)
-		_foot(i, dir * reach + Vector3(spread, 0.116 * lift, 0) - _body.position, -0.26 * lift)
+		_foot(i, (dir * arc.x * HALF_STRIDE + Vector3(spread, 0.118 * lift, 0)) * stride,
+				-0.30 * lift * stride)
+		_arms[i].rotation.x += 0.26 * cos(PI * step) * stride
 
 
 func doze() -> void:
@@ -100,6 +113,8 @@ func settle(time: float) -> void:
 	_sand.set_shader_parameter("wet", lerpf(_wet, 1.0, t))
 	_body.scale = Vector3(1.16, 0.41 + 0.017 * sin(time * 3.4), 1.12)
 	if not _last_pose.is_empty():
+		_body.position = Vector3.ZERO
+		_body.rotation = Vector3.ZERO
 		_plant()
 		_crest.rotation = Vector3(-1.14, 0, 0.23)
 		for i in 2:

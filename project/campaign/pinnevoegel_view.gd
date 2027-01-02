@@ -6,6 +6,9 @@ var _wings: Array[Node3D] = []
 var _feelers: Array[Node3D] = []
 var _silk := ShaderMaterial.new()
 var _kick := 0.0
+var _wing_time := 0.0
+var _fan_motion := 0.0
+var _aim_motion := 0.0
 
 
 func _ready() -> void:
@@ -43,17 +46,24 @@ func advance_hit(delta: float) -> void:
 	_kick = _hit_weight * sin(_hit_phase * TAU) * (1.0 - _hit_phase)
 
 
-func _stroke(time: float, fan: float, aim: float, tired: float, rest: float) -> void:
+func _stroke(time: float, fan: float, aim: float, tired: float, rest: float, bank := 0.0) -> void:
+	# Alternate a broad sweep and a lighter recovery beat. The swallowtails
+	# trail the forewings further during a turn, then close up when fanning.
+	var rhythm := time*12.7
+	var sweep := rhythm - 0.50*sin(rhythm) + 0.42*sin(rhythm*0.5)
+	var width := 0.56 + 0.14*cos(0.5*rhythm)
+	var turn := bank*(1.0-maxf(fan,aim))
 	for i in 4:
 		var s := i % 2 * 2 - 1
 		var hind := i >= 2
-		var lag := 0.54 if hind else 0.0
-		var beat := lerpf(sin(time * 12.7 - lag), sin(time * 28.0 - lag), fan)
-		var swing := 0.30 + beat * (0.49 + fan * 0.21)
+		var lag := 0.65+0.62*absf(turn) if hind else 0.0
+		var phase := sweep - lag + s*turn*0.62
+		var beat := lerpf(sin(phase), sin(time*28.0 - lag*0.71), fan)
+		var swing := 0.37 + beat*lerpf(width,0.76,fan) - 0.51*s*turn
 		swing = lerpf(swing, 0.06 + 0.07 * beat, aim) + 0.26 * _kick * s * _hit_side
 		swing = lerpf(swing, 0.81 + 0.12 * beat, tired)
-		var tilt := 0.12 * beat + 0.10 * fan - 0.21 * tired
-		var pitch := -0.07 + 0.13 * beat - 0.25 * aim
+		var tilt := 0.18*beat + 0.10*fan - 0.21*tired
+		var pitch := -0.07 + 0.18*lerpf(cos(phase),beat,fan) - 0.25*aim
 		var wing := _wings[i]
 		wing.position = Vector3(s * 0.146, -0.058 if hind else 0.046, -0.18 if hind else -0.07)
 		var flap := Basis(Vector3.BACK, s * tilt) * Basis(Vector3.UP, s * swing)
@@ -65,8 +75,8 @@ func _stroke(time: float, fan: float, aim: float, tired: float, rest: float) -> 
 		var s := i * 2 - 1
 		var feeler := _feelers[i]
 		feeler.position = Vector3(s * 0.128, 0.228, 0.045)
-		feeler.rotation = Vector3(0.10 * sin(time * 6.8 + i) - 0.38 * aim, 0,
-				s * (0.055 * sin(time * 5.4) - 0.42 * tired - 0.99 * rest))
+		feeler.rotation = Vector3(0.13*sin(rhythm-1.3) - 0.38*aim - 0.23*_kick, 0,
+				0.53*turn + s*(0.055*sin(time*5.4) - 0.42*tired - 0.99*rest))
 		feeler.scale.x = s
 
 
@@ -78,7 +88,13 @@ func animate(time: float, bank: float, fan: float, aim: float, tired: float) -> 
 	_head.position = Vector3(0, 0.22 + 0.017 * sin(time * 7.2), 0.34)
 	_head.rotation = Vector3(0.26 * tired - 0.23 * _kick - 0.12 * aim,
 			0.05 * sin(time * 3.8), -0.54 * bank)
-	_stroke(time, fan, aim, tired, 0.0)
+	# The gust and shot end in one tick. Let the wings carry through for
+	# another tenth of a second without extending the warning or the cast.
+	var release := maxf(time-_wing_time,0.0) * 10.0
+	_wing_time = time
+	_fan_motion = maxf(fan, _fan_motion-release)
+	_aim_motion = maxf(aim, _aim_motion-release)
+	_stroke(time, _fan_motion, _aim_motion, tired, 0.0, bank)
 	_sand.set_shader_parameter("brace", maxf(aim, absf(_kick)))
 	_silk.set_shader_parameter("wet", _wet)
 	_silk.set_shader_parameter("fan", fan)

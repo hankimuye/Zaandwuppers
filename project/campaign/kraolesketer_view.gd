@@ -55,13 +55,14 @@ func _span(part: Node3D, a: Vector3, b: Vector3) -> void:
 	part.transform = Transform3D(frame.scaled_local(Vector3(1, 1, axis.length())), a)
 
 
-func _tuck(time: float, warning: float, dive: float, rest: float) -> void:
+func _tuck(time: float, warning: float, dive: float, rest: float, bank := 0.0, flare := 0.0) -> void:
 	for i in 2:
 		var s := i*2 - 1
-		var angle := sin(time*6.3 + i*1.2)*0.09 * (1.0 - rest)
+		var angle := sin(time*6.3 + i*1.2)*0.09 * (1.0 - rest) + 0.23*flare
 		var comb := _combs[i]
 		comb.position = Vector3(s*0.146, 0.211, 0.047)
-		comb.rotation = Vector3(angle - 0.94*dive + 0.32*rest, 0, s*(angle + 0.31*warning - 0.86*rest))
+		comb.rotation = Vector3(angle - 0.94*dive + 0.32*rest, 0,
+				0.53*bank + s*(angle + 0.31*warning - 0.86*rest))
 		comb.scale.x = s
 		for row in 3:
 			var index := 3*i+row
@@ -69,23 +70,34 @@ func _tuck(time: float, warning: float, dive: float, rest: float) -> void:
 			var hip := Vector3(s*0.19, -0.14, 0.29-row*0.25)
 			var knee := Vector3(s*(0.53+0.041*row), -0.34+swing+0.23*rest, hip.z-0.03)
 			var toe := Vector3(s*(0.36+0.15*row), -0.64+swing+0.36*rest, knee.z+0.34-0.27*row)
-			toe.z += 0.21*warning - 0.36*dive
-			toe.x += s * (0.26*rest+0.093*warning)
+			toe.z += 0.21*warning - 0.36*dive + 0.24*flare
+			toe.x += s * (0.26*rest+0.093*warning+0.11*flare) + bank*0.34
+			toe.y += 0.14*dive
+			knee.z -= 0.17*dive
 			_span(_arms[index], hip, knee)
 			_span(_feet[index], knee, toe)
 
 
-func _stroke(time: float, warn: float, dive: float, tired: float, rest: float) -> void:
+func _stroke(time: float, warn: float, dive: float, tired: float, rest: float, bank := 0.0) -> void:
 	var hold := maxf(warn, dive)
+	# Two strong downstrokes then coast on spread wings. The tips trail
+	# the turn and the rear pair opens wide to brake after a dive.
+	var cycle := time*21.4
+	var glide := smoothstep(-0.02,0.68,cos(cycle/3.0))
 	for i in 4:
 		var s := i%2*2 - 1
 		var hind := i > 1
-		var wave := sin(21.4*time - (0.73 if hind else 0.0))
-		var beat := lerpf(0.18 + 0.49*wave, -0.06 + 0.17*wave, tired)
+		var turn := s*bank*(1.0-hold)
+		var phase := cycle - (0.82 if hind else 0.0)
+		var wave := sin(phase-0.26*sin(phase))
+		var amplitude := (0.49 if hind else 0.61) + 0.22*turn
+		var beat := lerpf(0.16 + amplitude*wave, 0.13+0.024*wave, glide)
+		beat = lerpf(beat, (-0.20 if hind else 0.21) + 0.10*wave, tired)
 		beat = lerpf(beat, 0.17 + 0.034*wave, warn)
 		beat = lerpf(beat, 0.13, dive) + s * _hit_side * _kick * 0.22
-		var sweep := 0.15 + 0.09*wave*(1.0-hold) + 0.77*dive
-		var tilt := lerpf(0.57, 0.18, warn) + 0.36*dive - 0.12*wave*(1.0-hold)
+		var drive := (1.0-glide)*(1.0-maxf(hold,tired))
+		var sweep := 0.15 + 0.17*wave*drive + 0.83*dive - 0.49*turn - 0.24*tired
+		var tilt := lerpf(0.57, 0.18, warn) + 0.36*dive - 0.20*cos(phase)*drive - 0.40*tired
 		var wing := _wings[i]
 		wing.position = Vector3(s*0.19, 0.12, -0.11 if hind else 0.19)
 		var flutter := Basis(Vector3.BACK, beat*s) * Basis(Vector3.UP, sweep*s) * Basis(Vector3.RIGHT, tilt)
@@ -99,8 +111,8 @@ func animate(time: float, bank: float, pitch: float, warn: float, dive: float, t
 	_body.position = Vector3(0, 0.028*sin(time*21.4)+0.066*_kick, -0.13*_kick)
 	_head.position = Vector3(0, 0.045+0.021*sin(time*8.8), 0.64)
 	_head.rotation = Vector3(0.076*warn - 0.22*_kick, 0.046*sin(time*4.7), -0.51*bank-0.15*recoil)
-	_tuck(time, warn, dive, 0)
-	_stroke(time, warn, dive, tired, 0)
+	_tuck(time, warn, dive, 0, bank, tired)
+	_stroke(time, warn, dive, tired, 0, bank)
 	_sand.set_shader_parameter("brace", maxf(warn, absf(_kick)))
 	_silk.set_shader_parameter("wet", _wet)
 	_silk.set_shader_parameter("warning", maxf(warn, 0.58*absf(_kick)))

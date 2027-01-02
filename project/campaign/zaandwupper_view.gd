@@ -58,12 +58,15 @@ func _bend_knee(i: int) -> void:
 	_joint(_thighs[i],_shins[i],hip,_feet[i].position,Vector3(0.51*s,0,0.86),LEG,1.0)
 
 
-func _arm(i: int, draw: float, reach: float, impact: float, swing: float) -> void:
+func _arm(i: int, draw: float, reach: float, impact: float, swing: float, brace := 0.0) -> void:
 	var s := 2 * i - 1
 	var shoulder := _body.transform * Vector3(s*0.38,0.292,0)
 	var wrist := shoulder + Vector3(s*(0.19+0.156*draw+0.24*reach),
 			-0.46+0.34*draw+0.58*reach-0.035*impact,0.268-0.78*draw+0.193*reach+swing)
-	_fists[i].position = wrist
+	# Extend to break the fall, then let the knuckles skim the floor
+	# while the knees compress. Both shoulders stay free to turn.
+	var catch := Vector3(s * 0.72, 0.318 + 0.27 * (1.0 - impact), 0.41)
+	_fists[i].position = wrist.lerp(catch, brace)
 	_bend_arm(i,draw,reach)
 
 
@@ -92,26 +95,41 @@ func animate(time: float, motion: Vector3, crouch: float, flight: float, landing
 	var sink := 0.56*draw + 0.64*impact
 	var lean := 0.171*draw + 0.197*tuck + 0.241*impact
 	var rise := 0.013*sin(5.4*time) + 0.038*beat*beat
-	_body.position = Vector3(0.043*beat,1.16+rise-sink,-0.09*draw)
-	_body.rotation = Vector3(lean,0,0.049*beat)
+	# Y and the head arc drive the live water targets. Use horizontal
+	# counter-rotation and staggered arm timing for the follow-through.
+	var air := clampf(flight, 0, 1)
+	var extension := smoothstep(0.50, 0.98, air) if flight >= 0 else 0.0
+	var brace := 0.17 * extension
+	if landing >= 0:
+		brace = (0.17 + 0.83 * smoothstep(0, 0.16, landing)) * (1.0 - smoothstep(0.22, 0.56, landing))
+	var rock := sin(PI * clampf(landing / 0.53, 0, 1))
+	var turn := 0.19 * beat + 0.18 * tuck - 0.11 * rock
+	_body.position = Vector3(-0.078 * beat, 1.16 + rise - sink, -0.09 * draw + 0.17 * rock)
+	_body.rotation = Vector3(lean, turn, 0.049 * beat)
 	_head.position = Vector3(0,0.74,0)
-	_crest.rotation.x = 0.31*draw - 0.15*tuck - 0.16*impact
+	var flick := sin(TAU * clampf(landing / 0.46, 0, 1)) * (1.0 - smoothstep(0, 0.46, landing))
+	_crest.rotation = Vector3(0.31 * draw - 0.26 * tuck - 0.16 * impact + 0.34 * flick, 0, -turn)
+	# Throw the arms up after the legs start extending, then sweep
+	# them down before the feet strike. The legs tuck independently.
+	var pull := 1.0 - smoothstep(0.06, 0.28, air) if flight >= 0 else draw
+	var reach := smoothstep(0.12, 0.41, air) * (1.0 - smoothstep(0.48, 0.92, air))
 	_sand.set_shader_parameter("brace", draw)
-	_last_pull = Vector2(draw,tuck)
+	_last_pull = Vector2(pull, reach)
 	for i in 2:
 		var s := 2 * i - 1
 		var ankle := Vector3(s*(0.312+0.08*tuck),0.156+0.49*tuck,0.035-0.27*tuck+0.176*tuck*s)
+		ankle.z += 0.16 * s * sin(TAU * air)
 		var swing := 0.0
 		if moving:
 			var phase := fposmod(_phase + i, 2.0)
-			var lift := maxf(0.0,phase-1.0)
-			swing = (0.5-phase + 2*smoothstep(0,1,lift)) * STRIDE
-			ankle += step.normalized()*swing
-			ankle.y += 0.169*sin(PI*lift)
+			var arc := _step_arc(phase, 1.0)
+			swing = arc.x * STRIDE
+			ankle += step.normalized() * swing
+			ankle.y += 0.169 * arc.y
 		_feet[i].position = ankle
-		_feet[i].rotation = Vector3(0.89*tuck,0.23*s,0)
+		_feet[i].rotation = Vector3(0.89 * tuck + 0.39 * sin(TAU * air), 0.23 * s, 0)
 		_bend_knee(i)
-		_arm(i,draw,tuck,impact,-0.47*swing)
+		_arm(i, pull, reach, impact, -0.72 * swing, brace)
 
 
 func doze() -> void:

@@ -2,9 +2,9 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses eight dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-SP33.3 · Creature anatomy in motion](docs/ZA-SP33.3.md) · [ZA-SP33.2 · Sculpted sand creatures](docs/ZA-SP33.2.md) · [ZA-SP33 · The Sandman's Throne](docs/ZA-SP33.md) · [ZA-05I · Scoped water rifle](docs/ZA-05I.md)**
+**Working title · [ZA-SP33.4 · Movement and weight](docs/ZA-SP33.4.md) · [ZA-SP33.3 · Creature anatomy in motion](docs/ZA-SP33.3.md) · [ZA-SP33 · The Sandman's Throne](docs/ZA-SP33.md) · [ZA-05I · Scoped water rifle](docs/ZA-05I.md)**
 
-Watch the Korrel cup a handful of sand in Sun Gate, then sidestep the Zaandwupper on Pennant Walk and watch its legs fold under it. Eight campaign creatures now have more distinct limbs and moving joints. The Druul apien grips the wall with splayed fingers and balances on the climb with a curling tail.
+In Bell Yard, watch the Ouwe logger plant its paws and sink under its own weight as the sand wave spreads. Dodge a charging Drulepuul and watch its bucket rock forward as it brakes. Eight campaign creatures now have distinct strides, landings or wingbeats.
 
 **Look for the gold diamond** above the cellar stairs. Every realm map now has a shield or Double Damage in the [underground hall](docs/ZA-SP33.1.md). In deathmatch, try the rope store under Westhaven for the double-barrel water gun or the ice store under Havenkom for the rotary gun. **Update the host, dedicated server and guests together** for the new pickup locations.
 
@@ -636,7 +636,7 @@ Let Godot import the project before running tests that load the island or splash
 | [Pennant Run floor](tests/pennant_run_floor.gd) | 48 | Connected area, patrol alerts, five flights, clearance, supplies, both pearls, hidden ledge and gate |
 | [Zaandwupper](tests/zaandwupper.gd) | 21 | Moving head and body targets, attack timing, recoil, sleep, impact, shield, obstruction and walking dodges |
 | [Pennant Walk](tests/pennant_run.gd) | 1 | Two late dodges and a full Medium score with the starting pistol. [Results](docs/ZA-SP08.md) |
-| [Guard movement](tests/guard_movement.gd) | 13 | Travelling throws, braced lobs, patrol space, obstacles, pause and sleep. [Five pistol runs after the change](docs/ZA-SP07.1.md) |
+| [Guard movement](tests/guard_movement.gd) | 14 | Travelling throws, braced lobs, patrol space, obstacles, pause and sleep. [Five pistol runs after the change](docs/ZA-SP07.1.md) |
 | [Kiln Steps routes](tests/kiln_steps_run.gd) | 7 | Both climbs on all three difficulties and a full Medium circuit with the starter pistol. [Results](docs/ZA-SP07.md) |
 | [Kiln Steps floor](tests/kiln_steps.gd) | 30 | Connected walking area, four flights, clearance, supplies, cold kiln, both pearls and gate |
 | [Attack variation](tests/attack_variation.gd) | 16 | Time to contact, power, walking, reversal, sprint, difficulty and fixed flight |
@@ -665,6 +665,7 @@ Let Godot import the project before running tests that load the island or splash
 | [Interception](tests/interception.gd) | 9 | Three throws, cost, target behind the ball, pause, fading splash, miss, repeat and intact shield |
 | [Jet targets](tests/jet_targets.gd) | 13 | Reach, blaster, rotary, both barrels, launcher exclusion, cover at two distances, cancelled throw and late shot |
 | [Zaandskipper](tests/zaandskipper.gd) | 18 | Fixed warning, pause, timing, dodge, shield, body and base hits, last-tick interruption, sleep, score and retry |
+| [Creature motion](tests/creature_motion.gd) | 13 | Stance, foot placement, throw, landing clearance, impact and wing movement. |
 | [Creature joints](tests/creature_joints.gd) | 9 | Sample through throws, jumps, sleep, climbing and changes of direction. Check both ends of each limb, forearm length, shin rotation and the independent tail poses. |
 | [Sandstorm](tests/sandstorm.gd) | 7 | Boundary, safe return, jump, upper gallery, covered and exposed sides of a wall |
 | [Zaandkieper](tests/zaandkieper.gd) | 16 | Single guard, warning and release cadence, pause, dodge, shield, hit zones, soaking, score, retry and line of sight |
@@ -784,6 +785,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/status_bar.g
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/interception.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/jet_targets.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/zaandskipper.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/creature_motion.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/creature_joints.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/sandstorm.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/zaandkieper.gd"
