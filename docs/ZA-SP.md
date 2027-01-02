@@ -2,13 +2,15 @@
 
 **2 January 2027 · Production proposal**
 
-[ZA-SP33.4](ZA-SP33.4.md) adds distinct strides, landings and wingbeats to eight creatures throughout the campaign.
+[ZA-SP33.5](ZA-SP33.5.md) adds footsteps, landings, spatial sounds for all fifteen opponents and a single snore when the player falls asleep.
 
 ## Next balance review
 
 **Remind the owner before tuning weapon 7.** Playtesting found the [scoped water rifle](ZA-05I.md) too early in several worlds. Review when players first get it, including carried weapons. Long-distance shots are also too easy without the scope. Compare the same distant targets with and without zoom and discuss substantially reducing unscoped accuracy while keeping scoped precision. Both changes are deferred.
 
 ## Earlier rounds
+
+[ZA-SP33.4](ZA-SP33.4.md) adds distinct strides, landings and wingbeats to eight creatures throughout the campaign.
 
 [ZA-SP33.3](ZA-SP33.3.md) refines the anatomy of eight campaign creatures, from the Korrel's throwing hand to the Skallebieter's hooked feet. The climber has a continuous curling tail.
 

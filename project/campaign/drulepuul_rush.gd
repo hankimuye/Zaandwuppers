@@ -36,7 +36,6 @@ func advance(delta: float, player: CharacterBody3D) -> int:
 	if wind < 1.0:
 		wind = move_toward(wind, 1.0, delta / WARNING)
 		return 0
-	rushing = true
 	var step := minf(SPEED * delta, _remaining)
 	_remaining -= step
 	# A dodge near a drop must leave the crab standing on its own floor.
@@ -45,6 +44,9 @@ func advance(delta: float, player: CharacterBody3D) -> int:
 		rushing = false
 		hide()
 		return 0
+	if not rushing:
+		rushing = true
+		cue.emit(&"attack")
 	var collision := _actor.move_and_collide(motion)
 	if collision or _remaining <= 0.0:
 		rushing = false

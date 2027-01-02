@@ -23,6 +23,7 @@ func launch(origin: Vector3, target: Vector3, sender: RID) -> void:
 	show()
 	next.launch(origin, target, sender)
 	shots += 1
+	cue.emit(&"attack")
 
 
 func advance(delta: float, player: CharacterBody3D) -> int:

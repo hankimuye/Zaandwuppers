@@ -22,7 +22,7 @@ func launch(origin: Vector3, target: Vector3, sender: RID) -> void:
 	_probe.collision_mask = _actor.collision_mask
 	_probe.exclude = [sender]
 	_probe.hit_from_inside = true
-	show()
+	_release()
 
 
 func advance(delta: float, player: CharacterBody3D) -> int:

@@ -26,7 +26,7 @@ func launch(origin: Vector3, target: Vector3, _sender: RID) -> void:
 	_drop = origin.y - target.y
 	_progress = 0.0
 	struck = false
-	show()
+	_release()
 
 
 func pitch() -> float:

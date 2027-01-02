@@ -10,6 +10,8 @@ const Gear := preload("res://campaign/entry_gear.gd")
 const Motor := preload("res://player/motor.gd")
 const Overlay := preload("res://player/overlay.gd")
 const Pistol := preload("res://player/water_pistol.gd")
+const ActionAudio := preload("res://player/action_audio.gd")
+const CreatureAudio := preload("res://campaign/creature_audio.gd")
 const WaterAudio := preload("res://player/sound_settings.gd")
 const Projectile := preload("res://player/water_projectile.gd")
 const Crate := preload("res://levels/wooden_crate.gd")
@@ -86,14 +88,18 @@ var _weapon_actions := [&"fire", &"use"] + SELECT.keys()
 var _pending: StringName
 var _aim := Basis.IDENTITY
 var _sequence := 0
+var _steps := ActionAudio.new()
 var _fatigue := 0.0
 var _blur := 0.0
 # Practice starts awake. Only the game session can change drowsiness.
 var drowsiness := 0.0:
 	set(value):
+		var awake := drowsiness < 100.0
 		drowsiness = clampf(value, 0.0, 100.0)
 		if is_node_ready():
 			_sync_drowsiness()
+			if awake and drowsiness >= 100.0:
+				ActionAudio.snore(self)
 var paused := false
 var _sticks := Controls.new()
 var _held := {}
@@ -139,6 +145,7 @@ func _ready() -> void:
 			if not (watch and guard is Watch.Sentry) and difficulty != Watch.Difficulty.MEDIUM:
 				guard.rest_adjustment = Watch.SETTINGS[difficulty].rest - Watch.SETTINGS[Watch.Difficulty.MEDIUM].rest
 			guard.warning.connect(overlay.feedback)
+			CreatureAudio.listen(guard)
 		twin = encounter.get_node_or_null("Twin")
 		launcher = encounter.get_node_or_null("Launcher")
 		rotary = encounter.get_node_or_null("Rotary")
@@ -343,6 +350,8 @@ func _physics_process(delta: float) -> void:
 			_held.clear()
 			_pending = &""
 			return
+	_steps.travel(player, player.global_position - previous, player.is_on_floor(),
+			player.swimming, player.crawling, delta)
 	pistol.eye_offset = eyes.position
 	_underwater.visible = player.underwater
 	overlay.show_air(player.air / Motor.AIR_SECONDS, player.underwater, player.swimming)

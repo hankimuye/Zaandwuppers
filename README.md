@@ -2,7 +2,7 @@
 
 A family-friendly first-person water fight inspired by Urk folklore. The campaign starts on an invaded island. Inside the sandcastle, players tackle four worlds in order. Each world has five levels. Completing a world unlocks the next. A separate LAN weapon trial uses eight dedicated arenas. Campaign map reuse remains planned.
 
-**Working title · [ZA-SP33.4 · Movement and weight](docs/ZA-SP33.4.md) · [ZA-SP33.3 · Creature anatomy in motion](docs/ZA-SP33.3.md) · [ZA-SP33 · The Sandman's Throne](docs/ZA-SP33.md) · [ZA-05I · Scoped water rifle](docs/ZA-05I.md)**
+**Working title · [ZA-SP33.5 · Footsteps and creature sounds](docs/ZA-SP33.5.md) · [ZA-SP33.4 · Movement and weight](docs/ZA-SP33.4.md) · [ZA-SP33.3 · Creature anatomy in motion](docs/ZA-SP33.3.md) · [ZA-SP33 · The Sandman's Throne](docs/ZA-SP33.md) · [ZA-05I · Scoped water rifle](docs/ZA-05I.md)**
 
 In Bell Yard, watch the Ouwe logger plant its paws and sink under its own weight as the sand wave spreads. Dodge a charging Drulepuul and watch its bucket rock forward as it brakes. Eight campaign creatures now have distinct strides, landings or wingbeats.
 
@@ -534,13 +534,13 @@ Switching preserves the delay after a shot. It lasts 0.20 seconds for the pistol
 
 [Encounter placements](project/campaign/encounter.tscn) are separate from the shared courtyard. Clear **Play Encounter** on the main scene root in the editor to practise without the opponents, pickups or objective. The gate stays closed in practice. LAN play is planned for ZA-05.
 
-The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of the illustrated development plan. The crouch, warning mark and flying sand remain visible with the sound off. **Settings → Sound** has separate sliders for shots and refills, and for music. The current music is a short original menu theme. The levels have no background score yet.
+The animated 3D model follows the grass tuft, hop and sleeping pose on page 4 of the illustrated development plan. The crouch, warning mark and flying sand remain visible with the sound off. **Settings → Sound** controls effects and music separately. The effects slider covers weapons, refills, footsteps, landings, creature attacks and collapses. At full drowsiness the player snores once. In deathmatch, listen for a rival running up behind you. Crawling is quieter. The current music is a short original menu theme. The levels have no background score yet.
 
 ### Verification
 
 **Automated Linux · Godot 4.8 stable `6b1d9928d`**
 
-Let Godot import the project before running tests that load the island or splash. The table records results at each development step. See [ZA-SP33](docs/ZA-SP33.md) for the moving hand, sand bombs and campaign completion. See [ZA-SP32](docs/ZA-SP32.md) for the tower, its two climbs and the checkpoint at 4-5. See [ZA-SP31](docs/ZA-SP31.md) for Lost Slippers and the checkpoint at 4-4. See [ZA-SP30](docs/ZA-SP30.md) for Midnight Nursery, its two routes and the checkpoint at 4-3. See [ZA-SP29](docs/ZA-SP29.md) for coverage of the controls, pursuit, rerouted exits and 4-1. See [character and icon checks](docs/ZA-SP28.6.md), [exploration and swimming checks](docs/ZA-SP28.4.md) for the latest routes and [ZA-SP28.2](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
+Import the project before running tests so Godot can load the images, models and sound effects. The table records results at each development step. See [ZA-SP33](docs/ZA-SP33.md) for the moving hand, sand bombs and campaign completion. See [ZA-SP32](docs/ZA-SP32.md) for the tower, its two climbs and the checkpoint at 4-5. See [ZA-SP31](docs/ZA-SP31.md) for Lost Slippers and the checkpoint at 4-4. See [ZA-SP30](docs/ZA-SP30.md) for Midnight Nursery, its two routes and the checkpoint at 4-3. See [ZA-SP29](docs/ZA-SP29.md) for coverage of the controls, pursuit, rerouted exits and 4-1. See [character and icon checks](docs/ZA-SP28.6.md), [exploration and swimming checks](docs/ZA-SP28.4.md) for the latest routes and [ZA-SP28.2](docs/ZA-SP28.2.md) for the pursuit and roster changes. Earlier route and score records describe the guard counts and locks of their respective builds.
 
 | Checks | Passed | Scope |
 | --- | ---: | --- |
@@ -569,7 +569,8 @@ Let Godot import the project before running tests that load the island or splash
 | [Menu flow](tests/menu_flow.gd) | 27 | Input through the actual menu, settings, new game, pause, load, delete, quit confirmation and focus after cancellation. Use an empty test profile. |
 | [Saved games](tests/menu_saves.gd) | 23 | Independent checkpoints, fixed heroes, recovery and guarded deletion |
 | [Control settings](tests/player_controls.gd) | 25 | Binding validation, persistence and simulated gamepad play |
-| [Sound settings](tests/menu_sound.gd) | 20 | Mixer, mute, persistence and weapon sounds |
+| [Action audio](tests/action_audio.gd) | 71 | Footstep timing, one-shot clips and all fifteen campaign creatures. Four more checks with a display. |
+| [Sound settings](tests/menu_sound.gd) | 25 | Mixer, mute, persistence and weapon sounds |
 | [Skallebieter](tests/skallebieter.gd) | 29 | Rise, cover, pause, volleys, interceptions and guardian defeat |
 | [Skallebieter duel](tests/skallebieter_run.gd) | 3 | Starter pistol from the overlook to the gate on each difficulty |
 | [Difficulty rosters](tests/difficulty_rosters.gd) | 51 configurations | Guard counts, score totals, extra patrol clearance and local partners across 17 maps |
@@ -785,6 +786,7 @@ godot --headless --fixed-fps 60 --path project --script "$PWD/tests/status_bar.g
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/interception.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/jet_targets.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/zaandskipper.gd"
+godot --headless --fixed-fps 60 --path project --script "$PWD/tests/action_audio.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/creature_motion.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/creature_joints.gd"
 godot --headless --fixed-fps 60 --path project --script "$PWD/tests/sandstorm.gd"

@@ -14,7 +14,7 @@ func launch(origin: Vector3, target: Vector3, sender: RID) -> void:
 	for pinch in _pinches:
 		if not pinch.visible:
 			pinch.launch(origin, target, sender)
-			show()
+			_release()
 			return
 
 

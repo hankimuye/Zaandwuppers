@@ -20,7 +20,7 @@ func launch(origin: Vector3, target: Vector3, _sender: RID) -> void:
 	direction = line.normalized()
 	_remaining = line.length() + 0.65
 	struck = false
-	show()
+	_release()
 
 
 func advance(delta: float, player: CharacterBody3D) -> int:

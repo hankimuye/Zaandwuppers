@@ -3,6 +3,8 @@ extends CharacterBody3D
 ## Shared water hit zones, soaking and sleep. Each guard owns its attack.
 signal warning(message: String)
 signal splashed(at: Vector3)
+signal attack_cue(kind: StringName)
+signal succumbed
 
 const LIGHT_GUARD_SOAK := [2, 3, 4]  # Easy, Medium, Hard
 const Model := preload("res://campaign/sand_guard_view.gd")
@@ -36,6 +38,7 @@ func _init(kind: String, model: Model, attack: Attack, points: int, zones: Zones
 
 
 func _ready() -> void:
+	sand.cue.connect(attack_cue.emit)
 	add_child(sand)
 	sand.top_level = true
 	collision_layer = 8
@@ -117,6 +120,7 @@ func soak(amount: int, base_hit := false) -> bool:
 	collision_layer = 0
 	_zones.collision_layer = 0
 	_model.doze()
+	succumbed.emit()
 	return false
 
 

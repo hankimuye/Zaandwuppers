@@ -30,6 +30,7 @@ func trail(delta: float, travel: float, tension: float, burst: float) -> void:
 func snap(at: Vector3) -> void:
 	global_position = at
 	_bite = true
+	cue.emit(&"attack")
 
 
 func advance(_delta: float, player: CharacterBody3D) -> int:

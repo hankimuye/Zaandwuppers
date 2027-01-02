@@ -19,7 +19,7 @@ func launch(_origin: Vector3, target: Vector3, _sender: RID) -> void:
 	_age = 0.0
 	_dust.gather(0.0)
 	reset_physics_interpolation()
-	show()
+	_release()
 
 
 func gather(progress: float) -> void:
@@ -29,6 +29,7 @@ func gather(progress: float) -> void:
 func touchdown(at: Vector3) -> void:
 	global_position = at
 	_landed = true
+	cue.emit(&"slam")
 
 
 func advance(delta: float, player: CharacterBody3D) -> int:

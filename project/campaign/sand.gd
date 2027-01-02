@@ -51,7 +51,7 @@ func _start(origin: Vector3, target: Vector3, sender: RID, transit: float, gravi
 	_query.hit_from_inside = true
 	global_basis = Basis(Quaternion(Vector3.FORWARD, _velocity.normalized()))
 	reset_physics_interpolation()
-	show()
+	_release()
 
 
 func _travel(delta: float) -> Dictionary:

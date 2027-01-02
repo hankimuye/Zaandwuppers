@@ -64,7 +64,7 @@ func launch(_origin: Vector3, target: Vector3, _sender: RID) -> void:
 	_outline()
 	warn(0.0)
 	reset_physics_interpolation()
-	show()
+	_release()
 
 
 func warn(progress: float) -> void:
@@ -73,6 +73,7 @@ func warn(progress: float) -> void:
 
 func touchdown() -> void:
 	_landed = true
+	cue.emit(&"slam")
 	_outline()
 
 

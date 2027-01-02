@@ -42,6 +42,7 @@ func advance(delta: float, player: CharacterBody3D) -> int:
 	if _erupted:
 		return 0
 	_erupted = true
+	cue.emit(&"attack")
 	var offset := player.global_position - global_position
 	if absf(offset.y) > 1.25 or Vector2(offset.x, offset.z).length() > RADIUS:
 		return 0

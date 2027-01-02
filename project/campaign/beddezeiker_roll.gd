@@ -44,7 +44,7 @@ func launch(origin: Vector3, target: Vector3, _sender: RID) -> void:
 	global_position = origin
 	look_at(origin + direction, Vector3.UP, true)
 	_trail()
-	show()
+	_release()
 
 
 func advance(delta: float, player: CharacterBody3D) -> int:

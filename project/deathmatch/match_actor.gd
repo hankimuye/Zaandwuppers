@@ -7,6 +7,7 @@ const Pistol := preload("res://player/water_pistol.gd")
 const Grip := preload("res://player/pistol_view.gd")
 const Spray := preload("res://player/spray.gd")
 const Sound := preload("res://player/sound_settings.gd")
+const ActionAudio := preload("res://player/action_audio.gd")
 const COLOURS := [Color("e96145"), Color("129aa8"), Color("c8497c"), Color("e99522"),
 		Color("545acc"), Color("5eab49"), Color("2c86ed"), Color("a86fcc")]
 const MODELS := {
@@ -30,6 +31,7 @@ var _hit := 0.0
 var _recoil := 0.0
 var _pace := 0.0
 var _sway := 0.0
+var _steps := ActionAudio.new()
 
 
 static func tint(id: int) -> Color:
@@ -135,6 +137,7 @@ func update_pose(p: Dictionary) -> void:
 		_recoil = 0.0
 		_sway = 0.0
 		_pace = 0.0
+		_steps = ActionAudio.new()
 		if _body:
 			_body.motion.reset()
 	if _p.is_empty() or _p.slot != p.slot:
@@ -195,6 +198,9 @@ func _process(delta: float) -> void:
 	var previous := position
 	position = position.lerp(_p.pos, t)
 	var velocity := (position - previous) / maxf(delta, 0.00001)
+	if _p.soak < 5:
+		_steps.travel(self, position - previous, _p.grounded, _p.swimming,
+				_p.eye < 0.8, delta, _hand == null)
 	_eyes.position.y = lerpf(_eyes.position.y, _p.eye, t)
 	if _hand:
 		# The local camera stays steady. Fade sway completely for a barrel dip.

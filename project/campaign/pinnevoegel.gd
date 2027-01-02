@@ -145,6 +145,7 @@ func _fan(delta: float, eye: Vector3, seen: bool) -> void:
 		_enter(Phase.RECOVER)
 		if partner.dry(_power) > 0:
 			_gust.release(end)
+			attack_cue.emit(&"fan")
 			dried.emit()
 			# Completing the rescue earns a countershot with the full amber warning.
 			if seen and not sand.visible and _clear(global_position, eye):

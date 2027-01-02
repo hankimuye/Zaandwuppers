@@ -86,20 +86,53 @@ static func peal(host: Node) -> void:
 	_play(host, Clips.PEAL)
 
 
-static func _play(host: Node, id: int) -> void:
+static func effects_enabled() -> bool:
 	# A direct F6 launch bypasses the menu.
 	if AudioServer.get_bus_index(EFFECTS) < 0:
 		var settings := new()
 		settings.load_settings()
-	if AudioServer.is_bus_mute(AudioServer.get_bus_index(EFFECTS)):
-		return
-	var effect := Clips.clip(id)
-	# Non-realtime headless sessions have no device to drain playback.
-	if AudioServer.get_driver_name() == "Dummy" and DisplayServer.get_name() == "headless":
+	return not AudioServer.is_bus_mute(AudioServer.get_bus_index(EFFECTS))
+
+
+static func _play(host: Node, id: int) -> void:
+	if effects_enabled():
+		local(host, Clips.clip(id))
+
+
+static func local(host: Node, effect: AudioStream, gain := 0.0, pitch := 1.0) -> void:
+	if not effects_enabled() or _silent_driver():
 		return
 	var player := AudioStreamPlayer.new()
 	player.bus = EFFECTS
 	player.stream = effect
+	player.volume_db = gain
+	player.pitch_scale = pitch
 	player.finished.connect(player.queue_free)
 	host.add_child(player)
 	player.play()
+
+
+static func spatial(host: Node3D, at: Vector3, effect: AudioStream, gain: float, pitch: float,
+		reach := 42.0) -> void:
+	if not effects_enabled() or _silent_driver():
+		return
+	var camera := host.get_viewport().get_camera_3d()
+	if not camera or camera.global_position.distance_squared_to(at) >= reach * reach:
+		return
+	var player := AudioStreamPlayer3D.new()
+	player.bus = EFFECTS
+	player.stream = effect
+	player.pitch_scale = pitch
+	player.unit_size = reach / 6.0
+	player.max_distance = reach
+	player.volume_db = gain
+	player.max_db = gain
+	player.finished.connect(player.queue_free)
+	host.add_child(player)
+	player.global_position = at
+	player.play()
+
+
+static func _silent_driver() -> bool:
+	# Non-realtime headless sessions have no device to drain playback.
+	return AudioServer.get_driver_name() == "Dummy" and DisplayServer.get_name() == "headless"
